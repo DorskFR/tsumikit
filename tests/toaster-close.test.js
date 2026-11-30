@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
+import { installPopover } from './helpers/popover.js';
 
 const bundle = await buildFixture('mount-toaster-focus.svelte.js');
 
@@ -11,8 +12,7 @@ function render() {
 		pretendToBeVisual: true
 	});
 	const w = dom.window;
-	w.HTMLElement.prototype.showPopover = () => {};
-	w.HTMLElement.prototype.hidePopover = () => {};
+	installPopover(w);
 	w.eval(bundle);
 	const { mount, flushSync, Toaster, toasts } = w.__fixture;
 	mount(Toaster, { target: w.document.body });

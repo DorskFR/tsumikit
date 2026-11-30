@@ -8,6 +8,7 @@ import sveltePlugin from 'esbuild-svelte';
 import { JSDOM } from 'jsdom';
 import { hasDecl, normalize, readDocs } from './helpers.mjs';
 import { demoed, readDemo } from './helpers/demo-source.js';
+import { installPopover } from './helpers/popover.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** @param {string} p */
@@ -32,44 +33,8 @@ const built = await esbuild.build({
 });
 const bundle = built.outputFiles[0].text;
 
-const OPEN = 'data-popover-open';
 const TABBABLE = 'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])';
 const settle = () => new Promise((r) => setTimeout(r, 0));
-
-/**
- * jsdom has no Popover API: emulate `showPopover`/`hidePopover` and the
- * `popovertarget` click wiring just enough to fire the `toggle` event Popover
- * listens to.
- * @param {import('jsdom').DOMWindow} win
- */
-function polyfillPopover(win) {
-	const proto = win.HTMLElement.prototype;
-	/** @param {HTMLElement} el @param {'open' | 'closed'} newState */
-	const toggle = (el, newState) => {
-		const e = new win.Event('toggle');
-		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
-		el.dispatchEvent(e);
-	};
-	proto.showPopover = function () {
-		if (this.hasAttribute(OPEN)) return;
-		this.setAttribute(OPEN, '');
-		toggle(this, 'open');
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute(OPEN)) return;
-		this.removeAttribute(OPEN);
-		toggle(this, 'closed');
-	};
-	win.document.addEventListener('click', (e) => {
-		const target = /** @type {HTMLElement} */ (e.target);
-		const btn = /** @type {HTMLButtonElement | null} */ (target.closest?.('[popovertarget]'));
-		if (!btn || btn.disabled) return;
-		const panel = win.document.getElementById(btn.getAttribute('popovertarget') ?? '');
-		if (!panel) return;
-		if (panel.hasAttribute(OPEN)) panel.hidePopover();
-		else panel.showPopover();
-	});
-}
 
 /**
  * @param {Record<string, unknown>} props
@@ -79,7 +44,7 @@ function render(props = {}) {
 		runScripts: 'outside-only',
 		pretendToBeVisual: true
 	});
-	polyfillPopover(dom.window);
+	installPopover(dom.window, { invokers: true });
 	dom.window.eval(bundle);
 	const { mount, flushSync, Fixture } = dom.window.__fixture;
 	mount(Fixture, { target: dom.window.document.body, props });

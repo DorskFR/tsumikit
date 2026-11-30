@@ -2,31 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
+import { POPOVER_OPEN, installPopover } from './helpers/popover.js';
 
 const bundle = await buildFixture('mount-menu-open.js');
-const OPEN = 'data-popover-open';
 const settle = () => new Promise((r) => setTimeout(r, 0));
-
-/** @param {import('jsdom').DOMWindow} win */
-function polyfillPopover(win) {
-	const proto = win.HTMLElement.prototype;
-	/** @param {HTMLElement} el @param {'open' | 'closed'} newState */
-	const toggle = (el, newState) => {
-		const e = new win.Event('toggle');
-		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
-		el.dispatchEvent(e);
-	};
-	proto.showPopover = function () {
-		if (this.hasAttribute(OPEN)) return;
-		this.setAttribute(OPEN, '');
-		toggle(this, 'open');
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute(OPEN)) return;
-		this.removeAttribute(OPEN);
-		toggle(this, 'closed');
-	};
-}
 
 /** @param {Record<string, unknown>} [menuProps] */
 function render(menuProps) {
@@ -34,7 +13,7 @@ function render(menuProps) {
 		runScripts: 'outside-only',
 		pretendToBeVisual: true
 	});
-	polyfillPopover(dom.window);
+	installPopover(dom.window);
 	dom.window.eval(bundle);
 	const { mount, flushSync, Fixture } = dom.window.__fixture;
 	mount(Fixture, { target: dom.window.document.body, props: { menuProps } });
@@ -60,7 +39,7 @@ test('setting open on a never-opened Menu opens it and focuses the first item', 
 	click('#opener');
 	await settle();
 	flush();
-	assert.ok(panel().hasAttribute(OPEN));
+	assert.ok(panel().hasAttribute(POPOVER_OPEN));
 	const items = doc.querySelectorAll('[role="menuitem"]');
 	assert.equal(items.length, 2);
 	await settle();
@@ -74,7 +53,7 @@ test('setting open back to false closes it, and a native close writes back', asy
 	await settle();
 	click('#closer');
 	await settle();
-	assert.ok(!panel().hasAttribute(OPEN));
+	assert.ok(!panel().hasAttribute(POPOVER_OPEN));
 	click('#opener');
 	await settle();
 	panel().hidePopover();

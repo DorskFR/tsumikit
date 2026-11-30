@@ -2,37 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
+import { POPOVER_OPEN, installPopover } from './helpers/popover.js';
 
 const bundle = await buildFixture('mount-menu-control.js');
-const OPEN = 'data-popover-open';
 const settle = () => new Promise((r) => setTimeout(r, 0));
-
-/** @param {import('jsdom').DOMWindow} win */
-function polyfillPopover(win) {
-	const proto = win.HTMLElement.prototype;
-	proto.showPopover = function () {
-		if (this.hasAttribute(OPEN)) return;
-		this.setAttribute(OPEN, '');
-		this.dispatchEvent(Object.assign(new win.Event('toggle'), { oldState: 'closed', newState: 'open' }));
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute(OPEN)) return;
-		this.removeAttribute(OPEN);
-		this.dispatchEvent(Object.assign(new win.Event('toggle'), { oldState: 'open', newState: 'closed' }));
-	};
-	// jsdom does not implement popovertarget invocation.
-	win.document.addEventListener('click', (e) => {
-		const invoker = /** @type {Element} */ (e.target).closest('[popovertarget]');
-		const target = invoker && win.document.getElementById(invoker.getAttribute('popovertarget') ?? '');
-		if (!target) return;
-		if (target.hasAttribute(OPEN)) target.hidePopover();
-		else target.showPopover();
-	});
-}
 
 async function openMenu() {
 	const dom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true });
-	polyfillPopover(dom.window);
+	installPopover(dom.window, { invokers: true });
 	dom.window.eval(bundle);
 	const { mount, flushSync, Fixture } = dom.window.__fixture;
 	mount(Fixture, { target: dom.window.document.body });
@@ -97,7 +74,7 @@ test('the hosted select works natively and the menu stays open', async () => {
 	select.dispatchEvent(new win.Event('change', { bubbles: true }));
 	flush();
 	assert.equal(doc.querySelector('#group')?.textContent, 'repo');
-	assert.ok(doc.querySelector('[role="menu"]')?.hasAttribute(OPEN));
+	assert.ok(doc.querySelector('[role="menu"]')?.hasAttribute(POPOVER_OPEN));
 	assert.equal(doc.querySelector('#picked')?.textContent, '');
 });
 
@@ -115,5 +92,5 @@ test('keys inside a nested popover stay with it; its close() closes the outer me
 	assert.equal(doc.activeElement, done);
 	done.click();
 	flush();
-	assert.ok(!doc.querySelector('[role="menu"]')?.hasAttribute(OPEN));
+	assert.ok(!doc.querySelector('[role="menu"]')?.hasAttribute(POPOVER_OPEN));
 });

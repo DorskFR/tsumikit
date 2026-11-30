@@ -5,9 +5,9 @@ import test from 'node:test';
 import * as esbuild from 'esbuild';
 import esbuildSvelte from 'esbuild-svelte';
 import { JSDOM } from 'jsdom';
+import { POPOVER_OPEN, installPopover } from './helpers/popover.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const OPEN = 'data-popover-open';
 
 const STUB_SOUND = {
 	name: 'stub-sound',
@@ -47,24 +47,7 @@ function render(props = {}) {
 		runScripts: 'outside-only',
 		pretendToBeVisual: true
 	}).window;
-	const proto = win.HTMLElement.prototype;
-	proto.showPopover = function () {
-		if (this.hasAttribute(OPEN)) return;
-		this.setAttribute(OPEN, '');
-		this.dispatchEvent(Object.assign(new win.Event('toggle'), { oldState: 'closed', newState: 'open' }));
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute(OPEN)) return;
-		this.removeAttribute(OPEN);
-		this.dispatchEvent(Object.assign(new win.Event('toggle'), { oldState: 'open', newState: 'closed' }));
-	};
-	win.document.addEventListener('click', (e) => {
-		const invoker = /** @type {Element} */ (e.target).closest('[popovertarget]');
-		const target = invoker && win.document.getElementById(invoker.getAttribute('popovertarget') ?? '');
-		if (!target) return;
-		if (target.hasAttribute(OPEN)) target.hidePopover();
-		else target.showPopover();
-	});
+	installPopover(win, { invokers: true });
 	/** @type {string[]} */
 	const sounds = [];
 	Object.assign(win, { __sounds: sounds });
@@ -80,7 +63,7 @@ function render(props = {}) {
 		node.dispatchEvent(Object.assign(new win.Event(type), { pointerType: 'mouse' }));
 		flushSync();
 	};
-	const isOpen = () => panel.hasAttribute(OPEN);
+	const isOpen = () => panel.hasAttribute(POPOVER_OPEN);
 	return { win, trigger, panel, pointer, isOpen, sounds, flushSync };
 }
 

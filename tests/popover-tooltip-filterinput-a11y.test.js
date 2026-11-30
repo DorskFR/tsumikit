@@ -12,7 +12,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** @param {import('jsdom').DOMWindow} win */
 function polyfillPopover(win) {
 	const proto = win.HTMLElement.prototype;
-	proto.scrollIntoView = () => {};
 	const matches = proto.matches;
 	proto.matches = /** @type {typeof matches} */ (
 		function (/** @type {string} */ sel) {

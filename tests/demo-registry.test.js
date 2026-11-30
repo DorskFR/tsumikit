@@ -206,7 +206,6 @@ function dom() {
 	d.window.matchMedia = /** @type {any} */ (
 		() => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })
 	);
-	d.window.Element.prototype.scrollIntoView = () => {};
 	d.window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 	d.window.eval(bundle);
 	return d;
