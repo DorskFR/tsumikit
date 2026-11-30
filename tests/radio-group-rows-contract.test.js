@@ -17,7 +17,7 @@ test('RadioGroup exposes a rows variant and typed action/below snippets', () => 
 test('option shape gains description and note', () => {
 	assert.match(src, /description\?: string/);
 	assert.match(src, /note\?: string/);
-	assert.match(src, /{#if o\.note}<span class="note">{o\.note}<\/span>{\/if}/);
+	assert.match(src, /{#if o\.note}<span class="note" id={noteId\(o\)}>{o\.note}<\/span>{\/if}/);
 	assert.match(src, /{#if o\.description}<span class="description" id={descId\(o\)}>{o\.description}<\/span>{\/if}/);
 	assert.match(src, /\.note\s*{[^}]*color: var\(--text-muted\);/s);
 });

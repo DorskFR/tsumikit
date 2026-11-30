@@ -27,6 +27,7 @@
 		onclick,
 		sound = true,
 		'aria-describedby': describedBy,
+		'aria-labelledby': labelledBy,
 		class: klass = '',
 		children,
 		...rest
@@ -55,6 +56,8 @@
 	const t = $derived(canonicalTone(tone));
 	const uid = $props.id();
 	const descId = $derived(description ? `${uid}-desc` : undefined);
+	const labelId = $derived(description && !rest['aria-label'] ? `${uid}-label` : undefined);
+	const ariaLabelledBy = $derived(labelledBy ?? labelId);
 	const ariaDescribedBy = $derived([describedBy, descId].filter(Boolean).join(' ') || undefined);
 
 	function activate() {
@@ -68,6 +71,7 @@
 	{type}
 	{disabled}
 	{value}
+	aria-labelledby={ariaLabelledBy}
 	aria-describedby={ariaDescribedBy}
 	onfocus={(e) => {
 		onfocus?.(e);
@@ -94,11 +98,14 @@
 	class:tone-info={t === 'info'}
 	aria-pressed={selected}
 >
-	{@render children?.()}
+	{#if labelId}<span class="opt-label" id={labelId}>{@render children?.()}</span>{:else}{@render children?.()}{/if}
 	{#if description}<span class="description" id={descId}>{description}</span>{/if}
 </button>
 
 <style>
+	.opt-label {
+		display: contents;
+	}
 	.opt {
 		display: flex;
 		flex-direction: column;
