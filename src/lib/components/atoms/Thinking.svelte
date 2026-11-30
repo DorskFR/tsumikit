@@ -29,10 +29,10 @@
 	class="thinking v-{variant} {klass}"
 	style={styleProp}
 	role="status"
-	aria-label={variant === 'dots' ? label : undefined}
 	{...rest}
 >
 	{#if variant === 'dots'}
+		<span class="sr-only">{label}</span>
 		<span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
 	{:else}
 		<span class="text">{#if children}{@render children()}{:else}{label}{/if}</span>

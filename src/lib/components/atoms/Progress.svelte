@@ -70,7 +70,7 @@
 		[key: string]: unknown;
 	} = $props();
 
-	const pct = $derived(value == null ? 0 : Math.max(0, Math.min(100, (value / max) * 100)));
+	const pct = $derived(value == null || !(max > 0) ? 0 : Math.max(0, Math.min(100, (value / max) * 100)));
 	const isIndeterminate = $derived(indeterminateProp || value == null);
 	const autoTone = $derived.by((): Tone => {
 		if (!toneAt || tone !== 'accent' || isIndeterminate) return tone;
@@ -79,7 +79,7 @@
 		return tone;
 	});
 	const toneClass = $derived(canonicalTone(autoTone) === 'ok' ? 'success' : canonicalTone(autoTone));
-	const markerPct = (at: number) => Math.max(0, Math.min(100, (at / max) * 100));
+	const markerPct = (at: number) => (max > 0 ? Math.max(0, Math.min(100, (at / max) * 100)) : 0);
 	const STRIPES =
 		'linear-gradient(45deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.18) 75%, transparent 75%, transparent)';
 	const barImage = $derived.by(() => {
