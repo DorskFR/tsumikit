@@ -64,7 +64,8 @@ test('pending: a 100ms busy shows nothing, aria-busy still covers the whole wind
 	assert.equal(r.spinner, false);
 	for (const b of r.buttons) {
 		assert.equal(b.getAttribute('aria-busy'), 'true');
-		assert.equal(b.disabled, true);
+		assert.equal(b.disabled, false);
+		assert.equal(b.getAttribute('aria-disabled'), 'true');
 		assert.equal(b.classList.contains('loading'), false);
 		assert.equal(b.classList.contains('btn-busy'), true);
 	}

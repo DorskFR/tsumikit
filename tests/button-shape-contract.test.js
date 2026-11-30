@@ -38,7 +38,7 @@ test('Button link variant is boxless, inherits text size and underlines on hover
 	}
 	assert.ok(hasDecl(button, '.btn-link.btn-tone-warn', 'color', 'var(--warn)'));
 	assert.match(button, /\.btn-link:focus-visible\s*{[^}]*text-decoration: underline;/s);
-	assert.match(button, /\.btn-link:hover:not\(:disabled\)\s*{[^}]*text-decoration: underline;/s);
+	assert.match(button, /\.btn-link:hover:not\(:disabled, \[aria-disabled='true'\]\)\s*{[^}]*text-decoration: underline;/s);
 	// Cascade: link chrome must win over size/control padding at equal specificity.
 	const after = (/** @type {string} */ a, /** @type {string} */ b) => button.indexOf(a) > button.indexOf(b);
 	assert.ok(after('.btn-link {', '.btn-lg {'));

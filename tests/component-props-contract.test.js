@@ -43,7 +43,7 @@ test('Button gains grow plus as="a"/href link polymorphism', () => {
 	assert.match(button, /href\?: string/);
 	assert.match(button, /<svelte:element\s+this={tag}/);
 	assert.match(button, /href !== undefined \|\| as === 'a' \? 'a' : 'button'/);
-	assert.match(button, /a\.btn\[aria-disabled='true'\]\s*{[^}]*pointer-events: none;/s);
+	assert.match(button, /a\.btn\[aria-disabled='true'\]:not\(\.btn-busy\)\s*{[^}]*pointer-events: none;/s);
 });
 
 test('IconButton forwards link polymorphism', () => {

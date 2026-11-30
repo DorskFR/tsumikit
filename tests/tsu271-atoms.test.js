@@ -25,11 +25,11 @@ test('Button paints from the button role tokens', () => {
 	assert.equal(s.match(/background: var\(--btn-primary-fill\);/g)?.length, 2);
 	assert.equal(s.match(/border-color: var\(--btn-primary-edge\);/g)?.length, 2);
 	assert.match(s, /\.btn-primary \{[^}]*box-shadow: var\(--btn-primary-shadow\);/);
-	assert.match(s, /\.btn-primary:where\(:hover:not\(:disabled\)\) \{\s*box-shadow: var\(--btn-primary-shadow-hover\);/);
+	assert.match(s, /\.btn-primary:where\(:hover:not\(:disabled, \[aria-disabled='true'\]\)\) \{\s*box-shadow: var\(--btn-primary-shadow-hover\);/);
 	assert.match(s, /box-shadow: var\(--btn-shadow\);/);
 	assert.match(s, /\.btn:focus-visible:not\([^)]*\) \{\s*box-shadow: var\(--btn-shadow\), var\(--focus-glow\);/);
-	assert.match(s, /\.btn:where\(:hover:not\(:disabled\)\) \{\s*box-shadow: var\(--btn-shadow-hover\);/);
-	assert.match(s, /\.btn:hover:not\(:disabled\) \{[^}]*translate: 0 calc\(-1 \* var\(--hover-lift\)\);/);
+	assert.match(s, /\.btn:where\(:hover:not\(:disabled, \[aria-disabled='true'\]\)\) \{\s*box-shadow: var\(--btn-shadow-hover\);/);
+	assert.match(s, /\.btn:hover:not\(:disabled, \[aria-disabled='true'\]\) \{[^}]*translate: 0 calc\(-1 \* var\(--hover-lift\)\);/);
 	assert.match(s, /translate var\(--dur-fast\) var\(--ease-out\)/);
 	assert.doesNotMatch(s, /transition: all/);
 });

@@ -57,6 +57,6 @@ test('a danger primary Button is filled with --danger and inked with --text-on-d
 	const tokens = await readFile(new URL('../src/lib/styles/tokens.css', import.meta.url), 'utf8');
 	assert.match(tokens, /--text-on-danger: var\(--bg\);/);
 	assert.match(button, /\.btn-primary\.btn-tone-danger {\s*background: var\(--danger\);\s*border-color: var\(--danger\);\s*color: var\(--text-on-danger\);/);
-	assert.match(button, /\.btn-primary\.btn-tone-danger:hover:not\(:disabled\) {\s*background: var\(--danger\);\s*border-color: var\(--danger\);/);
+	assert.match(button, /\.btn-primary\.btn-tone-danger:hover:not\(:disabled, \[aria-disabled='true'\]\) {\s*background: var\(--danger\);\s*border-color: var\(--danger\);/);
 	assert.doesNotMatch(button, /color-mix\(in srgb, var\(--danger\) 35%, var\(--accent\)\)/);
 });

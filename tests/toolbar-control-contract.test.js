@@ -45,7 +45,7 @@ test('SegmentedControl retains radiogroup semantics and delegated keyboard navig
 
 test('control keeps the danger variant/tone tint (TSU-85)', () => {
 	assert.match(button, /\.btn-control\.btn-danger,\s*\.btn-control\.btn-tone-danger\s*{\s*color: var\(--danger\);/);
-	assert.match(button, /\.btn-control\.btn-danger:hover:not\(:disabled\),\s*\.btn-control\.btn-tone-danger:hover:not\(:disabled\)\s*{[^}]*border-color: var\(--danger\);/s);
+	assert.match(button, /\.btn-control\.btn-danger:hover:not\(:disabled, \[aria-disabled='true'\]\),\s*\.btn-control\.btn-tone-danger:hover:not\(:disabled, \[aria-disabled='true'\]\)\s*{[^}]*border-color: var\(--danger\);/s);
 });
 
 test('SegmentedControl box tier adopts --control-height-default', () => {
