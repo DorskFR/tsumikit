@@ -10,8 +10,15 @@ import type { ExprNode, FilterNode, Query } from './ast';
 import { quote, quoteIfNeeded } from './quotes';
 import { operatorById } from './schema';
 
+const TEXT_NEEDS_QUOTE = [
+	/[()"]|^'/,
+	/^\s|\s$|\s\s|[^\S ]/,
+	/(?:^|\s)(?:and|or|not)(?![\w-])/i,
+	/(?:^|\s)[A-Za-z_][\w-]*\s*(?:!:|!=|>=|<=|:|=|>|<|in(?=\s|$))/i,
+];
+
 function quoteText(v: string): string {
-	return /[()"]|^'/.test(v) ? quote(v) : v;
+	return TEXT_NEEDS_QUOTE.some((re) => re.test(v)) ? quote(v) : v;
 }
 
 // ── Serialiser (AST → canonical textual query, round-trips through parse) ────
@@ -47,7 +54,14 @@ function serializeBare(node: ExprNode): string {
 			return `NOT ${serializeNode(node.child, 3)}`;
 		case 'and':
 			// Children need to sit above OR precedence; AND itself is implicit (space).
-			return node.children.map((c) => serializeNode(c, 2)).join(' ');
+			return node.children
+				.map((c, i) => {
+					const s = serializeNode(c, 2);
+					const prev = node.children[i - 1];
+					if (i === 0) return s;
+					return prev.kind === 'text' && c.kind === 'text' ? `AND ${s}` : s;
+				})
+				.join(' ');
 		case 'or':
 			return node.children.map((c) => serializeNode(c, 1)).join(' OR ');
 	}
