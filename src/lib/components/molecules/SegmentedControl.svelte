@@ -3,6 +3,8 @@
 		value: string;
 		/** Visible text. Optional in `icon` mode where the icon carries the meaning. */
 		label?: string;
+		/** Accessible name for a segment without a visible `label` (icon segments); defaults to `value`. */
+		ariaLabel?: string;
 		/** Optional count badge rendered after the label (filter-pill use). Numbers
 		 *  get thousands separators (`11178` → `11,178`, fixed en-US so SSR and
 		 *  hydration agree); strings render verbatim (`'99+'`, another locale). */
@@ -127,6 +129,24 @@
 		return t && t !== 'neutral' ? `var(--${t})` : undefined;
 	});
 	const segId = (val: string) => `${baseId}-${val}`;
+	const segName = (o: SegmentOption) => {
+		if (o.ariaLabel) return o.ariaLabel;
+		if (o.label) {
+			if (collapseLabels === 'never' || optionSnippet) return undefined;
+			return o.count === undefined ? o.label : `${o.label} ${formatSegmentCount(o.count)}`;
+		}
+		return optionSnippet ? undefined : o.value;
+	};
+	$effect(() => {
+		if (!import.meta.env.DEV || optionSnippet) return;
+		for (const o of options) {
+			if (!o.label && !o.ariaLabel) {
+				console.warn(
+					`[tsumikit] <SegmentedControl> segment "${o.value}" has no label or ariaLabel; its value is used as the accessible name`
+				);
+			}
+		}
+	});
 	const linkTo = (o: SegmentOption) => (o.disabled ? undefined : (o.href ?? href?.(o.value)));
 
 	// A pill wider than its container falls back to the `scroll` layout; the
@@ -260,7 +280,7 @@
 				role="radio"
 				aria-checked={selected}
 				aria-current={selected ? 'page' : undefined}
-				aria-label={variant === 'icon' && !o.label ? o.value : o.label}
+				aria-label={segName(o)}
 				tabindex={stop?.value === o.value ? 0 : -1}
 				class="seg-item"
 				class:has-label={!!o.label}
@@ -277,7 +297,7 @@
 				id={segId(o.value)}
 				role="radio"
 				aria-checked={selected}
-				aria-label={variant === 'icon' && !o.label ? o.value : o.label}
+				aria-label={segName(o)}
 				tabindex={stop?.value === o.value ? 0 : -1}
 				class="seg-item"
 				class:has-label={!!o.label}
