@@ -16,8 +16,8 @@ test('Toaster, store and types are exported from the package index', () => {
 	assert.match(index, /toasts,\s*UNDO_FAIL_MESSAGE,\s*type UndoOptions,\s*} from '\.\/stores\/toast\.svelte';/);
 });
 
-test('store: tones include info, danger aliases error, action + pending on Toast', () => {
-	assert.match(store, /export type ToastTone = 'neutral' \| 'ok' \| 'error' \| 'info';/);
+test('store: tones include info and warn, danger aliases error, action + pending on Toast', () => {
+	assert.match(store, /export type ToastTone = 'neutral' \| 'ok' \| 'error' \| 'info' \| 'warn';/);
 	assert.match(store, /export type ToastToneInput = ToastTone \| 'danger';/);
 	assert.match(store, /opts\.tone === 'danger' \? 'error' : \(opts\.tone \?\? 'neutral'\)/);
 	assert.match(store, /run: \(\) => void \| Promise<void>;/);
@@ -36,7 +36,8 @@ test('store: action toasts linger longer and act() dismisses once run settles', 
 	assert.match(store, /export const ACTION_TOAST_MS = 7000;/);
 	assert.match(store, /opts\.duration \?\? \(opts\.action \? ACTION_TOAST_MS : TOAST_MS\)/);
 	assert.match(store, /async act\(id: number\)/);
-	assert.match(store, /if \(!t\?\.action \|\| t\.pending\) return;/);
+	assert.match(store, /if \(!t\?\.action \|\| t\.pending \|\| t\.busy\) return;/);
+	assert.match(store, /if \(t\.status\) return this\.#actInPlace\(t, t\.action\);/);
 	assert.match(store, /await t\.action\.run\(\);[\s\S]*finally {\s*this\.dismiss\(id\);/);
 });
 
@@ -57,23 +58,26 @@ test('moves the stack into the topmost open modal dialog so it is neither covere
 	assert.match(component, /\.toaster-host\s*{\s*display: contents;/);
 });
 
-test('two live regions: polite for ok/info/neutral, assertive alert for errors; removals announced', () => {
+test('live regions: polite for ok/info/warn/neutral, assertive alert for errors, a pair per lane; removals announced', () => {
 	assert.match(component, /<div class="region" role="status" aria-live="polite">\s*{#each polite as t \(t\.id\)}/);
 	assert.match(component, /<div class="region" role="alert" aria-live="assertive">\s*{#each assertive as t \(t\.id\)}/);
-	assert.match(component, /const assertive = \$derived\(toasts\.items\.filter\(\(t\) => t\.tone === 'error'\)\)/);
+	assert.match(component, /<div class="region" role="status" aria-live="polite">\s*{#each politeTop as t \(t\.id\)}/);
+	assert.match(component, /<div class="region" role="alert" aria-live="assertive">\s*{#each assertiveTop as t \(t\.id\)}/);
+	assert.match(component, /const assertive = \$derived\(toasts\.items\.filter\(\(t\) => t\.tone === 'error' && !pinned\(t\)\)\)/);
 	assert.doesNotMatch(component, /aria-relevant/);
 });
 
 test('dismiss affordance is named and decorative icons are hidden from the name', () => {
-	assert.equal(component.match(/aria-label="Dismiss: {t\.message}"/g)?.length, 2);
+	assert.equal(component.match(/aria-label="Dismiss: {t\.message}"/g)?.length, 1);
 	assert.match(component, /<span aria-hidden="true" class="toast-icon"><Icon name="x" \/><\/span>/);
+	assert.match(component, /<IconButton icon="x" label="Dismiss" size=\{16\} inline onclick={\(\) => toasts\.dismiss\(t\.id\)} \/>/);
 });
 
 test('toast rows are raised Cards; action is a real ghost sm Button with loading', () => {
 	assert.match(component, /<Card\s+as="div"\s+surface="raised"\s+border="solid"\s+class="toast"\s+{tone}/);
 	assert.match(component, /<Card\s+as="button"\s+surface="raised"\s+border="solid"\s+class="toast"/);
-	assert.match(component, /<Button size="sm" variant="ghost" loading={t\.pending} onclick={\(\) => toasts\.act\(t\.id\)}>/);
-	assert.match(component, /<button\s+type="button"\s+class="toast-text"\s+aria-label="Dismiss: {t\.message}"\s+onclick={\(\) => toasts\.dismiss\(t\.id\)}\s*>/);
+	assert.match(component, /<Button size="sm" variant="ghost" loading={t\.pending \|\| t\.busy} onclick={\(\) => toasts\.act\(t\.id\)}>/);
+	assert.doesNotMatch(component, /<button\s+type="button"\s+class="toast-text"/);
 });
 
 test('the stack caps at 28rem, no z-index needed in the top layer', () => {

@@ -33,17 +33,20 @@ test('placement prop defaults to bottom and lands on the stack as data-placement
 	assert.match(src, /data-tsu="Toaster"\s+data-placement={placement}\s+data-position={side}/);
 });
 
-test('position picks the side: left and right drop the centring transform, on either edge', () => {
+test('position picks the side: left and right drop the auto-margin centring, on either edge', () => {
 	assert.match(src, /position\?: 'left' \| 'center' \| 'right';/);
 	assert.match(
 		src,
 		/const side = \$derived\(\s*position \?\? \(placement === 'bottom-start' \? 'left' : placement === 'bottom-end' \? 'right' : 'center'\)\s*\);/
 	);
 	assert.ok(hasDecl(css, ".toaster[data-position='left']", 'left', 'calc(var(--safe-left) + var(--sp-4))'));
-	assert.ok(hasDecl(css, ".toaster[data-position='left']", 'transform', 'none'));
+	assert.ok(hasDecl(css, ".toaster[data-position='left']", 'right', 'auto'));
+	assert.ok(hasDecl(css, ".toaster[data-position='left']", 'margin', '0'));
 	assert.ok(hasDecl(css, ".toaster[data-position='right']", 'left', 'auto'));
 	assert.ok(hasDecl(css, ".toaster[data-position='right']", 'right', 'calc(var(--safe-right) + var(--sp-4))'));
-	assert.ok(hasDecl(css, ".toaster[data-position='right']", 'transform', 'none'));
+	assert.ok(hasDecl(css, ".toaster[data-position='right']", 'margin', '0'));
+	assert.ok(hasDecl(css, '.toaster', 'margin', '0 auto'));
+	assert.doesNotMatch(css, /transform: translateX/);
 	assert.doesNotMatch(css, /data-placement='bottom-(start|end)'/);
 });
 

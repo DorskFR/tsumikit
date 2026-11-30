@@ -311,6 +311,8 @@ export {
 	type Toast,
 	type ToastAction,
 	type ToastOptions,
+	type ToastPatch,
+	type ToastStatusOptions,
 	type ToastTone,
 	type ToastToneInput,
 	toasts,
