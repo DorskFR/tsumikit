@@ -186,7 +186,16 @@
 		else show();
 	}
 
-	const hover = createHoverIntent({ open: show, close });
+	let hoverOpened = false;
+
+	const hover = createHoverIntent({
+		open: () => {
+			if (shown) return;
+			hoverOpened = true;
+			show();
+		},
+		close,
+	});
 	$effect(() => () => {
 		hover.cancel();
 		removeEventListener('scroll', reposition, true);
@@ -201,11 +210,19 @@
 
 	function onPointerLeave(e: PointerEvent) {
 		if (!opensOnHover(openOn, e.pointerType)) return;
+		if (open && (!hoverOpened || panelEl?.contains(document.activeElement))) {
+			hover.cancel();
+			return;
+		}
 		hover.leave(HOVER_CLOSE_GRACE);
 	}
 
 	function onPanelPointerEnter(e: PointerEvent) {
 		if (opensOnHover(openOn, e.pointerType)) hover.cancel();
+	}
+
+	function onPanelFocusIn() {
+		hover.cancel();
 	}
 
 	// A link trigger cannot carry `popovertarget`, so it toggles by hand — unless
@@ -258,6 +275,7 @@
 
 	async function onToggle(e: ToggleEvent) {
 		shown = e.newState === 'open';
+		if (!shown) hoverOpened = false;
 		if (e.newState === 'open') {
 			const firstOpen = !opened;
 			opened = true;
@@ -300,9 +318,12 @@
 		style={toggleStyle}
 		aria-label={triggerName}
 		aria-haspopup={haspopup}
+		aria-pressed={undefined}
 		aria-expanded={open}
+		{sound}
 		onpointerenter={onPointerEnter}
 		onpointerleave={onPointerLeave}
+		onkeydown={onTriggerKeydown}
 		{@attach (node) => {
 			triggerEl = node;
 		}}
@@ -369,6 +390,7 @@
 	ontoggle={onToggle}
 	onpointerenter={onPanelPointerEnter}
 	onpointerleave={onPointerLeave}
+	onfocusin={onPanelFocusIn}
 >
 	{#if opened}
 		{@render children({ close })}

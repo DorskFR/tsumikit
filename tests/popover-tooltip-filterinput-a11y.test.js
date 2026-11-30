@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
-import { HOVER_CLOSE_GRACE } from '../src/lib/components/molecules/popover-hover.js';
+import { HOVER_CLOSE_GRACE, HOVER_OPEN_DELAY } from '../src/lib/components/molecules/popover-hover.js';
 
 const bundle = await buildFixture('mount-popover-tooltip-filter.js');
 const OPEN = 'data-popover-open';
@@ -96,10 +96,11 @@ test('Popover openOn=hover: a touch tap (pointerleave before click) opens and st
 	assert.ok(panelOf(doc).hasAttribute(OPEN), 'a touch leaving the panel does not close it');
 });
 
-test('Popover openOn=hover: a mouse leaving the trigger still closes after the grace', async () => {
+test('Popover openOn=hover: a mouse leaving the trigger still closes a hover-opened panel after the grace', async () => {
 	const { doc, flush, pointer } = render({ showTooltip: false, showFilter: false });
 	const trigger = triggerOf(doc);
-	trigger.click();
+	pointer(trigger, 'pointerenter', 'mouse');
+	await wait(HOVER_OPEN_DELAY + 40);
 	flush();
 	assert.ok(panelOf(doc).hasAttribute(OPEN));
 	pointer(trigger, 'pointerleave', 'mouse');

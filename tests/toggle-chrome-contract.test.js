@@ -78,8 +78,9 @@ test('pressed and pill reach the chip through the trigger', () => {
 		const node = el(id);
 		assert.ok(node.classList.contains('on'), `${id} is tinted`);
 		assert.ok(node.classList.contains('pill'), `${id} is a pill`);
-		assert.equal(node.getAttribute('aria-pressed'), 'true');
 	}
+	assert.equal(el('chip').getAttribute('aria-pressed'), 'true');
+	assert.equal(el('pop').hasAttribute('aria-pressed'), false, 'a popup trigger exposes only aria-expanded');
 });
 
 test('an emoji, a 12px Icon and plain text leave the chip the same height', () => {
