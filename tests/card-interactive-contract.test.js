@@ -11,16 +11,18 @@ test('Card accepts interactive, onclick and maxWidth props', () => {
 	assert.match(card, /maxWidth\?: string;/);
 });
 
-test('interactive non-native cards get role=button and tabindex=0, overridable by rest', () => {
-	assert.match(card, /role={interactive && !native \? 'button' : undefined}/);
-	assert.match(card, /tabindex={interactive && !native \? 0 : undefined}/);
+test('interactive non-native cards without nested controls get role=button and tabindex=0, overridable by rest', () => {
+	assert.match(card, /const buttonLike = \$derived\(interactive && !native && !nested\);/);
+	assert.match(card, /role={buttonLike \? 'button' : undefined}/);
+	assert.match(card, /tabindex={buttonLike \? 0 : undefined}/);
 	assert.match(card, /native = \$derived\(as === 'button' \|\| as === 'a'\)/);
-	assert.ok(card.indexOf('role={interactive') < card.indexOf('{...rest}'));
+	assert.ok(card.indexOf('role={buttonLike') < card.indexOf('{...rest}'));
 	assert.match(card, /class:card-tap={tap \|\| interactive}/);
 });
 
 test('Enter and Space trigger onclick; Space prevents default', () => {
 	assert.match(card, /onkeydown={handleKeydown}/);
+	assert.match(card, /onkeydown\?\.\(e\);\s*if \(e\.defaultPrevented \|\| !buttonLike \|\| !onclick\) return;/);
 	assert.match(card, /if \(e\.key !== 'Enter' && e\.key !== ' '\) return;/);
 	assert.match(card, /if \(e\.key === ' '\) e\.preventDefault\(\);/);
 });
