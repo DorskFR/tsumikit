@@ -8,7 +8,9 @@
   `disabled` and native events pass through.
 - Visible `:focus-visible` rings; ARIA patterns implemented for switch, menu
   (`role=menu` + roving focus), tabs (`tablist` + arrow keys), radiogroup,
-  toolbar (`role=toolbar` + roving tabindex), dialog; polite live region for
+  toolbar (`role=toolbar` + roving tabindex), clickable DataTable rows (plain
+  table, roving tabindex + ↑/↓/Home/End), dialog; busy controls use
+  `aria-disabled` + `aria-busy` so focus is never dropped; polite live region for
   toasts; `.sr-only`.
 - Mobile-first: one `min-width: 640px` breakpoint, bottom-sheet→centered-modal,
   safe-area insets, 16px-min inputs (no iOS zoom).
