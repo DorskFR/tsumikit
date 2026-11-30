@@ -7,8 +7,8 @@
 	// The consumer drives `selected` — typically from the URL — so each pane can
 	// be its own route.
 	import { type Snippet, tick } from 'svelte';
-	import { browser } from '$lib/env';
-	import Icon from '$lib/components/atoms/Icon.svelte';
+	import { browser } from '#lib/env.js';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 
 	let {
 		list,

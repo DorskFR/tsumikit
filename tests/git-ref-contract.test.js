@@ -40,7 +40,7 @@ test('PR chip is a new-tab noopener link labelled owner/repo#N with #N fallback'
 });
 
 test('PR state maps onto the shared Tone vocabulary', () => {
-	assert.match(src, /import type \{ Tone \} from '\$lib\/tone'/);
+	assert.match(src, /import type \{ Tone \} from '#lib\/tone\.js'/);
 	assert.match(src, /export type PrState = 'open' \| 'merged' \| 'closed' \| 'draft'/);
 	assert.match(src, /PR_TONE: Record<PrState, Tone> = \{\s*open: 'ok',\s*merged: 'accent',\s*closed: 'danger',\s*draft: 'neutral',/);
 	assert.match(src, /const prTone = \$derived\(pr \? PR_TONE\[pr\.state \?\? 'open'\] : undefined\);/);

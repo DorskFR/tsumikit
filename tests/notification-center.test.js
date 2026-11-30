@@ -3,6 +3,7 @@ import test, { after } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { dayLabel } from '../src/lib/components/organisms/notification-center.ts';
 import { buildFixture } from './fixtures/build.mjs';
+import { installPopover } from './helpers/popover.js';
 
 const bundle = await buildFixture('mount-notification.svelte.js');
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -22,23 +23,7 @@ function render(init) {
 	w.matchMedia = /** @type {any} */ (
 		() => ({ matches: false, addEventListener() {}, removeEventListener() {} })
 	);
-	const proto = w.HTMLElement.prototype;
-	/** @param {HTMLElement} el @param {'open' | 'closed'} newState */
-	const toggle = (el, newState) => {
-		const e = new w.Event('toggle');
-		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
-		el.dispatchEvent(e);
-	};
-	proto.showPopover = function () {
-		if (this.hasAttribute('data-open')) return;
-		this.setAttribute('data-open', '');
-		toggle(this, 'open');
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute('data-open')) return;
-		this.removeAttribute('data-open');
-		toggle(this, 'closed');
-	};
+	installPopover(w);
 	w.HTMLDialogElement.prototype.showModal = function () {
 		this.setAttribute('open', '');
 	};

@@ -29,12 +29,12 @@ const [popover, menu, tooltip, radial, modal, drawer, scrim, toaster, callout, e
 	]);
 const css = (/** @type {string} */ s) => s.slice(s.indexOf('<style>'), s.indexOf('</style>'));
 
-// `$lib/sound` is swapped for a recorder so every component call is observable
+// `#lib/sound.js` is swapped for a recorder so every component call is observable
 // without an AudioContext.
 const STUB_SOUND = {
 	name: 'stub-sound',
 	setup(/** @type {import('esbuild').PluginBuild} */ b) {
-		b.onResolve({ filter: /^\$lib\/sound$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
+		b.onResolve({ filter: /^#lib\/sound\.js$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
 		b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
 			contents: `export function playSound(name, allow = true) { globalThis.__played.push([name, allow]); }`,
 			loader: 'js'
@@ -49,7 +49,6 @@ const out = await esbuild.build({
 	platform: 'browser',
 	conditions: ['svelte', 'browser', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: LIB },
 	plugins: [STUB_SOUND, sveltePlugin({ compilerOptions: { css: 'injected' } })]
 });
 const bundle = out.outputFiles[0].text;

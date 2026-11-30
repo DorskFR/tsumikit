@@ -2,10 +2,10 @@
 	// Emoji chooser: a Popover holding a search box, a tab strip of catalogue
 	// groups and a grid of glyphs. Desktop browsers have no emoji keyboard, so
 	// this is the click-only path next to a plain text field.
-	import Input from '$lib/components/atoms/Input.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import { type EmojiGroup, EMOJI_GROUPS, searchEmoji } from '$lib/emoji';
-	import { playSound } from '$lib/sound';
+	import Input from '#lib/components/atoms/Input.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { type EmojiGroup, EMOJI_GROUPS, searchEmoji } from '#lib/emoji.js';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		value = '',

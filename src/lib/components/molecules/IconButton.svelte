@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { Tone } from '$lib/tone';
+	import type { Tone } from '#lib/tone.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
 
 	type IconButtonProps = HTMLButtonAttributes & {
 		/** Named glyph from the registry (rendered as SVG). */

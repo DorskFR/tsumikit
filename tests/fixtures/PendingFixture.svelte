@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Button from '$lib/components/atoms/Button.svelte';
-	import EmptyState from '$lib/components/molecules/EmptyState.svelte';
-	import { pending } from '$lib/pending.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import EmptyState from '#lib/components/molecules/EmptyState.svelte';
+	import { pending } from '#lib/pending.svelte.js';
 
 	let {
 		busy = false,

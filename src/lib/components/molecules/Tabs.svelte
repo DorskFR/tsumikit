@@ -2,7 +2,7 @@
 	export interface TabItem {
 		id: string;
 		label: string;
-		icon?: import('$lib/components/atoms/Icon.svelte').IconName;
+		icon?: import('#lib/components/atoms/Icon.svelte').IconName;
 		/** Greyed out, not selectable, skipped by keyboard navigation. */
 		disabled?: boolean;
 		/** Trailing count badge. */
@@ -23,7 +23,7 @@
 </script>
 
 <script lang="ts">
-	import Badge from '$lib/components/atoms/Badge.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
 	// WAI-ARIA tabs. A `tablist` of `tab`s controlling a single `tabpanel`.
 	// Follows the automatic-activation pattern: ←/→ (and Home/End) move selection
 	// and reveal the panel in one step; roving tabindex keeps exactly one tab in
@@ -36,10 +36,10 @@
 	import { tick } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import { playSound } from '$lib/sound';
-	import { isModifiedClick } from '$lib/url-state.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import { playSound } from '#lib/sound.js';
+	import { isModifiedClick } from '#lib/url-state.svelte.js';
 
 	let {
 		tabs,

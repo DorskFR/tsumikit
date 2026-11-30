@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ConfirmModal from '$lib/components/molecules/ConfirmModal.svelte';
+	import ConfirmModal from '#lib/components/molecules/ConfirmModal.svelte';
 	let open = $state(true);
 </script>
 

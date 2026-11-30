@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Select from '$lib/components/atoms/Select.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import { FX, FX_FAMILIES, type FxFamily, type FxSettings } from '$lib/fx';
-	import { fx } from '$lib/stores/fx.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Select from '#lib/components/atoms/Select.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { FX, FX_FAMILIES, type FxFamily, type FxSettings } from '#lib/fx.js';
+	import { fx } from '#lib/stores/fx.svelte.js';
 
 	type TriggerChrome = Pick<
 		ComponentProps<typeof Popover>,

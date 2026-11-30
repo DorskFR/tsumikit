@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Cluster from '$lib/components/layouts/Cluster.svelte';
-	import FileButton from '$lib/components/molecules/FileButton.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import SegmentedControl from '$lib/components/molecules/SegmentedControl.svelte';
-	import SplitButton from '$lib/components/molecules/SplitButton.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Cluster from '#lib/components/layouts/Cluster.svelte';
+	import FileButton from '#lib/components/molecules/FileButton.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import SegmentedControl from '#lib/components/molecules/SegmentedControl.svelte';
+	import SplitButton from '#lib/components/molecules/SplitButton.svelte';
 
 	type Size = 'sm' | 'md' | 'lg';
 	let { size, own }: { size?: Size; own?: Size } = $props();

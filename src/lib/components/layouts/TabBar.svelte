@@ -5,11 +5,11 @@
 	// a bar it publishes its height as `--tabbar-h` on `<html>` so content can
 	// clear it (`padding-bottom: var(--tabbar-h)`): the token estimate on mount,
 	// then the measured height. Set it in app CSS to clear the bar before hydration.
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import { formatCount, hasCount } from '$lib/count';
-	import { playSound } from '$lib/sound';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import { formatCount, hasCount } from '#lib/count.js';
+	import { playSound } from '#lib/sound.js';
 
 	export interface TabBarItem {
 		id: string;

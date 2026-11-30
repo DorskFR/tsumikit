@@ -8,9 +8,9 @@
 	// `fit` swaps the character budget for a measured one: the host width is
 	// observed and the longest candidate that fits is shown (mode `path`
 	// abbreviates fish-style). `copyable` copies the full text on click.
-	import { copyToClipboard } from '$lib/clipboard';
+	import { copyToClipboard } from '#lib/clipboard.js';
 	import { untrack } from 'svelte';
-	import { pathCandidates, truncate, type TruncateMode } from '$lib/truncate';
+	import { pathCandidates, truncate, type TruncateMode } from '#lib/truncate.js';
 	import Tooltip from './Tooltip.svelte';
 
 	let {

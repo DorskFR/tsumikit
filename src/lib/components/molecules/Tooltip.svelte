@@ -20,7 +20,7 @@
 	// so users can move in to select/copy text or click a button. Note the
 	// role="tooltip" caveat: `aria-describedby` flattens the panel to its text.
 	import { flushSync, type Snippet } from 'svelte';
-	import { place } from '$lib/floating';
+	import { place } from '#lib/floating.js';
 
 	let {
 		text,

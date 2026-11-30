@@ -287,7 +287,7 @@ test('a field taller than one row moves the adornments into a bar under the text
 });
 
 test('Composer is rebuilt on InputGroup with the send button trailing and the attach button leading', () => {
-	assert.match(composer, /import InputGroup from '\$lib\/components\/molecules\/InputGroup\.svelte';/);
+	assert.match(composer, /import InputGroup from '#lib\/components\/molecules\/InputGroup\.svelte';/);
 	assert.match(composer, /<InputGroup\s+align="end"/);
 	assert.match(composer, /leading={!toolbar && \(leading \|\| hasAttach\) \? startControls : undefined}/);
 	assert.match(composer, /trailing={toolbar \? undefined : endControls}/);

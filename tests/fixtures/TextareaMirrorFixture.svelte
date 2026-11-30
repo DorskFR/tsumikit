@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Textarea, { type TextareaSegment } from '$lib/components/atoms/Textarea.svelte';
-	import Composer from '$lib/components/molecules/Composer.svelte';
+	import Textarea, { type TextareaSegment } from '#lib/components/atoms/Textarea.svelte';
+	import Composer from '#lib/components/molecules/Composer.svelte';
 
 	let {
 		value = $bindable('plain <redacted>secret</redacted> tail'),

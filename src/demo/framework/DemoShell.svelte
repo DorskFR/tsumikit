@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { AppShell, Heading, LOOKS, SelectButton, Text, theme } from '@dorsk/tsumikit';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import DemoNav from './DemoNav.svelte';
 	import DemoToolbar from './DemoToolbar.svelte';
 
@@ -31,7 +31,7 @@
 	navLabel="Components"
 >
 	{#snippet header()}
-		<Heading level={1} size="md"><a href="{base}/" class="demo-brand">@dorsk/tsumikit</a></Heading>
+		<Heading level={1} size="md"><a href={resolve('')} class="demo-brand">@dorsk/tsumikit</a></Heading>
 		<Text variant="caption" tone="muted" class="cq-hide">Svelte 5 · pure CSS · zero deps</Text>
 		<DemoToolbar extras={toolbar} />
 	{/snippet}

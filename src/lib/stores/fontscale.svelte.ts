@@ -1,4 +1,4 @@
-import { browser } from '$lib/env';
+import { browser } from '#lib/env.js';
 import { type PersistOptions, readStorage, removeStorage, writeStorage } from './storage';
 
 // OPT-IN. Most apps don't need this: the kit is rem-based and never resets the

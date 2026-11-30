@@ -10,7 +10,7 @@
 		ThemePicker,
 		Toolbar
 	} from '@dorsk/tsumikit';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import pkg from '../../../package.json';
 
 	let {
@@ -22,8 +22,8 @@
 </script>
 
 <Toolbar label="Showcase settings" density="compact" class="demo-toolbar">
-	<Link href="{base}/shell" class="cq-hide">AppShell</Link>
-	<Link href="{base}/principles" class="cq-hide">Principles</Link>
+	<Link href={resolve('shell')} class="cq-hide">AppShell</Link>
+	<Link href={resolve('principles')} class="cq-hide">Principles</Link>
 	{@render extras?.()}
 	<MotionSettings size="sm" />
 	<FontScalePicker box="sm" />

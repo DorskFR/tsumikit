@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Accessible dialog / bottom-sheet built on the native <dialog> element, so
 	// the platform gives us the hard parts for free: top-layer rendering above
 	// everything (no z-index races), a real focus trap, inert background, initial
@@ -8,13 +8,13 @@
 	// tone/busy chrome, and optional desktop resize (width persisted under
 	// `resizeKey`).
 	import type { Snippet } from 'svelte';
-	import { browser } from '$lib/env';
-	import { readStorage, writeStorage } from '$lib/stores/storage';
-	import { playSound } from '$lib/sound';
-	import { pinScroll, showModalUnscrolled } from '$lib/dialog';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import Spinner from '$lib/components/atoms/Spinner.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import { browser } from '#lib/env.js';
+	import { readStorage, writeStorage } from '#lib/stores/storage.js';
+	import { playSound } from '#lib/sound.js';
+	import { pinScroll, showModalUnscrolled } from '#lib/dialog.js';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import Spinner from '#lib/components/atoms/Spinner.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 
 	const TONE_ICON: Record<Exclude<Tone, 'neutral' | 'success'>, IconName> = {
 		danger: 'warning',

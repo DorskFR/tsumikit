@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Composer from '$lib/components/molecules/Composer.svelte';
+	import Composer from '#lib/components/molecules/Composer.svelte';
 
 	let {
 		busy = false,

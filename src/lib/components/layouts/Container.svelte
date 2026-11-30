@@ -3,7 +3,7 @@
 	// Self-contained: does not depend on the global `.container` utility. A child
 	// bleeds to the column edge with a negative `margin-inline` of the gutter.
 	import type { Snippet } from 'svelte';
-	import { browser } from '$lib/env';
+	import { browser } from '#lib/env.js';
 
 	let {
 		as = 'div',

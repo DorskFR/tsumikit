@@ -3,10 +3,10 @@
 	// focus restoration and Escape come from the platform. Adds click-outside,
 	// scroll containment, an optional page-nav column and a sticky footer.
 	import type { Snippet } from 'svelte';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import { playSound } from '$lib/sound';
-	import { pinScroll, showModalUnscrolled } from '$lib/dialog';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import { playSound } from '#lib/sound.js';
+	import { pinScroll, showModalUnscrolled } from '#lib/dialog.js';
 
 	let {
 		open = $bindable(),

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Modal from '$lib/components/molecules/Modal.svelte';
-	import Drawer from '$lib/components/molecules/Drawer.svelte';
-	import Menu from '$lib/components/molecules/Menu.svelte';
-	import ConfirmModal from '$lib/components/molecules/ConfirmModal.svelte';
-	import Toaster from '$lib/components/molecules/Toaster.svelte';
+	import Modal from '#lib/components/molecules/Modal.svelte';
+	import Drawer from '#lib/components/molecules/Drawer.svelte';
+	import Menu from '#lib/components/molecules/Menu.svelte';
+	import ConfirmModal from '#lib/components/molecules/ConfirmModal.svelte';
+	import Toaster from '#lib/components/molecules/Toaster.svelte';
 
 	let {
 		modalOpen = $bindable(false),

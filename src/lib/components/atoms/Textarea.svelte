@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Multi-line text input primitive. Owns its styling from theme tokens;
 	// supports `bind:value` and passes through every native <textarea> attribute
 	// and event (Svelte 5 events are props, so `...rest` forwards them). `mono`
@@ -26,11 +26,11 @@
 	// wrapping rules and follows its scroll offset. The raw value stays what
 	// assistive tech reads and what the form submits.
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
-	import { autoresize as autoresizeAction, rowsFloor, rowsHeight } from '$lib/autoresize';
-	import { getFieldContext, warnUnlabelled } from '$lib/field-context';
-	import { getInputGroupContext, inputGroupPadding } from '$lib/input-group-context';
-	import { isComposing } from '$lib/ime.js';
-	import { controlValidity } from '$lib/user-validity.svelte';
+	import { autoresize as autoresizeAction, rowsFloor, rowsHeight } from '#lib/autoresize.js';
+	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
+	import { getInputGroupContext, inputGroupPadding } from '#lib/input-group-context.js';
+	import { isComposing } from '#lib/ime.js';
+	import { controlValidity } from '#lib/user-validity.svelte.js';
 
 	export type TextareaSegment = { text: string; mask?: boolean; class?: string };
 

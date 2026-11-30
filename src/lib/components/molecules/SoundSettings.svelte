@@ -3,12 +3,12 @@
 	// on/off switch, a volume slider (disabled while off), a preview button and
 	// the reason nothing plays (off, or reduced motion muting decorative sounds).
 	import type { ComponentProps } from 'svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Slider from '$lib/components/atoms/Slider.svelte';
-	import Switch from '$lib/components/atoms/Switch.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import { sound } from '$lib/stores/sound.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Slider from '#lib/components/atoms/Slider.svelte';
+	import Switch from '#lib/components/atoms/Switch.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { sound } from '#lib/stores/sound.svelte.js';
 
 	type TriggerChrome = Pick<
 		ComponentProps<typeof Popover>,

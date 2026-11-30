@@ -6,8 +6,8 @@
 	// the consumer decides *when* it is open and what the options are.
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { type AnchorRect, placeAt } from '$lib/floating';
-	import { playSound } from '$lib/sound';
+	import { type AnchorRect, placeAt } from '#lib/floating.js';
+	import { playSound } from '#lib/sound.js';
 	import { caretRect, comboboxAction } from './combobox-keyboard.js';
 
 	type FieldEl = HTMLInputElement | HTMLTextAreaElement;

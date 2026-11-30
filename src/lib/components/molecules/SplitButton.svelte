@@ -3,13 +3,13 @@
 	// a Menu. Both segments keep their own hover/active/focus, and the caret
 	// carries the popup semantics. The segments are the stock Button and Menu
 	// triggers, fused by descendant selectors from this root.
-	import type { ControlSize } from '$lib/size';
-	import { controlTier, getControlSizeContext } from '$lib/size-context';
+	import type { ControlSize } from '#lib/size.js';
+	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Menu, { type MenuItem } from '$lib/components/molecules/Menu.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Menu, { type MenuItem } from '#lib/components/molecules/Menu.svelte';
 
 	type MenuProps = ComponentProps<typeof Menu>;
 

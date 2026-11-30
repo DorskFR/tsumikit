@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import type { IconName } from '../atoms/Icon.svelte';
-	import type { Tone } from '$lib/tone';
+	import type { Tone } from '#lib/tone.js';
 
 	export type MetricSegment = {
 		glyph?: string;
@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-	import { canonicalTone } from '$lib/tone';
+	import { canonicalTone } from '#lib/tone.js';
 	// KPI / stat tile — the dashboard's repeating "one number" card. Composes on
 	// top of `Card` and lays out four parts:
 	//   • an uppercase, letter-spaced micro-label (top-left)

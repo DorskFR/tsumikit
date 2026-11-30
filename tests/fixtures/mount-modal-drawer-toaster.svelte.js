@@ -1,5 +1,5 @@
 import { flushSync, mount, unmount } from 'svelte';
-import { toasts } from '$lib/stores/toast.svelte';
+import { toasts } from '#lib/stores/toast.svelte.js';
 import Fixture from './ModalDrawerToasterFixture.svelte';
 
 /** @param {Record<string, unknown>} init */

@@ -95,7 +95,7 @@ function createHost(options, virtual) {
 			const r = ts.resolveModuleName(name, containing, options, host).resolvedModule;
 			if (r) return r;
 			if (!name.endsWith('.svelte')) return undefined;
-			const target = name.startsWith('$lib/')
+			const target = name.startsWith('#lib/')
 				? join(ROOT, 'src/lib', name.slice(5))
 				: resolve(dirname(containing.replace(/\.svelte\.ts$/, '.svelte')), name);
 			const file = `${target}.ts`;
@@ -169,8 +169,6 @@ export function generate() {
 		lib: ['lib.esnext.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
 		allowImportingTsExtensions: true,
 		resolveJsonModule: true,
-		baseUrl: ROOT,
-		paths: { $lib: ['src/lib'], '$lib/*': ['src/lib/*'] },
 	};
 	const host = createHost(options, virtual);
 	const program = ts.createProgram([...virtual.keys()], options, host);

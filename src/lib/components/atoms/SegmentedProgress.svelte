@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { Tone } from '$lib/tone';
+	import type { Tone } from '#lib/tone.js';
 	// One bar split into segments, each with its own tone. Two modes:
 	//   • segments (default): widths ∝ `max`, each filled value/max, thin gaps.
 	//   • stacked: one shared track, widths ∝ `value` (Σvalue = full width, or
@@ -29,7 +29,7 @@
 </script>
 
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	import type { Snippet } from 'svelte';
 	import Dot from './Dot.svelte';
 	import Text from './Text.svelte';

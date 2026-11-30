@@ -5,7 +5,7 @@
 	// source or it fails. Width comes from `size`, height from `aspect`; `status`
 	// overlays a Dot/Badge in the bottom-right corner.
 	import { untrack, type Snippet } from 'svelte';
-	import { artworkGradient, initials as initialsOf } from '$lib/artwork';
+	import { artworkGradient, initials as initialsOf } from '#lib/artwork.js';
 	import Icon from './Icon.svelte';
 	import type { IconName } from './Icon.svelte';
 

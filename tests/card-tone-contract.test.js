@@ -7,7 +7,7 @@ const card = await readFile(new URL('../src/lib/components/atoms/Card.svelte', i
 test('Card accepts a tone prop defaulting to neutral', () => {
 	assert.match(card, /tone = 'neutral',/);
 	assert.match(card, /tone\?: Tone;/);
-	assert.match(card, /import { canonicalTone, type Tone as SharedTone } from '\$lib\/tone';/);
+	assert.match(card, /import { canonicalTone, type Tone as SharedTone } from '#lib\/tone\.js';/);
 	assert.match(card, /const t = \$derived\(canonicalTone\(tone\)\);/);
 });
 

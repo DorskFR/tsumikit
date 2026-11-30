@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// ───────────────────────────────────────────────────────────────────────
 	// FilterSearchBar organism — a YouTrack-style structured search bar.
 	//
@@ -14,11 +14,11 @@
 	// and forwards onchange/onsubmit. Everything project-specific is INJECTED via
 	// `schema` (with per-field async `ValueProvider`s).
 	// ───────────────────────────────────────────────────────────────────────
-	import type { AnchorAttributes } from '$lib/anchor';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import FilterInput from '$lib/components/molecules/FilterInput.svelte';
-	import type { Query } from '$lib/query/ast';
-	import { findField, operatorById, type Schema } from '$lib/query/schema';
+	import type { AnchorAttributes } from '#lib/anchor.js';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import FilterInput from '#lib/components/molecules/FilterInput.svelte';
+	import type { Query } from '#lib/query/ast.js';
+	import { findField, operatorById, type Schema } from '#lib/query/schema.js';
 
 	let {
 		schema,

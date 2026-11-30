@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Section / group header: heading + optional subtitle, icon, count, hue
 	// swatch and right-aligned actions on one wrapping row. `divider` underlines
 	// it, `sticky` pins it under the app header and publishes its height as

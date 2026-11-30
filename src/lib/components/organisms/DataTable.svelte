@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
 
 	export type RowTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
 
@@ -67,12 +67,12 @@
 	// a "more" menu per row; `selectable` adds a selection mode (checkbox column
 	// and a floating selection bar, both only while `selecting`).
 	import { type Snippet, untrack } from 'svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Checkbox from '$lib/components/atoms/Checkbox.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Skeleton from '$lib/components/atoms/Skeleton.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import Menu from '$lib/components/molecules/Menu.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Checkbox from '#lib/components/atoms/Checkbox.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Skeleton from '#lib/components/atoms/Skeleton.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import Menu from '#lib/components/molecules/Menu.svelte';
 
 	let {
 		columns,

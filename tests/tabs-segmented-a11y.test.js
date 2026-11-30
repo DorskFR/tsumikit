@@ -20,7 +20,6 @@ function render(props = {}) {
 		runScripts: 'outside-only',
 		pretendToBeVisual: true
 	});
-	dom.window.HTMLElement.prototype.scrollIntoView = () => {};
 	dom.window.eval(bundle);
 	const { mount, flushSync, Fixture } = dom.window.__fixture;
 	mount(Fixture, { target: dom.window.document.body, props });

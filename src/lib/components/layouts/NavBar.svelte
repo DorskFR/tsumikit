@@ -7,8 +7,8 @@
 	// padding; `variant="floating"` makes it an inset rounded card. `center`
 	// reserves a notch in the middle of the row, items split around it.
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
 
 	export interface NavBarItem {
 		/** Renders an `<a>`; without it the item is a `<button>`. */

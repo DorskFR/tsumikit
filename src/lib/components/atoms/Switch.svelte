@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Canonical on/off toggle (role="switch") — a pill track with a sliding knob.
 	// `checked` is bindable (clicking toggles it) and `onclick` still fires.
 	// `label` is the accessible name; `labelVisible` renders it beside the track.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { getFieldContext } from '$lib/field-context';
-	import { playSound } from '$lib/sound';
+	import { getFieldContext } from '#lib/field-context.js';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		checked = $bindable(false),

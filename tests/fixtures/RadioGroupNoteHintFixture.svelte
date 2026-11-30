@@ -1,5 +1,5 @@
 <script lang="ts">
-	import RadioGroup, { type RadioOption } from '$lib/components/molecules/RadioGroup.svelte';
+	import RadioGroup, { type RadioOption } from '#lib/components/molecules/RadioGroup.svelte';
 
 	let { variant = 'list' }: { variant?: 'list' | 'rows' } = $props();
 

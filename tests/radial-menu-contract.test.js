@@ -9,6 +9,7 @@ import { slideSelect } from '../src/lib/slide-select.ts';
 import { buildFixture } from './fixtures/build.mjs';
 import { hasDecl, normalize, readDocs } from './helpers.mjs';
 import { demoed, readDemo } from './helpers/demo-source.js';
+import { POPOVER_OPEN, installPopover } from './helpers/popover.js';
 
 const read = (/** @type {string} */ p) => readFile(new URL(p, import.meta.url), 'utf8');
 const [source, index, readme, page] = await Promise.all([
@@ -23,17 +24,6 @@ const bundle = await buildFixture('mount-radial-menu.js');
 const VW = 400;
 const VH = 800;
 
-/** @param {any} win */
-function polyfillPopover(win) {
-	const proto = win.HTMLElement.prototype;
-	proto.showPopover = function () {
-		this.setAttribute('data-open', '');
-	};
-	proto.hidePopover = function () {
-		this.removeAttribute('data-open');
-	};
-}
-
 /**
  * @param {Record<string, unknown>} [props]
  * @param {{ left: number, top: number, size?: number }} [at] trigger rect in viewport px
@@ -44,7 +34,7 @@ function render(props = {}, at = { left: 170, top: 700 }) {
 		pretendToBeVisual: true,
 	});
 	const win = /** @type {any} */ (dom.window);
-	polyfillPopover(win);
+	installPopover(win);
 	const docEl = win.document.documentElement;
 	Object.defineProperty(docEl, 'clientWidth', { value: VW, configurable: true });
 	Object.defineProperty(docEl, 'clientHeight', { value: VH, configurable: true });
@@ -95,9 +85,9 @@ test('RadialMenu is exported, documented and demoed in a bottom bar and a page c
 });
 
 test('prop surface reuses MenuItem and the shared floating + slide helpers', () => {
-	assert.match(source, /import type \{ MenuItem \} from '\$lib\/components\/molecules\/Menu\.svelte';/);
-	assert.match(source, /import \{ type Bounds, fanLayout, type Point \} from '\$lib\/floating';/);
-	assert.match(source, /import \{ slideSelect \} from '\$lib\/slide-select';/);
+	assert.match(source, /import type \{ MenuItem \} from '#lib\/components\/molecules\/Menu\.svelte';/);
+	assert.match(source, /import \{ type Bounds, fanLayout, type Point \} from '#lib\/floating\.js';/);
+	assert.match(source, /import \{ slideSelect \} from '#lib\/slide-select\.js';/);
 	for (const decl of [
 		/items: MenuItem\[\];/,
 		/label: string;/,
@@ -213,7 +203,7 @@ test('keyboard: opening focuses the first enabled petal; arrows walk the arc ski
 	fab.click();
 	await settle();
 	assert.equal(fab.getAttribute('aria-expanded'), 'true');
-	assert.equal(panel.hasAttribute('data-open'), true);
+	assert.equal(panel.hasAttribute(POPOVER_OPEN), true);
 	assert.equal(text('events'), 'open');
 	assert.deepEqual(labels(), ['Disarm', 'Mode', 'Go zone', 'Sell all', 'Recover', 'Menu']);
 	assert.equal(focused(), 'Disarm');
@@ -273,7 +263,7 @@ test('Escape and Tab close and return focus to the trigger', async () => {
 	assert.notEqual(doc.activeElement, fab);
 	key(/** @type {Element} */ (doc.activeElement), 'Escape');
 	assert.equal(fab.getAttribute('aria-expanded'), 'false');
-	assert.equal(panel.hasAttribute('data-open'), false);
+	assert.equal(panel.hasAttribute(POPOVER_OPEN), false);
 	assert.equal(doc.activeElement, fab);
 	fab.click();
 	await settle();

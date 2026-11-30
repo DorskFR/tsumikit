@@ -4,10 +4,10 @@
 	// label. Supports `bind:checked`, `indeterminate`, and passes through every
 	// native attribute via `...rest`.
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { getFieldContext } from '$lib/field-context';
-	import type { ControlSize } from '$lib/size';
-	import { playSound } from '$lib/sound';
-	import { controlValidity } from '$lib/user-validity.svelte';
+	import { getFieldContext } from '#lib/field-context.js';
+	import type { ControlSize } from '#lib/size.js';
+	import { playSound } from '#lib/sound.js';
+	import { controlValidity } from '#lib/user-validity.svelte.js';
 
 	let {
 		checked = $bindable(false),

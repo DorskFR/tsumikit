@@ -14,7 +14,7 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { playSound } from '$lib/sound';
+	import { playSound } from '#lib/sound.js';
 
 	// Native <input type="radio"> sharing one `name`: the browser handles
 	// single-selection, arrow keys and form participation. `variant="rows"`

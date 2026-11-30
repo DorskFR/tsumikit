@@ -63,7 +63,7 @@ so there is nothing to keep in sync. The anchor is `#<section>--<title-kebab>`
 - `layout`: `row` (default, wrapping flex row) · `stack` (column, children stretch) · `grid`
   (auto-fill columns) · `center` · `frame` (block box; set `height`, scrolls inside). Add
   `resizable: true` for container-query components (a horizontal resize handle on the preview).
-- Import from `'@dorsk/tsumikit'`, never `$lib`, so the snippet works when pasted into an app.
+- Import from `'@dorsk/tsumikit'`, never `#lib`, so the snippet works when pasted into an app.
 - Only the `<script module>` block is stripped from the snippet. Everything else is shown.
 - Must prerender: no `window`, `document` or `localStorage` outside `$effect` / `onMount`.
 - Self-contained: state lives in the file. Shared realistic data is in `src/demo/fixtures`

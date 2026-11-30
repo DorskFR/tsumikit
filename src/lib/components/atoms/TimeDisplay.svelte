@@ -5,7 +5,7 @@
 	 * render the position only and cannot be toggled.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { formatMediaTime, isLiveDuration } from '$lib/media-time';
+	import { formatMediaTime, isLiveDuration } from '#lib/media-time.js';
 
 	type Own = {
 		/** Position in seconds. */

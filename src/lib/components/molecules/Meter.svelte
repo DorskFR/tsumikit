@@ -2,9 +2,9 @@
 	// Labelled usage meter: label row, Progress track (markers / thresholds
 	// forwarded), trailing value and an optional caption line (reset time…).
 	import type { Snippet } from 'svelte';
-	import Progress from '$lib/components/atoms/Progress.svelte';
-	import type { ControlSize } from '$lib/size';
-	import type { Tone } from '$lib/tone';
+	import Progress from '#lib/components/atoms/Progress.svelte';
+	import type { ControlSize } from '#lib/size.js';
+	import type { Tone } from '#lib/tone.js';
 
 	let {
 		label,

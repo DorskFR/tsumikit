@@ -4,7 +4,7 @@
 		label: string;
 		/** Shown after the label with thousands separators; `0` is shown, `undefined` hides it. */
 		count?: number;
-		icon?: import('$lib/components/atoms/Icon.svelte').IconName;
+		icon?: import('#lib/components/atoms/Icon.svelte').IconName;
 		/** Greyed out, not selectable, skipped by keyboard navigation. */
 		disabled?: boolean;
 		/** Render this chip as a real link; overrides the component's `href`. */
@@ -14,9 +14,9 @@
 
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { playSound } from '$lib/sound';
-	import { isModifiedClick } from '$lib/url-state.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { playSound } from '#lib/sound.js';
+	import { isModifiedClick } from '#lib/url-state.svelte.js';
 	import Menu, { type MenuItem } from './Menu.svelte';
 	import Toggle from './Toggle.svelte';
 	import { fadeEdges, revealDelta, selectedIds, toggleId } from './filter-chips';

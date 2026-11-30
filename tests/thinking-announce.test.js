@@ -21,7 +21,6 @@ export { render, Thinking };`,
 	platform: 'node',
 	conditions: ['svelte', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: `${HERE}/../src/lib` },
 	plugins: [sveltePlugin({ compilerOptions: { generate: 'server', css: 'injected' } })]
 });
 const { render, Thinking } = await import(

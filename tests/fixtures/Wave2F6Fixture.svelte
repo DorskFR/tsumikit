@@ -1,8 +1,8 @@
 <script>
-	import Disclosure from '$lib/components/molecules/Disclosure.svelte';
-	import Accordion from '$lib/components/molecules/Accordion.svelte';
-	import DataTable from '$lib/components/organisms/DataTable.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
+	import Disclosure from '#lib/components/molecules/Disclosure.svelte';
+	import Accordion from '#lib/components/molecules/Accordion.svelte';
+	import DataTable from '#lib/components/organisms/DataTable.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 
 	let { silent = false } = $props();
 	let open = $state(true);

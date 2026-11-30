@@ -100,8 +100,6 @@ await esbuild.build({
 	outfile: join(OUT, '_ds_bundle.js'),
 	jsx: 'automatic',
 	conditions: ['svelte', 'browser'],
-	// $lib/... is a SvelteKit alias esbuild does not know.
-	alias: { $lib: join(ROOT, 'src/lib') },
 	define: { 'import.meta.env.DEV': 'false', 'import.meta.env.PROD': 'true', 'import.meta.env': '{}' },
 	plugins: [externalGlobals, runesModules, sveltePlugin({ preprocess: [tsPreprocess], compilerOptions: { css: 'external' } })],
 	logLevel: 'warning',

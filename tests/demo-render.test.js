@@ -71,7 +71,7 @@ async function bundle(generate) {
 		platform: generate === 'server' ? 'node' : 'browser',
 		conditions: generate === 'server' ? ['svelte', 'node', 'import'] : ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: join(ROOT, 'src/lib'), '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+		alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
 		plugins: [sveltePlugin({ compilerOptions: { css: 'injected', generate } })]
 	});
 	return out.outputFiles[0].text;
@@ -93,7 +93,6 @@ test('every example mounts, flushes and unmounts in a browser DOM without errors
 	const code = await bundle('client');
 	const d = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' });
 	d.window.matchMedia = /** @type {any} */ (() => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
-	d.window.Element.prototype.scrollIntoView = () => {};
 	d.window.Element.prototype.scrollTo = () => {};
 	d.window.Element.prototype.setPointerCapture = () => {};
 	d.window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };

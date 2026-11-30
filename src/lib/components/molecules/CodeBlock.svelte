@@ -10,8 +10,8 @@
 	// classes are mapped to the --syn-* theme tokens globally (see app.css), so
 	// the colors track every theme. Provides a language label, copy button,
 	// optional line numbers and soft-wrap toggle.
-	import CopyButton from '$lib/components/molecules/CopyButton.svelte';
-	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '$lib/trusted-html';
+	import CopyButton from '#lib/components/molecules/CopyButton.svelte';
+	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '#lib/trusted-html.js';
 
 	let {
 		code,

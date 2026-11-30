@@ -10,6 +10,7 @@ import {
 	richSelectAction,
 	typeaheadIndex,
 } from '../src/lib/components/molecules/rich-select-keyboard.js';
+import { POPOVER_OPEN, installPopover } from './helpers/popover.js';
 
 const SRC = new URL('../src/lib/components/molecules/RichSelect.svelte', import.meta.url);
 const source = await readFile(SRC, 'utf8');
@@ -96,23 +97,7 @@ function render(props = {}) {
 		pretendToBeVisual: true,
 	});
 	const win = /** @type {any} */ (dom.window);
-	const proto = win.HTMLElement.prototype;
-	/** @param {HTMLElement} el @param {'open' | 'closed'} newState */
-	const toggle = (el, newState) => {
-		const e = new win.Event('toggle');
-		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
-		el.dispatchEvent(e);
-	};
-	proto.showPopover = function () {
-		if (this.hasAttribute('data-open')) return;
-		this.setAttribute('data-open', '');
-		toggle(this, 'open');
-	};
-	proto.hidePopover = function () {
-		if (!this.hasAttribute('data-open')) return;
-		this.removeAttribute('data-open');
-		toggle(this, 'closed');
-	};
+	installPopover(win);
 	win.eval(bundle);
 	const { mount, unmount, flushSync, Fixture } = win.__fixture;
 	const app = mount(Fixture, { target: win.document.body, props });
@@ -121,7 +106,7 @@ function render(props = {}) {
 	const trigger = /** @type {HTMLElement} */ (doc.querySelector('.rs-trigger'));
 	const panel = /** @type {HTMLElement} */ (doc.querySelector('.rs-panel'));
 	const out = (/** @type {string} */ id) => doc.getElementById(id)?.textContent ?? '';
-	const isOpen = () => panel.hasAttribute('data-open');
+	const isOpen = () => panel.hasAttribute(POPOVER_OPEN);
 	const settle = async () => {
 		await new Promise((r) => setTimeout(r, 0));
 		flushSync();
@@ -206,7 +191,7 @@ test('closed trigger: accessible name carries the selected option and arrow chan
 });
 
 test('RichSelect speaks through the shared announce() and owns no live region', () => {
-	assert.match(source, /import \{ announce \} from '\$lib\/announce';/);
+	assert.match(source, /import \{ announce \} from '#lib\/announce\.js';/);
 	assert.match(source, /if \(!closeAfter\) announce\(getLabel\(next\)\);/);
 	assert.match(source, /announce\(movedMessage\(getLabel\(moved\), to \+ 1, options\.length\)\)/);
 	assert.doesNotMatch(source, /aria-live/);

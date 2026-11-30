@@ -10,21 +10,21 @@
 		 *  hydration agree); strings render verbatim (`'99+'`, another locale). */
 		count?: number | string;
 		/** Icon glyph — required for icon-toggle mode, optional alongside a label. */
-		icon?: import('$lib/components/atoms/Icon.svelte').IconName;
+		icon?: import('#lib/components/atoms/Icon.svelte').IconName;
 		/** Greyed out, not selectable, skipped by keyboard navigation. */
 		disabled?: boolean;
 		/** Render this segment as a real link; overrides the control's `href`. */
 		href?: string;
 		/** Rings the segment in this tone while it is selected. */
-		tone?: import('$lib/tone').Tone;
+		tone?: import('#lib/tone.js').Tone;
 		/** Any CSS colour for the selected ring; overrides `tone`. */
 		color?: string;
 	}
 </script>
 
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
-	import { controlTier, getControlSizeContext } from '$lib/size-context';
+	import type { ControlSize } from '#lib/size.js';
+	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
 	// Single-select segmented control. One token-driven row of options covering
 	// the two repeated redesign controls:
 	//   • filter pills  — label + optional count badge ("All 742 / Missing 120")
@@ -35,10 +35,10 @@
 	import { tick } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { playSound } from '$lib/sound';
-	import { isModifiedClick } from '$lib/url-state.svelte';
-	import { canonicalTone } from '$lib/tone';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { playSound } from '#lib/sound.js';
+	import { isModifiedClick } from '#lib/url-state.svelte.js';
+	import { canonicalTone } from '#lib/tone.js';
 	import { formatSegmentCount } from './segmented-control-count.js';
 	import { nextEnabledSegment } from './segmented-control-keyboard.js';
 

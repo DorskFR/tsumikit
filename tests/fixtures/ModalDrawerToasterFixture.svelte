@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Drawer from '$lib/components/molecules/Drawer.svelte';
-	import Modal from '$lib/components/molecules/Modal.svelte';
-	import Toaster from '$lib/components/molecules/Toaster.svelte';
+	import Drawer from '#lib/components/molecules/Drawer.svelte';
+	import Modal from '#lib/components/molecules/Modal.svelte';
+	import Toaster from '#lib/components/molecules/Toaster.svelte';
 
 	let {
 		modalOpen = $bindable(false),

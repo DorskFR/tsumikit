@@ -1,5 +1,5 @@
 export const loader = `import { error } from '@sveltejs/kit';
-import { getService } from '$lib/server/fleet';
+import { getService } from '#lib/server/fleet.js';
 
 export async function load({ params }) {
   const service = await getService(params.name);

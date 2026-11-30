@@ -32,7 +32,6 @@ async function build(contents, plugins = []) {
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: LIB },
 		plugins: [...plugins, sveltePlugin({ compilerOptions: { css: 'injected' } })]
 	});
 	return out.outputFiles[0].text;

@@ -27,12 +27,11 @@ const out = await esbuild.build({
 	platform: 'browser',
 	conditions: ['svelte', 'browser', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: join(HERE, '../src/lib') },
 	plugins: [
 		{
 			name: 'stub-sound',
 			setup(b) {
-				b.onResolve({ filter: /^\$lib\/sound$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
+				b.onResolve({ filter: /^#lib\/sound\.js$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
 				b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
 					contents: `export function playSound(name) { globalThis.__played.push(name); }`,
 					loader: 'js'

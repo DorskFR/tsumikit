@@ -150,7 +150,7 @@
 <script lang="ts">
 	import type { SVGAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 
 	type Own = {
 		/** Named glyph from the registry. Omit when supplying `children`. */

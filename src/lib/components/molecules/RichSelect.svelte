@@ -11,9 +11,9 @@
 
 <script lang="ts" generics="T">
 	import { tick, type Snippet } from 'svelte';
-	import { announce } from '$lib/announce';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { playSound } from '$lib/sound';
+	import { announce } from '#lib/announce.js';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { playSound } from '#lib/sound.js';
 	import Popover from './Popover.svelte';
 	import { createTypeahead, richSelectAction, typeaheadIndex } from './rich-select-keyboard.js';
 	import { slotForTop } from './sortable-list-order.js';

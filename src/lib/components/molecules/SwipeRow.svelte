@@ -1,6 +1,6 @@
 <script lang="ts" module>
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import type { Tone } from '$lib/tone';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import type { Tone } from '#lib/tone.js';
 
 	export interface SwipeAction {
 		label: string;
@@ -25,9 +25,9 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { canonicalTone } from '$lib/tone';
-	import { playSound } from '$lib/sound';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { canonicalTone } from '#lib/tone.js';
+	import { playSound } from '#lib/sound.js';
 
 	type Own = {
 		children: Snippet;

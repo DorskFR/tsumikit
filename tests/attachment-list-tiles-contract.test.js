@@ -46,7 +46,7 @@ test('AttachmentList exposes tiles and removeLabel and uses Popover, not Tooltip
 	assert.match(src, /tiles\?: boolean \| 'auto';/);
 	assert.match(src, /tiles = 'auto'/);
 	assert.match(src, /removeLabel\?: string;/);
-	assert.match(src, /import Popover from '\$lib\/components\/molecules\/Popover\.svelte';/);
+	assert.match(src, /import Popover from '#lib\/components\/molecules\/Popover\.svelte';/);
 	assert.doesNotMatch(src, /import Tooltip/);
 });
 

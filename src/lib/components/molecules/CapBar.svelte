@@ -10,8 +10,8 @@
 		markerPercent,
 		resolveCap,
 		snapCap
-	} from '$lib/cap-bar';
-	import { browser } from '$lib/env';
+	} from '#lib/cap-bar.js';
+	import { browser } from '#lib/env.js';
 
 	let {
 		value = 0,

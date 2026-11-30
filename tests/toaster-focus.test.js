@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
+import { installPopover } from './helpers/popover.js';
 
 const source = await readFile(new URL('../src/lib/components/molecules/Toaster.svelte', import.meta.url), 'utf8');
 const bundle = await buildFixture('mount-toaster-focus.svelte.js');
@@ -22,8 +23,7 @@ function render(props = {}) {
 			this.pointerType = init.pointerType ?? 'mouse';
 		}
 	};
-	w.HTMLElement.prototype.showPopover = () => {};
-	w.HTMLElement.prototype.hidePopover = () => {};
+	installPopover(w);
 	w.eval(bundle);
 	const { mount, flushSync, Toaster, toasts } = w.__fixture;
 	const doc = w.document;

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Text primitive: the ONLY place body/label/caption/code text and its bearing
 	// elements (<p>/<span>/<label>/<div> of pure text) are emitted. `variant` picks
 	// a token preset; `tone`/`weight`/`size` override individual axes; bare <Text>

@@ -153,7 +153,7 @@ test('Badge sm/xs font stays on the token scale', () => {
 });
 
 test('Badge accepts the shared Tone, with success aliased to ok', () => {
-	assert.match(badge, /import \{ canonicalTone, type Tone as SharedTone \} from '\$lib\/tone';/);
+	assert.match(badge, /import \{ canonicalTone, type Tone as SharedTone \} from '#lib\/tone\.js';/);
 	assert.match(badge, /const t = \$derived\(canonicalTone\(tone\)\);/);
 	assert.match(badge, /Record<Exclude<Tone, 'neutral' \| 'success'>, string>/);
 	assert.doesNotMatch(badge, /tone === '(ok|warn|danger|info)'/);

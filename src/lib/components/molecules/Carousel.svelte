@@ -13,7 +13,7 @@
 	 * is a polite live region while the carousel is not auto-rotating.
 	 */
 	import type { Snippet } from 'svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 	import { clampSlide, nextSlideForKey, stepSlide, swipeStep } from './carousel-keyboard.js';
 
 	let {

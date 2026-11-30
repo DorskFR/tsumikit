@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Yes/no dialog on top of Modal. An async `onconfirm` keeps the dialog open
 	// and busy until it settles; a rejection surfaces its message and leaves the
 	// dialog open so the user can retry or cancel.
 	import type { Snippet } from 'svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Text from '$lib/components/atoms/Text.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Text from '#lib/components/atoms/Text.svelte';
 	import Modal from './Modal.svelte';
 
 	let {

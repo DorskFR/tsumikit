@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-	import { browser } from '$lib/env';
+	import { browser } from '#lib/env.js';
 
 	let {
 		onclose,

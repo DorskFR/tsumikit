@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Badge from '$lib/components/atoms/Badge.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
 
 	let {
 		removed = false,

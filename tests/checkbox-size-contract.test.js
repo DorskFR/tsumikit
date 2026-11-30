@@ -14,7 +14,7 @@ const [checkbox, switchSrc, readme, page] = await Promise.all([
 ]);
 
 test('Checkbox takes the shared ControlSize union, defaulting to md (TSU-170)', () => {
-	assert.match(checkbox, /import type { ControlSize } from '\$lib\/size'/);
+	assert.match(checkbox, /import type { ControlSize } from '#lib\/size\.js'/);
 	assert.match(checkbox, /size\?: ControlSize;/);
 	assert.match(checkbox, /size = 'md',/);
 	assert.match(checkbox, /class:checkbox-sm={size === 'sm'}/);

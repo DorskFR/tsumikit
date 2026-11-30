@@ -1,11 +1,11 @@
 <script>
-	import Checkbox from '$lib/components/atoms/Checkbox.svelte';
-	import Switch from '$lib/components/atoms/Switch.svelte';
-	import Toggle from '$lib/components/molecules/Toggle.svelte';
-	import RadioGroup from '$lib/components/molecules/RadioGroup.svelte';
-	import SegmentedControl from '$lib/components/molecules/SegmentedControl.svelte';
-	import Tabs from '$lib/components/molecules/Tabs.svelte';
-	import TabBar from '$lib/components/layouts/TabBar.svelte';
+	import Checkbox from '#lib/components/atoms/Checkbox.svelte';
+	import Switch from '#lib/components/atoms/Switch.svelte';
+	import Toggle from '#lib/components/molecules/Toggle.svelte';
+	import RadioGroup from '#lib/components/molecules/RadioGroup.svelte';
+	import SegmentedControl from '#lib/components/molecules/SegmentedControl.svelte';
+	import Tabs from '#lib/components/molecules/Tabs.svelte';
+	import TabBar from '#lib/components/layouts/TabBar.svelte';
 
 	let { silent = false } = $props();
 	let checked = $state(true);

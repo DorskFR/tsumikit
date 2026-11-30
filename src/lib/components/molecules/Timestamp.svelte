@@ -9,7 +9,7 @@
 	// unless you opt into `selectable`, which adds buttons to switch the inline
 	// display mode (handy in a demo / settings surface, rarely in a data row).
 	//
-	// All formatting is delegated to the pure helpers in `$lib/timestamp`; this
+	// All formatting is delegated to the pure helpers in `#lib/timestamp.js`; this
 	// component owns only the mode state, the live tick for relative mode, and
 	// the popover chrome. The trigger is a real <time datetime> element for
 	// machine-readability and a11y.
@@ -24,7 +24,7 @@
 		toLocale,
 		type TimeInput,
 		type TimestampMode
-	} from '$lib/timestamp';
+	} from '#lib/timestamp.js';
 
 	type Tone = 'inherit' | 'default' | 'muted' | 'faint' | 'danger' | 'accent';
 	type Size = 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl';

@@ -12,7 +12,7 @@
 	import type { Snippet } from 'svelte';
 	import Dot from './Dot.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
-	import { canonicalTone, type Tone as SharedTone } from '$lib/tone';
+	import { canonicalTone, type Tone as SharedTone } from '#lib/tone.js';
 
 	type Tone = SharedTone | 'muted' | 'violet';
 

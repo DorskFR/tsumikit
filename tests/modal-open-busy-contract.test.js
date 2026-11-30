@@ -35,7 +35,7 @@ test('Modal busy makes the body inert, shows a spinner and blocks every close pa
 
 test('Modal tone paints a title glyph and a 3px top border; footer is right-aligned', () => {
 	assert.match(source, /tone\?: Tone;/);
-	assert.match(source, /import { canonicalTone, type Tone } from '\$lib\/tone';/);
+	assert.match(source, /import { canonicalTone, type Tone } from '#lib\/tone\.js';/);
 	assert.match(source, /class:sheet-toned={t !== 'neutral'}/);
 	assert.match(source, /const toneColor = \$derived\(t === 'neutral' \? undefined : `var\(--\${t}\)`\);/);
 	assert.match(source, /style:border-top-color={toneColor}/);

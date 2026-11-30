@@ -4,11 +4,11 @@
 	// contexts), then flips to a transient "copied" state (check icon + label)
 	// that resets after `resetMs`. The result is spoken through the shared
 	// live region. Dependency-free.
-	import { announce } from '$lib/announce';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { copyToClipboard } from '$lib/clipboard';
-	import { playSound } from '$lib/sound';
+	import { announce } from '#lib/announce.js';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { copyToClipboard } from '#lib/clipboard.js';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		text,

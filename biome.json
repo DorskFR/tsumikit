@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["src/**/*.ts", "src/**/*.js", "vite.config.ts", "svelte.config.js"]
+		"includes": ["src/**/*.ts", "src/**/*.js", "vite.config.ts"]
 	},
 	"formatter": {
 		"enabled": true,

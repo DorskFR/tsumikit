@@ -1,12 +1,12 @@
 <script lang="ts">
-	import AttachmentList from '$lib/components/molecules/AttachmentList.svelte';
-	import Breadcrumb from '$lib/components/molecules/Breadcrumb.svelte';
-	import CapBar from '$lib/components/molecules/CapBar.svelte';
-	import Composer from '$lib/components/molecules/Composer.svelte';
-	import Dropzone from '$lib/components/molecules/Dropzone.svelte';
-	import Metric from '$lib/components/molecules/Metric.svelte';
-	import SectionHeader from '$lib/components/molecules/SectionHeader.svelte';
-	import Timestamp from '$lib/components/molecules/Timestamp.svelte';
+	import AttachmentList from '#lib/components/molecules/AttachmentList.svelte';
+	import Breadcrumb from '#lib/components/molecules/Breadcrumb.svelte';
+	import CapBar from '#lib/components/molecules/CapBar.svelte';
+	import Composer from '#lib/components/molecules/Composer.svelte';
+	import Dropzone from '#lib/components/molecules/Dropzone.svelte';
+	import Metric from '#lib/components/molecules/Metric.svelte';
+	import SectionHeader from '#lib/components/molecules/SectionHeader.svelte';
+	import Timestamp from '#lib/components/molecules/Timestamp.svelte';
 
 	let {
 		onfiles = () => {},

@@ -19,8 +19,8 @@
 	// is purely visual: DOM order, focus order and reading order never change.
 	import { tick } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { browser } from '$lib/env';
-	import { slideSelect } from '$lib/slide-select';
+	import { browser } from '#lib/env.js';
+	import { slideSelect } from '#lib/slide-select.js';
 
 	type Own = {
 		/** Glyphs as `{ inline, stacked? }` pairs; alternative to `children`. */

@@ -1,4 +1,4 @@
-import { browser } from '$lib/env';
+import { browser } from '#lib/env.js';
 import {
 	AUTO_THEME,
 	chooseTheme,
@@ -12,7 +12,7 @@ import {
 	type ThemeChoice,
 	type ThemePreference,
 	themePrepaint,
-} from '$lib/theme-mode';
+} from '#lib/theme-mode.js';
 import { type PersistOptions, readStorage, removeStorage, writeStorage } from './storage';
 
 // Theme registry. Built-ins live in THEMES (+ one [data-theme="id"] block in

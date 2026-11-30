@@ -12,8 +12,8 @@
 	// `open` is bindable; an unbound `open` plus `onchange` gives controlled mode.
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { playSound } from '$lib/sound';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		open = $bindable(false),

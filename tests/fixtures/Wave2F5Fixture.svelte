@@ -1,9 +1,9 @@
 <script>
-	import Slider from '$lib/components/atoms/Slider.svelte';
-	import SeekSlider from '$lib/components/molecules/SeekSlider.svelte';
-	import VolumeSlider from '$lib/components/molecules/VolumeSlider.svelte';
-	import PullToRefresh from '$lib/components/molecules/PullToRefresh.svelte';
-	import SwipeRow from '$lib/components/molecules/SwipeRow.svelte';
+	import Slider from '#lib/components/atoms/Slider.svelte';
+	import SeekSlider from '#lib/components/molecules/SeekSlider.svelte';
+	import VolumeSlider from '#lib/components/molecules/VolumeSlider.svelte';
+	import PullToRefresh from '#lib/components/molecules/PullToRefresh.svelte';
+	import SwipeRow from '#lib/components/molecules/SwipeRow.svelte';
 
 	let { silent = false, fired = [] } = $props();
 	let v = $state(50);

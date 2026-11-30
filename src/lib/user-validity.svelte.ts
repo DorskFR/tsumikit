@@ -1,6 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
-import { browser } from '$lib/env';
-import type { FieldContext } from '$lib/field-context';
+import { browser } from '#lib/env.js';
+import type { FieldContext } from '#lib/field-context.js';
 
 type Constrained = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 

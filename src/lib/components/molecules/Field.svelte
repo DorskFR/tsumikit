@@ -7,9 +7,9 @@
 	// `layout="inline"` puts the label beside the control (fixed `labelWidth`
 	// aligns a column of them); hint/error then follow the control on the row.
 	import { type Snippet, untrack } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { announce } from '$lib/announce';
-	import { setFieldContext } from '$lib/field-context';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { announce } from '#lib/announce.js';
+	import { setFieldContext } from '#lib/field-context.js';
 
 	let {
 		label,

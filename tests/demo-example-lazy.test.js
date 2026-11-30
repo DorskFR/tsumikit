@@ -22,7 +22,7 @@ const out = await esbuild.build({
 	platform: 'browser',
 	conditions: ['svelte', 'browser', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: join(ROOT, 'src/lib'), '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+	alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
 	plugins: [
 		{
 			name: 'spy-highlight',

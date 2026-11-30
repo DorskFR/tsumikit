@@ -1,19 +1,19 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Drawer from '$lib/components/molecules/Drawer.svelte';
-	import EmptyState from '$lib/components/molecules/EmptyState.svelte';
-	import FilterChips from '$lib/components/molecules/FilterChips.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import LoadMore from '$lib/components/molecules/LoadMore.svelte';
-	import NotificationItem, { type NotificationData } from '$lib/components/molecules/NotificationItem.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import { media } from '$lib/media.svelte';
-	import { maxWidth } from '$lib/breakpoints';
-	import { playSound } from '$lib/sound';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Drawer from '#lib/components/molecules/Drawer.svelte';
+	import EmptyState from '#lib/components/molecules/EmptyState.svelte';
+	import FilterChips from '#lib/components/molecules/FilterChips.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import LoadMore from '#lib/components/molecules/LoadMore.svelte';
+	import NotificationItem, { type NotificationData } from '#lib/components/molecules/NotificationItem.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { media } from '#lib/media.svelte.js';
+	import { maxWidth } from '#lib/breakpoints.js';
+	import { playSound } from '#lib/sound.js';
 	import { dayLabel, type NotificationFilter } from './notification-center';
 
 	let {

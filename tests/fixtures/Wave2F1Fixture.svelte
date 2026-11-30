@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Button from '$lib/components/atoms/Button.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import OptionButton from '$lib/components/molecules/OptionButton.svelte';
-	import FileButton from '$lib/components/molecules/FileButton.svelte';
-	import SelectButton from '$lib/components/molecules/SelectButton.svelte';
-	import CopyButton from '$lib/components/molecules/CopyButton.svelte';
-	import Pagination from '$lib/components/molecules/Pagination.svelte';
-	import LoadMore from '$lib/components/molecules/LoadMore.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import OptionButton from '#lib/components/molecules/OptionButton.svelte';
+	import FileButton from '#lib/components/molecules/FileButton.svelte';
+	import SelectButton from '#lib/components/molecules/SelectButton.svelte';
+	import CopyButton from '#lib/components/molecules/CopyButton.svelte';
+	import Pagination from '#lib/components/molecules/Pagination.svelte';
+	import LoadMore from '#lib/components/molecules/LoadMore.svelte';
 
 	let { sound = true, disabled = false }: { sound?: boolean; disabled?: boolean } = $props();
 	let page = $state(2);

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
-	import { controlTier, getControlSizeContext } from '$lib/size-context';
+	import type { ControlSize } from '#lib/size.js';
+	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
 	// File-picker button. A real <input type="file"> visually hidden inside a
 	// <label> styled as a button — so it's keyboard-focusable and works with zero
 	// JS to open the dialog. Emits the chosen files via `onfiles`. Dependency-free.
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import { playSound } from '$lib/sound';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		onfiles,

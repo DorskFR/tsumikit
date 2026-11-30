@@ -4,8 +4,8 @@
 	// "jump to latest" pill once new items land while scrolled up.
 	import { type Snippet, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import LoadMore from '$lib/components/molecules/LoadMore.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import LoadMore from '#lib/components/molecules/LoadMore.svelte';
 
 	let {
 		items,

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { minWidth } from '$lib/breakpoints';
-	import { media, mq } from '$lib/media.svelte';
+	import { minWidth } from '#lib/breakpoints.js';
+	import { media, mq } from '#lib/media.svelte.js';
 
 	const md = media(minWidth('md'));
 </script>

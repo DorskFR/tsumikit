@@ -5,9 +5,9 @@
 	// panel rescaled with the page the slider would move under the pointer
 	// mid-drag and oscillate between steps.
 	import type { ComponentProps } from 'svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import Slider from '$lib/components/atoms/Slider.svelte';
-	import { fontScale, SCALE_LEVELS } from '$lib/stores/fontscale.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import Slider from '#lib/components/atoms/Slider.svelte';
+	import { fontScale, SCALE_LEVELS } from '#lib/stores/fontscale.svelte.js';
 
 	type TriggerChrome = Pick<
 		ComponentProps<typeof Popover>,

@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { FilterNode, Query } from '$lib/query/ast';
+	import type { FilterNode, Query } from '#lib/query/ast.js';
 
 	/**
 	 * The reactive parse context handed to the `inline`, `display` and `below`
@@ -24,7 +24,7 @@
 </script>
 
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// ───────────────────────────────────────────────────────────────────────
 	// FilterInput primitive — the headless base of the structured search bar.
 	//
@@ -40,15 +40,15 @@
 	// ───────────────────────────────────────────────────────────────────────
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import { filters, freeText } from '$lib/query/ast';
-	import { autoQuoteEdit, backspaceEmptyQuotes, closingQuoteExit } from '$lib/query/edit';
-	import { parse } from '$lib/query/parser';
-	import { type Schema } from '$lib/query/schema';
-	import { singleQuery, suggestSingle } from '$lib/query/single';
-	import { suggest, type SuggestState } from '$lib/query/suggest';
-	import { getFieldContext, warnUnlabelled } from '$lib/field-context';
-	import { isComposing } from '$lib/ime.js';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import { filters, freeText } from '#lib/query/ast.js';
+	import { autoQuoteEdit, backspaceEmptyQuotes, closingQuoteExit } from '#lib/query/edit.js';
+	import { parse } from '#lib/query/parser.js';
+	import { type Schema } from '#lib/query/schema.js';
+	import { singleQuery, suggestSingle } from '#lib/query/single.js';
+	import { suggest, type SuggestState } from '#lib/query/suggest.js';
+	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
+	import { isComposing } from '#lib/ime.js';
 
 	let {
 		schema,

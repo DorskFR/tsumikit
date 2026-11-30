@@ -1,4 +1,4 @@
-import { browser } from '$lib/env';
+import { browser } from '#lib/env.js';
 import {
 	DEFAULT_FX,
 	FX_FAMILIES,
@@ -10,7 +10,7 @@ import {
 	fxPrepaint,
 	isFxVariant,
 	parseFx,
-} from '$lib/fx';
+} from '#lib/fx.js';
 import { readStorage, writeStorage } from './storage';
 
 // Until something is saved or set, <html> is left untouched so attributes an
