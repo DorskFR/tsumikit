@@ -86,7 +86,7 @@ for (const width of [360, 1280])
 					const label = `${width}px ${theme}${busy ? ' busy' : ''}`;
 					assert.equal(m.msgLines, 1, `${label}: message on one line`);
 					assert.ok(m.buttons.length === (busy ? 1 : 2), `${label}: action${busy ? '' : ' + close'}`);
-					const tallest = Math.max(...m.parts.map((p) => p.height));
+					const tallest = Math.max(...m.parts.map((/** @type {{ height: number }} */ p) => p.height));
 					assert.ok(m.card.height <= tallest + 2 * 12 + 2, `${label}: card ${m.card.height}px is one row (tallest part ${tallest}px)`);
 					for (const p of m.parts) {
 						assert.ok(p.top >= m.card.top && p.bottom <= m.card.bottom, `${label}: part inside the card`);

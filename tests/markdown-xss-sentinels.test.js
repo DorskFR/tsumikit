@@ -36,9 +36,9 @@ function audit(html) {
 			assert.notEqual(attr.name, 'style', `<${el.tagName}> carries style in ${html}`);
 		}
 		if (el.tagName === 'a') {
-			const names = el.attrs.map((a) => a.name);
+			const names = el.attrs.map((/** @type {{ name: string, value: string }} */ a) => a.name);
 			for (const name of names) assert.ok(['href', 'target', 'rel'].includes(name), `<a ${name}> in ${html}`);
-			const href = el.attrs.find((a) => a.name === 'href')?.value ?? '';
+			const href = el.attrs.find((/** @type {{ name: string, value: string }} */ a) => a.name === 'href')?.value ?? '';
 			assert.doesNotMatch(href, /[<>"\x00-\x1F]/, `href ${JSON.stringify(href)} in ${html}`);
 			assert.ok(!walk(el).some((d) => d !== el && d.tagName === 'a'), `nested <a> in ${html}`);
 		}
@@ -60,7 +60,7 @@ test('TSU-358 reproduction yields two separate anchors, payload kept as href tex
 	const html = renderMarkdown(CASES['bare URL + [x](url) (TSU-358)']);
 	const anchors = audit(html).filter((el) => el.tagName === 'a');
 	assert.deepEqual(
-		anchors.map((a) => a.attrs.find((x) => x.name === 'href')?.value),
+		anchors.map((a) => a.attrs.find((/** @type {{ name: string, value: string }} */ x) => x.name === 'href')?.value),
 		['https://a.com/', "https://b.com/onmouseover=document.title='PWNED'//"],
 	);
 });
