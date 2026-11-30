@@ -72,7 +72,7 @@ test('mounted after a saved look and theme, the pickers render the saved selecti
 
 	const checked = [...host.querySelectorAll('[role="radio"][aria-checked="true"]')];
 	assert.deepEqual(
-		checked.map((b) => b.getAttribute('aria-label')),
+		checked.map((b) => b.querySelector('.name')?.textContent),
 		['Editorial']
 	);
 	const trigger = host.querySelector('[data-tsu="ThemePicker"]');
@@ -99,7 +99,7 @@ test('prerendered pickers bake no default selection, so they follow what the pre
 	assert.ok(rule, 'a prepaint rule keyed on <html data-look>');
 	const selector = /** @type {CSSStyleRule} */ (rule).selectorText;
 	const shown = () =>
-		[...doc.querySelectorAll('.seg-item')].filter((el) => el.matches(selector)).map((el) => el.getAttribute('aria-label'));
+		[...doc.querySelectorAll('.seg-item')].filter((el) => el.matches(selector)).map((el) => el.querySelector('.name')?.textContent);
 	const label = { default: 'Polished', depth: 'Depth', tactile: 'Tactile', editorial: 'Editorial' };
 	for (const id of LOOKS) {
 		if (id === 'default') doc.documentElement.removeAttribute('data-look');

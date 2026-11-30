@@ -159,9 +159,10 @@ test('LookPicker lists the looks, badges experimental ones and drives the store'
 	r.flushSync();
 	const radios = () => [...host.querySelectorAll('[role="radio"]')];
 	assert.deepEqual(
-		radios().map((b) => b.getAttribute('aria-label')),
+		radios().map((b) => b.querySelector('.name')?.textContent),
 		['Polished', 'Depth', 'Tactile', 'Editorial']
 	);
+	assert.ok(radios().every((b) => !b.hasAttribute('aria-label')));
 	assert.match(radios()[3].textContent ?? '', /beta/);
 	assert.equal(radios()[3].querySelector('.look > .name + .tag')?.textContent, 'beta');
 	assert.equal(radios()[0].getAttribute('aria-checked'), 'true');
