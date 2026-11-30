@@ -89,6 +89,10 @@
 
 	function clear() {
 		value = '';
+		if (el) {
+			el.value = '';
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		}
 		onclear?.();
 		el?.focus();
 	}
@@ -133,7 +137,7 @@
 	>
 		{#if icon}<span class="input-icon"><Icon name={icon} /></span>{/if}
 		{@render control()}
-		{#if clearable && value}
+		{#if clearable && value && !isDisabled && !rest.readonly}
 			<button type="button" class="input-clear" aria-label={clearLabel} onclick={clear}>
 				<Icon name="x" />
 			</button>

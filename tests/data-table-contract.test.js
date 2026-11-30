@@ -131,7 +131,8 @@ test('semantics kept: real table, th scope, keyboard-operable sort and rows', ()
 	assert.match(component, /<th\s+scope="col"/);
 	assert.match(component, /<button type="button" class="dt-sort" onclick={\(\) => toggleSort\(col\)}>/);
 	assert.match(component, /aria-sort={col\.sortable/);
-	assert.match(component, /role={onrowclick \? 'grid' : undefined}/);
+	assert.doesNotMatch(component, /role="grid"|'grid'/);
+	assert.match(component, /tabindex={onrowclick \? \(rowKey\(row\) === tabKey \? 0 : -1\) : undefined}/);
 	assert.doesNotMatch(component, /<tr[\s\S]*?role={onrowclick/);
 	assert.match(component, /e\.key === 'Enter' \|\| e\.key === ' '/);
 });

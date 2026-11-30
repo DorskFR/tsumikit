@@ -35,6 +35,7 @@
 </script>
 
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import Badge from '$lib/components/atoms/Badge.svelte';
 	import Button from '$lib/components/atoms/Button.svelte';
@@ -117,6 +118,29 @@
 	let clamped = $state(false);
 	let textEl = $state<HTMLElement | null>(null);
 	let linkEl = $state<HTMLAnchorElement | null>(null);
+	let rootEl = $state<HTMLElement | null>(null);
+
+	async function focusIn(selector: string, fallback?: string) {
+		await tick();
+		const el =
+			rootEl?.querySelector<HTMLElement>(selector) ??
+			(fallback ? rootEl?.querySelector<HTMLElement>(fallback) : null);
+		el?.focus();
+	}
+
+	function returnFocus(id: string) {
+		const key = id.replace(/["\\]/g, '\\$&');
+		void focusIn(
+			`.notif-actions [data-action="${key}"]:not([data-confirm])`,
+			'.notif-actions [aria-haspopup]',
+		);
+	}
+
+	function cancelConfirm() {
+		const id = confirming?.id;
+		confirming = null;
+		if (id !== undefined) returnFocus(id);
+	}
 
 	$effect(() => {
 		void stateLabel;
@@ -135,9 +159,12 @@
 		if (pendingId !== null || resolved) return;
 		if (action.requiresConfirm && confirming?.id !== action.id) {
 			confirming = action;
+			void focusIn('.notif-actions [data-confirm]');
 			return;
 		}
+		const wasConfirming = confirming !== null;
 		confirming = null;
+		if (wasConfirming) returnFocus(action.id);
 		pendingId = action.id;
 		const result = onaction?.(action.id) as PromiseLike<unknown> | undefined;
 		if (typeof result?.then === 'function') {
@@ -159,8 +186,8 @@
 	);
 
 	function open() {
-		onopen?.();
-		if (href) linkEl?.click();
+		if (href && linkEl) linkEl.click();
+		else onopen?.();
 	}
 
 	function onRootClick(e: MouseEvent) {
@@ -178,6 +205,7 @@
 
 <svelte:element
 	this={as}
+	bind:this={rootEl}
 	{...rest}
 	data-tsu="NotificationItem"
 	data-tone={hue}
@@ -224,7 +252,7 @@
 				>
 					{confirming.confirmLabel ?? confirming.label}
 				</Button>
-				<Button size="sm" variant="ghost" onclick={() => (confirming = null)}>{cancelLabel}</Button>
+				<Button size="sm" variant="ghost" onclick={cancelConfirm}>{cancelLabel}</Button>
 			</div>
 		{:else if visible.length}
 			<div class="notif-actions">

@@ -58,8 +58,9 @@
 		// Icon-only/square buttons grow a touch hit slab on coarse pointers without
 		// moving layout; `compact` opts out in dense tables.
 		hitArea?: 'auto' | 'compact';
-		// Async/busy state: shows a spinner, blocks clicks, sets aria-busy. Stays
-		// disabled-equivalent while true (so a double-submit can't fire). `'done'`
+		// Async/busy state: shows a spinner, blocks clicks, sets aria-busy and
+		// aria-disabled. Stays focusable (no native disabled) so focus survives the
+		// toggle, while clicks stay blocked (so a double-submit can't fire). `'done'`
 		// is the settled state after a busy run: clickable again, a check beside
 		// the label (with `loadingStyle="morph"` the label springs back in).
 		loading?: boolean | 'done';
@@ -145,7 +146,8 @@
 	const tier = $derived(controlTier(control, sizeProp, sizeContext));
 
 	// A link-flavoured Button is a real <a>; native `disabled`/`type` don't apply,
-	// so an inactive link drops `href` (no focus, no keyboard activation).
+	// so a disabled link drops `href` (no focus, no keyboard activation); a busy
+	// one keeps it so focus survives, and its clicks are cancelled.
 	const tag = $derived(href !== undefined || as === 'a' ? 'a' : 'button');
 	const busy = $derived(loading === true);
 	const spin = pending(() => busy, () => ({ delay: loadingDelay, min: loadingMin }));
@@ -156,17 +158,18 @@
 	const inactive = $derived(disabled || busy);
 	const elementAttrs = $derived(
 		tag === 'a'
-			? inactive
+			? disabled
 				? { href: undefined, role: 'link', 'aria-disabled': true }
-				: { href }
-			: { type, disabled: inactive }
+				: { href, 'aria-disabled': busy ? 'true' : rest['aria-disabled'] }
+			: { type, disabled, 'aria-disabled': busy && !disabled ? 'true' : rest['aria-disabled'] }
 	);
 	const handleClick = (e: Parameters<NonNullable<typeof onclick>>[0]) => {
 		if (inactive) {
 			e.preventDefault();
 			return;
 		}
-		playSound('click', sound);
+		const ariaOff = rest['aria-disabled'] === true || rest['aria-disabled'] === 'true';
+		if (!ariaOff) playSound('click', sound);
 		onclick?.(e);
 	};
 
@@ -326,7 +329,7 @@
 		font-size: var(--control-icon-md);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.btn:where(:hover:not(:disabled)) {
+		.btn:where(:hover:not(:disabled, [aria-disabled='true'])) {
 			box-shadow: var(--btn-shadow-hover);
 		}
 	}
@@ -337,10 +340,10 @@
 		box-shadow: var(--btn-primary-shadow), var(--focus-glow);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.btn:hover:focus-visible:not(:disabled):not(.btn-link, .btn-icon-inline, .btn-ghost, [aria-pressed='true']) {
+		.btn:hover:focus-visible:not(:disabled, [aria-disabled='true']):not(.btn-link, .btn-icon-inline, .btn-ghost, [aria-pressed='true']) {
 			box-shadow: var(--btn-shadow-hover), var(--focus-glow);
 		}
-		.btn-primary:hover:focus-visible:not(:disabled):not(.btn-link, .btn-icon-inline, .btn-ghost, [aria-pressed='true']) {
+		.btn-primary:hover:focus-visible:not(:disabled, [aria-disabled='true']):not(.btn-link, .btn-icon-inline, .btn-ghost, [aria-pressed='true']) {
 			box-shadow: var(--btn-primary-shadow-hover), var(--focus-glow);
 		}
 	}
@@ -371,7 +374,7 @@
 		font-weight: var(--fw-semibold);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.btn-primary:where(:hover:not(:disabled)) {
+		.btn-primary:where(:hover:not(:disabled, [aria-disabled='true'])) {
 			box-shadow: var(--btn-primary-shadow-hover);
 		}
 	}
@@ -422,7 +425,7 @@
 	a.btn {
 		text-decoration: none;
 	}
-	a.btn[aria-disabled='true'] {
+	a.btn[aria-disabled='true']:not(.btn-busy) {
 		opacity: var(--disabled-opacity);
 		pointer-events: none;
 		cursor: not-allowed;
@@ -886,7 +889,7 @@
 	.btn.btn-busy {
 		cursor: wait;
 	}
-	.btn.btn-busy:disabled {
+	.btn.btn-busy:is(:disabled, [aria-disabled='true']) {
 		opacity: 1;
 	}
 	.btn-spinner {
@@ -963,95 +966,95 @@
 
 	/* Hover only on devices that have it: taps leave sticky hovers on touch. */
 	@media (hover: hover) and (pointer: fine) {
-		.btn:hover:not(:disabled) {
+		.btn:hover:not(:disabled, [aria-disabled='true']) {
 			border-color: var(--accent);
 			translate: 0 calc(-1 * var(--hover-lift));
 		}
-		.btn-primary:hover:not(:disabled) {
+		.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
 			filter: brightness(1.08);
 		}
-		.btn-danger:hover:not(:disabled) {
+		.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--danger) 14%, transparent);
 			border-color: var(--danger);
 		}
-		.btn-ghost:hover:not(:disabled) {
+		.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
 			background: var(--bg-elevated-2);
 			border-color: transparent;
 		}
-		.btn-tone-accent:hover:not(:disabled) {
+		.btn-tone-accent:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--accent) 14%, transparent);
 			border-color: var(--accent);
 		}
-		.btn-tone-success:hover:not(:disabled) {
+		.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--ok) 14%, transparent);
 			border-color: var(--ok);
 		}
-		.btn-tone-info:hover:not(:disabled) {
+		.btn-tone-info:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--info) 14%, transparent);
 			border-color: var(--info);
 		}
-		.btn-tone-warn:hover:not(:disabled) {
+		.btn-tone-warn:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--warn) 14%, transparent);
 			border-color: var(--warn);
 		}
-		.btn-tone-danger:hover:not(:disabled) {
+		.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--danger) 14%, transparent);
 			border-color: var(--danger);
 		}
-		.btn-control:hover:not(:disabled) {
+		.btn-control:hover:not(:disabled, [aria-disabled='true']) {
 			border-color: var(--accent);
 		}
-		.btn-control.btn-primary:hover:not(:disabled) {
+		.btn-control.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
 			border-color: var(--accent);
 			filter: brightness(1.08);
 		}
-		.btn-control.btn-tone-success:hover:not(:disabled) {
+		.btn-control.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--ok) 14%, transparent);
 			border-color: var(--ok);
 		}
-		.btn-control.btn-danger:hover:not(:disabled),
-		.btn-control.btn-tone-danger:hover:not(:disabled) {
+		.btn-control.btn-danger:hover:not(:disabled, [aria-disabled='true']),
+		.btn-control.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--danger) 14%, transparent);
 			border-color: var(--danger);
 		}
-		.btn-primary.btn-tone-success:hover:not(:disabled) {
+		.btn-primary.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
 			background: var(--ok);
 			border-color: var(--ok);
 			filter: brightness(1.08);
 		}
-		.btn-primary.btn-tone-accent:hover:not(:disabled) {
+		.btn-primary.btn-tone-accent:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--accent) 35%, var(--accent));
 			border-color: color-mix(in srgb, var(--accent) 35%, var(--accent));
 			filter: brightness(1.08);
 		}
-		.btn-primary.btn-tone-info:hover:not(:disabled) {
+		.btn-primary.btn-tone-info:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--info) 35%, var(--accent));
 			border-color: color-mix(in srgb, var(--info) 35%, var(--accent));
 			filter: brightness(1.08);
 		}
-		.btn-primary.btn-tone-warn:hover:not(:disabled) {
+		.btn-primary.btn-tone-warn:hover:not(:disabled, [aria-disabled='true']) {
 			background: color-mix(in srgb, var(--warn) 35%, var(--accent));
 			border-color: color-mix(in srgb, var(--warn) 35%, var(--accent));
 			filter: brightness(1.08);
 		}
-		.btn-primary.btn-tone-danger:hover:not(:disabled) {
+		.btn-primary.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
 			background: var(--danger);
 			border-color: var(--danger);
 			filter: brightness(1.08);
 		}
-		.btn-link:hover:not(:disabled) {
+		.btn-link:hover:not(:disabled, [aria-disabled='true']) {
 			background: none;
 			border: none;
 			translate: none;
 			text-decoration: underline;
 		}
-		.btn-icon-inline:hover:not(:disabled) {
+		.btn-icon-inline:hover:not(:disabled, [aria-disabled='true']) {
 			border: none;
 			background: none;
 			translate: none;
 			color: var(--text);
 		}
-		.btn-icon-inline.hover-danger:hover:not(:disabled) {
+		.btn-icon-inline.hover-danger:hover:not(:disabled, [aria-disabled='true']) {
 			color: var(--danger);
 		}
 	}
@@ -1168,8 +1171,8 @@
 			opacity: 0;
 			transition: opacity var(--dur-fast) ease;
 		}
-		.btn:hover:not(:disabled)::before,
-		.btn:hover:not(:disabled)::after,
+		.btn:hover:not(:disabled, [aria-disabled='true'])::before,
+		.btn:hover:not(:disabled, [aria-disabled='true'])::after,
 		.btn:focus-visible::before,
 		.btn:focus-visible::after {
 			opacity: 1;

@@ -13,7 +13,9 @@
 	//
 	// `interactive` makes a non-button/anchor card keyboard-operable
 	// (role=button, tabindex, Enter/Space) and ignores clicks originating from
-	// nested interactive elements so inner buttons/links keep working.
+	// nested interactive elements so inner buttons/links keep working. A card
+	// that contains nested controls stays click-only (no role/tabindex), so the
+	// inner controls are not flattened inside a button.
 	//
 	// `stacked` fakes a pile of cards by drawing two layers peeking out below
 	// (and optionally to the right) via pseudo-elements. `stackTone` tints those
@@ -88,6 +90,7 @@
 		overflow,
 		maxWidth,
 		onclick,
+		onkeydown,
 		class: klass = '',
 		style = '',
 		header,
@@ -147,6 +150,34 @@
 	});
 
 	const NESTED = 'button,a,input,select,textarea,[role=button],[contenteditable],[contenteditable=true]';
+	let nested = $state(false);
+	$effect(() => {
+		const node = el;
+		if (!node || !interactive || native) {
+			nested = false;
+			return;
+		}
+		let last = false;
+		const check = () => {
+			const has = !!node.querySelector(NESTED);
+			if (has && !last && import.meta.env.DEV)
+				console.warn(
+					'[tsumikit] <Card interactive> contains interactive content, so it is not exposed as role=button; give the main action its own button or link',
+					node
+				);
+			nested = last = has;
+		};
+		check();
+		const observer = new MutationObserver(check);
+		observer.observe(node, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['href', 'role', 'contenteditable']
+		});
+		return () => observer.disconnect();
+	});
+	const buttonLike = $derived(interactive && !native && !nested);
 	function fromNested(e: Event): boolean {
 		const target = e.target as Element | null;
 		const hit = target?.closest?.(NESTED);
@@ -157,8 +188,9 @@
 		if (interactive && fromNested(e)) return;
 		onclick(e);
 	}
-	function handleKeydown(e: KeyboardEvent) {
-		if (!interactive || native || !onclick) return;
+	function handleKeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLElement }) {
+		onkeydown?.(e);
+		if (e.defaultPrevented || !buttonLike || !onclick) return;
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		if (fromNested(e)) return;
 		if (e.key === ' ') e.preventDefault();
@@ -199,8 +231,8 @@
 	style:max-width={maxWidth}
 	style:overflow={overflow}
 	style={`${stackStyle}${style}`}
-	role={interactive && !native ? 'button' : undefined}
-	tabindex={interactive && !native ? 0 : undefined}
+	role={buttonLike ? 'button' : undefined}
+	tabindex={buttonLike ? 0 : undefined}
 	type={as === 'button' ? type : undefined}
 	onclick={handleClick}
 	onkeydown={handleKeydown}

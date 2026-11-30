@@ -17,11 +17,13 @@ sm/md/lg as on `Switch`),
 Slider (`ticks` draws a dot per step for a segmented slider), Progress, Gauge (vertical consumption cell, `variant` continuous/segments,
 threshold tones via `warnAt`/`dangerAt`, `corner` snippet), Artwork (lazy cover image with seeded gradient + initials
 fallback, `aspect`, `status` overlay, `srcset`/`sizes` passed to the `<img>`), Avatar (grapheme-safe initial or `glyph`, hue hashed from
-`seed`/`name` or a fixed `tone`, `size` xs–lg or px, `shape` circle/square, `decorative`, corner `status`), Card (`tone` tints the surface for inline banners), Badge
+`seed`/`name` or a fixed `tone`, `size` xs–lg or px, `shape` circle/square, `decorative`, corner `status`), Card (`tone` tints the surface for inline banners; `interactive` is a `role=button` only
+when it holds no nested controls, and a consumer `onkeydown` runs first), Badge
 (`tone` semantic palette (the shared `Tone`, `success` = `ok`, plus `muted`/`violet`) or `color` for any CSS colour, `size` xs/sm/md (sm/xs on `--fs-xs`), `dot`,
 `icon`, `numeric`, `truncate`, `variant="text"` (no chip) or `"solid"` (filled with the tone),
 `removable`/`onremove` or any
-trailing action via `actionIcon`/`actionLabel`/`onaction`, `removed` mutes and
+trailing action via `actionIcon`/`actionLabel`/`onaction` (on a clickable badge the action
+sits beside the link/button, never inside it), `removed` mutes and
 strikes the pill for a restorable entry), Dot (`ring` dark halo over artwork), Swatch (colour chip:
 `color` any CSS colour, `size` sm/md/lg, `shape` circle/square, `label` → role=img
 else aria-hidden, `interactive` renders a button with `onclick` + `aria-pressed`
@@ -126,7 +128,10 @@ column, header select-all and a floating `selectionActions(rows)` bar exist only
 selecting, the row menu gains a "Select" item, a row click toggles the row, Escape
 or Done leaves and clears; the bar publishes `--selectionbar-h` so toasts stack above
 it; labels via `selectionLabel`, `selectLabel`, `selectRowLabel`, `selectAllLabel`,
-`doneLabel`), `onloadmore` footer button, `empty` as string or snippet; `data-part`
+`doneLabel`), sortable columns ordering Dates by time, numbers and numeric strings numerically and other
+strings case-insensitively (`Column.sortValue(row)` supplies a key when it differs from the
+displayed value), clickable rows (`onrowclick`) on a plain table with one Tab stop: ↑/↓ move
+between rows, Home/End jump, Enter/Space activate, `onloadmore` footer button, `empty` as string or snippet; `data-part`
 hooks on head/row/cell; `responsive="stack"` turns rows into cards below
 `stackBelow` (48rem, measured on the table's own box) using `Column.role`
 `title | detail | meta | actions | hidden` — detail cells get a `data-label`
@@ -185,10 +190,28 @@ at 2 of 4 columns and take the whole row once the columns halve).
 **Stores:** `theme`, `toasts`, `fontScale` (opt-in). **Actions:** `autoresize`.
 
 `toasts.show(message, { tone, duration, action })` plus the `ok`/`error`/`info`
-shorthands (tones `neutral|ok|error|info`; `danger` aliases `error`). An `action`
+shorthands (tones `neutral|ok|info|warn|error`; `danger` aliases `error`). An `action`
 (`{ label, run }`) renders a button; the toast shows a loading state while `run`
 settles, then dismisses, and action toasts stay 7s instead of 4s (`duration: 0` is
-sticky). `Toaster` renders in the browser top layer (`popover="manual"`), so toasts
+sticky). Action toasts also get a × "Dismiss" button that closes them without
+running the action.
+
+`toasts.status(message, { tone, busy, detail, action, placement, duration })` is
+for ongoing states (reconnecting, offline, syncing): sticky by default, one row at
+every width (`[icon|spinner] message detail [action] [×]`, the message ellipsizes
+first), and kept current with `toasts.update(id, patch)`, which changes the same
+row in place with no animation, sound or re-announced `detail` (a countdown). While
+`busy` the action shows pending instead of disabled, and the toast has no × and
+ignores swipes; its action runs without dismissing it. `placement: 'top'` pins it
+below `--toaster-offset-top` (clear the app header) without moving the other toasts.
+
+```ts
+const id = toasts.status('Reconnecting…', { tone: 'warn', detail: 'retry in 5s', placement: 'top',
+  action: { label: 'Retry now', run: reconnect } });
+toasts.update(id, { busy: true });
+toasts.update(id, { tone: 'ok', message: 'Back online', busy: false, action: undefined, duration: 2500 });
+```
+ `Toaster` renders in the browser top layer (`popover="manual"`), so toasts
 paint above an open `Modal`; the stack is capped at 28rem.
 `placement` is `bottom` (default, centred), `bottom-start`, `bottom-end` or `top`;
 `position` (`left` | `center` | `right`) picks the side of that edge the stack hugs.
@@ -501,14 +524,18 @@ busy (Spinner) | ok | warn | error, `label` or `children`, `trailing`.
 `renderMarkdown(src, { tables?, autolink?, highlight? })` turns chat markdown
 into HTML for `Prose`: everything is escaped first, then headings, emphasis,
 inline/fenced code, lists, blockquotes, rules, GFM tables and links with safe
-schemes only (`javascript:`/`data:` stay text). `highlight(code, lang)` is an
+schemes only (`javascript:`/`data:` stay text). Bare URLs autolink in the same
+pass as links and code, and a fenced block renders only on its own lines (a
+mid-line fence stays text), so markdown can never reach an attribute. `highlight(code, lang)` is an
 optional hook returning safe HTML for fenced blocks; `stripAnsi` and
 `escapeHtml` are exported too. `renderTrustedMarkdown` returns the same HTML as
 `TrustedHTML` when the browser has Trusted Types (see
 [Untrusted HTML, Trusted Types and CSP](#untrusted-html-trusted-types-and-csp)). `ChatBubble` takes `markdown` directly, plus
 `timestamp` (after the role pill) and a `footer` snippet. `Composer` takes
 `toolbarStart` / `toolbarEnd`: either one moves attach and send into a row
-under the field, start slot left, end slot then send right.
+under the field, start slot left, end slot then send right. While `busy` the
+field stays focused (readonly); pasted and dropped files attach only when an
+attach control exists, the composer is idle, and the file matches `accept`.
 
 ```svelte
 <ConversationPanel>

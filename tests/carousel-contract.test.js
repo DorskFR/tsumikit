@@ -78,8 +78,9 @@ test('Carousel follows the group flavour of the ARIA carousel pattern', () => {
 	assert.doesNotMatch(source, /role="tablist"|role="tabpanel"/);
 	assert.match(source, /icon="chevron-left" label="Previous slide"/);
 	assert.match(source, /icon="chevron-right" label="Next slide"/);
-	assert.match(source, /disabled={atStart}/);
-	assert.match(source, /disabled={atEnd}/);
+	assert.match(source, /aria-disabled={atStart \|\| undefined}/);
+	assert.match(source, /aria-disabled={atEnd \|\| undefined}/);
+	assert.doesNotMatch(source, /\sdisabled={at(Start|End)}/);
 	assert.match(source, /aria-current={i === index \? 'true' : undefined}/);
 	assert.match(source, /tabindex={i === index \? 0 : -1}/);
 	assert.match(source, /The tablist flavour was rejected/);

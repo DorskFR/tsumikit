@@ -50,6 +50,11 @@
 
 	const uid = $props.id();
 	const descId = (o: RadioOption) => (o.description ? `${uid}-${o.value}-desc` : undefined);
+	const labelId = (o: RadioOption) => (o.description ? `${uid}-${o.value}-label` : undefined);
+	const noteId = (o: RadioOption) => (o.description && o.note ? `${uid}-${o.value}-note` : undefined);
+	const hintId = (o: RadioOption) => (o.description && o.hint ? `${uid}-${o.value}-hint` : undefined);
+	const describedBy = (o: RadioOption, withNote: boolean) =>
+		[descId(o), withNote ? noteId(o) : undefined, hintId(o)].filter(Boolean).join(' ') || undefined;
 
 	let active: string | undefined;
 	function activate(v: string) {
@@ -96,18 +101,19 @@
 							value={o.value}
 							bind:group={value}
 							disabled={o.disabled}
-							aria-describedby={descId(o)}
+							aria-labelledby={labelId(o)}
+							aria-describedby={describedBy(o, true)}
 							onfocus={() => activate(o.value)}
 							{onchange}
 						/>
 						<span class="dot-ctl" aria-hidden="true"></span>
 						<span class="texts">
 							<span class="label-line">
-								<span class="label-text">{o.label}</span>
-								{#if o.note}<span class="note">{o.note}</span>{/if}
+								<span class="label-text" id={labelId(o)}>{o.label}</span>
+								{#if o.note}<span class="note" id={noteId(o)}>{o.note}</span>{/if}
 							</span>
 							{#if o.description}<span class="description" id={descId(o)}>{o.description}</span>{/if}
-							{#if o.hint}<span class="hint">{o.hint}</span>{/if}
+							{#if o.hint}<span class="hint" id={hintId(o)}>{o.hint}</span>{/if}
 						</span>
 					</label>
 					{#if action}<span class="action">{@render action(o)}</span>{/if}
@@ -122,15 +128,16 @@
 					value={o.value}
 					bind:group={value}
 					disabled={o.disabled}
-					aria-describedby={descId(o)}
+					aria-labelledby={labelId(o)}
+					aria-describedby={describedBy(o, false)}
 					onfocus={() => activate(o.value)}
 					{onchange}
 				/>
 				<span class="dot-ctl" aria-hidden="true"></span>
 				<span class="texts">
-					<span class="label-text">{o.label}</span>
+					<span class="label-text" id={labelId(o)}>{o.label}</span>
 					{#if o.description}<span class="description" id={descId(o)}>{o.description}</span>{/if}
-					{#if o.hint}<span class="hint">{o.hint}</span>{/if}
+					{#if o.hint}<span class="hint" id={hintId(o)}>{o.hint}</span>{/if}
 				</span>
 			</label>
 		{/if}

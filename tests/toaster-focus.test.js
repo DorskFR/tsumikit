@@ -76,11 +76,11 @@ test('moving focus between controls of the same toast keeps it paused', () => {
 	const r = render();
 	const id = r.show('deleted', { action: { label: 'Undo', run: () => {} } });
 	const [card] = r.cards();
-	const text = /** @type {HTMLElement} */ (card.querySelector('.toast-text'));
-	const action = /** @type {HTMLElement} */ (card.querySelector('button:not(.toast-text)'));
-	r.focus(text);
+	const [action, close] = /** @type {HTMLElement[]} */ ([...card.querySelectorAll('button')]);
+	assert.equal(close.getAttribute('aria-label'), 'Dismiss');
 	r.focus(action);
-	r.focus(text);
+	r.focus(close);
+	r.focus(action);
 	assert.deepEqual(r.calls, [`pause ${id}`]);
 	r.focus(r.outside);
 	assert.deepEqual(r.calls, [`pause ${id}`, `resume ${id}`]);
@@ -142,7 +142,8 @@ test('with nowhere to return to, focus moves to the next toast instead of <body>
 	r.focus(first);
 	r.toasts.remove(a);
 	r.flush();
-	assert.equal(r.doc.activeElement, second.querySelector('.toast-text'));
+	assert.equal(r.doc.activeElement, second.querySelector('button'));
+	assert.equal(r.doc.activeElement?.textContent?.trim(), 'Undo');
 	assert.deepEqual(r.calls.at(-1), `pause ${b}`, 'the toast now focused holds its timer');
 	r.cleanup();
 });

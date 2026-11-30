@@ -158,7 +158,11 @@
 			{multiple}
 			{disabled}
 			tabindex="-1"
-			onchange={(e) => emit((e.currentTarget as HTMLInputElement).files)}
+			onchange={(e) => {
+				const el = e.currentTarget as HTMLInputElement;
+				emit(el.files);
+				el.value = '';
+			}}
 		/>
 		{#if children}
 			{@render children()}

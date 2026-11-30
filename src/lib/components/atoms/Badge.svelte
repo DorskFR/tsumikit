@@ -112,10 +112,11 @@
 	const toneColor = $derived(color ?? (t === 'neutral' ? undefined : TONE_COLOR[t]));
 	const hasAction = $derived(removable || actionIcon !== undefined);
 	const clickable = $derived(as === 'button' || !!href);
+	const split = $derived(clickable && hasAction);
 	const inline = $derived((color ? `color: ${color};` : '') + (maxWidth ? `max-width: ${maxWidth};` : ''));
 </script>
 
-{#snippet content()}
+{#snippet label()}
 {#if dot}
 	<Dot color={toneColor ?? 'currentColor'} />
 {/if}
@@ -128,7 +129,9 @@
 	{@render children?.()}
 {/if}
 {#if href && external}<Icon name="external" />{/if}
-{#if hasAction}
+{/snippet}
+
+{#snippet action()}
 	<button
 		type="button"
 		class="action"
@@ -137,14 +140,31 @@
 	>
 		{#if actionIcon}<Icon name={actionIcon} />{:else}×{/if}
 	</button>
+{/snippet}
+
+{#snippet content()}
+{#if split}
+	<svelte:element
+		this={href ? 'a' : as}
+		{href}
+		target={href && external ? '_blank' : undefined}
+		rel={href && external ? 'noopener noreferrer' : undefined}
+		class="main"
+		type={!href && as === 'button' ? 'button' : undefined}
+		{...rest}
+	>{@render label()}</svelte:element>
+	{@render action()}
+{:else}
+	{@render label()}
+	{#if hasAction}{@render action()}{/if}
 {/if}
 {/snippet}
 
 <svelte:element
-	this={href ? 'a' : as}
-	{href}
-	target={href && external ? '_blank' : undefined}
-	rel={href && external ? 'noopener noreferrer' : undefined}
+	this={split ? 'span' : href ? 'a' : as}
+	href={split ? undefined : href}
+	target={!split && href && external ? '_blank' : undefined}
+	rel={!split && href && external ? 'noopener noreferrer' : undefined}
 	data-tsu="Badge"
 	class="badge {klass}"
 	class:grow={grow}
@@ -171,9 +191,10 @@
 	class:active
 	class:removed
 	class:interactive={clickable}
+	class:split
 	style={inline + (styleProp ?? '') || undefined}
-	type={!href && as === 'button' ? 'button' : undefined}
-	{...rest}
+	type={!split && !href && as === 'button' ? 'button' : undefined}
+	{...(split ? {} : rest)}
 >
 	{#if color !== undefined}
 		<span class="badge-ink">{@render content()}</span>
@@ -448,6 +469,58 @@
 	}
 	.interactive.badge-custom:focus-visible {
 		outline-color: currentColor;
+	}
+	.main {
+		display: inline-flex;
+		align-items: center;
+		align-self: stretch;
+		gap: inherit;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: inherit;
+		background: none;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		text-decoration: inherit;
+		cursor: pointer;
+	}
+	.split > .badge-ink {
+		gap: inherit;
+	}
+	.main:focus-visible {
+		outline: none;
+	}
+	.split:has(.main:focus-visible) {
+		outline: var(--focus-ring-width) solid var(--accent);
+		outline-offset: var(--focus-ring-offset);
+	}
+	.split.badge-ok:has(.main:focus-visible) {
+		outline-color: var(--ok);
+	}
+	.split.badge-warn:has(.main:focus-visible) {
+		outline-color: var(--warn);
+	}
+	.split.badge-danger:has(.main:focus-visible) {
+		outline-color: var(--danger);
+	}
+	.split.badge-info:has(.main:focus-visible) {
+		outline-color: var(--info);
+	}
+	.split.badge-muted:has(.main:focus-visible) {
+		outline-color: var(--text-muted);
+	}
+	.split.badge-violet:has(.main:focus-visible) {
+		outline-color: var(--c-violet);
+	}
+	.split.badge-custom:has(.main:focus-visible) {
+		outline-color: currentColor;
+	}
+	.split:active:is(:has(.action:active), :has(.main:is(:disabled, [aria-disabled='true']))) {
+		scale: none;
 	}
 	.removed {
 		opacity: 0.55;

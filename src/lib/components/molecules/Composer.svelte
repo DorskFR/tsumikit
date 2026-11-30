@@ -76,6 +76,7 @@
 	const mode = $derived(submitOn === 'auto' ? (fine() ? 'enter' : 'mod-enter') : submitOn);
 	const canSend = $derived(!busy && !disabled && (value.trim().length > 0 || attachments.length > 0));
 	const hasAttach = $derived(!!onfiles || accept !== undefined);
+	const canAttach = $derived(hasAttach && !disabled && !busy);
 	const toolbar = $derived(!!toolbarStart || !!toolbarEnd);
 
 	function submit() {
@@ -84,7 +85,22 @@
 		cursor = -1;
 	}
 
-	function addFiles(files: File[]) {
+	function accepted(files: File[]): File[] {
+		if (!accept) return files;
+		const pats = accept.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+		return files.filter((f) =>
+			pats.some((p) =>
+				p.startsWith('.')
+					? f.name.toLowerCase().endsWith(p)
+					: p.endsWith('/*')
+						? f.type.toLowerCase().startsWith(p.slice(0, -1))
+						: f.type.toLowerCase() === p
+			)
+		);
+	}
+	function addFiles(picked: File[]) {
+		if (!canAttach) return;
+		const files = accepted(picked);
 		if (!files.length) return;
 		attachments = [...attachments, ...files];
 		onfiles?.(files);
@@ -127,6 +143,7 @@
 	}
 
 	function onpaste(e: ClipboardEvent) {
+		if (!canAttach) return;
 		const files = Array.from(e.clipboardData?.files ?? []);
 		if (files.length) {
 			e.preventDefault();
@@ -134,14 +151,16 @@
 		}
 	}
 	// Only file drags are handled; native text drag-and-drop into the field is
-	// left to the browser. The depth counter stops dragleave on child crossings
-	// from flickering the `dragging` state.
+	// left to the browser. With attaching off, file drags are still cancelled
+	// (and the files discarded) so the browser never navigates to a dropped
+	// file. The depth counter stops dragleave on child crossings from
+	// flickering the `dragging` state.
 	let dragDepth = 0;
 	function hasFiles(e: DragEvent): boolean {
 		return Array.from(e.dataTransfer?.types ?? []).includes('Files');
 	}
 	function ondragenter(e: DragEvent) {
-		if (!hasFiles(e)) return;
+		if (!canAttach || !hasFiles(e)) return;
 		dragDepth++;
 		dragging = true;
 	}
@@ -153,7 +172,7 @@
 	function ondragover(e: DragEvent) {
 		if (!hasFiles(e)) return;
 		e.preventDefault();
-		if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+		if (e.dataTransfer) e.dataTransfer.dropEffect = canAttach ? 'copy' : 'none';
 	}
 	function ondrop(e: DragEvent) {
 		if (!hasFiles(e)) return;
@@ -172,7 +191,7 @@
 {/snippet}
 {#snippet endControls()}
 	{#if trailing}{@render trailing()}{/if}
-	<Button variant="primary" box="sm" loading={busy} disabled={!canSend} aria-label={sendLabel} title={sendLabel} onclick={submit}>
+	<Button variant="primary" box="sm" loading={busy} disabled={!canSend && !busy} aria-label={sendLabel} title={sendLabel} onclick={submit}>
 		<span aria-hidden="true">➤</span>
 	</Button>
 {/snippet}
@@ -180,7 +199,7 @@
 <div
 	data-tsu="Composer"
 	class="composer {klass}"
-	class:dragging
+	class:dragging={dragging && canAttach}
 	class:busy
 	style={styleProp}
 	role="group"
@@ -206,7 +225,9 @@
 			{resize}
 			{segments}
 			aria-label={placeholder}
-			disabled={disabled || busy}
+			{disabled}
+			readonly={busy}
+			aria-busy={busy || undefined}
 			{onkeydown}
 			{onpaste}
 		/>

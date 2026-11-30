@@ -1,10 +1,11 @@
 // Toast manager. A tiny reactive queue; mount one <Toaster /> at the app root
 // and call toasts.show()/ok()/error()/info() from anywhere. Auto-dismisses after
 // `duration` ms (0 = sticky). toasts.undo() is the optimistic alternative to a
-// confirm dialog. The Toaster renders an aria-live region so screen readers
+// confirm dialog. toasts.status() is a sticky one-row toast an app keeps
+// current with toasts.update(). The Toaster renders an aria-live region so screen readers
 // announce messages.
 
-export type ToastTone = 'neutral' | 'ok' | 'error' | 'info';
+export type ToastTone = 'neutral' | 'ok' | 'error' | 'info' | 'warn';
 /** Accepted by show(); 'danger' is normalised to 'error'. */
 export type ToastToneInput = ToastTone | 'danger';
 
@@ -23,12 +24,40 @@ export interface Toast {
 	pending: boolean;
 	/** Dismissed: the Toaster plays the exit while the store holds it for `TOAST_EXIT_MS`. */
 	leaving: boolean;
+	/** Made by `status()`: one row, kept until dismissed, its action does not dismiss it. */
+	status: boolean;
+	/** Work in flight: a spinner shows, the action reads as pending, no close button or swipe. */
+	busy: boolean;
+	/** Muted secondary text after the message (a countdown, a count); not re-announced as it changes. */
+	detail?: string;
+	/** `top` pins this toast to the top edge, below `--toaster-offset-top`, leaving the rest of the stack where it is. */
+	placement?: 'top';
 }
 
 export interface ToastOptions {
 	tone?: ToastToneInput;
 	duration?: number;
 	action?: ToastAction;
+}
+
+export interface ToastStatusOptions {
+	tone?: ToastToneInput;
+	busy?: boolean;
+	detail?: string;
+	action?: ToastAction;
+	placement?: 'top';
+	/** ms before it dismisses itself; 0 (the default) keeps it until dismissed. */
+	duration?: number;
+}
+
+/** Fields `update()` changes in place; `duration` restarts the timer (0 = sticky). */
+export interface ToastPatch {
+	message?: string;
+	tone?: ToastToneInput;
+	busy?: boolean;
+	detail?: string;
+	action?: ToastAction;
+	duration?: number;
 }
 
 export interface UndoOptions {
@@ -85,10 +114,64 @@ class Toasts {
 		const tone: ToastTone = opts.tone === 'danger' ? 'error' : (opts.tone ?? 'neutral');
 		this.items = [
 			...this.items,
-			{ id, message, tone, duration, action: opts.action, pending: false, leaving: false },
+			{
+				id,
+				message,
+				tone,
+				duration,
+				action: opts.action,
+				pending: false,
+				leaving: false,
+				status: false,
+				busy: false,
+			},
 		];
 		if (duration > 0) this.#arm(id, duration);
 		return id;
+	}
+	/**
+	 * Sticky one-row status ("Reconnecting…", "Offline") kept current with
+	 * update(). Its action stays on screen after it runs; dismiss it by id.
+	 */
+	status(message: string, opts: ToastStatusOptions = {}): number {
+		const id = ++seq;
+		const duration = opts.duration ?? 0;
+		const tone: ToastTone = opts.tone === 'danger' ? 'error' : (opts.tone ?? 'info');
+		this.items = [
+			...this.items,
+			{
+				id,
+				message,
+				tone,
+				duration,
+				action: opts.action,
+				pending: false,
+				leaving: false,
+				status: true,
+				busy: opts.busy ?? false,
+				detail: opts.detail,
+				placement: opts.placement,
+			},
+		];
+		if (duration > 0) this.#arm(id, duration);
+		return id;
+	}
+	/** Change a toast in place: same row, no exit/enter and no repeat sound. */
+	update(id: number, patch: ToastPatch) {
+		const t = this.items.find((x) => x.id === id);
+		if (!t || t.leaving) return;
+		const next: Toast = {
+			...t,
+			...patch,
+			message: patch.message ?? t.message,
+			tone: patch.tone === 'danger' ? 'error' : (patch.tone ?? t.tone),
+			busy: patch.busy ?? t.busy,
+			duration: patch.duration ?? t.duration,
+		};
+		this.items = this.items.map((x) => (x.id === id ? next : x));
+		if (patch.duration === undefined) return;
+		this.#disarm(id);
+		if (patch.duration > 0) this.#arm(id, patch.duration);
 	}
 	/** Hold the auto-dismiss (pointer over, focus inside or a swipe on the toast); `resume` restarts the remaining time. */
 	pause(id: number) {
@@ -173,7 +256,8 @@ class Toasts {
 	/** Run a toast's action once: the toast stays (button loading) until run settles, then dismisses. */
 	async act(id: number) {
 		const t = this.items.find((x) => x.id === id);
-		if (!t?.action || t.pending) return;
+		if (!t?.action || t.pending || t.busy) return;
+		if (t.status) return this.#actInPlace(t, t.action);
 		this.#disarm(id);
 		this.items = this.items.map((x) => (x.id === id ? { ...x, pending: true } : x));
 		try {
@@ -182,6 +266,18 @@ class Toasts {
 			this.error(e instanceof Error ? e.message : String(e));
 		} finally {
 			this.dismiss(id);
+		}
+	}
+	async #actInPlace(t: Toast, action: ToastAction) {
+		const set = (pending: boolean) =>
+			(this.items = this.items.map((x) => (x.id === t.id ? { ...x, pending } : x)));
+		set(true);
+		try {
+			await action.run();
+		} catch (e) {
+			this.error(e instanceof Error ? e.message : String(e));
+		} finally {
+			set(false);
 		}
 	}
 }

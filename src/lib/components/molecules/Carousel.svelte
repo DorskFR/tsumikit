@@ -74,19 +74,29 @@
 			);
 		}
 	}
-	const prev = () => go(stepSlide(index, count, -1, loop));
-	const next = () => go(stepSlide(index, count, 1, loop));
 	const atStart = $derived(!loop && index <= 0);
 	const atEnd = $derived(!loop && index >= count - 1);
+	const prev = () => {
+		if (!atStart) go(stepSlide(index, count, -1, loop));
+	};
+	const next = () => {
+		if (!atEnd) go(stepSlide(index, count, 1, loop));
+	};
+
+	function ownsKeys(el: HTMLElement | null) {
+		if (!el || !rootEl) return false;
+		if (el === rootEl) return true;
+		return el.closest('.bar')?.parentElement === rootEl;
+	}
 
 	function onkeydown(e: KeyboardEvent) {
-		const tag = (e.target as HTMLElement | null)?.tagName;
-		if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+		if (e.defaultPrevented) return;
+		const el = e.target as HTMLElement | null;
+		if (!ownsKeys(el)) return;
 		const target = nextSlideForKey(index, count, e.key, loop);
 		if (target === undefined) return;
 		e.preventDefault();
-		const inDots = (e.target as HTMLElement | null)?.closest('.dots') !== null;
-		go(target, inDots);
+		go(target, el?.closest('.dots') !== null);
 	}
 
 	let startX = 0;
@@ -167,7 +177,7 @@
 	{#if count > 1 && (controls || dots || counter || autoplay > 0)}
 		<div class="bar">
 			{#if controls}
-				<IconButton icon="chevron-left" label="Previous slide" variant="ghost" box="sm" disabled={atStart} onclick={prev} />
+				<IconButton icon="chevron-left" label="Previous slide" variant="ghost" box="sm" aria-disabled={atStart || undefined} onclick={prev} />
 			{/if}
 			{#if dots}
 				<div class="dots" role="group" aria-label="Choose slide">
@@ -200,7 +210,7 @@
 				/>
 			{/if}
 			{#if controls}
-				<IconButton icon="chevron-right" label="Next slide" variant="ghost" box="sm" disabled={atEnd} onclick={next} />
+				<IconButton icon="chevron-right" label="Next slide" variant="ghost" box="sm" aria-disabled={atEnd || undefined} onclick={next} />
 			{/if}
 		</div>
 	{/if}
@@ -233,6 +243,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: var(--sp-2);
+	}
+	.bar :global(.btn[aria-disabled='true']) {
+		opacity: var(--disabled-opacity);
+		cursor: not-allowed;
 	}
 	.dots {
 		display: flex;

@@ -934,7 +934,7 @@
 				"type": "boolean | 'done'",
 				"optional": true,
 				"default": "false",
-				"description": "Async/busy state: shows a spinner, blocks clicks, sets aria-busy. Stays disabled-equivalent while true (so a double-submit can't fire). `'done'` is the settled state after a busy run: clickable again, a check beside the label (with `loadingStyle=\"morph\"` the label springs back in)."
+				"description": "Async/busy state: shows a spinner, blocks clicks, sets aria-busy and aria-disabled. Stays focusable (no native disabled) so focus survives the toggle, while clicks stay blocked (so a double-submit can't fire). `'done'` is the settled state after a busy run: clickable again, a check beside the label (with `loadingStyle=\"morph\"` the label springs back in)."
 			},
 			{
 				"name": "loadingStyle",

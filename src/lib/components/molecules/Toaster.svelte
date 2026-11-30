@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Renders the toast queue in two live regions, inside one region named by
-	// `label`: polite for ok/info/neutral, assertive (role=alert) for errors. Mount once near the
+	// `label`: polite for ok/info/warn/neutral, assertive (role=alert) for errors. A
+	// toast asking for `placement: 'top'` sits in a second pair pinned to the top
+	// edge, inside the same popover. Mount once near the
 	// app root. Bottom placements sit above the TabBar, the DataTable selection
 	// bar and `--toaster-offset` (an app's own bottom bars). The stack lives in a manual popover so it paints in the top
 	// layer; without the Popover API the attribute is ignored and the
@@ -12,6 +14,8 @@
 	import Button from '$lib/components/atoms/Button.svelte';
 	import Card from '$lib/components/atoms/Card.svelte';
 	import Icon from '$lib/components/atoms/Icon.svelte';
+	import Spinner from '$lib/components/atoms/Spinner.svelte';
+	import IconButton from '$lib/components/molecules/IconButton.svelte';
 
 	let {
 		placement = 'bottom',
@@ -40,8 +44,11 @@
 
 	let host: HTMLDivElement | undefined = $state();
 	let el: HTMLElement | undefined = $state();
-	const polite = $derived(toasts.items.filter((t) => t.tone !== 'error'));
-	const assertive = $derived(toasts.items.filter((t) => t.tone === 'error'));
+	const pinned = (t: (typeof toasts.items)[number]) => t.placement === 'top' && placement !== 'top';
+	const polite = $derived(toasts.items.filter((t) => t.tone !== 'error' && !pinned(t)));
+	const assertive = $derived(toasts.items.filter((t) => t.tone === 'error' && !pinned(t)));
+	const politeTop = $derived(toasts.items.filter((t) => t.tone !== 'error' && pinned(t)));
+	const assertiveTop = $derived(toasts.items.filter((t) => t.tone === 'error' && pinned(t)));
 
 	function topModal(): HTMLDialogElement | null {
 		let found: HTMLDialogElement | null = null;
@@ -179,7 +186,7 @@
 
 	function swipeStart(e: PointerEvent, t: (typeof toasts.items)[number]) {
 		swallowClick = false;
-		if (e.pointerType !== 'touch' || swipe || t.leaving) return;
+		if (e.pointerType !== 'touch' || swipe || t.leaving || t.busy) return;
 		swipe = { id: t.id, pointerId: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, locked: false };
 	}
 	function swipeMove(e: PointerEvent) {
@@ -227,15 +234,22 @@
 	}
 </script>
 
+{#snippet glyph(t: (typeof toasts.items)[number])}
+	{#if t.tone === 'ok'}<Icon name="check" />{:else if t.tone === 'error' || t.tone === 'warn'}<Icon name="warning" />{:else if t.tone === 'info'}<Icon name="info" />{/if}
+{/snippet}
+
 {#snippet toast(t: (typeof toasts.items)[number])}
-	{@const tone = t.tone === 'ok' ? 'ok' : t.tone === 'error' ? 'danger' : t.tone === 'info' ? 'info' : undefined}
-	{#if t.action}
+	{@const tone = t.tone === 'ok' ? 'ok' : t.tone === 'error' ? 'danger' : t.tone === 'info' ? 'info' : t.tone === 'warn' ? 'warn' : undefined}
+	{#if t.action || t.status}
 		<Card
 			as="div"
 			surface="raised"
 			border="solid"
 			class="toast"
 			{tone}
+			padding={t.status ? 'sm' : 'md'}
+			data-status={t.status || undefined}
+			data-busy={t.busy || undefined}
 			data-leaving={t.leaving || undefined}
 			onpointerenter={(e: PointerEvent) => hover(e, t.id)}
 			onpointerleave={(e: PointerEvent) => unhover(e, t.id)}
@@ -248,20 +262,21 @@
 			onlostpointercapture={(e: PointerEvent) => swipeEnd(e, true)}
 			onclickcapture={swallowSwipeClick}
 		>
-			<button
-				type="button"
-				class="toast-text"
-				aria-label="Dismiss: {t.message}"
-				onclick={() => toasts.dismiss(t.id)}
-			>
-				<span aria-hidden="true" class="toast-icon">
-					{#if t.tone === 'ok'}<Icon name="check" />{:else if t.tone === 'error'}<Icon name="warning" />{:else if t.tone === 'info'}<Icon name="info" />{/if}
-				</span>
+			<span aria-hidden="true" class="toast-icon">
+				{#if t.busy && !t.action}<Spinner label={undefined} />{:else}{@render glyph(t)}{/if}
+			</span>
+			<span class="toast-text" class:one-row={t.status}>
 				<span class="msg">{t.message}</span>
-			</button>
-			<Button size="sm" variant="ghost" loading={t.pending} onclick={() => toasts.act(t.id)}>
-				{t.action.label}
-			</Button>
+				{#if t.detail}<span class="detail" aria-live="off">{t.detail}</span>{/if}
+			</span>
+			{#if t.action}
+				<Button size="sm" variant="ghost" loading={t.pending || t.busy} onclick={() => toasts.act(t.id)}>
+					{t.action.label}
+				</Button>
+			{/if}
+			{#if !t.busy}
+				<IconButton icon="x" label="Dismiss" size={16} inline onclick={() => toasts.dismiss(t.id)} />
+			{/if}
 		</Card>
 	{:else}
 		<Card
@@ -285,9 +300,7 @@
 			onclickcapture={swallowSwipeClick}
 			onclick={() => toasts.dismiss(t.id)}
 		>
-			<span aria-hidden="true" class="toast-icon">
-				{#if t.tone === 'ok'}<Icon name="check" />{:else if t.tone === 'error'}<Icon name="warning" />{:else if t.tone === 'info'}<Icon name="info" />{/if}
-			</span>
+			<span aria-hidden="true" class="toast-icon">{@render glyph(t)}</span>
 			<span class="msg">{t.message}</span>
 			<span aria-hidden="true" class="toast-icon"><Icon name="x" /></span>
 		</Card>
@@ -311,6 +324,14 @@
 		<div class="region" role="alert" aria-live="assertive">
 			{#each assertive as t (t.id)}{@render toast(t)}{/each}
 		</div>
+		<div class="lane-top">
+			<div class="region" role="status" aria-live="polite">
+				{#each politeTop as t (t.id)}{@render toast(t)}{/each}
+			</div>
+			<div class="region" role="alert" aria-live="assertive">
+				{#each assertiveTop as t (t.id)}{@render toast(t)}{/each}
+			</div>
+		</div>
 	</section>
 </div>
 
@@ -321,8 +342,8 @@
 	.toaster {
 		position: fixed;
 		inset: auto;
-		left: 50%;
-		transform: translateX(-50%);
+		left: 0;
+		right: 0;
 		bottom: calc(
 			var(--safe-bottom) + var(--tabbar-h, 0px) + var(--selectionbar-h, 0px) + var(--toaster-offset, 0px) +
 				var(--sp-4)
@@ -333,7 +354,7 @@
 		gap: var(--sp-2);
 		width: calc(100% - var(--sp-8));
 		max-width: 28rem;
-		margin: 0;
+		margin: 0 auto;
 		padding: 0;
 		border: 0;
 		background: transparent;
@@ -342,12 +363,13 @@
 	}
 	.toaster[data-position='left'] {
 		left: calc(var(--safe-left) + var(--sp-4));
-		transform: none;
+		right: auto;
+		margin: 0;
 	}
 	.toaster[data-position='right'] {
 		left: auto;
 		right: calc(var(--safe-right) + var(--sp-4));
-		transform: none;
+		margin: 0;
 	}
 	.toaster[data-placement='top'] {
 		top: calc(var(--safe-top) + var(--toaster-offset-top, 0px) + var(--sp-4));
@@ -356,6 +378,20 @@
 	}
 	.toaster:not(:popover-open) {
 		display: none;
+	}
+	.lane-top {
+		position: fixed;
+		top: calc(var(--safe-top) + var(--toaster-offset-top, 0px) + var(--sp-4));
+		bottom: auto;
+		left: inherit;
+		right: inherit;
+		margin: inherit;
+		width: inherit;
+		max-width: inherit;
+		display: flex;
+		flex-direction: column-reverse;
+		gap: var(--sp-2);
+		pointer-events: none;
 	}
 	.region {
 		display: contents;
@@ -383,7 +419,8 @@
 			translate: 0 var(--shift-md);
 			scale: 0.98;
 		}
-		.toaster[data-placement='top'] :global(.toast) {
+		.toaster[data-placement='top'] :global(.toast),
+		.lane-top :global(.toast) {
 			translate: 0 calc(-1 * var(--shift-md));
 		}
 	}
@@ -405,21 +442,41 @@
 	.toaster :global(.toast.card-info) {
 		color: var(--info);
 	}
+	.toaster :global(.toast.card-warn) {
+		color: var(--warn);
+	}
+	.toaster :global(.toast > .btn) {
+		flex: none;
+	}
+	.toaster :global(.toast[data-status]) {
+		padding-inline-start: var(--sp-3);
+	}
+	.toaster :global(.toast[data-status] > .btn:not(.btn-icon-inline)) {
+		padding-inline: var(--sp-2);
+	}
 	.toast-text {
 		flex: 1;
 		display: flex;
-		align-items: center;
-		gap: var(--sp-2);
+		align-items: baseline;
+		gap: var(--sp-1-5);
 		min-width: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
 	}
 	.msg {
 		flex: 1;
+	}
+	.detail,
+	.one-row .msg {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.detail {
+		flex: none;
+		max-inline-size: 40%;
+		color: var(--text-muted);
+		font-size: var(--fs-xs);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

@@ -25,7 +25,7 @@ test('neutral success controls share tinted border and hover treatments', () => 
 	);
 	assert.match(
 		button,
-		/\n\t\t\.btn-tone-success:hover:not\(:disabled\)\s*{\s*background: color-mix\(in srgb, var\(--ok\) 14%, transparent\);\s*border-color: var\(--ok\);/
+		/\n\t\t\.btn-tone-success:hover:not\(:disabled, \[aria-disabled='true'\]\)\s*{\s*background: color-mix\(in srgb, var\(--ok\) 14%, transparent\);\s*border-color: var\(--ok\);/
 	);
 	assert.match(
 		popover,
@@ -42,14 +42,15 @@ test('neutral success controls share tinted border and hover treatments', () => 
 });
 
 test('primary success controls share filled success chrome and disabled-safe hover', () => {
-	for (const [source, selector, bg, border, fg] of [
-		[button, String.raw`\.btn-primary\.btn-tone-success`, 'var\\(--ok\\)', 'var\\(--ok\\)', 'var\\(--text-on-success\\)'],
+	for (const [source, selector, bg, border, fg, off] of [
+		[button, String.raw`\.btn-primary\.btn-tone-success`, 'var\\(--ok\\)', 'var\\(--ok\\)', 'var\\(--text-on-success\\)', String.raw`:disabled, \[aria-disabled='true'\]`],
 		[
 			popover,
 			String.raw`\.pop-trigger\.trigger-primary\.trigger-tone-success`,
 			'var\\(--ok\\)',
 			'var\\(--ok\\)',
-			'var\\(--text-on-success\\)'
+			'var\\(--text-on-success\\)',
+			':disabled'
 		]
 	]) {
 		assert.match(
@@ -59,7 +60,7 @@ test('primary success controls share filled success chrome and disabled-safe hov
 		assert.match(
 			source,
 			new RegExp(
-				`${selector}:hover:not\\(:disabled\\)\\s*\\{\\s*background: var\\(--ok\\);\\s*border-color: var\\(--ok\\);\\s*filter: brightness\\(1\\.08\\);`
+				`${selector}:hover:not\\(${off}\\)\\s*\\{\\s*background: var\\(--ok\\);\\s*border-color: var\\(--ok\\);\\s*filter: brightness\\(1\\.08\\);`
 			)
 		);
 	}

@@ -37,8 +37,8 @@ function render(init = {}) {
 	return { w, log, $, set, escape };
 }
 
-test('an inactive link Button drops href, stays a named disabled link and ignores clicks', () => {
-	for (const state of [{ disabled: true }, { loading: true }]) {
+test('a disabled link Button drops href, stays a named disabled link and ignores clicks', () => {
+	for (const state of [{ disabled: true }, { disabled: true, loading: true }]) {
 		const ui = render(state);
 		const a = ui.$('link');
 		assert.equal(a.tagName, 'A');
@@ -50,6 +50,24 @@ test('an inactive link Button drops href, stays a named disabled link and ignore
 		assert.equal(ev.defaultPrevented, true);
 		assert.deepEqual(ui.log, []);
 	}
+});
+
+test('a loading link Button keeps href and focusability, is aria-disabled + aria-busy and ignores clicks', () => {
+	const ui = render({ loading: true });
+	const a = ui.$('link');
+	assert.equal(a.getAttribute('href'), '/checkout');
+	assert.equal(a.hasAttribute('role'), false);
+	assert.equal(a.getAttribute('aria-disabled'), 'true');
+	assert.equal(a.getAttribute('aria-busy'), 'true');
+	const ev = new ui.w.MouseEvent('click', { bubbles: true, cancelable: true });
+	a.dispatchEvent(ev);
+	assert.equal(ev.defaultPrevented, true);
+	assert.deepEqual(ui.log, []);
+	ui.set({ loading: false });
+	assert.equal(a.hasAttribute('aria-disabled'), false);
+	assert.equal(a.hasAttribute('aria-busy'), false);
+	a.dispatchEvent(new ui.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+	assert.deepEqual(ui.log, ['link']);
 });
 
 test('an active link Button keeps href and fires onclick; re-enabling restores it', () => {

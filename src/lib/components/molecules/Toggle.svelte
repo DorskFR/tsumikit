@@ -72,7 +72,7 @@
 	class:tone-warn={t === 'warn'}
 	class:tone-danger={t === 'danger'}
 	class:tone-info={t === 'info'}
-	aria-pressed={pressed}
+	aria-pressed={'aria-pressed' in rest ? rest['aria-pressed'] : pressed}
 >
 	<span class="label">{@render children?.()}</span>
 </button>
