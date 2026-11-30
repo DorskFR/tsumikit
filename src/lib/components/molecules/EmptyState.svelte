@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Empty / placeholder state — the "nothing here yet" panel every unworked
 	// settings section, empty list, and zero-result table reaches for. Centered
 	// stack of:
@@ -12,7 +12,7 @@
 	// (tighter spacing), or `inline` (a single muted line). `loading` marks the
 	// root busy at once and swaps the chip for a spinner once `pending()` lets it.
 	import type { Snippet } from 'svelte';
-	import { pending } from '$lib/pending.svelte';
+	import { pending } from '#lib/pending.svelte.js';
 	import Button from '../atoms/Button.svelte';
 	import Icon, { type IconName } from '../atoms/Icon.svelte';
 	import Spinner from '../atoms/Spinner.svelte';

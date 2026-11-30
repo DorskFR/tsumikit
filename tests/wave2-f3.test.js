@@ -129,11 +129,11 @@ test('autoresize adds the vertical borders under border-box so scrollHeight === 
 	action.destroy();
 });
 
-// --- sound hooks (Combobox list, EmojiPicker) with a stubbed $lib/sound ---
+// --- sound hooks (Combobox list, EmojiPicker) with a stubbed #lib/sound ---
 const STUB_SOUND = {
 	name: 'stub-sound',
 	setup(/** @type {import('esbuild').PluginBuild} */ b) {
-		b.onResolve({ filter: /(^|[\\/])sound$/ }, (a) => (a.importer.includes('/stores/') ? undefined : { path: 'stub-sound', namespace: 'stub' }));
+		b.onResolve({ filter: /(^|[\\/])sound(\.js)?$/ }, (a) => (a.importer.includes('/stores/') ? undefined : { path: 'stub-sound', namespace: 'stub' }));
 		b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
 			contents: `export function playSound(name, allow = true) { globalThis.__played.push([name, allow]); }`,
 			loader: 'js'
@@ -149,7 +149,6 @@ const bundle = (
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: join(HERE, '../src/lib') },
 		plugins: [STUB_SOUND, sveltePlugin({ compilerOptions: { css: 'injected' } })]
 	})
 ).outputFiles[0].text;

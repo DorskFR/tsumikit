@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Button from '$lib/components/atoms/Button.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 
 	let {
 		loading = false,

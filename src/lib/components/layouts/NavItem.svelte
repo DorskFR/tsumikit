@@ -9,9 +9,9 @@
 	// The glyph is `iconChildren` (raw 24×24 SVG content), else `iconPath`
 	// (single path d), else the registry `icon`.
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import Badge from '$lib/components/atoms/Badge.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
 
 	type BadgeTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
 

@@ -43,7 +43,7 @@
 	import { tick, type Snippet } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 	import {
 		edgeScroll,
 		edgeTarget,

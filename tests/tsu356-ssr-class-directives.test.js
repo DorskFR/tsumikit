@@ -25,7 +25,6 @@ export { render, Progress, CapBar, GlyphStack, Popover, createRawSnippet };`,
 	platform: 'node',
 	conditions: ['svelte', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: `${HERE}/../src/lib` },
 	plugins: [sveltePlugin({ compilerOptions: { generate: 'server', css: 'injected' } })]
 });
 const { render, Progress, CapBar, GlyphStack, Popover, createRawSnippet } = await import(

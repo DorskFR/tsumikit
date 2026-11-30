@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Page navigation in two flavours: page mode (`page` + `pageCount`) or
 	// offset mode (`offset` + `limit` + `total`, page/pageCount derived and
 	// `offset` written back). Numbered buttons collapse to prev / "3 / 12" /
 	// next when the container is narrower than 24rem.
-	import Text from '$lib/components/atoms/Text.svelte';
-	import { playSound } from '$lib/sound';
-	import { isModifiedClick } from '$lib/url-state.svelte';
+	import Text from '#lib/components/atoms/Text.svelte';
+	import { playSound } from '#lib/sound.js';
+	import { isModifiedClick } from '#lib/url-state.svelte.js';
 	import IconButton from './IconButton.svelte';
 
 	let {

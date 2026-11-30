@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { ControlSize } from '$lib/size';
+import type { ControlSize } from '#lib/size.js';
 
 export const CONTROL_SIZE_KEY = Symbol('tsu-control-size');
 

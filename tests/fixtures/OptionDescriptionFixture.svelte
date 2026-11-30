@@ -1,6 +1,6 @@
 <script lang="ts">
-	import OptionButton from '$lib/components/molecules/OptionButton.svelte';
-	import RadioGroup, { type RadioOption } from '$lib/components/molecules/RadioGroup.svelte';
+	import OptionButton from '#lib/components/molecules/OptionButton.svelte';
+	import RadioGroup, { type RadioOption } from '#lib/components/molecules/RadioGroup.svelte';
 
 	let {
 		variant = 'list',

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { canonicalTone, type Tone as SharedTone } from '$lib/tone';
+	import { canonicalTone, type Tone as SharedTone } from '#lib/tone.js';
 	// Elevated surface primitive — the canonical card/panel container. Owns its
 	// background/border/radius/padding from theme tokens. `tap` adds the
 	// interactive hover/active affordance for tappable list items (e.g. session

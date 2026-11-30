@@ -11,10 +11,10 @@
 	// are broadly supported today.)
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { formatCount, hasCount } from '$lib/count';
-	import { place } from '$lib/floating';
-	import { controlTier, getControlSizeContext } from '$lib/size-context';
-	import { playSound } from '$lib/sound';
+	import { formatCount, hasCount } from '#lib/count.js';
+	import { place } from '#lib/floating.js';
+	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
+	import { playSound } from '#lib/sound.js';
 	import Toggle from './Toggle.svelte';
 	import { HOVER_CLOSE_GRACE, HOVER_OPEN_DELAY, createHoverIntent, opensOnHover } from './popover-hover.js';
 

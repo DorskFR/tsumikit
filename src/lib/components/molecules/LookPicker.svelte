@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
-	import SegmentedControl, { type SegmentOption } from '$lib/components/molecules/SegmentedControl.svelte';
-	import { browser } from '$lib/env';
-	import { theme } from '$lib/stores/theme.svelte';
-	import { LOOKS, type LookId } from '$lib/theme-mode';
+	import SegmentedControl, { type SegmentOption } from '#lib/components/molecules/SegmentedControl.svelte';
+	import { browser } from '#lib/env.js';
+	import { theme } from '#lib/stores/theme.svelte.js';
+	import { LOOKS, type LookId } from '#lib/theme-mode.js';
 
 	let {
 		looks,

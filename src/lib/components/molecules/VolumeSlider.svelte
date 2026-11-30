@@ -6,9 +6,9 @@
 	 * default (`hideOnTouch`), where the OS owns volume; the mute button stays.
 	 */
 	import type { HTMLAttributes } from 'svelte/elements';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import { playSound } from '$lib/sound';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import { playSound } from '#lib/sound.js';
 
 	type Own = {
 		/** Level 0–1. */

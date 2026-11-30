@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AttachmentList from '$lib/components/molecules/AttachmentList.svelte';
+	import AttachmentList from '#lib/components/molecules/AttachmentList.svelte';
 
 	let {
 		files,

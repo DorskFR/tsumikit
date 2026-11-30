@@ -95,9 +95,9 @@ test('RadialMenu is exported, documented and demoed in a bottom bar and a page c
 });
 
 test('prop surface reuses MenuItem and the shared floating + slide helpers', () => {
-	assert.match(source, /import type \{ MenuItem \} from '\$lib\/components\/molecules\/Menu\.svelte';/);
-	assert.match(source, /import \{ type Bounds, fanLayout, type Point \} from '\$lib\/floating';/);
-	assert.match(source, /import \{ slideSelect \} from '\$lib\/slide-select';/);
+	assert.match(source, /import type \{ MenuItem \} from '#lib\/components\/molecules\/Menu\.svelte';/);
+	assert.match(source, /import \{ type Bounds, fanLayout, type Point \} from '#lib\/floating\.js';/);
+	assert.match(source, /import \{ slideSelect \} from '#lib\/slide-select\.js';/);
 	for (const decl of [
 		/items: MenuItem\[\];/,
 		/label: string;/,

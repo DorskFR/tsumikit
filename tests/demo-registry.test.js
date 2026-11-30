@@ -88,7 +88,7 @@ test('every demo directory has a meta.ts with a description and well-named examp
 			assert.match(f, /^\d{2}-[A-Z][A-Za-z0-9]*\.svelte$/, `${d.name}/${f}: name as NN-Title.svelte`);
 			const src = await readFile(join(d.dir, f), 'utf8');
 			assert.match(src, /^\s*<script module(?: lang="ts")?>[\s\S]*?export const meta = \{[\s\S]*?title:/, `${d.name}/${f}: needs a <script module> meta with a title`);
-			assert.doesNotMatch(src, /from '\$lib/, `${d.name}/${f}: import from '@dorsk/tsumikit', not $lib`);
+			assert.doesNotMatch(src, /from '#lib/, `${d.name}/${f}: import from '@dorsk/tsumikit', not #lib`);
 			assert.doesNotMatch(stripModuleScript(src), /<script module/);
 		}
 		const slugs = examples.map(exampleSlug);
@@ -175,13 +175,13 @@ globalThis.__fixture = { mount, flushSync, DemoShell, DemoSection, DemoIndex, en
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: join(ROOT, 'src/lib'), '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+		alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
 		plugins: [
 			{
 				name: 'demo-virtuals',
 				setup(build) {
 					build.onResolve({ filter: /^\$app\/paths$/ }, () => ({ path: 'app-paths', namespace: 'virtual' }));
-					build.onLoad({ filter: /^app-paths$/, namespace: 'virtual' }, () => ({ contents: "export const base = '';", loader: 'js' }));
+					build.onLoad({ filter: /^app-paths$/, namespace: 'virtual' }, () => ({ contents: "export const resolve = (path) => `/${path}`;", loader: 'js' }));
 					build.onLoad({ filter: /framework[\\/]registry\.ts$/ }, async (args) => ({
 						contents: await expandGlobs(await readFile(args.path, 'utf8')),
 						resolveDir: dirname(args.path),

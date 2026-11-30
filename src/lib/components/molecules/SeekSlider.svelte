@@ -6,8 +6,8 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { describeMediaTime, formatMediaTime, isLiveDuration } from '$lib/media-time';
-	import { playSound } from '$lib/sound';
+	import { describeMediaTime, formatMediaTime, isLiveDuration } from '#lib/media-time.js';
+	import { playSound } from '#lib/sound.js';
 
 	type Own = {
 		/** Position in seconds. Updated only on commit, never while dragging. */

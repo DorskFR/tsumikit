@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Icon, { isIconName } from '$lib/components/atoms/Icon.svelte';
-	import { formatCount, hasCount } from '$lib/count';
-	import { pending } from '$lib/pending.svelte';
-	import { playSound } from '$lib/sound';
-	import type { ControlSize } from '$lib/size';
-	import { controlTier, getControlSizeContext } from '$lib/size-context';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import Icon, { isIconName } from '#lib/components/atoms/Icon.svelte';
+	import { formatCount, hasCount } from '#lib/count.js';
+	import { pending } from '#lib/pending.svelte.js';
+	import { playSound } from '#lib/sound.js';
+	import type { ControlSize } from '#lib/size.js';
+	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 

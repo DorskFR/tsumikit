@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { avatarHue, avatarInitial } from '$lib/avatar';
+	import { avatarHue, avatarInitial } from '#lib/avatar.js';
 
 	type Own = {
 		name?: string;

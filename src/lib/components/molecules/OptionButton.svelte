@@ -8,8 +8,8 @@
 	// own <button> + scoped styles rather than specializing the Button atom.
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { playSound } from '$lib/sound';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { playSound } from '#lib/sound.js';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 
 	let {
 		selected = false,

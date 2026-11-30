@@ -19,7 +19,7 @@
 		toasts,
 		urlState,
 	} from '@dorsk/tsumikit';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import DoDont from './DoDont.svelte';
 	import { anchorOf, overviewHtml, principles } from './principles';
 
@@ -66,7 +66,7 @@
 <AppShell bind:open={navOpen} stickySidebar navLabel="Principles">
 	{#snippet header()}
 		<Heading level={1} size="md">
-			<Link href="{base}/" tone="inherit" underline="none">@dorsk/tsumikit</Link>
+			<Link href={resolve('')} tone="inherit" underline="none">@dorsk/tsumikit</Link>
 			<Text as="span" tone="muted" weight="normal">/ principles</Text>
 		</Heading>
 		<div class="header-end">
@@ -345,7 +345,7 @@
 						badNote="A button that navigates in onclick breaks middle-click and the status bar."
 					>
 						{#snippet good()}
-							<Link href="{base}/shell">Open the AppShell example</Link>
+							<Link href={resolve('shell')}>Open the AppShell example</Link>
 						{/snippet}
 						{#snippet bad()}
 							<Button variant="ghost" onclick={() => toasts.info('Would navigate with window.location')}>

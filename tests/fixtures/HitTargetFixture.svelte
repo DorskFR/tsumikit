@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Checkbox from '$lib/components/atoms/Checkbox.svelte';
-	import Switch from '$lib/components/atoms/Switch.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Checkbox from '#lib/components/atoms/Checkbox.svelte';
+	import Switch from '#lib/components/atoms/Switch.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
 </script>
 
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 48px; padding: 48px">

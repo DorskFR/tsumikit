@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Carousel from '$lib/components/molecules/Carousel.svelte';
-	import SegmentedControl from '$lib/components/molecules/SegmentedControl.svelte';
+	import Carousel from '#lib/components/molecules/Carousel.svelte';
+	import SegmentedControl from '#lib/components/molecules/SegmentedControl.svelte';
 
 	let { autoplay = 0 }: { autoplay?: number } = $props();
 	let index = $state(0);

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Text input primitive. Owns its styling from theme tokens; supports
 	// `bind:value` and passes through every native <input> attribute. `mono`
 	// switches to the monospace family (paths, tokens, env values). A wrapper is
 	// rendered only when `icon` / `clearable` are used, so the bare <input> DOM
 	// stays as-is otherwise.
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import { getFieldContext, warnUnlabelled } from '$lib/field-context';
-	import { getInputGroupContext, inputGroupPadding } from '$lib/input-group-context';
-	import { isComposing } from '$lib/ime.js';
-	import { controlValidity } from '$lib/user-validity.svelte';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
+	import { getInputGroupContext, inputGroupPadding } from '#lib/input-group-context.js';
+	import { isComposing } from '#lib/ime.js';
+	import { controlValidity } from '#lib/user-validity.svelte.js';
 
 	// `size` shadows the native char-width attribute (unused in token-sized
 	// layouts) to expose a height preset instead.

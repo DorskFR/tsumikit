@@ -3,7 +3,7 @@
 	// new lines by default (so it never overflows). Ideal for toolbars, tag
 	// rows, button groups. `gap`/`align`/`justify` are any CSS value; set
 	// `wrap={false}` to keep one line. Polymorphic via `as`.
-	import { getControlSizeContext, setControlSizeContext } from '$lib/size-context';
+	import { getControlSizeContext, setControlSizeContext } from '#lib/size-context.js';
 	import type { Snippet } from 'svelte';
 
 	// `size` provides a uniform control tier through context to descendant

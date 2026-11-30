@@ -14,7 +14,7 @@ const [menu, header, page] = await Promise.all([
 
 test('MenuItem carries a free-form string tag with a Badge tone', () => {
 	assert.match(menu, /tag\?: string;/);
-	assert.match(menu, /tagTone\?: import\('svelte'\)\.ComponentProps<typeof import\('\$lib\/components\/atoms\/Badge\.svelte'\)\.default>\['tone'\];/);
+	assert.match(menu, /tagTone\?: import\('svelte'\)\.ComponentProps<typeof import\('#lib\/components\/atoms\/Badge\.svelte'\)\.default>\['tone'\];/);
 });
 
 test('Menu accepts a tag snippet receiving the item', () => {
@@ -24,7 +24,7 @@ test('Menu accepts a tag snippet receiving the item', () => {
 });
 
 test('tagged items render a soft xs Badge after the label, tinted by tagTone', () => {
-	assert.match(menu, /import Badge from '\$lib\/components\/atoms\/Badge\.svelte'/);
+	assert.match(menu, /import Badge from '#lib\/components\/atoms\/Badge\.svelte'/);
 	assert.match(
 		menu,
 		/<span>{item\.label}<\/span>\s*{#if item\.tag !== undefined}[\s\S]*?<span class="menu-tag">\s*<Badge size="xs" tone={item\.tagTone \?\? 'neutral'} border={false}>{item\.tag}<\/Badge>\s*<\/span>/

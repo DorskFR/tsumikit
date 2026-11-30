@@ -7,7 +7,7 @@
 	$effect(() => {
 		const follow = () => {
 			const to = location.hash && pageFor(location.hash, pathOf);
-			if (to) goto(to, { replaceState: true });
+			if (to) goto(to, { replace: true });
 		};
 		follow();
 		addEventListener('hashchange', follow);

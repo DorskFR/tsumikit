@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Inline message banner — the one way to say "heads up" inside a page:
 	// tone-tinted Card with a leading glyph, optional title, body, right-aligned
 	// actions and an optional dismiss button. `busy` swaps the glyph for a

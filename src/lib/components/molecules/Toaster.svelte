@@ -9,13 +9,13 @@
 	// fixed/z-index positioning applies instead. While a modal <dialog> is open
 	// everything outside it is inert, top layer included, so the stack moves
 	// into the topmost modal dialog and back to its host when it closes.
-	import { toasts } from '$lib/stores/toast.svelte';
-	import { playSound } from '$lib/sound';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Card from '$lib/components/atoms/Card.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Spinner from '$lib/components/atoms/Spinner.svelte';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import { toasts } from '#lib/stores/toast.svelte.js';
+	import { playSound } from '#lib/sound.js';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Card from '#lib/components/atoms/Card.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Spinner from '#lib/components/atoms/Spinner.svelte';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 
 	let {
 		placement = 'bottom',

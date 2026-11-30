@@ -71,7 +71,7 @@ async function bundle(generate) {
 		platform: generate === 'server' ? 'node' : 'browser',
 		conditions: generate === 'server' ? ['svelte', 'node', 'import'] : ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: join(ROOT, 'src/lib'), '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+		alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
 		plugins: [sveltePlugin({ compilerOptions: { css: 'injected', generate } })]
 	});
 	return out.outputFiles[0].text;

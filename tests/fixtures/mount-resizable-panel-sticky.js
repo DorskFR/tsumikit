@@ -1,5 +1,5 @@
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
-import ResizablePanel from '$lib/components/layouts/ResizablePanel.svelte';
+import ResizablePanel from '#lib/components/layouts/ResizablePanel.svelte';
 
 const panel = createRawSnippet(() => ({ render: () => '<p>Panel</p>' }));
 

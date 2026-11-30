@@ -5,12 +5,12 @@
 		id?: string;
 		/** Required for button rows; a `control` row's hosted control acts on its own. */
 		onselect?: () => void;
-		icon?: import('$lib/components/atoms/Icon.svelte').IconName;
+		icon?: import('#lib/components/atoms/Icon.svelte').IconName;
 		danger?: boolean;
 		disabled?: boolean;
 		/** Free-form trailing pill ("admin", "pro", "beta"…), rendered as a Badge after the label. */
 		tag?: string;
-		tagTone?: import('svelte').ComponentProps<typeof import('$lib/components/atoms/Badge.svelte').default>['tone'];
+		tagTone?: import('svelte').ComponentProps<typeof import('#lib/components/atoms/Badge.svelte').default>['tone'];
 		/**
 		 * Two-state item: rendered as `menuitemcheckbox` with `aria-checked`. Its icon stays in
 		 * the leading column and the check glyph moves to the trailing edge; without an icon
@@ -47,11 +47,11 @@
 	// Badge pill after the label; the `tag` snippet replaces that pill.
 	import type { ComponentProps, Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import { menuItemCloses, menuItemGlyphs } from '$lib/components/molecules/menu-item';
-	import { playSound } from '$lib/sound';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import { menuItemCloses, menuItemGlyphs } from '#lib/components/molecules/menu-item.js';
+	import { playSound } from '#lib/sound.js';
 
 	type PopoverProps = ComponentProps<typeof Popover>;
 	type TriggerChrome = Pick<

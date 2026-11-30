@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Link } from '@dorsk/tsumikit';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
 
 	$effect(() => {
-		location.replace(`${base}/${location.hash}`);
+		location.replace(`${resolve('')}${location.hash}`);
 	});
 </script>
 
@@ -11,4 +11,4 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<p>The showcase moved to <Link href="{base}/">{base}/</Link>.</p>
+<p>The showcase moved to <Link href={resolve('')}>{resolve('')}</Link>.</p>

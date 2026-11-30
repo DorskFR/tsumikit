@@ -35,7 +35,7 @@ const files = {
 const STUB_SOUND = {
 	name: 'stub-sound',
 	setup(/** @type {import('esbuild').PluginBuild} */ b) {
-		b.onResolve({ filter: /(^|\/)sound$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
+		b.onResolve({ filter: /(^|\/)sound(\.js)?$/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
 		b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
 			contents: `export function playSound(name, allow = true) { globalThis.__sounds.push([name, allow]); }`,
 			loader: 'js'
@@ -51,7 +51,6 @@ const bundle = (
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: join(HERE, '../src/lib') },
 		plugins: [STUB_SOUND, sveltePlugin({ compilerOptions: { css: 'injected' } })]
 	})
 ).outputFiles[0].text;

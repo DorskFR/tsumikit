@@ -11,7 +11,6 @@ import { compile, preprocess } from 'svelte/compiler';
 import { hasDecl, normalize } from './helpers.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const LIB = join(HERE, '../src/lib');
 const read = (/** @type {string} */ p) => readFile(new URL(`../src/lib/components/${p}`, import.meta.url), 'utf8');
 
 const FILES = [
@@ -40,7 +39,7 @@ const styleOf = (/** @type {string} */ f) => {
 const STUB_SOUND = {
 	name: 'stub-sound',
 	setup(/** @type {import('esbuild').PluginBuild} */ b) {
-		b.onResolve({ filter: /(^\$lib\/sound$)|(\/sound(\.ts)?$)/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
+		b.onResolve({ filter: /(^#lib\/sound\.js$)|(\/sound(\.ts)?$)/ }, () => ({ path: 'stub-sound', namespace: 'stub' }));
 		b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
 			contents: `export function playSound(name, allow = true) { globalThis.__sounds.push([name, allow]); }`,
 			loader: 'js'
@@ -63,7 +62,6 @@ globalThis.__fixture = { mount, flushSync, Fixture };`,
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: LIB },
 		plugins: [STUB_SOUND, esbuildSvelte({ compilerOptions: { css: 'injected' } })]
 	})
 ).outputFiles[0].text;

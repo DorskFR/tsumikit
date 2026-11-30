@@ -17,8 +17,8 @@
 		AutoGrid,
 		ResizablePanel,
 		type IconName
-	} from '$lib';
-	import { base } from '$app/paths';
+	} from '#lib';
+	import { resolve } from '$app/paths';
 
 	type NavLink = {
 		id: string;
@@ -60,7 +60,7 @@
 		<Heading level={1} size="md">AppShell</Heading>
 		<Badge tone="info">demo</Badge>
 		<div class="spacer"></div>
-		<Link href="{base}/" class="cq-hide">← Showcase</Link>
+		<Link href={resolve('')} class="cq-hide">← Showcase</Link>
 		<ThemePicker />
 	{/snippet}
 

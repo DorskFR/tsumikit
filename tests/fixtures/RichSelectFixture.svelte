@@ -1,6 +1,6 @@
 <script lang="ts">
-	import RichSelect from '$lib/components/molecules/RichSelect.svelte';
-	import { moveItem } from '$lib/components/molecules/sortable-list-order.js';
+	import RichSelect from '#lib/components/molecules/RichSelect.svelte';
+	import { moveItem } from '#lib/components/molecules/sortable-list-order.js';
 
 	type Profile = { id: string; name: string; model: string };
 

@@ -44,10 +44,12 @@ function render(init = {}) {
 		this.dispatchEvent(new w.Event('close'));
 	};
 	const matches = w.Element.prototype.matches;
-	w.Element.prototype.matches = function (/** @type {string} */ sel) {
-		if (sel === ':modal') return modals.has(this);
-		return matches.call(this, sel);
-	};
+	w.Element.prototype.matches = /** @type {typeof matches} */ (
+		function (/** @type {string} */ sel) {
+			if (sel === ':modal') return modals.has(this);
+			return matches.call(this, sel);
+		}
+	);
 	/** @type {string[]} */
 	const popover = [];
 	w.HTMLElement.prototype.showPopover = function () {

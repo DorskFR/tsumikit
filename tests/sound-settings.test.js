@@ -39,7 +39,6 @@ globalThis.__fixture = { mount, flushSync, SoundSettings, sound };`,
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: `${HERE}/../src/lib` },
 		plugins: [STUB_SYNTH, sveltePlugin({ compilerOptions: { css: 'injected' } })]
 	})
 ).outputFiles[0].text;

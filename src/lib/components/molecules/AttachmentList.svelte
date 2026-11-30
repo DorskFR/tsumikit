@@ -4,11 +4,11 @@
 	// iOS, where tapping never focuses a button. Both variants render and a
 	// container query hides one with `display: none`, keeping it out of the tab order.
 	import { untrack } from 'svelte';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Text from '$lib/components/atoms/Text.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Text from '#lib/components/atoms/Text.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
 
 	export type Attachment = { name: string; size?: number; type?: string; url?: string };
 

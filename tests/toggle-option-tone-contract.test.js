@@ -38,7 +38,7 @@ function classes(name, props) {
 
 test('Toggle and OptionButton type tone with the shared union and default to accent', () => {
 	for (const src of [toggle, option]) {
-		assert.match(src, /import { canonicalTone, type Tone } from '\$lib\/tone'/);
+		assert.match(src, /import { canonicalTone, type Tone } from '#lib\/tone\.js'/);
 		assert.match(src, /tone\?: Tone;/);
 		assert.match(src, /tone = 'accent',/);
 	}

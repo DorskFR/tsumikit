@@ -2,13 +2,13 @@
 	// One conversation line: role-tinted bubble with a meta row, optional
 	// actions, delivery state, clamp-and-expand body and a copy affordance.
 	import type { Snippet } from 'svelte';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import CopyButton from '$lib/components/molecules/CopyButton.svelte';
-	import Prose from '$lib/components/molecules/Prose.svelte';
-	import Timestamp from '$lib/components/molecules/Timestamp.svelte';
-	import { renderTrustedMarkdown } from '$lib/markdown';
-	import type { TimeInput } from '$lib/timestamp';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import CopyButton from '#lib/components/molecules/CopyButton.svelte';
+	import Prose from '#lib/components/molecules/Prose.svelte';
+	import Timestamp from '#lib/components/molecules/Timestamp.svelte';
+	import { renderTrustedMarkdown } from '#lib/markdown.js';
+	import type { TimeInput } from '#lib/timestamp.js';
 
 	let {
 		role = 'assistant',

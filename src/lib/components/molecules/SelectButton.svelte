@@ -5,10 +5,10 @@
 	// font-size picker (CCT-250 #5 / CCT-297 #11). Composes the Button primitive
 	// for the base look.
 	import type { Snippet } from 'svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import Select from '$lib/components/atoms/Select.svelte';
-	import { playSound } from '$lib/sound';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import Select from '#lib/components/atoms/Select.svelte';
+	import { playSound } from '#lib/sound.js';
 
 	type Option = { value: string; label: string };
 

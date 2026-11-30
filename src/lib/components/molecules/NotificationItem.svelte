@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
-	import type { Tone } from '$lib/tone';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
+	import type { Tone } from '#lib/tone.js';
 
 	/** The shared Tone; `warning` is an alias of `warn`. */
 	export type NotificationTone = Tone | 'warning';
@@ -37,14 +37,14 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Button from '$lib/components/atoms/Button.svelte';
-	import Dot from '$lib/components/atoms/Dot.svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Button from '#lib/components/atoms/Button.svelte';
+	import Dot from '#lib/components/atoms/Dot.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 	import IconButton from './IconButton.svelte';
 	import Menu, { type MenuItem } from './Menu.svelte';
 	import Timestamp from './Timestamp.svelte';
-	import { canonicalTone } from '$lib/tone';
+	import { canonicalTone } from '#lib/tone.js';
 
 	type Hue = Exclude<Tone, 'success'>;
 	const TONE_ICON: Record<Hue, IconName> = {

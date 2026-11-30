@@ -11,9 +11,9 @@
 	// Take a stop out with `hidden`, `disabled` or `aria-hidden`: class and style
 	// changes are not watched.
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Menu, { type MenuItem } from '$lib/components/molecules/Menu.svelte';
-	import Popover from '$lib/components/molecules/Popover.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Menu, { type MenuItem } from '#lib/components/molecules/Menu.svelte';
+	import Popover from '#lib/components/molecules/Popover.svelte';
 	import {
 		consumesArrowKeys,
 		isToolbarNavKey,

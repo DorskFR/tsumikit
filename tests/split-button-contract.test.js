@@ -28,7 +28,6 @@ const built = await esbuild.build({
 	platform: 'browser',
 	conditions: ['svelte', 'browser', 'import'],
 	define: { 'import.meta.env.DEV': 'false' },
-	alias: { $lib: join(HERE, '../src/lib') },
 	plugins: [sveltePlugin({ compilerOptions: { css: 'injected' } })]
 });
 const bundle = built.outputFiles[0].text;

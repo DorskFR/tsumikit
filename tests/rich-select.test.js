@@ -206,7 +206,7 @@ test('closed trigger: accessible name carries the selected option and arrow chan
 });
 
 test('RichSelect speaks through the shared announce() and owns no live region', () => {
-	assert.match(source, /import \{ announce \} from '\$lib\/announce';/);
+	assert.match(source, /import \{ announce \} from '#lib\/announce\.js';/);
 	assert.match(source, /if \(!closeAfter\) announce\(getLabel\(next\)\);/);
 	assert.match(source, /announce\(movedMessage\(getLabel\(moved\), to \+ 1, options\.length\)\)/);
 	assert.doesNotMatch(source, /aria-live/);

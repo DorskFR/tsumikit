@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Card from '$lib/components/atoms/Card.svelte';
+	import Card from '#lib/components/atoms/Card.svelte';
 </script>
 
 <div style="width: 1400px; padding: 40px;">

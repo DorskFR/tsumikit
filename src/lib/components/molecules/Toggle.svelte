@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import type { ControlSize } from '#lib/size.js';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Toggle chip — a muted pill/chip that lights up (tinted) when `pressed`.
 	// The "on" tint follows `tone` (default accent), so callers recolor it
 	// per-use (e.g. warn for behavior, a role tone for message-type filters).
@@ -11,7 +11,7 @@
 	// <button> + scoped styles rather than specializing the Button atom.
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import { playSound } from '$lib/sound';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		pressed = false,

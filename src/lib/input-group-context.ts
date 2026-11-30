@@ -1,5 +1,5 @@
 import { getContext, setContext } from 'svelte';
-import type { ControlSize } from '$lib/size';
+import type { ControlSize } from '#lib/size.js';
 
 export const INPUT_GROUP_KEY = Symbol('tsu-input-group');
 

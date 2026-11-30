@@ -13,14 +13,14 @@
 	// so the button still reads as the close control over the scrim.
 	import { tick, untrack, type Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import Scrim from '$lib/components/atoms/Scrim.svelte';
-	import type { MenuItem } from '$lib/components/molecules/Menu.svelte';
-	import { menuItemCloses, menuItemGlyphs } from '$lib/components/molecules/menu-item';
-	import { type Bounds, fanLayout, type Point } from '$lib/floating';
-	import { slideSelect } from '$lib/slide-select';
-	import { playSound } from '$lib/sound';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import Scrim from '#lib/components/atoms/Scrim.svelte';
+	import type { MenuItem } from '#lib/components/molecules/Menu.svelte';
+	import { menuItemCloses, menuItemGlyphs } from '#lib/components/molecules/menu-item.js';
+	import { type Bounds, fanLayout, type Point } from '#lib/floating.js';
+	import { slideSelect } from '#lib/slide-select.js';
+	import { playSound } from '#lib/sound.js';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 
 	type Own = {
 		items: MenuItem[];

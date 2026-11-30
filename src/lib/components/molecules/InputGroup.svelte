@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { setInputGroupContext } from '$lib/input-group-context';
-	import type { ControlSize } from '$lib/size';
+	import { setInputGroupContext } from '#lib/input-group-context.js';
+	import type { ControlSize } from '#lib/size.js';
 
 	type Own = {
 		/** Overlaid at the inline start of the field, e.g. an icon-only FileButton. */

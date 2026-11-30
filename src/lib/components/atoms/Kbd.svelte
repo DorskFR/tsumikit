@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Keyboard shortcut chip: `keys="mod+enter"` (or an array of tokens) renders
 	// one <kbd> per key with platform-aware glyphs — `mod` is ⌘ on Mac, Ctrl
 	// elsewhere (Ctrl during SSR).

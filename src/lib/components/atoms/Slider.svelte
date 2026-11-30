@@ -5,8 +5,8 @@
 	// value, and an optional `output` displays the value with a correct
 	// for-association. `bind:value` and all native attrs/events pass through.
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import { getFieldContext, warnUnlabelled } from '$lib/field-context';
-	import { playSound } from '$lib/sound';
+	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
+	import { playSound } from '#lib/sound.js';
 
 	let {
 		value = $bindable(0),

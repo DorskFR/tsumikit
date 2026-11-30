@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Colour-swatch primitive: a filled chip that shows a colour. With a `label`
 	// it is an image (role=img + aria-label); without one it is decorative
 	// (aria-hidden). `interactive` renders a <button> so a palette picker can

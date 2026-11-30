@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { Tone } from '$lib/tone';
+	import type { Tone } from '#lib/tone.js';
 
 	export type PrState = 'open' | 'merged' | 'closed' | 'draft';
 

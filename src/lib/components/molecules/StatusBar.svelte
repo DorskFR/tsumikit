@@ -2,8 +2,8 @@
 	// Thin live-status row for a panel: a tone dot (spinner while busy), a label
 	// or custom children, and a trailing slot for elapsed time / counters.
 	import type { Snippet } from 'svelte';
-	import Dot from '$lib/components/atoms/Dot.svelte';
-	import Spinner from '$lib/components/atoms/Spinner.svelte';
+	import Dot from '#lib/components/atoms/Dot.svelte';
+	import Spinner from '#lib/components/atoms/Spinner.svelte';
 
 	type Tone = 'idle' | 'busy' | 'ok' | 'warn' | 'error';
 

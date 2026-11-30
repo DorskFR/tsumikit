@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Drawer from '$lib/components/molecules/Drawer.svelte';
+	import Drawer from '#lib/components/molecules/Drawer.svelte';
 
 	let {
 		open = $bindable(false),

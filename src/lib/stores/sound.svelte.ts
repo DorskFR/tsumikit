@@ -1,4 +1,4 @@
-import { browser } from '$lib/env';
+import { browser } from '#lib/env.js';
 import { readStorage, writeStorage } from './storage';
 
 // OPT-IN UI sound effects. Off by default and persisted; while off nothing is

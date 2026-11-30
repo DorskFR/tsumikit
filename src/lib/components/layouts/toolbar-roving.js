@@ -73,7 +73,7 @@ export function toolbarStops(container, isHidden) {
 	].filter((node) =>
 		acceptsRovingStop({
 			disabled: /** @type {HTMLButtonElement} */ (node).disabled,
-			hidden: node.hidden || isHidden(node),
+			hidden: !!node.hidden || isHidden(node),
 			ariaHidden: node.getAttribute('aria-hidden') === 'true',
 			inPopover: node.closest('[popover]') !== null,
 			tabindex: node.getAttribute('tabindex'),

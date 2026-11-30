@@ -24,7 +24,6 @@ const bundle = async (generate, contents) =>
 			platform: generate === 'client' ? 'browser' : 'node',
 			conditions: generate === 'client' ? ['svelte', 'browser', 'import'] : ['svelte', 'import'],
 			define: { 'import.meta.env.DEV': 'false' },
-			alias: { $lib: `${HERE}/../src/lib` },
 			plugins: [sveltePlugin({ compilerOptions: { generate, css: 'injected' } })]
 		})
 	).outputFiles[0].text;

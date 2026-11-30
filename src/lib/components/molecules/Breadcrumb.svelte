@@ -12,7 +12,7 @@
 	// to an ellipsis, always keeping the first item and the tail. `separator` is a
 	// snippet for custom markup, else a char via the `char` prop.
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 
 	let {
 		items,

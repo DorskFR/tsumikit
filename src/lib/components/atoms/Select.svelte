@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { IconName } from '$lib/components/atoms/Icon.svelte';
+	import type { IconName } from '#lib/components/atoms/Icon.svelte';
 
 	export type SelectOption = {
 		value: string;
@@ -17,7 +17,7 @@
 </script>
 
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
+	import type { ControlSize } from '#lib/size.js';
 	// Native <select> primitive. Owns its styling from theme tokens; supports
 	// `bind:value` and passes through every native attribute. Options are either
 	// slotted children (full control over <option> rendering) or an `options`
@@ -44,10 +44,10 @@
 	// use inside cards/toolbars; it hides the chevron unless asked for explicitly.
 	import type { Snippet } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import { getFieldContext, warnUnlabelled } from '$lib/field-context';
-	import { sectionOptions } from '$lib/select-options';
-	import { controlValidity } from '$lib/user-validity.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
+	import { sectionOptions } from '#lib/select-options.js';
+	import { controlValidity } from '#lib/user-validity.svelte.js';
 
 	// `size` shadows the native option-count attribute (unused in token layouts) to
 	// expose the sm|md height scale instead.

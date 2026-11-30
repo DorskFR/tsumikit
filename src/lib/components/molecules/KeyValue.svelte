@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 
-	import type { Tone } from '$lib/tone';
+	import type { Tone } from '#lib/tone.js';
 	export type KeyValueTone = Tone;
 
 	export interface KeyValueRow {

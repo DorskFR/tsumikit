@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
-	import { browser } from '$lib/env';
-	import { readStorage, writeStorage } from '$lib/stores/storage';
-	import Icon from '$lib/components/atoms/Icon.svelte';
-	import Scrim from '$lib/components/atoms/Scrim.svelte';
+	import { browser } from '#lib/env.js';
+	import { readStorage, writeStorage } from '#lib/stores/storage.js';
+	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Scrim from '#lib/components/atoms/Scrim.svelte';
 	import { resizeHandle, resolveLength } from './resizable-panel-frame.js';
 	import { parseStoredCollapsed, parseStoredWidth } from './resizable-panel-persistence';
 

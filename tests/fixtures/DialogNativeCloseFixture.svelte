@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Drawer from '$lib/components/molecules/Drawer.svelte';
-	import Modal from '$lib/components/molecules/Modal.svelte';
+	import Drawer from '#lib/components/molecules/Drawer.svelte';
+	import Modal from '#lib/components/molecules/Modal.svelte';
 
 	let {
 		controlled = true,

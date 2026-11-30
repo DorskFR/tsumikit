@@ -35,7 +35,7 @@ function boot(clipboardOk = true) {
 
 test('CopyButton and WorkingDir import the shared announce() and render no live region of their own', () => {
 	for (const [name, src] of /** @type {const} */ ([['CopyButton', copyButton], ['WorkingDir', workingDir]])) {
-		assert.match(src, /import \{ announce \} from '\$lib\/announce';/, name);
+		assert.match(src, /import \{ announce \} from '#lib\/announce\.js';/, name);
 		assert.match(src, /announce\(ok \? copiedLabel : 'Copy failed'\);/, name);
 		assert.doesNotMatch(src, /aria-live|role="status"/, name);
 	}

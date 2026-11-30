@@ -8,11 +8,11 @@
 	// Prerendered, the trigger swatch is unscoped: it shows the theme prepainted
 	// on <html> until hydration.
 	import type { ComponentProps } from 'svelte';
-	import type { AnchorAttributes } from '$lib/anchor';
-	import Popover from '$lib/components/molecules/Popover.svelte';
-	import { browser } from '$lib/env';
-	import { type ThemeDef, theme } from '$lib/stores/theme.svelte';
-	import { AUTO_THEME } from '$lib/theme-mode';
+	import type { AnchorAttributes } from '#lib/anchor.js';
+	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { browser } from '#lib/env.js';
+	import { type ThemeDef, theme } from '#lib/stores/theme.svelte.js';
+	import { AUTO_THEME } from '#lib/theme-mode.js';
 
 	type TriggerChrome = Pick<
 		ComponentProps<typeof Popover>,

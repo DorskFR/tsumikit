@@ -2,12 +2,12 @@
 	// Working-directory chip that abbreviates fish-style as its slot narrows:
 	// ancestors shrink to their first letter left → right, then the leaf alone,
 	// then the leaf ellipsised down to `minLeaf` chars. Candidate generation
-	// lives in `$lib/working-dir`; this component only measures and picks.
-	import { announce } from '$lib/announce';
-	import Badge from '$lib/components/atoms/Badge.svelte';
-	import Icon, { type IconName } from '$lib/components/atoms/Icon.svelte';
-	import { copyToClipboard } from '$lib/clipboard';
-	import { normalizeWorkingDir, workingDirCandidates } from '$lib/working-dir';
+	// lives in `#lib/working-dir.js`; this component only measures and picks.
+	import { announce } from '#lib/announce.js';
+	import Badge from '#lib/components/atoms/Badge.svelte';
+	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
+	import { copyToClipboard } from '#lib/clipboard.js';
+	import { normalizeWorkingDir, workingDirCandidates } from '#lib/working-dir.js';
 
 	let {
 		path,

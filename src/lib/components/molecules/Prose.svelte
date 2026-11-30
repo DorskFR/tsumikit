@@ -3,7 +3,7 @@
 	// quotes, lists and images, driven by the --md-* tokens. Feed it rendered
 	// `html` or children markup.
 	import type { Snippet } from 'svelte';
-	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '$lib/trusted-html';
+	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '#lib/trusted-html.js';
 
 	let {
 		html,

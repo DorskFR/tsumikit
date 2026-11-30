@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ControlSize } from '$lib/size';
-	import { canonicalTone, type Tone } from '$lib/tone';
+	import type { ControlSize } from '#lib/size.js';
+	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Progress bar. Determinate when `value` is a number (0..max); omit `value`
 	// (or pass `indeterminate`) for an indeterminate animation. Uses
 	// role="progressbar" with the right aria-value* attributes. Token-styled.

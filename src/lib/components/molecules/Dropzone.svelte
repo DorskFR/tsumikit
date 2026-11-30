@@ -14,7 +14,7 @@
 	//    FileButton). Use this to make a whole surface/drawer/window a drop
 	//    target.
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/atoms/Icon.svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 
 	let {
 		onfiles,

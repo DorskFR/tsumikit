@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Spinner from '$lib/components/atoms/Spinner.svelte';
-	import Skeleton from '$lib/components/atoms/Skeleton.svelte';
-	import Progress from '$lib/components/atoms/Progress.svelte';
+	import Spinner from '#lib/components/atoms/Spinner.svelte';
+	import Skeleton from '#lib/components/atoms/Skeleton.svelte';
+	import Progress from '#lib/components/atoms/Progress.svelte';
 	let {
 		variant,
 		size,

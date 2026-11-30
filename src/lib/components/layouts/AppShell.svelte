@@ -13,9 +13,9 @@
 	// Switching to desktop auto-closes the drawer. Safe-area insets are honored;
 	// the header is `--header-h` plus the top inset tall.
 	import { untrack, type Snippet } from 'svelte';
-	import { browser } from '$lib/env';
-	import { readStorage, writeStorage } from '$lib/stores/storage';
-	import IconButton from '$lib/components/molecules/IconButton.svelte';
+	import { browser } from '#lib/env.js';
+	import { readStorage, writeStorage } from '#lib/stores/storage.js';
+	import IconButton from '#lib/components/molecules/IconButton.svelte';
 	import { resizeHandle } from './resizable-panel-frame.js';
 
 	let {
@@ -144,7 +144,7 @@
 		$effect(() => {
 			let stop: (() => void) | undefined;
 			let gone = false;
-			import('$lib/dev-audit').then((m) => {
+			import('#lib/dev-audit.js').then((m) => {
 				if (!gone) stop = m.startDesignAudit();
 			});
 			return () => {

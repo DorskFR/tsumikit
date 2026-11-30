@@ -111,7 +111,7 @@ falls back. Never delete `fonts/` from the project.
 3. **Export discovery must match multi-line blocks.** `src/lib/index.ts` exports
    many components as `export {\n default as X,\n type Y,\n} from '...'`. A
    single-line regex silently found only 52 of 63.
-4. `$lib` is a SvelteKit alias esbuild needs told about (`alias` option).
+4. `#lib` is a package.json subpath import, which esbuild resolves natively.
 5. `card-props.json` drives the preview cards. `propsExpr` is raw JS for props
    JSON cannot express — `DataTable.rowKey` is `(row) => string`.
 

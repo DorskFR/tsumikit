@@ -135,7 +135,6 @@ globalThis.__fixture = { mount, flushSync, createRawSnippet, Card, CopyButton, F
 		platform: 'browser',
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
-		alias: { $lib: `${HERE}/../src/lib` },
 		plugins: [sveltePlugin({ compilerOptions: { css: 'injected' } })]
 	})
 ).outputFiles[0].text;
