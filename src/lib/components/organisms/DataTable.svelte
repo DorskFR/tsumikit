@@ -11,9 +11,12 @@
 		align?: 'left' | 'center' | 'right';
 		/** Pull a display value from the row (defaults to row[key]). */
 		get?: (row: T) => unknown;
-		/** Header becomes a sort toggle. Sorts by the displayed value unless an
+		/** Header becomes a sort toggle. Sorts by `sortValue` or the displayed value
+		 *  (Dates by time, numbers and numeric strings numerically) unless an
 		 *  `onsort` handler is supplied (then the caller controls ordering). */
 		sortable?: boolean;
+		/** Sort key when it differs from the displayed value (e.g. a timestamp behind a formatted date). */
+		sortValue?: (row: T) => string | number | Date;
 		/** One-line cells clipped with an ellipsis (pair with `layout="fixed"`). */
 		truncate?: boolean;
 		nowrap?: boolean;
@@ -58,8 +61,8 @@
 	// Generic, accessible data table. Columns are typed against the row type; a
 	// column renders row[key] by default, a `get` accessor, or a custom
 	// `cellSnippets[key]` snippet for full control (badges, actions…). Sticky
-	// header, empty state, optional row click (the table becomes a grid whose
-	// rows are focusable and Enter/Space-activatable; rows stay rows for AT). Horizontal scroll is contained so it never
+	// header, empty state, optional row click (one row is a Tab stop; arrows,
+	// Home/End move between rows, Enter/Space activate; plain table semantics). Horizontal scroll is contained so it never
 	// breaks the page layout on mobile. `actions` renders one inline action and
 	// a "more" menu per row; `selectable` adds a selection mode (checkbox column
 	// and a floating selection bar, both only while `selecting`).
@@ -352,6 +355,23 @@
 		onsort?.(col.key, sortDir);
 	}
 
+	function sortable(col: Column<T>, row: T): unknown {
+		const raw = col.sortValue ? col.sortValue(row) : display(col, row);
+		const value = raw !== null && typeof raw === 'object' ? raw.valueOf() : raw;
+		return typeof value === 'number' && Number.isNaN(value) ? undefined : value;
+	}
+
+	const ORDERED = new Set(['number', 'bigint', 'boolean']);
+
+	function compare(a: unknown, b: unknown): number {
+		if (ORDERED.has(typeof a) && ORDERED.has(typeof b)) {
+			const x = a as number;
+			const y = b as number;
+			return x < y ? -1 : x > y ? 1 : 0;
+		}
+		return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+	}
+
 	// Internal sort (skipped when the caller owns ordering via `onsort`).
 	const sortedRows = $derived.by(() => {
 		if (onsort || !sortKey) return rows;
@@ -359,14 +379,52 @@
 		if (!col) return rows;
 		const dir = sortDir === 'asc' ? 1 : -1;
 		return [...rows].sort((a, b) => {
-			const av = display(col, a);
-			const bv = display(col, b);
+			const av = sortable(col, a);
+			const bv = sortable(col, b);
 			if (av == null) return bv == null ? 0 : 1;
 			if (bv == null) return -1;
-			if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
-			return String(av).localeCompare(String(bv)) * dir;
+			return compare(av, bv) * dir;
 		});
 	});
+
+	let tbodyEl = $state<HTMLTableSectionElement | null>(null);
+	let focusKey = $state<string | number | null>(null);
+	let refocusKey: string | number | null = null;
+
+	const tabKey = $derived.by(() => {
+		if (!onrowclick || sortedRows.length === 0) return null;
+		if (focusKey !== null && sortedRows.some((row) => rowKey(row) === focusKey)) return focusKey;
+		return rowKey(sortedRows[0]);
+	});
+
+	function rowEls(): HTMLElement[] {
+		return tbodyEl ? [...tbodyEl.querySelectorAll<HTMLElement>(':scope > tr[data-part="row"]')] : [];
+	}
+
+	$effect.pre(() => {
+		void sortedRows;
+		const active = document.activeElement;
+		refocusKey = active instanceof HTMLElement && rowEls().includes(active) ? untrack(() => focusKey) : null;
+	});
+
+	$effect(() => {
+		const list = sortedRows;
+		const key = refocusKey;
+		refocusKey = null;
+		if (key === null) return;
+		const el = rowEls()[list.findIndex((row) => rowKey(row) === key)];
+		if (el && document.activeElement !== el) el.focus();
+	});
+
+	function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }): boolean {
+		const els = rowEls();
+		const at = els.indexOf(e.currentTarget);
+		const targets: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: els.length - 1 };
+		if (!Object.hasOwn(targets, e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+		e.preventDefault();
+		els[Math.max(0, Math.min(els.length - 1, targets[e.key]))]?.focus();
+		return true;
+	}
 
 	const selectedVisible = $derived(sortedRows.filter((row) => selectedKeys.has(rowKey(row))).length);
 </script>
@@ -399,7 +457,6 @@
 		class:fixed={layout === 'fixed'}
 		class:head-hidden={hideHeader}
 		class:sm={size === 'sm'}
-		role={onrowclick ? 'grid' : undefined}
 	>
 		<thead data-part="head">
 			<tr>
@@ -456,7 +513,7 @@
 				{/if}
 			</tr>
 		</thead>
-		<tbody>
+		<tbody bind:this={tbodyEl}>
 			{#if sortedRows.length === 0 && !loading}
 				<tr data-part="empty">
 					<td class="dt-empty" colspan={colCount}>
@@ -480,7 +537,12 @@
 						class={rowClass?.(row)}
 						class:clickable={!!activate}
 						class:toned={!!tone && tone !== 'neutral'}
-						tabindex={onrowclick ? 0 : undefined}
+						tabindex={onrowclick ? (rowKey(row) === tabKey ? 0 : -1) : undefined}
+						onfocus={onrowclick
+							? (e) => {
+									if (e.target === e.currentTarget) focusKey = rowKey(row);
+								}
+							: undefined}
 						onclick={activate
 							? (e) => {
 									if (!fromNestedControl(e)) activate();
@@ -488,7 +550,8 @@
 							: undefined}
 						onkeydown={activate
 							? (e) => {
-									if (e.target !== e.currentTarget) return;
+									if (e.target !== e.currentTarget || e.defaultPrevented) return;
+									if (onrowclick && moveFocus(e)) return;
 									if (e.key === 'Enter' || e.key === ' ') {
 										e.preventDefault();
 										activate();
