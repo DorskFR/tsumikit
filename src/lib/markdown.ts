@@ -15,12 +15,16 @@ export type RenderMarkdownOptions = {
 	autolink?: boolean;
 };
 
-export function escapeHtml(s: string): string {
+function escapeText(s: string): string {
 	return s
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;');
+}
+
+export function escapeHtml(s: string): string {
+	return escapeText(s).replace(/'/g, '&#39;');
 }
 
 // Placeholder sentinels: control chars that never survive the C0 strip below.
@@ -30,7 +34,11 @@ const BLOCK_RE = new RegExp(`${BLOCK_L}(\\d+)${BLOCK_R}`, 'g');
 const SPAN_L = '\x10';
 const SPAN_R = '\x11';
 const SPAN_RE = new RegExp(`${SPAN_L}(\\d+)${SPAN_R}`, 'g');
-const BARE_URL_RE = new RegExp(`\\bhttps?://(?:&amp;|[^\\s&<>"${SPAN_L}${SPAN_R}])+`, 'g');
+const BARE_URL_RE = new RegExp(
+	`(?<![A-Za-z\\d])https?://(?:&amp;|[^\\s&<>"${BLOCK_L}-${SPAN_R}])+`,
+	'g',
+);
+const LINK_RE = new RegExp(`\\[([^\\]]+)\\]\\(([^\\s)${BLOCK_L}-${SPAN_R}]+)\\)`, 'g');
 // Terminal escape sequences (the ansi-regex pattern), then the remaining C0
 // controls except tab and newline, plus DEL.
 const ANSI_RE =
@@ -44,12 +52,14 @@ export function stripAnsi(s: string): string {
 }
 
 const SAFE_HREF = /^(?:https?:|mailto:)/i;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: control bytes in a relative href are rejected
-const UNSAFE_RELATIVE = /[\\\s\x00-\x1F\x7F]/;
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control bytes in an href are rejected
+const CONTROL = /[\x00-\x1F\x7F]/;
+const UNSAFE_RELATIVE = /[\\\s]/;
 const SENTINEL = 'https://tsumikit.invalid';
 
 function safeHref(url: string): string | null {
 	const trimmed = url.trim();
+	if (CONTROL.test(trimmed)) return null;
 	if (SAFE_HREF.test(trimmed)) return trimmed;
 	if (!/^[/#]/.test(trimmed) || UNSAFE_RELATIVE.test(trimmed)) return null;
 	try {
@@ -59,60 +69,61 @@ function safeHref(url: string): string | null {
 	}
 }
 
-function stash(blocks: string[], html: string): string {
-	return `${BLOCK_L}${blocks.push(html) - 1}${BLOCK_R}`;
+type Block = { html: string; raw: string };
+
+function stash(blocks: Block[], html: string, raw = ''): string {
+	return `${BLOCK_L}${blocks.push({ html, raw }) - 1}${BLOCK_R}`;
 }
 
-function restore(s: string, blocks: string[]): string {
-	return s.replace(BLOCK_RE, (_m, i) => blocks[Number(i)]);
+function unstashStray(s: string, blocks: Block[]): string {
+	return s.replace(BLOCK_RE, (_m, i) => blocks[Number(i)]?.raw ?? '');
 }
 
-function autolinkUrls(s: string): string {
-	const saved: string[] = [];
-	s = s.replace(
-		/<a\b[^>]*>[\s\S]*?<\/a>|<code\b[^>]*>[\s\S]*?<\/code>/g,
-		(m) => `${SPAN_L}${saved.push(m) - 1}${SPAN_R}`,
-	);
-	s = s.replace(/\bhttps?:\/\/(?:&amp;|[^\s&<>"])+/g, (raw) => {
-		let url = raw;
-		let trail = '';
-		const punct = url.match(/[.,;:!?]+$/);
-		if (punct) {
-			trail = punct[0];
-			url = url.slice(0, -trail.length);
-		}
-		const close = url.slice(-1);
-		if ((close === ')' || close === ']') && !url.includes(close === ')' ? '(' : '[')) {
-			trail = close + trail;
-			url = url.slice(0, -1);
-		}
-		if (!url) return raw;
-		return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${trail}`;
-	});
-	return s.replace(SPAN_RE, (_m, i) => saved[Number(i)]);
+function unstashWhole(s: string, blocks: Block[]): string {
+	return s.replace(BLOCK_RE, (_m, i) => unstashStray(blocks[Number(i)]?.html ?? '', blocks));
+}
+
+function splitBareUrl(raw: string): [url: string, trail: string] {
+	let url = raw.replace(/[*_~]+$/, '');
+	let trail = raw.slice(url.length);
+	const punct = url.match(/[.,;:!?]+$/);
+	if (punct) {
+		trail = punct[0] + trail;
+		url = url.slice(0, -punct[0].length);
+	}
+	const close = url.slice(-1);
+	if ((close === ')' || close === ']') && !url.includes(close === ')' ? '(' : '[')) {
+		trail = close + trail;
+		url = url.slice(0, -1);
+	}
+	return [url, trail];
 }
 
 // Inline passes on already-escaped text; emphasis never reaches inside code, link tags or URLs.
 function inline(s: string, autolink: boolean): string {
 	const held: string[] = [];
 	const hold = (html: string) => `${SPAN_L}${held.push(html) - 1}${SPAN_R}`;
+	const holdPlain = (raw: string) => {
+		const url = raw.replace(/[*_~]+$/, '');
+		return hold(url) + raw.slice(url.length);
+	};
 	s = s.replace(/`([^`]+)`/g, (_m, code: string) => hold(`<code>${code}</code>`));
-	s = s.replace(/\[([^\]]+)\]\(([^\s)]+)\)/g, (m, text: string, url: string) => {
+	s = s.replace(LINK_RE, (m, text: string, url: string) => {
 		const href = safeHref(url);
 		if (!href) return m;
 		const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
-		return `${hold(`<a href="${href}"${external}>`)}${text}${hold('</a>')}`;
+		return `${hold(`<a href="${href}"${external}>`)}${text.replace(BARE_URL_RE, holdPlain)}${hold('</a>')}`;
 	});
 	s = s.replace(BARE_URL_RE, (raw) => {
-		const url = raw.replace(/[*_~]+$/, '');
-		return hold(url) + raw.slice(url.length);
+		const [url, trail] = splitBareUrl(raw);
+		if (!url || !autolink) return holdPlain(raw);
+		return hold(`<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`) + trail;
 	});
 	s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 	s = s.replace(/(^|[^*\w])\*([^*\n]+)\*/g, '$1<em>$2</em>');
 	s = s.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<em>$2</em>');
 	s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-	s = s.replace(SPAN_RE, (_m, i) => held[Number(i)]);
-	return autolink ? autolinkUrls(s) : s;
+	return s.replace(SPAN_RE, (_m, i) => held[Number(i)]);
 }
 
 function splitRow(row: string): string[] {
@@ -160,7 +171,7 @@ function table(header: string, delim: string[], body: string[], autolink: boolea
 
 // GFM pipe tables on escaped text: a header row, a delimiter row with the
 // same cell count, then rows up to a blank line or the start of another block.
-function tables(s: string, saved: string[], autolink: boolean): string {
+function tables(s: string, saved: Block[], autolink: boolean): string {
 	const lines = s.split('\n');
 	const out: string[] = [];
 	for (let i = 0; i < lines.length; i++) {
@@ -188,7 +199,7 @@ type ListKind = 'ul' | 'ol';
 
 // Block pass over the escaped, inline-rendered lines. Produces paragraphs,
 // headings, lists, blockquotes and rules; stashed blocks stay opaque.
-function blocks(lines: string[]): string {
+function blocks(lines: string[], saved: Block[]): string {
 	const out: string[] = [];
 	let para: string[] = [];
 	let list: { kind: ListKind; items: string[] } | null = null;
@@ -204,7 +215,7 @@ function blocks(lines: string[]): string {
 		list = null;
 	};
 	const flushQuote = () => {
-		if (quote.length) out.push(`<blockquote>${blocks(quote)}</blockquote>`);
+		if (quote.length) out.push(`<blockquote>${blocks(quote, saved)}</blockquote>`);
 		quote = [];
 	};
 	const flushAll = () => {
@@ -234,7 +245,7 @@ function blocks(lines: string[]): string {
 		}
 		if (opaque) {
 			flushAll();
-			out.push(line.trim());
+			out.push(unstashWhole(line.trim(), saved));
 			continue;
 		}
 		if (/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
@@ -270,22 +281,22 @@ function blocks(lines: string[]): string {
 export function renderMarkdown(src: string, opts: RenderMarkdownOptions = {}): string {
 	const withTables = opts.tables !== false;
 	const autolink = opts.autolink !== false;
-	const saved: string[] = [];
+	const saved: Block[] = [];
 
 	let s = stripAnsi(src.replace(/\r\n?/g, '\n'));
-	s = s.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (_m, info: string, code: string) => {
+	s = s.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (m, info: string, code: string) => {
 		const lang = (info || '').trim().split(/\s+/)[0] ?? '';
 		const raw = code.replace(/\n$/, '');
 		const body = opts.highlight && lang ? opts.highlight(raw, lang) : escapeHtml(raw);
 		const attr = lang ? ` data-lang="${escapeHtml(lang)}"` : '';
-		return stash(saved, `<pre${attr}><code>${body}</code></pre>`);
+		return stash(saved, `<pre${attr}><code>${body}</code></pre>`, escapeText(m));
 	});
 
-	s = escapeHtml(s);
+	s = escapeText(s);
 	if (withTables) s = tables(s, saved, autolink);
 	s = inline(s, autolink);
-	s = blocks(s.split('\n'));
-	return restore(s, saved);
+	s = blocks(s.split('\n'), saved);
+	return unstashStray(s, saved);
 }
 
 /** `renderMarkdown` wrapped by the `tsumikit` Trusted Types policy when the browser
