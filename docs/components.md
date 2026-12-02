@@ -468,7 +468,9 @@ where `sheet` applies; closing returns focus to the element that had it on open.
 
 Opening the panel marks nothing read. The parent decides: `onvisible(id)` reports
 each unread item that scrolls into view (once per open), `onread(id)` reports an
-unread item the user opened, `onreadall()` the header button. `unread` overrides
+unread item the user opened, `onreadall()` the header button. `markAll={false}`
+hides that button and `headerAction={{ icon, label, onclick, disabled }}` adds an
+icon action after it, e.g. a clear-all trash button. `unread` overrides
 the count taken from `items`. ↑ / ↓ / Home / End move between items, Enter opens
 one, Tab reaches its actions, Escape closes and returns focus to the bell. When
 the count rises the bell wiggles (`attention`, skipped under reduced motion) and
@@ -498,6 +500,13 @@ an item: it turns muted, shows the label and drops its actions.
   {#snippet trigger()}<Icon name="user" />{/snippet}
 </Menu>
 <NotificationCenter bell={false} bind:open={inboxOpen} {items} />
+
+<!-- clear all instead of mark all read -->
+<NotificationCenter
+  {items}
+  markAll={false}
+  headerAction={{ icon: 'trash', label: 'Clear all', disabled: !items.length, onclick: () => api.clearAll() }}
+/>
 
 <!-- the same row in a full-page inbox -->
 <ul>

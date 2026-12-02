@@ -5885,6 +5885,19 @@
 				"default": "'Mark all read'"
 			},
 			{
+				"name": "markAll",
+				"type": "boolean",
+				"optional": true,
+				"default": "true",
+				"description": "`false` hides the header's Mark all read button."
+			},
+			{
+				"name": "headerAction",
+				"type": "NotificationHeaderAction",
+				"optional": true,
+				"description": "An extra icon action in the header, after Mark all read."
+			},
+			{
 				"name": "closeLabel",
 				"type": "string",
 				"optional": true,

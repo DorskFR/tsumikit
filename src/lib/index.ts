@@ -208,7 +208,11 @@ export {
 } from './components/organisms/DataTable.svelte';
 export { default as FilterSearchBar } from './components/organisms/FilterSearchBar.svelte';
 export { default as NotificationCenter } from './components/organisms/NotificationCenter.svelte';
-export { dayLabel, type NotificationFilter } from './components/organisms/notification-center';
+export {
+	dayLabel,
+	type NotificationFilter,
+	type NotificationHeaderAction,
+} from './components/organisms/notification-center';
 export { formatCount, hasCount } from './count';
 export { EMOJI_GROUPS, type EmojiEntry, type EmojiGroup, searchEmoji } from './emoji';
 export {

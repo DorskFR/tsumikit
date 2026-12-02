@@ -1,4 +1,15 @@
+import type { IconName } from '#lib/components/atoms/Icon.svelte';
+
 export type NotificationFilter = 'all' | 'unread' | 'action';
+
+/** An icon button in the panel header, e.g. a clear-all trash action. */
+export type NotificationHeaderAction = {
+	icon: IconName;
+	/** Accessible name and tooltip. */
+	label: string;
+	onclick: () => unknown;
+	disabled?: boolean;
+};
 
 /** Day bucket label: "Today", "Yesterday", else a weekday date (with the year when it differs). */
 export function dayLabel(time: Date | number | string, now: Date = new Date()): string {

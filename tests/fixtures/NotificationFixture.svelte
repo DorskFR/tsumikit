@@ -32,6 +32,10 @@
 		filters={live.filters}
 		hasMore={live.hasMore}
 		loading={live.loading}
+		markAll={live.markAll ?? true}
+		headerAction={live.clearAll
+			? { icon: 'trash', label: 'Clear all', disabled: live.items?.length === 0, onclick: () => log('clearall') }
+			: undefined}
 		onaction={(itemId, actionId) => log('action', itemId, actionId)}
 		onread={(id) => log('read', id)}
 		onreadall={() => log('readall')}

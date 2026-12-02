@@ -14,7 +14,7 @@
 	import { media } from '#lib/media.svelte.js';
 	import { maxWidth } from '#lib/breakpoints.js';
 	import { playSound } from '#lib/sound.js';
-	import { dayLabel, type NotificationFilter } from './notification-center';
+	import { dayLabel, type NotificationFilter, type NotificationHeaderAction } from './notification-center';
 
 	let {
 		items = [],
@@ -26,6 +26,8 @@
 		filters = false,
 		title = 'Notifications',
 		markAllLabel = 'Mark all read',
+		markAll = true,
+		headerAction,
 		closeLabel = 'Close notifications',
 		emptyTitle = 'No notifications',
 		emptyDescription = 'You are all caught up.',
@@ -59,6 +61,10 @@
 		filters?: boolean;
 		title?: string;
 		markAllLabel?: string;
+		/** `false` hides the header's Mark all read button. */
+		markAll?: boolean;
+		/** An extra icon action in the header, after Mark all read. */
+		headerAction?: NotificationHeaderAction;
 		closeLabel?: string;
 		emptyTitle?: string;
 		emptyDescription?: string;
@@ -258,7 +264,18 @@
 		<span id={titleId} class="nc-title">{title}</span>
 		{#if count > 0}<Badge size="xs" numeric tone="accent" border={false}>{count}</Badge>{/if}
 		<span class="nc-spacer"></span>
-		<Button size="sm" variant="ghost" disabled={count === 0} onclick={() => onreadall?.()}>{markAllLabel}</Button>
+		{#if markAll}
+			<Button size="sm" variant="ghost" disabled={count === 0} onclick={() => onreadall?.()}>{markAllLabel}</Button>
+		{/if}
+		{#if headerAction}
+			<IconButton
+				icon={headerAction.icon}
+				label={headerAction.label}
+				disabled={headerAction.disabled}
+				onclick={() => headerAction.onclick()}
+				{sound}
+			/>
+		{/if}
 		{#if drawer}<IconButton icon="x" label={closeLabel} onclick={close} />{/if}
 	</div>
 	{#if filters}
