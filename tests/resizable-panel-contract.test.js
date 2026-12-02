@@ -84,7 +84,8 @@ test('overlay mode is a fixed non-modal dialog with scrim, Escape close and focu
 	assert.match(source, /role={overlay \? 'dialog' : undefined}/);
 	assert.match(source, /aria-modal={overlay \? 'false' : undefined}/);
 	assert.match(source, /tabindex={overlay \? -1 : undefined}/);
-	assert.match(source, /event\.key !== 'Escape' \|\| event\.defaultPrevented/);
+	assert.match(source, /event\.key !== 'Escape' \|\| event\.defaultPrevented \|\| innerLayerOpen\(\)/);
+	assert.match(source, /\[popover\]:not\(\[popover="manual"\]\):popover-open, dialog:modal/);
 	assert.match(source, /panelEl\.focus\({ preventScroll: true }\)/);
 	assert.match(source, /function close\(\) {\s*if \(!open\) return;\s*open = false;\s*onclose\?\.\(\);/);
 	assert.match(source, /\.overlay \.panel\s*{[^}]*position: fixed;[^}]*z-index: var\(--z-drawer\);/s);

@@ -138,7 +138,7 @@ test('the chrome-less Popover trigger floors at the sm box and yields its size t
 	assert.equal(slab.inset, undefined);
 	assert.equal(slab.height, undefined);
 	const coarse = popover.slice(popover.indexOf('@media (pointer: coarse) {\n\t\t.pop-trigger'));
-	const touch = rule(coarse, '.pop-trigger:not(.canonical, .hit-compact)::after');
+	const touch = rule(coarse, '.pop-trigger:not(.hit-compact)::after');
 	assert.equal(touch['inset-block'], 'min(0px, calc((100% - var(--touch-target)) / 2))');
 	assert.equal(touch['inset-inline-start'], 'min(0px, calc((100% - var(--touch-target)) / 2))');
 	assert.equal(touch['inset-inline-end'], '0');

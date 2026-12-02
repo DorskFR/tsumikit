@@ -594,14 +594,14 @@
 		inset-inline-start: var(--hit-slab);
 		inset-inline-end: 0;
 	}
-	/* Coarse pointers: icon-only triggers extend their hit area towards --touch-target
-	   via an invisible slab; layout does not move. Same geometry as Button.svelte:
-	   no inline-end growth, half the deficit towards the inline start. */
+	/* Coarse pointers: every trigger, chrome props or not, extends its hit area towards
+	   --touch-target via an invisible slab; layout does not move. Same geometry as
+	   Button.svelte: no inline-end growth, half the deficit towards the inline start. */
 	@media (pointer: coarse) {
-		.pop-trigger:not(.canonical, .hit-compact) {
+		.pop-trigger:not(.hit-compact) {
 			position: relative;
 		}
-		.pop-trigger:not(.canonical, .hit-compact)::after {
+		.pop-trigger:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
 			inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
