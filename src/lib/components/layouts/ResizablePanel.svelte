@@ -196,7 +196,7 @@
 	$effect(() => {
 		if (!browser || !overlay || !open) return;
 		const onKeydown = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape' || event.defaultPrevented) return;
+			if (event.key !== 'Escape' || event.defaultPrevented || innerLayerOpen()) return;
 			event.preventDefault();
 			close();
 		};
@@ -212,6 +212,15 @@
 			if (previous?.isConnected && document.activeElement === document.body) previous.focus();
 		};
 	});
+
+	// The browser hands Escape to the topmost light-dismiss popover or modal dialog.
+	function innerLayerOpen() {
+		try {
+			return document.querySelector('[popover]:not([popover="manual"]):popover-open, dialog:modal') !== null;
+		} catch {
+			return false;
+		}
+	}
 
 	function persistWidth(nextWidth: number) {
 		if (browser && widthKey) writeStorage(widthKey, String(nextWidth));
