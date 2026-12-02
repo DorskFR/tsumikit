@@ -25,6 +25,7 @@ export const ICON_NAMES = [
 	'pause',
 	'stop',
 	'volume',
+	'audio-lines',
 	'music',
 	'tv',
 	'film',

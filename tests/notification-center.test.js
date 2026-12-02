@@ -198,6 +198,30 @@ test('center: groups by day, labelled lists, empty state, mark all read', async 
 	assert.match(t.q('[data-tsu="EmptyState"]').textContent ?? '', /No notifications/);
 });
 
+test('center: headerAction adds an icon action; markAll={false} hides Mark all read', async () => {
+	const t = render({ items: [approval, info], open: true, clearAll: true, markAll: false });
+	await t.set({});
+	const head = t.q('.nc-head');
+	assert.equal(
+		[...head.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Mark all read'),
+		undefined
+	);
+	const clear = /** @type {HTMLButtonElement} */ (head.querySelector('[aria-label="Clear all"]'));
+	assert.ok(clear.querySelector('svg'));
+	assert.equal(clear.disabled, false);
+	await t.click(clear);
+	assert.deepEqual(t.logged().at(-1), ['clearall']);
+	await t.set({ items: [] });
+	assert.equal(/** @type {HTMLButtonElement} */ (t.q('.nc-head [aria-label="Clear all"]')).disabled, true);
+});
+
+test('center: default header keeps Mark all read and no extra action', async () => {
+	const t = render({ items: [approval], open: true });
+	await t.set({});
+	assert.ok([...t.q('.nc-head').querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Mark all read'));
+	assert.equal(t.q('.nc-head [aria-label="Clear all"]'), null);
+});
+
 test('center: opening does not mark read; opening an unread item does', async () => {
 	const t = render({ items: [approval, info] });
 	await t.set({ open: true });

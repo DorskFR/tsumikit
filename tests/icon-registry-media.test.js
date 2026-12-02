@@ -71,3 +71,13 @@ test('mic and mic-off glyphs are registered', () => {
 	assert.match(icon, /^\t\tmic: '<path d="M12 19v3" \/>.*<rect x="9" y="2" width="6" height="13" rx="3" \/>',$/m);
 	assert.match(icon, /^\t\t'mic-off': '<path d="M12 19v3" \/>.*<path d="m2 2 20 20" \/>/m);
 });
+
+test('audio-lines glyph: six stroked vertical bars on the 24 grid', () => {
+	const body = icon.match(/^\t\t'audio-lines': '(.*)',$/m)?.[1] ?? '';
+	const bars = [...body.matchAll(/<path d="M(\d+) (\d+)v(\d+)" \/>/g)].map((m) => m.slice(1).map(Number));
+	assert.equal(bars.length, 6);
+	assert.deepEqual(bars.map(([x]) => x), [2, 6, 10, 14, 18, 22]);
+	for (const [, y, h] of bars) assert.ok(y >= 2 && y + h <= 22, 'bar inside the 24 grid');
+	assert.ok(new Set(bars.map(([, , h]) => h)).size > 2, 'bars vary in height');
+	assert.doesNotMatch(body, /fill=/);
+});
