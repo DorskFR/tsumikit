@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon, { isIconName } from '#lib/components/atoms/Icon.svelte';
+	import { getButtonGroupContext } from '#lib/button-group-context.js';
 	import { formatCount, hasCount } from '#lib/count.js';
 	import { pending } from '#lib/pending.svelte.js';
 	import { playSound } from '#lib/sound.js';
@@ -104,7 +105,7 @@
 		variant = 'default',
 		tone = 'none',
 		size: sizeProp,
-		control = false,
+		control: controlProp,
 		pill = false,
 		block = false,
 		grow = false,
@@ -117,7 +118,7 @@
 		chip = false,
 		iconInline = false,
 		hoverDanger = false,
-		collapseLabel = 'never',
+		collapseLabel: collapseLabelProp,
 		hitArea = 'auto',
 		loading = false,
 		loadingStyle = 'spinner',
@@ -141,9 +142,13 @@
 		...rest
 	}: ButtonProps = $props();
 	const t = $derived(canonicalTone(tone));
-	const size = $derived(sizeProp ?? 'md');
+	const group = getButtonGroupContext();
+	const sized = $derived(sizeProp ?? group?.size);
+	const size = $derived(sized ?? 'md');
+	const control = $derived(controlProp ?? group?.control ?? false);
+	const collapseLabel = $derived(collapseLabelProp ?? group?.collapseLabel ?? 'never');
 	const sizeContext = getControlSizeContext();
-	const tier = $derived(controlTier(control, sizeProp, sizeContext));
+	const tier = $derived(controlTier(control, sized, sizeContext));
 
 	// A link-flavoured Button is a real <a>; native `disabled`/`type` don't apply,
 	// so a disabled link drops `href` (no focus, no keyboard activation); a busy

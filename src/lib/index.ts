@@ -79,6 +79,7 @@ export {
 	type BreadcrumbItem,
 	default as Breadcrumb,
 } from './components/molecules/Breadcrumb.svelte';
+export { default as ButtonGroup } from './components/molecules/ButtonGroup.svelte';
 export { default as Callout } from './components/molecules/Callout.svelte';
 export { default as CapBar } from './components/molecules/CapBar.svelte';
 export { default as Carousel } from './components/molecules/Carousel.svelte';
