@@ -10,6 +10,7 @@
 		sanitize,
 		children,
 		compact = false,
+		wrap = false,
 		class: klass = '',
 		style: styleProp = ''
 	}: {
@@ -21,15 +22,17 @@
 		children?: Snippet;
 		/** Tighter vertical rhythm for chat bubbles. */
 		compact?: boolean;
+		/** Code blocks wrap long lines instead of scrolling sideways. */
+		wrap?: boolean;
 		class?: string;
 		style?: string;
 	} = $props();
 </script>
 
 {#if sanitize && html !== undefined}
-	<div data-tsu="Prose" class="prose {klass}" class:compact style={styleProp} {@attach sanitizedHTML(html, sanitize === true ? {} : sanitize)}></div>
+	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp} {@attach sanitizedHTML(html, sanitize === true ? {} : sanitize)}></div>
 {:else}
-	<div data-tsu="Prose" class="prose {klass}" class:compact style={styleProp}>
+	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp}>
 		{#if html !== undefined}{@html html}{:else}{@render children?.()}{/if}
 	</div>
 {/if}
@@ -99,6 +102,11 @@
 		font-family: var(--font-mono);
 		font-size: var(--fs-xs);
 		line-height: var(--lh-normal);
+	}
+	.wrap :global(pre) {
+		overflow-x: visible;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 	.prose :global(pre code) {
 		padding: 0;

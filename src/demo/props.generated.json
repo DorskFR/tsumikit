@@ -6730,6 +6730,13 @@
 				"description": "Tighter vertical rhythm for chat bubbles."
 			},
 			{
+				"name": "wrap",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Code blocks wrap long lines instead of scrolling sideways."
+			},
+			{
 				"name": "class",
 				"type": "string",
 				"optional": true,
