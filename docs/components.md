@@ -47,6 +47,8 @@ rest props land on the trigger, `count`/`countMax` paint its corner badge and `p
 sizes the panel; an item with a `control` snippet renders as a non-button row hosting a native
 `<select>` or nested Popover trigger, keeping the icon column, row height and ↑/↓ navigation;
 labels may repeat, and an optional `id` keeps a row's identity when the list reorders),
+ButtonGroup (child `Button`s joined into one control with per-segment variants, see
+[below](#buttongroup)),
 Tabs (omit `panel` for a strip-only tablist of document tabs: `closable` + `onclose(id)`
 close through the ✕, Delete and middle-click, per-tab `leading` snippet, `title`,
 trailing `actions` snippet; `tabMaxWidth` truncates long labels),
@@ -681,6 +683,28 @@ scale-in.
 <RadialMenu label="Bot" {items} caption="● bot" tone="ok">
   {#snippet status()}● Armed · explore · in world{/snippet}
 </RadialMenu>
+```
+
+### ButtonGroup
+
+`ButtonGroup` joins its child `Button`s into one control: one outer radius,
+square inner corners and a single 1px divider between neighbours (two filled
+primaries get an on-accent divider). Each segment keeps its own `variant`,
+`tone`, `disabled` and `loading`, and its own tab stop: it is a `role="group"`
+named by `label`, not a roving radio like `SegmentedControl`. `size`, `control`
+and `collapseLabels` are defaults the segments read through context; a
+segment's own prop wins. `collapseLabels="mobile" | "container"` hides
+`<span data-label>` text in every segment below 40rem viewport or a 30rem query
+container (as `Button collapseLabel`), leaving icon-only segments named by the
+hidden text. Segments are direct children; labelled ones shrink and wrap their
+text rather than push the group past its container.
+
+```svelte
+<ButtonGroup label="Draft actions" size="sm" collapseLabels="container">
+  <Button variant="primary" onclick={launch}><Icon name="play" /><span data-label>Launch</span></Button>
+  <Button onclick={edit}><Icon name="edit" /><span data-label>Edit</span></Button>
+  <Button variant="danger" onclick={discard}><Icon name="trash" /><span data-label>Discard</span></Button>
+</ButtonGroup>
 ```
 
 ### SplitButton

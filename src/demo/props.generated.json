@@ -834,8 +834,7 @@
 			{
 				"name": "control",
 				"type": "boolean",
-				"optional": true,
-				"default": "false"
+				"optional": true
 			},
 			{
 				"name": "pill",
@@ -919,7 +918,6 @@
 				"name": "collapseLabel",
 				"type": "'never' | 'mobile' | 'container'",
 				"optional": true,
-				"default": "'never'",
 				"description": "Hide `[data-label]` children below 40rem viewport (`mobile`) or 30rem container (`container`) so the button becomes icon-only; the hidden text becomes the aria-label unless one is set."
 			},
 			{
@@ -1030,6 +1028,56 @@
 				"name": "rel",
 				"type": "string",
 				"optional": true
+			}
+		]
+	},
+	"ButtonGroup": {
+		"file": "molecules/ButtonGroup.svelte",
+		"family": "molecules",
+		"props": [
+			{
+				"name": "label",
+				"type": "string",
+				"optional": false,
+				"description": "Accessible name of the group (\"Draft actions\")."
+			},
+			{
+				"name": "size",
+				"type": "ControlSize",
+				"optional": true,
+				"description": "Default `size` of every segment; a segment's own `size` wins."
+			},
+			{
+				"name": "control",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Uniform toolbar control height for every segment; follows a sized `Cluster`."
+			},
+			{
+				"name": "collapseLabels",
+				"type": "'never' | 'mobile' | 'container'",
+				"optional": true,
+				"default": "'never'",
+				"description": "Hide `[data-label]` children of every segment below 40rem viewport (`mobile`) or a 30rem query container (`container`), leaving icons."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "style",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": false,
+				"description": "The segments: `Button`s as direct children."
 			}
 		]
 	},
