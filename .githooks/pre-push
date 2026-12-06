@@ -1,2 +1,4 @@
 #!/bin/sh
-exec npm run check
+set -e
+npm run check
+npm test
