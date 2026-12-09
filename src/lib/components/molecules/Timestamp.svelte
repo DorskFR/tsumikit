@@ -2,8 +2,8 @@
 	// A timestamp you can read six ways and inspect in one place. Inline it
 	// renders in the chosen `mode` (date / time / datetime / relative / iso /
 	// short-iso),
-	// in the viewer's zone or UTC via the `utc` flag; by default clicking it
-	// opens a popover that lays out the same instant as ISO-UTC, local, relative,
+	// in the viewer's zone or UTC via the `utc` flag; by default hovering (fine
+	// pointers) or clicking it opens a popover that lays out the same instant as ISO-UTC, local, relative,
 	// the IANA zone and the unix epoch — so the one value answers "when,
 	// exactly?" without leaving the row. The popover is read-only
 	// unless you opt into `selectable`, which adds buttons to switch the inline
@@ -57,7 +57,7 @@
 		/** Relative mode only: render two units ("1d 15h", "1h 55m") instead of a
 		 *  single rounded unit. Default false. */
 		precision?: boolean;
-		/** Click to open the details popover (UTC / local / relative / zone /
+		/** Hover or click to open the details popover (UTC / local / relative / zone /
 		 *  epoch). Default true. When false, renders as a bare inline <time>. */
 		details?: boolean;
 		/** Add mode-switch buttons inside the popover so the viewer can change the
@@ -130,7 +130,7 @@
 	<!-- Unparseable input: degrade to an inert dash rather than empty text. -->
 	<time class="{cls} ts-invalid" data-tsu="Timestamp" style={styleProp} style:font-size={sizeVar}>—</time>
 {:else if showPopover}
-	<Popover label="{label}, details" placement="bottom-start" bare>
+	<Popover label="{label}, details" placement="bottom-start" openOn="hover" bare>
 		{#snippet trigger()}
 			<time class="{cls} ts-trigger" data-tsu="Timestamp" style={styleProp} style:font-size={sizeVar} datetime={machine}>{label}</time>
 		{/snippet}

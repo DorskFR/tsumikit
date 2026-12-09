@@ -7,7 +7,7 @@ const read = (/** @type {string} */ p) => readFile(new URL(`../src/lib/component
 const [timestamp, popover] = await Promise.all([read('Timestamp.svelte'), read('Popover.svelte')]);
 
 test('Timestamp details trigger is a bare Popover with a dotted-underlined inline <time> at rest', () => {
-	assert.match(timestamp, /<Popover label="{label}, details" placement="bottom-start" bare>/);
+	assert.match(timestamp, /<Popover label="{label}, details" placement="bottom-start" openOn="hover" bare>/);
 	const t = rule(timestamp, '.ts-trigger');
 	assert.equal(t['text-decoration-line'], 'underline', 'underlined at rest');
 	assert.equal(t['text-decoration-style'], 'dotted');

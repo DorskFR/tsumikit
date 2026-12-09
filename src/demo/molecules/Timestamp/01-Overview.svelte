@@ -1,7 +1,7 @@
 <script module>
 	export const meta = {
 		title: 'Deploy audit log',
-		caption: 'mode="relative" keeps "3m ago" fresh (re-rendered every tickMs); click any time for UTC, local, zone and epoch. The detail column uses mode="short-iso" mono.',
+		caption: 'mode="relative" keeps "3m ago" fresh (re-rendered every tickMs); hover or click any time for UTC, local, zone and epoch. The detail column uses mode="short-iso" mono.',
 		layout: 'stack'
 	};
 </script>
