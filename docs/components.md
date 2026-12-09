@@ -92,7 +92,7 @@ NotificationItem (tone icon, title, two-line `text` with Show more, relative `ti
 unread Dot, `state` label for resolved items, up to two `actions` plus a "…" Menu,
 `requiresConfirm` asks inline, an `onaction` promise keeps the action pending;
 see [NotificationCenter](#notificationcenter-and-notificationitem)),
-Timestamp (`mode` date/time/datetime/relative/iso/`short-iso` for a locale-independent `YYYY-MM-DD`; `utc`; click for a details popover), WorkingDir
+Timestamp (`mode` date/time/datetime/relative/iso/`short-iso` for a locale-independent `YYYY-MM-DD`; `utc`; hover or click for a details popover; relative mode reads "5d ago", "2mo ago", "3y ago"), WorkingDir
 (fish-style path chip: ancestors abbreviate left to right as the slot narrows,
 then the leaf ellipsises down to `minLeaf`; `full` skips the fit, `copy` makes it
 a copy-on-click button; candidates via the `workingDirCandidates` helper).

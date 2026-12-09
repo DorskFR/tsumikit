@@ -82,17 +82,20 @@ export function localTimeZone(): string {
 const MIN = 60;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
+const YEAR = 365.25 * DAY;
+const MONTH = YEAR / 12;
 
 /**
- * "3m ago", "2h ago", "5d ago" — past-relative, coarsening as it ages and
- * falling back to a locale date once past ~30 days. Future instants read
- * "in 3m" etc. `now` is injectable so callers (and tests) control the clock.
+ * "3m ago", "2h ago", "5d ago", "2mo ago", "3y ago" — past-relative,
+ * coarsening as it ages. Months and years are average lengths (a twelfth of
+ * 365.25 days), so the result stays zoneless. Future instants read "in 3m"
+ * etc. `now` is injectable so callers (and tests) control the clock.
  *
  * The single-unit form **rounds to the nearest** unit (not truncating), so an
  * instant 1d 15h away reads "in 2d" rather than the misleading "in 1d", and the
  * rounding carries across boundaries (23h40m → "1d"). Pass `precision` for the
  * two-unit form — "1d 15h", "1h 55m" — which keeps the coarse unit exact and
- * shows the remainder instead of rounding it away.
+ * shows the remainder instead of rounding it away ("3mo 5d", "1y 2mo").
  */
 export function relativeTime(
 	value: TimeInput | null | undefined,
@@ -108,7 +111,6 @@ export function relativeTime(
 	const suffix = (s: string) => (short ? (future ? `+${s}` : s) : future ? `in ${s}` : `${s} ago`);
 
 	if (secs < MIN) return suffix(`${secs}s`);
-	if (secs >= 30 * DAY) return d.toLocaleDateString();
 
 	if (precision) {
 		if (secs < HOUR) {
@@ -121,9 +123,19 @@ export function relativeTime(
 			const m = Math.floor((secs % HOUR) / MIN);
 			return suffix(m ? `${h}h ${m}m` : `${h}h`);
 		}
-		const days = Math.floor(secs / DAY);
-		const h = Math.floor((secs % DAY) / HOUR);
-		return suffix(h ? `${days}d ${h}h` : `${days}d`);
+		if (secs < MONTH) {
+			const days = Math.floor(secs / DAY);
+			const h = Math.floor((secs % DAY) / HOUR);
+			return suffix(h ? `${days}d ${h}h` : `${days}d`);
+		}
+		if (secs < YEAR) {
+			const mo = Math.floor(secs / MONTH);
+			const days = Math.floor((secs % MONTH) / DAY);
+			return suffix(days ? `${mo}mo ${days}d` : `${mo}mo`);
+		}
+		const y = Math.floor(secs / YEAR);
+		const mo = Math.floor((secs % YEAR) / MONTH);
+		return suffix(mo ? `${y}y ${mo}mo` : `${y}y`);
 	}
 
 	const mins = Math.round(secs / MIN);
@@ -132,7 +144,9 @@ export function relativeTime(
 	if (hrs < 24) return suffix(`${hrs}h`);
 	const days = Math.round(secs / DAY);
 	if (days < 30) return suffix(`${days}d`);
-	return d.toLocaleDateString();
+	const months = Math.round(secs / MONTH);
+	if (months < 12) return suffix(`${months}mo`);
+	return suffix(`${Math.round(secs / YEAR)}y`);
 }
 
 /**

@@ -9494,7 +9494,7 @@
 				"type": "boolean",
 				"optional": true,
 				"default": "true",
-				"description": "Click to open the details popover (UTC / local / relative / zone / epoch). Default true. When false, renders as a bare inline <time>."
+				"description": "Hover or click to open the details popover (UTC / local / relative / zone / epoch). Default true. When false, renders as a bare inline <time>."
 			},
 			{
 				"name": "selectable",

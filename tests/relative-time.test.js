@@ -35,10 +35,45 @@ test('precision drops a zero remainder', () => {
 	assert.equal(relativeTime(NOW - 3 * H, NOW, true), '3h ago');
 });
 
-test('past ~30 days falls back to a locale date in both modes', () => {
-	const old = new Date(NOW - 40 * D);
-	assert.equal(relativeTime(old, NOW), old.toLocaleDateString());
-	assert.equal(relativeTime(old, NOW, true), old.toLocaleDateString());
+test('days run up to 29', () => {
+	assert.equal(relativeTime(NOW - 29 * D, NOW), '29d ago');
+	assert.equal(relativeTime(NOW - 29 * D, NOW, true), '29d ago');
+});
+
+test('30 days and past continue in months, never a locale date', () => {
+	assert.equal(relativeTime(NOW - 30 * D, NOW), '1mo ago');
+	assert.equal(relativeTime(NOW - (29 * D + 13 * H), NOW), '1mo ago');
+	assert.equal(relativeTime(NOW - 45 * D, NOW), '1mo ago');
+	assert.equal(relativeTime(NOW - 75 * D, NOW), '2mo ago');
+	assert.equal(relativeTime(NOW - 335 * D, NOW), '11mo ago');
+	assert.doesNotMatch(relativeTime(NOW - 40 * D, NOW), /\//);
+});
+
+test('12 months and past read in years', () => {
+	assert.equal(relativeTime(NOW - 352 * D, NOW), '1y ago');
+	assert.equal(relativeTime(NOW - 365 * D, NOW), '1y ago');
+	assert.equal(relativeTime(NOW - 400 * D, NOW), '1y ago');
+	assert.equal(relativeTime(NOW - 3 * 365 * D, NOW), '3y ago');
+	assert.equal(relativeTime(NOW - 10 * 365 * D, NOW), '10y ago');
+});
+
+test('months and years follow the future and short suffixes', () => {
+	assert.equal(relativeTime(NOW + 60 * D, NOW), 'in 2mo');
+	assert.equal(relativeTime(NOW + 60 * D, NOW, false, true), '+2mo');
+	assert.equal(relativeTime(NOW - 60 * D, NOW, false, true), '2mo');
+	assert.equal(relativeTime(NOW + 2 * 365 * D, NOW), 'in 2y');
+	assert.equal(relativeTime(NOW - 2 * 365 * D, NOW, false, true), '2y');
+});
+
+test('precision pairs months with days and years with months', () => {
+	assert.equal(relativeTime(NOW - 31 * D, NOW, true), '1mo ago');
+	assert.equal(relativeTime(NOW - 45 * D, NOW, true), '1mo 14d ago');
+	assert.equal(relativeTime(NOW - 97 * D, NOW, true), '3mo 5d ago');
+	assert.equal(relativeTime(NOW - 335 * D, NOW, true), '11mo ago');
+	assert.equal(relativeTime(NOW - 430 * D, NOW, true), '1y 2mo ago');
+	assert.equal(relativeTime(NOW - 3 * 365 * D - D, NOW, true), '3y ago');
+	assert.equal(relativeTime(NOW + 430 * D, NOW, true), 'in 1y 2mo');
+	assert.equal(relativeTime(NOW + 97 * D, NOW, true, true), '+3mo 5d');
 });
 
 test('formatTimestamp threads precision into relative mode', () => {
