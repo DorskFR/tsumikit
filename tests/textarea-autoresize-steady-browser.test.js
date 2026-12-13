@@ -16,8 +16,9 @@ async function chromium() {
 	}
 }
 
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+const SLOW = 'set TSUMIKIT_SLOW=1 to run: 3 minutes of typing, for changes to Textarea autoresize';
+const browser = process.env.TSUMIKIT_SLOW ? await chromium() : null;
+const skip = process.env.TSUMIKIT_SLOW ? (browser ? false : 'playwright chromium cannot launch') : SLOW;
 
 const TEXT = 'And give me the list of what we need to do to close the gaps and have a logical system (and a grid / diagram of what a logical system would look like) so we can plan it';
 
