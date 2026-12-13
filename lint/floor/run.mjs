@@ -171,7 +171,8 @@ export async function runFloor(config, options) {
 					if (ignoreErrors.some((re) => re.test(text))) return;
 					const short = text.replace(/\s+/g, ' ').slice(0, 160);
 					if (local.some((f) => f.rule === rule && f.message === short)) return;
-					local.push({ rule, key: `${rule}|${short.replace(/\d+/g, 'N').slice(0, 80)}`, message: short, page: spec.name, viewport: viewportName });
+					const stable = short.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id').replace(/\d+/g, 'N');
+					local.push({ rule, key: `${rule}|${stable.slice(0, 80)}`, message: short, page: spec.name, viewport: viewportName });
 				};
 				page.on('pageerror', (/** @type {Error} */ e) => runtime('page-error', e.message));
 				page.on('console', (/** @type {any} */ m) => {

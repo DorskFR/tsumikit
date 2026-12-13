@@ -133,7 +133,11 @@ test('run fails on new findings, accepts them into a baseline, stamps a full pas
 		assert.equal((await floor(dir, ['verify'])).code, 1);
 
 		await writeConfig(dir, port, 'album-good.html');
-		const fixed = await floor(dir, []);
+		const kept = await floor(dir, []);
+		assert.equal(kept.code, 0);
+		assert.match(kept.stdout, /3 in the baseline no longer found \(--prune removes them\)/);
+		assert.equal(JSON.parse(await readFile(join(dir, 'floor-baseline.json'), 'utf8')).accepted.length, 3);
+		const fixed = await floor(dir, ['--prune']);
 		assert.equal(fixed.code, 0);
 		assert.match(fixed.stdout, /3 fixed and removed from the baseline/);
 		assert.deepEqual(JSON.parse(await readFile(join(dir, 'floor-baseline.json'), 'utf8')).accepted, []);

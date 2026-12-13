@@ -31,6 +31,7 @@ Options:
   --page <name>       only this page (repeatable, comma-separated); writes no stamp
   --viewport <name>   only this viewport (repeatable, comma-separated); writes no stamp
   --accept <reason>   add every new finding to the baseline with this reason
+  --prune             drop baseline entries a full run no longer finds
   --snapshots         also write .floor/snap/<page>-<viewport>.html: the rendered DOM with its CSS
                       inlined and no scripts, for tools that read static HTML (cssdiff layout, tokens)
   --json              machine-readable output
@@ -39,8 +40,8 @@ Options:
 
 /** @param {string[]} argv */
 function parseArgs(argv) {
-	/** @type {{ command: string, config: string, base?: string, pages: string[], viewports: string[], accept?: string, rev?: string, since?: string, snapshots: boolean, json: boolean, help: boolean }} */
-	const opts = { command: 'run', config: 'floor.config.mjs', pages: [], viewports: [], snapshots: false, json: false, help: false };
+	/** @type {{ command: string, config: string, base?: string, pages: string[], viewports: string[], accept?: string, rev?: string, since?: string, snapshots: boolean, prune: boolean, json: boolean, help: boolean }} */
+	const opts = { command: 'run', config: 'floor.config.mjs', pages: [], viewports: [], snapshots: false, prune: false, json: false, help: false };
 	const list = (/** @type {string} */ value) => value.split(',').map((s) => s.trim()).filter(Boolean);
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
@@ -57,6 +58,7 @@ function parseArgs(argv) {
 		else if (arg === '--rev') opts.rev = next();
 		else if (arg === '--since') opts.since = next();
 		else if (arg === '--snapshots') opts.snapshots = true;
+		else if (arg === '--prune') opts.prune = true;
 		else if (arg === '--json') opts.json = true;
 		else if (arg === '-h' || arg === '--help') opts.help = true;
 		else throw new Error(`unknown argument ${arg}`);
@@ -158,8 +160,9 @@ async function main() {
 			accepted.push({ key, reason: opts.accept });
 		}
 	}
-	if (gone.length) accepted = accepted.filter((a) => seen.has(a.key));
-	if ((opts.accept && fresh.length) || gone.length) writeBaseline(baselineFile, accepted);
+	const pruned = opts.prune && gone.length > 0;
+	if (pruned) accepted = accepted.filter((a) => seen.has(a.key));
+	if ((opts.accept && fresh.length) || pruned) writeBaseline(baselineFile, accepted);
 	const failing = opts.accept ? [] : fresh;
 
 	if (opts.json) {
@@ -192,7 +195,8 @@ async function main() {
 			`${failing.length} new finding${failing.length === 1 ? '' : 's'} on ${result.pages} page${result.pages === 1 ? '' : 's'} x ${result.viewports.join(', ')}` +
 				(opts.accept && fresh.length ? `, ${fresh.length} accepted into the baseline` : '') +
 				(knownCount ? `, ${knownCount} in the baseline` : '') +
-				(gone.length ? `, ${gone.length} fixed and removed from the baseline` : '')
+				(pruned ? `, ${gone.length} fixed and removed from the baseline` : '') +
+				(gone.length && !pruned ? `, ${gone.length} in the baseline no longer found (--prune removes them)` : '')
 		);
 		process.stdout.write(`${lines.join('\n')}\n`);
 	}
