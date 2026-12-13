@@ -180,6 +180,32 @@ test('the stamp works when the app lives in a subdirectory of the repo', { skip 
 	}
 });
 
+test('every page starts from a clean browser state', { skip }, async () => {
+	const server = createServer((req, res) => {
+		res.setHeader('content-type', 'text/html');
+		res.end(
+			req.url === '/first'
+				? `<meta name="viewport" content="width=device-width"><h1>First</h1><script>localStorage.setItem('seen', '1')</script>`
+				: `<meta name="viewport" content="width=device-width"><h1>Second</h1><script>if (localStorage.getItem('seen')) document.body.insertAdjacentHTML('beforeend', '<div style=width:900px;height:10px>leak</div>')</script>`
+		);
+	});
+	await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+	const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
+	const dir = await mkdtemp(join(tmpdir(), 'floor-iso-'));
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: dir });
+		await writeFile(
+			join(dir, 'floor.config.mjs'),
+			`export default { base: 'http://127.0.0.1:${port}', sources: ['src'], viewports: ['phone'], pages: [{ name: 'first', path: '/first' }, { name: 'second', path: '/second' }] };\n`
+		);
+		const result = await floor(dir, []);
+		assert.equal(result.code, 0, result.stdout);
+	} finally {
+		server.close();
+		await rm(dir, { recursive: true, force: true });
+	}
+});
+
 test('usage errors exit 2 and rules lists every rule', async () => {
 	assert.equal((await floor(fixtures, ['--bogus'])).code, 2);
 	assert.equal((await floor(fixtures, [])).code, 2);

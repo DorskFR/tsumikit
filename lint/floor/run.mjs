@@ -152,17 +152,17 @@ export async function runFloor(config, options) {
 	try {
 		await Promise.all(viewports.map(async (viewport) => {
 			const { name: viewportName, ...device } = viewport;
-			const context = await browser.newContext({
-				viewport: { width: device.width, height: device.height },
-				deviceScaleFactor: device.deviceScaleFactor,
-				isMobile: device.isMobile,
-				hasTouch: device.hasTouch,
-				storageState: config.storageState ? resolve(options.dir, config.storageState) : undefined,
-				ignoreHTTPSErrors: true
-			});
-			if (config.setup) await config.setup(context);
 			for (const spec of pages) {
 				if (spec.viewports && !spec.viewports.includes(viewportName)) continue;
+				const context = await browser.newContext({
+					viewport: { width: device.width, height: device.height },
+					deviceScaleFactor: device.deviceScaleFactor,
+					isMobile: device.isMobile,
+					hasTouch: device.hasTouch,
+					storageState: config.storageState ? resolve(options.dir, config.storageState) : undefined,
+					ignoreHTTPSErrors: true
+				});
+				if (config.setup) await config.setup(context);
 				const page = await context.newPage();
 				/** @type {Finding[]} */
 				const local = [];
@@ -217,9 +217,8 @@ export async function runFloor(config, options) {
 				}
 				findings.push(...local);
 				options.log?.(`${spec.name} [${viewportName}] ${local.length ? `${local.length} finding${local.length === 1 ? '' : 's'}` : 'clean'}`);
-				await page.close();
+				await context.close();
 			}
-			await context.close();
 		}));
 	} finally {
 		await browser.close();
