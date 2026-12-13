@@ -89,7 +89,7 @@ Layers: `tokens.css`, atoms (the only raw `<button>`/`<input>`/`<select>`), mole
 |---|---|
 | [Patterns](docs/patterns.md) | loading, reserving the final box, row actions and selection, choice controls, undo over confirm, URL state, breakpoints |
 | [Layout and sizing](docs/layout.md) | container queries, rem sizing, control heights, 44px hit areas |
-| [Guardrails](docs/guardrails.md) | `tsumikit-lint` CLI, dev-mode warnings |
+| [Guardrails](docs/guardrails.md) | `tsumikit-lint` CLI, dev-mode warnings, `tsumikit-floor` rendered-page checks |
 | [Sound](docs/sound.md) | opt-in UI sounds |
 | [Accessibility](docs/accessibility.md) | ARIA patterns, platform features |
 | [Design principles](principles/README.md) | 30 principles, each with a check |
