@@ -43,7 +43,8 @@ export function treeHash(cwd, paths, rev) {
 		.split('\0')
 		.filter((f) => f && existsSync(join(cwd, f)));
 	if (files.length === 0) return digest([]);
-	const ids = git(cwd, ['hash-object', '--stdin-paths'], `${files.join('\n')}\n`).trim().split('\n');
+	const absolute = files.map((f) => join(cwd, f));
+	const ids = git(cwd, ['hash-object', '--stdin-paths'], `${absolute.join('\n')}\n`).trim().split('\n');
 	return digest(files.map((f, i) => `${ids[i]} ${f}`));
 }
 

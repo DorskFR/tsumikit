@@ -353,16 +353,21 @@ export function auditFloor(options) {
 
 	/** @param {Element} el */
 	const iconOnly = (el) => visibleText(el).length === 0 && !!el.querySelector('svg, img, [data-tsu="Icon"]');
+	let stackNumber = 0;
 	for (const group of stacks) {
 		if (group.length > o.maxActionRows) {
+			stackNumber++;
 			const labels = group
 				.map((row) => row.items.map((el) => name(el).slice(0, 20) || '?').join(', '))
 				.join(' | ');
-			add(
-				'action-rows',
-				group[o.maxActionRows].items[0],
-				`${group.length} stacked rows of buttons (max ${o.maxActionRows}): ${labels}`
-			);
+			const el = group[o.maxActionRows].items[0];
+			if (!ignored(el))
+				findings.push({
+					rule: 'action-rows',
+					key: `action-rows|stack ${stackNumber}`,
+					message: `${group.length} stacked rows of buttons (max ${o.maxActionRows}): ${labels}`,
+					rect: viewRect(el)
+				});
 		}
 	}
 	const groups = [...stacks.map((g) => g.flatMap((row) => row.items)), ...rows.map((r) => r.items)];

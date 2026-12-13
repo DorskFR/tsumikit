@@ -97,6 +97,7 @@ test('run fails on new findings, accepts them into a baseline, stamps a full pas
 		const baseline = JSON.parse(await readFile(join(dir, 'floor-baseline.json'), 'utf8'));
 		assert.equal(baseline.accepted.length, 3);
 		assert.ok(baseline.accepted.every((/** @type {{ key: string, reason: string }} */ a) => a.reason === 'legacy album header' && a.key.startsWith('album|phone|')));
+		assert.ok(baseline.accepted.some((/** @type {{ key: string }} */ a) => a.key === 'album|phone|action-rows|stack 1'));
 
 		const again = await floor(dir, []);
 		assert.equal(again.code, 0);
@@ -143,6 +144,35 @@ test('run fails on new findings, accepts them into a baseline, stamps a full pas
 	} finally {
 		server.close();
 		await rm(dir, { recursive: true, force: true });
+	}
+});
+
+test('the stamp works when the app lives in a subdirectory of the repo', { skip }, async () => {
+	const server = createServer(async (req, res) => {
+		res.setHeader('content-type', 'text/html');
+		res.end(await readFile(join(fixtures, 'album-good.html')));
+	});
+	await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+	const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
+	const repo = await mkdtemp(join(tmpdir(), 'floor-sub-'));
+	const dir = join(repo, 'ui');
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: repo });
+		await mkdir(join(dir, 'src'), { recursive: true });
+		await writeFile(join(dir, 'src/app.css'), 'body { margin: 0; }\n');
+		await writeFile(join(repo, '.gitignore'), '.floor/\n');
+		await writeConfig(dir, port, 'album-good.html');
+		const pass = await floor(dir, []);
+		assert.equal(pass.code, 0, pass.stderr);
+		assert.equal((await floor(dir, ['verify'])).code, 0);
+		execFileSync('git', ['add', '-A'], { cwd: repo });
+		const tree = execFileSync('git', ['write-tree'], { cwd: repo, encoding: 'utf8' }).trim();
+		assert.equal((await floor(dir, ['verify', '--rev', tree])).code, 0);
+		await writeFile(join(dir, 'src/app.css'), 'body { margin: 2px; }\n');
+		assert.equal((await floor(dir, ['verify'])).code, 1);
+	} finally {
+		server.close();
+		await rm(repo, { recursive: true, force: true });
 	}
 });
 
