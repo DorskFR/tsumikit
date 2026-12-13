@@ -110,6 +110,8 @@ export default {
 
 Each page prints its findings numbered, and `.floor/shots/<page>-<viewport>.png` shows the same numbers on the first screen. Add `.floor/` to `.gitignore`.
 
+`--snapshots` also writes `.floor/snap/<page>-<viewport>.html`, the rendered DOM with its CSS inlined and no scripts, so tools that read static HTML can check a client-rendered app: `cssdiff layout .floor/snap/album-phone.html`, `cssdiff tokens --scale site .floor/snap`.
+
 A finding fails the run unless its key is in `floor-baseline.json`. `--accept "<reason>"` adds the new ones with that reason; a full run removes entries that no longer occur, so the file only shrinks on its own.
 
 A full run with nothing new writes `.floor/stamp.json`: a hash of the files under `sources`, the config and the baseline, as git blob ids. `verify` recomputes it, so the push hook needs no browser:

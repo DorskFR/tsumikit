@@ -84,6 +84,25 @@ export function writeBaseline(file, accepted) {
 	writeFileSync(file, `${JSON.stringify({ accepted: sorted }, null, '\t')}\n`);
 }
 
+/** Runs inside the page: the rendered DOM with every readable stylesheet inlined and no scripts. */
+function snapshot() {
+	const css = [...document.styleSheets]
+		.map((sheet) => {
+			try {
+				return [...sheet.cssRules].map((rule) => rule.cssText).join('\n');
+			} catch {
+				return '';
+			}
+		})
+		.join('\n');
+	const doc = /** @type {HTMLElement} */ (document.documentElement.cloneNode(true));
+	for (const el of doc.querySelectorAll('script, style, link[rel="stylesheet"], link[rel="modulepreload"]')) el.remove();
+	const style = document.createElement('style');
+	style.textContent = css;
+	doc.querySelector('head')?.append(style);
+	return `<!doctype html>${doc.outerHTML}`;
+}
+
 /**
  * @param {any} page
  * @param {Finding[]} findings
@@ -113,7 +132,7 @@ async function screenshot(page, findings, file) {
 
 /**
  * @param {FloorConfig} config
- * @param {{ dir: string, out: string, pages?: string[], viewports?: string[], base?: string, log?: (line: string) => void }} options
+ * @param {{ dir: string, out: string, pages?: string[], viewports?: string[], base?: string, snapshots?: boolean, log?: (line: string) => void }} options
  */
 export async function runFloor(config, options) {
 	const chromium = await loadChromium(options.dir);
@@ -175,6 +194,11 @@ export async function runFloor(config, options) {
 					await page.waitForTimeout(300);
 					const rest = await page.evaluate(auditFloor, { ...auditOptions, pass: 'rest' });
 					for (const f of rest) local.push({ ...f, page: spec.name, viewport: viewportName });
+					if (options.snapshots) {
+						const snap = join(options.out, 'snap', `${spec.name}-${viewportName}.html`);
+						mkdirSync(dirname(snap), { recursive: true });
+						writeFileSync(snap, await page.evaluate(snapshot));
+					}
 					const file = join(options.out, 'shots', `${spec.name}-${viewportName}.png`);
 					await screenshot(page, local, file);
 					shots.push(file);

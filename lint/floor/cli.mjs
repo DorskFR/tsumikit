@@ -31,14 +31,16 @@ Options:
   --page <name>       only this page (repeatable, comma-separated); writes no stamp
   --viewport <name>   only this viewport (repeatable, comma-separated); writes no stamp
   --accept <reason>   add every new finding to the baseline with this reason
+  --snapshots         also write .floor/snap/<page>-<viewport>.html: the rendered DOM with its CSS
+                      inlined and no scripts, for tools that read static HTML (cssdiff layout, tokens)
   --json              machine-readable output
   -h, --help          show this help
 `;
 
 /** @param {string[]} argv */
 function parseArgs(argv) {
-	/** @type {{ command: string, config: string, base?: string, pages: string[], viewports: string[], accept?: string, rev?: string, since?: string, json: boolean, help: boolean }} */
-	const opts = { command: 'run', config: 'floor.config.mjs', pages: [], viewports: [], json: false, help: false };
+	/** @type {{ command: string, config: string, base?: string, pages: string[], viewports: string[], accept?: string, rev?: string, since?: string, snapshots: boolean, json: boolean, help: boolean }} */
+	const opts = { command: 'run', config: 'floor.config.mjs', pages: [], viewports: [], snapshots: false, json: false, help: false };
 	const list = (/** @type {string} */ value) => value.split(',').map((s) => s.trim()).filter(Boolean);
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
@@ -54,6 +56,7 @@ function parseArgs(argv) {
 		else if (arg === '--accept') opts.accept = next();
 		else if (arg === '--rev') opts.rev = next();
 		else if (arg === '--since') opts.since = next();
+		else if (arg === '--snapshots') opts.snapshots = true;
 		else if (arg === '--json') opts.json = true;
 		else if (arg === '-h' || arg === '--help') opts.help = true;
 		else throw new Error(`unknown argument ${arg}`);
@@ -132,6 +135,7 @@ async function main() {
 			base: opts.base,
 			pages: opts.pages,
 			viewports: opts.viewports,
+			snapshots: opts.snapshots,
 			log: opts.json ? undefined : (line) => process.stderr.write(`${line}\n`)
 		});
 	} catch (e) {

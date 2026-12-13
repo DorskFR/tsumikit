@@ -122,8 +122,12 @@ test('run fails on new findings, accepts them into a baseline, stamps a full pas
 		assert.match(same.stdout, /UI source unchanged/);
 		assert.equal((await floor(dir, ['verify', '--rev', changed, '--since', 'deadbeef'])).code, 1);
 
-		const partial = await floor(dir, ['--page', 'album']);
+		const partial = await floor(dir, ['--page', 'album', '--snapshots']);
 		assert.equal(partial.code, 0);
+		const snap = await readFile(join(dir, '.floor/snap/album-phone.html'), 'utf8');
+		assert.match(snap, /<style>[^<]*\.boxed \{/);
+		assert.match(snap, /<h1>Mrs\. Doubtfire<\/h1>/);
+		assert.doesNotMatch(snap, /<script/);
 		assert.match(partial.stdout, /partial run, no stamp written/);
 		assert.equal((await floor(dir, ['verify'])).code, 1);
 
