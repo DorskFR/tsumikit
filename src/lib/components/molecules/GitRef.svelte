@@ -101,6 +101,7 @@
 		align-items: center;
 		gap: var(--sp-1);
 		min-width: 0;
+		/* tsumikit-lint-ignore no-raw-font -- a branch name or commit hash is a code identifier */
 		font-family: var(--font-mono);
 		font-size: var(--fs-xs);
 		line-height: var(--lh-snug);
@@ -109,7 +110,7 @@
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25em;
+		gap: var(--sp-1);
 		min-width: 0;
 		padding: var(--sp-0-5) var(--sp-2);
 		border-radius: var(--r-pill);
@@ -122,27 +123,34 @@
 		max-width: 14rem;
 	}
 	.pr {
+		position: relative;
 		transition: border-color var(--dur-fast) var(--ease);
 	}
+	.pr::after {
+		content: '';
+		position: absolute;
+		inset-block: min(0px, calc((100% - var(--hit-target)) / 2));
+		inset-inline: 0;
+	}
 	.pr.tone-ok {
-		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 40%, transparent);
-		background: color-mix(in srgb, var(--ok) 12%, transparent);
+		color: var(--ok-text);
+		border-color: var(--ok-line);
+		background: var(--ok-tint);
 	}
 	.pr.tone-accent {
-		color: var(--accent);
-		border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		color: var(--accent-text);
+		border-color: var(--accent-line);
+		background: var(--accent-tint);
 	}
 	.pr.tone-danger {
-		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-		background: color-mix(in srgb, var(--danger) 12%, transparent);
+		color: var(--danger-text);
+		border-color: var(--danger-line);
+		background: var(--danger-tint);
 	}
 	.pr.tone-neutral {
 		color: var(--text-muted);
-		border-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
-		background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+		border-color: var(--border);
+		background: var(--surface-fill-2);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.pr.tone-ok:hover {
@@ -170,14 +178,14 @@
 	}
 	.diff {
 		display: inline-flex;
-		gap: 0.35em;
+		gap: var(--sp-1);
 		font-variant-numeric: tabular-nums;
 	}
 	.add {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.del {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.collapse-glyph .text {
 		display: none;

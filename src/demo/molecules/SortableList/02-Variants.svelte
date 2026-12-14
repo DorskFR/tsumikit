@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'Sizes and handles',
 		caption: 'size="sm" | "md"; handle="row" drags from anywhere (touch long-presses 250 ms); arrows={false} and numbered toggle the chrome; as="ul" for unordered sets.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 
@@ -26,7 +26,7 @@
 	<SortableList items={byRow} key={(t) => String(t.id)} name={(t) => t.title} label="Up next (row handle)" handle="row" arrows={false} as="ul" onreorder={(keys) => (byRow = reorder(byRow, keys))}>
 		{#snippet row(t)}
 			<Text truncate grow>{t.title}</Text>
-			<Text size="xs" tone="muted" nowrap>{t.artist}</Text>
+			<Text size="xs" tone="muted" truncate>{t.artist}</Text>
 		{/snippet}
 	</SortableList>
 </div>

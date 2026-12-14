@@ -39,4 +39,7 @@
 		padding: var(--sp-2) var(--sp-3);
 		border-bottom: 1px solid var(--border);
 	}
+	.entry > :global(.grow) {
+		flex-basis: 12em;
+	}
 </style>

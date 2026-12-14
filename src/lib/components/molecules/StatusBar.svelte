@@ -42,11 +42,13 @@
 	aria-live="polite"
 	aria-busy={tone === 'busy' || undefined}
 >
-	{#if tone === 'busy'}
-		<Spinner size={10} label={undefined} class="status-glyph" />
-	{:else}
-		<Dot color={TONE_COLOR[tone]} class="status-glyph" aria-hidden="true" />
-	{/if}
+	<span class="status-slot">
+		{#if tone === 'busy'}
+			<Spinner size={10} label={undefined} class="status-glyph" />
+		{:else}
+			<Dot color={TONE_COLOR[tone]} class="status-glyph" aria-hidden="true" />
+		{/if}
+	</span>
 	<span class="status-label">
 		{#if children}{@render children()}{:else}{label}{/if}
 	</span>
@@ -66,6 +68,12 @@
 	}
 	.status-bar.idle {
 		color: var(--text-muted);
+	}
+	.status-slot {
+		flex: none;
+		display: inline-grid;
+		place-items: center;
+		width: var(--sp-3);
 	}
 	.status-bar :global(.status-glyph) {
 		flex: none;

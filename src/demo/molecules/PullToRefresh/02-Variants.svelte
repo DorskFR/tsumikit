@@ -19,7 +19,7 @@
 {#each panes as p (p.threshold)}
 	<div class="frame">
 		<PullToRefresh
-			style="height: 100%"
+			style="height: 100%; border-radius: inherit"
 			threshold={p.threshold}
 			onrefresh={wait}
 			pullLabel="Pull to check for new orders"
@@ -40,7 +40,7 @@
 		height: 8rem;
 		border: 1px solid var(--border);
 		border-radius: var(--r-md);
-		overflow: hidden;
+		min-width: 0;
 	}
 	.pane {
 		display: grid;

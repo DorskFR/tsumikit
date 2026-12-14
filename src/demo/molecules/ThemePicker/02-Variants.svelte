@@ -7,16 +7,18 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, ThemePicker } from '@dorsk/tsumikit';
+	import { Cluster, Text, ThemePicker } from '@dorsk/tsumikit';
 </script>
 
-<Cluster align="center">
+<Text size="xs" tone="muted">Boxes xs, sm, md, lg</Text>
+<Cluster align="center" gap="var(--sp-10)">
 	<ThemePicker box="xs" />
 	<ThemePicker box="sm" />
 	<ThemePicker box="md" />
 	<ThemePicker box="lg" />
 </Cluster>
-<Cluster align="center">
+<Text size="xs" tone="muted">Default, primary, pill, accent control, bottom-start</Text>
+<Cluster align="center" gap="var(--sp-10)">
 	<ThemePicker variant="default" />
 	<ThemePicker variant="primary" />
 	<ThemePicker variant="default" pill />

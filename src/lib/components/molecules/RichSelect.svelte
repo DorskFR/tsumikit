@@ -427,7 +427,7 @@
 		width: 100%;
 		min-width: 0;
 		min-height: var(--control-md);
-		padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-1);
+		padding: var(--sp-1) var(--sp-2);
 		border: var(--edge-width) solid var(--control-edge);
 		border-radius: var(--r-md);
 		background: var(--surface);
@@ -527,10 +527,10 @@
 		transition-duration: var(--dur-instant), var(--dur-fast);
 	}
 	.rs-row[data-selected] {
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		background: var(--accent-tint);
 	}
 	.rs-row[data-selected][data-active] {
-		background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated-2));
+		background: var(--accent-tint-strong);
 	}
 	.rs-row[data-selected]::before {
 		content: '';

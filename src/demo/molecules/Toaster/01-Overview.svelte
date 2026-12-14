@@ -59,7 +59,7 @@
 <style>
 	.inbox {
 		display: grid;
-		gap: var(--sp-1);
+		gap: var(--sp-4);
 		margin: 0;
 		padding: 0;
 		list-style: none;

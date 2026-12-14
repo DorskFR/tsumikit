@@ -7,16 +7,18 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, FontScalePicker } from '@dorsk/tsumikit';
+	import { Cluster, FontScalePicker, Text } from '@dorsk/tsumikit';
 </script>
 
-<Cluster align="center">
+<Text size="xs" tone="muted">Boxes xs, sm, md, lg</Text>
+<Cluster align="center" gap="var(--sp-10)">
 	<FontScalePicker box="xs" />
 	<FontScalePicker box="sm" />
 	<FontScalePicker box="md" />
 	<FontScalePicker box="lg" />
 </Cluster>
-<Cluster align="center">
+<Text size="xs" tone="muted">Default, primary, pill, info control, bottom-start</Text>
+<Cluster align="center" gap="var(--sp-10)">
 	<FontScalePicker variant="default" />
 	<FontScalePicker variant="primary" />
 	<FontScalePicker variant="default" pill />

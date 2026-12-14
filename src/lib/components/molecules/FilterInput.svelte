@@ -380,6 +380,7 @@
 		{#if icon}<span class="fi__icon"><Icon name={icon} label="Search" /></span>{/if}
 		{#if inline}{@render inline(ctx)}{/if}
 		<span class="fi__field">
+			<!-- tsumikit-lint-ignore no-raw-control -- the query field with its own inline token styling -->
 			<input
 				bind:this={el}
 				bind:value
@@ -421,6 +422,7 @@
 			<kbd class="fi__kbd" aria-hidden="true">{hotkey}</kbd>
 		{/if}
 		{#if showClear && value}
+			<!-- tsumikit-lint-ignore no-raw-control -- the clear glyph sits inside the field box -->
 			<button
 				type="button"
 				class="fi__clear"
@@ -440,6 +442,7 @@
 		<div bind:this={menuEl} id={listboxId} class="fi__menu" role="listbox" aria-label={kindLabel[menu.kind]}>
 			<div class="fi__menu-head">{kindLabel[menu.kind]}</div>
 			{#each menu.items as item, i (`${i}:${item.insert}`)}
+				<!-- tsumikit-lint-ignore no-raw-control -- a listbox suggestion row -->
 				<button
 					type="button"
 					id="{uid}-opt-{i}"

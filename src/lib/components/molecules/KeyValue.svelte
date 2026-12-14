@@ -79,14 +79,17 @@
 <style>
 	.kv {
 		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr);
+		grid-template-columns: fit-content(40%) minmax(0, 1fr);
 		column-gap: var(--sp-4);
 		row-gap: var(--sp-2);
 		margin: 0;
 		font-size: var(--fs-sm);
 	}
+	/* Each pair is its own two-column grid and the pairs flow into as many
+	   em-sized columns as fit, so the layout folds to one column on a narrow
+	   screen or under enlarged text without a container query. */
 	.kv-cols-2 {
-		grid-template-columns: repeat(2, max-content minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12em, calc((100% - var(--sp-4)) / 2))), 1fr));
 	}
 	.kv-dense {
 		row-gap: var(--sp-1);
@@ -95,6 +98,15 @@
 	}
 	.kv-row {
 		display: contents;
+	}
+	.kv-cols-2 .kv-row {
+		display: grid;
+		grid-template-columns: minmax(min-content, 2fr) minmax(0, 3fr);
+		column-gap: var(--sp-4);
+		align-items: baseline;
+	}
+	.kv-cols-2.kv-dense .kv-row {
+		column-gap: var(--sp-3);
 	}
 	.kv-label {
 		color: var(--text-muted);
@@ -111,10 +123,5 @@
 	}
 	.kv-value :global(.kv-hint) {
 		margin-top: var(--sp-1);
-	}
-	@container (max-width: 30rem) {
-		.kv-cols-2 {
-			grid-template-columns: max-content minmax(0, 1fr);
-		}
 	}
 </style>

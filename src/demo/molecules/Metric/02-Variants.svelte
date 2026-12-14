@@ -12,12 +12,12 @@
 	const tones = ['neutral', 'accent', 'info', 'ok', 'warn', 'danger'] as const;
 </script>
 
-<AutoGrid min="150px">
+<AutoGrid min="9.5rem" align="stretch">
 	{#each tones as tone (tone)}
 		<Metric label={tone} value={42} unit="%" icon="disc" {tone} tintValue size="sm" />
 	{/each}
 </AutoGrid>
-<AutoGrid min="180px">
+<AutoGrid min="11.25rem" align="stretch">
 	<Metric label="Base" value="base" icon="file" />
 	<Metric label="Raised" value="raised" icon="file" surface="raised" />
 	<Metric label="Sunken" value="sunken" icon="file" surface="sunken" />

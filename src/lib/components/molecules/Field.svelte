@@ -152,8 +152,8 @@
 		}
 		& :global(:is(.input, .textarea)) {
 			min-height: 3.25rem;
-			padding-top: 1.35rem;
-			padding-bottom: 0.4rem;
+			padding-top: calc(var(--sp-5) + var(--sp-0-5));
+			padding-bottom: var(--sp-1-5);
 		}
 		& :global(:is(.input, .textarea):not(:focus)::placeholder) {
 			color: transparent;

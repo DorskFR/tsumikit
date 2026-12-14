@@ -22,6 +22,7 @@
 	import { fadeEdges, revealDelta, selectedIds, toggleId } from './filter-chips';
 	import { formatSegmentCount } from './segmented-control-count.js';
 	import { nextEnabledSegment } from './segmented-control-keyboard.js';
+	import { cutTitle } from './cut-title.js';
 
 	type Own = {
 		options: FilterChipOption[];
@@ -157,7 +158,7 @@
 
 {#snippet content(o: FilterChipOption)}
 	{#if o.icon}<Icon name={o.icon} />{/if}
-	<span>{o.label}</span>
+	<span class="text" {@attach cutTitle}>{o.label}</span>
 	{#if o.count !== undefined}<span class="count">{formatSegmentCount(o.count)}</span>{/if}
 {/snippet}
 
@@ -206,6 +207,7 @@
 						{@render content(o)}
 					</a>
 				{:else if radio}
+					<!-- tsumikit-lint-ignore no-raw-control -- a role=radio chip, this component is the control -->
 					<button
 						type="button"
 						role="radio"
@@ -412,12 +414,23 @@
 		transition-duration: var(--dur-press);
 	}
 	.chip.on {
-		color: var(--accent);
-		border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--accent-text);
+		border-color: var(--accent-line);
+		background: var(--accent-tint);
+	}
+	.text {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.chip,
+	.fc :global([data-tsu='Toggle']) {
+		max-width: 100%;
 	}
 	.count {
-		color: color-mix(in srgb, currentColor 65%, transparent);
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-variant-numeric: tabular-nums;
 	}
 	@media (pointer: coarse) {
@@ -425,8 +438,11 @@
 			content: '';
 			position: absolute;
 			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-inline-start: calc(-1 * var(--sp-1));
 			inset-inline-end: 0;
+		}
+		.fc .row :global([data-tsu='Toggle']::before) {
+			inset-inline-start: calc(-1 * var(--sp-1));
 		}
 	}
 </style>

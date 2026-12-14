@@ -54,14 +54,26 @@
 	.prose :global(p) {
 		margin: 0;
 	}
+	.prose :global(:is(p, li, blockquote)) {
+		text-wrap: pretty;
+	}
 	.prose :global(h1),
 	.prose :global(h2),
 	.prose :global(h3),
 	.prose :global(h4) {
-		margin: 0;
+		margin-bottom: 0;
 		color: var(--md-heading);
 		font-weight: var(--fw-semibold);
 		line-height: var(--lh-tight);
+	}
+	.prose :global(> :is(h1, h2, h3, h4):not(:first-child)) {
+		margin-top: var(--sp-6);
+	}
+	.compact :global(> :is(h1, h2, h3, h4):not(:first-child)) {
+		margin-top: var(--sp-4);
+	}
+	.prose :global(> :is(h1, h2, h3, h4) + *) {
+		margin-top: var(--sp-2);
 	}
 	.prose :global(h1) {
 		font-size: var(--fs-xl);
@@ -86,11 +98,12 @@
 	}
 	.prose :global(code) {
 		font-family: var(--font-mono);
-		font-size: 0.92em;
+		font-size: var(--fs-xs);
 		color: var(--md-code);
 		background: var(--md-code-bg);
-		padding: 0.1em 0.35em;
+		padding: 0 var(--sp-1);
 		border-radius: var(--r-sm);
+		word-break: break-all;
 	}
 	.prose :global(pre) {
 		margin: 0;
@@ -123,14 +136,17 @@
 	.prose :global(ul),
 	.prose :global(ol) {
 		margin: 0;
-		padding-inline-start: 1.4em;
+		padding-inline-start: var(--sp-5);
 	}
 	.prose :global(li + li) {
 		margin-top: var(--sp-1);
 	}
 	.prose :global(table) {
+		display: block;
+		width: max-content;
+		max-width: 100%;
+		overflow-x: auto;
 		border-collapse: collapse;
-		width: 100%;
 		font-size: var(--fs-xs);
 	}
 	.prose :global(th),
@@ -139,6 +155,8 @@
 		border: var(--edge-width) solid var(--surface-edge);
 		text-align: left;
 		vertical-align: top;
+		overflow-wrap: normal;
+		text-wrap: pretty;
 	}
 	.prose :global(th) {
 		background: var(--surface-fill-2);

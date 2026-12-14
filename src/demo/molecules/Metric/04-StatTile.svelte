@@ -10,7 +10,7 @@
 	import { AutoGrid, StatTile } from '@dorsk/tsumikit';
 </script>
 
-<AutoGrid min="180px">
+<AutoGrid min="11.25rem" align="stretch">
 	<StatTile label="Active users" value="3,412" sub="last 15 min" icon="users" tone="accent" />
 	<StatTile label="Signups" value={87} unit="today" sub="+12 vs yesterday" icon="plus" tone="ok" />
 	<StatTile label="Churned" value={3} unit="this week" icon="log-out" tone="danger" tintValue />

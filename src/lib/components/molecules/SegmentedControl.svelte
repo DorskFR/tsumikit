@@ -41,6 +41,7 @@
 	import { canonicalTone } from '#lib/tone.js';
 	import { formatSegmentCount } from './segmented-control-count.js';
 	import { nextEnabledSegment } from './segmented-control-keyboard.js';
+	import { cutTitle } from './cut-title.js';
 
 	let {
 		options,
@@ -127,6 +128,12 @@
 		if (o.color) return o.color;
 		const t = o.tone && canonicalTone(o.tone);
 		return t && t !== 'neutral' ? `var(--${t})` : undefined;
+	});
+	const countInk = $derived.by(() => {
+		const o = options.find((x) => x.value === value);
+		if (o?.color) return `color: ${o.color}; background: color-mix(in srgb, ${o.color} 18%, transparent)`;
+		const t = o?.tone && canonicalTone(o.tone);
+		return t && t !== 'neutral' ? `color: var(--${t}-text); background: var(--${t}-tint)` : undefined;
 	});
 	const segId = (val: string) => `${baseId}-${val}`;
 	const segName = (o: SegmentOption) => {
@@ -238,8 +245,8 @@
 		{@render optionSnippet(o, selected)}
 	{:else}
 		{#if o.icon}<Icon name={o.icon} />{/if}
-		{#if o.label}<span class="seg-label">{o.label}</span>{/if}
-		{#if o.count !== undefined}<span class="seg-count" style:color={selected ? ring : undefined}>{formatSegmentCount(o.count)}</span>{/if}
+		{#if o.label}<span class="seg-label" {@attach cutTitle}>{o.label}</span>{/if}
+		{#if o.count !== undefined}<span class="seg-count" style={selected ? countInk : undefined}>{formatSegmentCount(o.count)}</span>{/if}
 	{/if}
 {/snippet}
 
@@ -292,6 +299,7 @@
 				{@render content(o, selected)}
 			</a>
 		{:else}
+			<!-- tsumikit-lint-ignore no-raw-control -- a role=radio segment, this component is the control -->
 			<button
 				type="button"
 				id={segId(o.value)}
@@ -402,10 +410,13 @@
 		justify-content: center;
 		min-width: 0;
 	}
-	.seg-block .seg-label {
+	/* A label wider than its segment ends in an ellipsis; the full text stays
+	   in the accessible name and shows as a title while cut. */
+	.seg-label {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		line-height: var(--lh-normal);
 	}
 
 	.seg-thumb {
@@ -459,6 +470,8 @@
 		font-size: var(--control-icon-sm);
 	}
 	.seg-wrap .seg-item {
+		max-width: 100%;
+		min-width: 0;
 		height: auto;
 		min-height: calc(var(--control-md) - 2 * (var(--sp-0-5) + var(--edge-width)));
 	}
@@ -505,7 +518,7 @@
 	/* Icon-only segments are squares; corners stay concentric with the track. */
 	.seg-icon .seg-item,
 	.seg-icon .seg-thumb {
-		border-radius: calc(var(--r-md) - (var(--sp-0-5) + var(--edge-width)));
+		border-radius: var(--r-sm);
 	}
 	.seg-icon .seg-item {
 		gap: 0;
@@ -556,13 +569,12 @@
 		border-radius: var(--r-sm);
 	}
 	.seg-square .seg-item {
-		box-shadow: inset 0 0 0 var(--edge-width) var(--control-edge);
+		border: var(--edge-width) solid var(--control-edge);
 	}
 	.seg-square .seg-thumb,
 	.seg-square .seg-item.selected {
-		box-shadow:
-			inset 0 0 0 var(--edge-width) var(--text),
-			var(--thumb-shadow);
+		border: var(--edge-width) solid var(--text);
+		box-shadow: var(--thumb-shadow);
 	}
 
 	/* collapseLabels='mobile': below the breakpoint, drop the label text and
@@ -637,9 +649,8 @@
 		box-shadow: var(--thumb-shadow);
 	}
 	.seg-toned .seg-thumb {
-		box-shadow:
-			inset 0 0 0 var(--edge-width) currentColor,
-			var(--thumb-shadow);
+		border: var(--edge-width) solid currentColor;
+		box-shadow: var(--thumb-shadow);
 	}
 	.seg.placed .seg-item.selected {
 		background: transparent;
@@ -675,15 +686,20 @@
 		.seg-item::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
 			inset-inline: calc(var(--sp-1) / -2);
+		}
+		/* Wrapped rows sit a gap apart: the segments take the touch height
+		   themselves instead of slabs that would overlap the next row. */
+		.seg.seg-wrap .seg-item {
+			min-height: var(--touch-target);
+		}
+		.seg.seg-wrap .seg-item::before {
+			inset-block: 0;
 		}
 	}
 	.seg-item.selected .seg-count {
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
-		color: var(--accent);
-	}
-	.seg-toned .seg-item.selected .seg-count {
-		background: color-mix(in srgb, currentColor 18%, transparent);
+		background: var(--accent-tint);
+		color: var(--accent-text);
 	}
 </style>

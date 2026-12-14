@@ -22,13 +22,13 @@
 	{#each sessions as s (s.id)}
 		{#snippet pin()}<IconButton icon="star" size={14} box="xs" variant="ghost" label={s.pinned ? 'Unpin' : 'Pin'} pressed={s.pinned} onclick={() => (s.pinned = !s.pinned)} />{/snippet}
 		{#snippet status()}<Dot status={s.status} label={s.status} />{/snippet}
-		{#snippet machine()}<Badge size="xs" mono>{s.machine}</Badge>{/snippet}
+		{#snippet machine()}<Badge size="xs" mono truncate>{s.machine}</Badge>{/snippet}
 		{#snippet machineTile()}<Avatar name={s.machine} shape="square" size={16} decorative />{/snippet}
 		{#snippet owner()}<Avatar name={s.owner} size={16} />{/snippet}
 		<div class="row">
 			<GlyphStack stackBelow="22rem" items={[{ inline: pin }, { inline: status }, { inline: machine, stacked: machineTile }, { inline: owner }]} />
 			<Text size="sm" truncate grow>{s.title}</Text>
-			<Text size="xs" tone="muted" nowrap>{s.at}</Text>
+			<Text size="xs" tone="muted" truncate>{s.at}</Text>
 		</div>
 	{/each}
 </div>
@@ -46,5 +46,10 @@
 		min-width: 0;
 		padding: var(--sp-2) var(--sp-3);
 		border-bottom: 1px solid var(--border);
+	}
+	@media (pointer: coarse) {
+		.row {
+			min-height: var(--touch-target);
+		}
 	}
 </style>

@@ -300,7 +300,7 @@
 		inset-inline: 0;
 		top: 50%;
 		height: 3px;
-		margin-top: -1.5px;
+		translate: 0 -50%;
 		border-radius: var(--r-pill);
 		background: var(--track-fill);
 		overflow: hidden;
@@ -312,18 +312,14 @@
 		top: auto;
 		width: 3px;
 		height: auto;
-		margin-top: 0;
-		margin-left: -1.5px;
+		translate: -50% 0;
 	}
 	.vol--md .vol-track {
 		height: 4px;
-		margin-top: -2px;
 	}
 	.vol--vertical.vol--md .vol-track {
 		width: 4px;
 		height: auto;
-		margin-top: 0;
-		margin-left: -2px;
 	}
 	.vol-fill {
 		position: absolute;
@@ -381,7 +377,7 @@
 		.vol-slab:not([aria-disabled='true']):hover .vol-thumb {
 			opacity: 1;
 			scale: 1;
-			box-shadow: var(--thumb-shadow), 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+			box-shadow: var(--thumb-shadow), 0 0 0 4px var(--accent-tint-strong);
 		}
 		.vol--dragging .vol-thumb {
 			scale: 1.15;

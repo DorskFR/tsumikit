@@ -495,6 +495,7 @@
 					{#if fixed}
 						<span class="sl-grip-spacer" aria-hidden="true"></span>
 					{:else}
+						<!-- tsumikit-lint-ignore no-raw-control -- the drag grip of a row -->
 						<button
 							type="button"
 							class="sl-grip"
@@ -509,6 +510,7 @@
 						<span class="sl-ordinal" aria-hidden="true">{i + 1}</span>
 					{/if}
 					{#if canSelect}
+						<!-- tsumikit-lint-ignore no-raw-control -- the whole row body is the select target -->
 						<button
 							type="button"
 							class="sl-body"
@@ -592,7 +594,7 @@
 		min-height: 1.875rem;
 	}
 	.sl-row.selected {
-		background: color-mix(in srgb, var(--accent) 10%, transparent);
+		background: var(--accent-tint);
 		box-shadow: inset 2px 0 0 var(--accent);
 	}
 	.sl-row.grabbed .sl-lift {
@@ -601,7 +603,7 @@
 		outline-offset: -1px;
 	}
 	.sl-row.lifted {
-		background: color-mix(in srgb, var(--accent) 6%, transparent);
+		background: var(--accent-tint);
 		outline: 1px dashed var(--accent);
 		outline-offset: -1px;
 	}
@@ -656,6 +658,10 @@
 	.sl-ordinal {
 		flex: none;
 		min-width: 1.5em;
+		max-width: 4ch;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--text-muted);
 		font-size: var(--fs-sm);
 		font-variant-numeric: tabular-nums;
@@ -684,7 +690,7 @@
 		border-radius: var(--r-sm);
 	}
 	.sl-row.selected button.sl-body {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.sl-trailing,
 	.sl-arrows {
@@ -705,6 +711,13 @@
 		border: 0;
 	}
 	@media (pointer: coarse) {
+		.sl-lift,
+		.sortable-sm .sl-lift {
+			min-height: var(--touch-target);
+		}
+		.sl-arrows {
+			gap: var(--sp-3);
+		}
 		.sl-grip,
 		.sl-grip-spacer {
 			width: var(--touch-target);

@@ -127,6 +127,7 @@
 
 {#snippet inner(focusable: boolean)}
 	{#if copyable}
+		<!-- tsumikit-lint-ignore no-raw-control -- the truncated text itself is the copy target -->
 		<button type="button" class="trunc copy {klass}" class:mono style={styleProp} data-tsu="Truncate" title={text} onclick={copy}>
 			{shown}
 		</button>
@@ -144,7 +145,7 @@
 
 {#snippet body()}
 	{#if isTruncated && tooltip}
-		<Tooltip {text} {placement}>
+		<Tooltip {text} {placement} style="max-width: 100%">
 			{#snippet trigger()}{@render inner(true)}{/snippet}
 		</Tooltip>
 	{:else}
@@ -164,9 +165,14 @@
 {/if}
 
 <style>
+	/* The string is shortened first; the box only ellipsizes as a backstop when
+	   even the shortened string is wider than its line. */
 	.trunc {
-		/* No layout of its own — it shortens the string, not the box. The cursor
-		   hint signals there's more to reveal. */
+		display: inline-block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		vertical-align: top;
 		cursor: default;
 		white-space: nowrap;
 	}

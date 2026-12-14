@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'Plain, compact and chevron side',
 		caption: 'variant="plain" drops the outer border; size="compact" tightens to --fs-xs; chevron="start" | "end" | false.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

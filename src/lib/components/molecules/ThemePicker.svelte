@@ -105,6 +105,7 @@
 			<div class="group-label">{g.label}</div>
 			<div class="grid" role="group" aria-label="{g.label} themes">
 				{#each g.themes as t (t.id)}
+					<!-- tsumikit-lint-ignore no-raw-control -- a theme swatch cell of the picker grid -->
 					<button
 						type="button"
 						class="cell"
@@ -125,6 +126,7 @@
 			</div>
 		{/each}
 		{#if auto}
+			<!-- tsumikit-lint-ignore no-raw-control -- the auto swatch cell of the picker grid -->
 			<button
 				type="button"
 				class="auto"
@@ -160,8 +162,8 @@
 	}
 	.auto-dot {
 		position: absolute;
-		right: -0.35rem;
-		bottom: -0.35rem;
+		right: calc(-1 * var(--sp-1-5));
+		bottom: calc(-1 * var(--sp-1-5));
 		border-radius: var(--r-pill);
 		background: var(--bg);
 		color: var(--text-muted);

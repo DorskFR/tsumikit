@@ -12,7 +12,7 @@
 
 <Cluster align="center">
 	<MotionSettings size="sm" families={['check', 'radio', 'switch']} label="Choice motion" />
-	<MotionSettings size="md" variant="primary" />
+	<MotionSettings size="sm" variant="primary" />
 	<Button size="sm" variant="ghost" disabled={fx.isDefault} onclick={() => fx.reset()}>Reset all</Button>
 </Cluster>
 <KeyValue dense rows={FX_FAMILIES.map((f) => ({ label: FX[f].label, value: `data-fx-${f}="${fx.settings[f]}"`, mono: true }))} />

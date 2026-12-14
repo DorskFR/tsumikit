@@ -42,8 +42,7 @@
 
 {#snippet option(o: SegmentOption)}
 	<span class="look" data-look-option={o.value}>
-		<span class="name">{o.label}</span>
-		{#if experimentalLabel && tagged.has(o.value)}<span class="tag">{experimentalLabel}</span>{/if}
+		<span class="name">{o.label}</span>{#if experimentalLabel && tagged.has(o.value)}<span class="tag">{experimentalLabel}</span>{/if}
 	</span>
 {/snippet}
 
@@ -66,13 +65,12 @@
 
 <style>
 	.look {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-1);
+		display: inline-block;
 		min-width: 0;
+		white-space: nowrap;
 	}
-	:global(.seg-block) .name {
-		min-width: 0;
+	:global(.seg-block) .look {
+		display: block;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
@@ -89,7 +87,7 @@
 		color: var(--bg);
 	}
 	.tag {
-		flex: none;
+		margin-inline-start: var(--sp-1);
 		padding: 0 var(--sp-1);
 		border: 1px solid currentColor;
 		border-radius: var(--r-pill);

@@ -34,7 +34,7 @@
 	.keys {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
-		gap: var(--sp-2) var(--sp-4);
+		gap: var(--sp-3) var(--sp-4);
 		align-items: center;
 		margin: 0;
 	}

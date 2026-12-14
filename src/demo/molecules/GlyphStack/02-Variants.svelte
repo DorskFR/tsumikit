@@ -26,7 +26,7 @@
 
 {#snippet pin()}<IconButton icon="star" size={14} box="xs" variant="ghost" label={pinned ? 'Unpin' : 'Pin'} pressed={pinned} onclick={() => (pinned = !pinned)} />{/snippet}
 {#snippet live()}<Dot status="active" label="Running" />{/snippet}
-{#snippet region()}<Badge size="xs" mono>eu-west-1</Badge>{/snippet}
+{#snippet region()}<Badge size="xs" mono truncate>eu-west-1</Badge>{/snippet}
 {#snippet regionTile()}<Avatar name="eu west" shape="square" size={16} decorative />{/snippet}
 {#snippet owner()}<Avatar name="Jun Tanaka" size={16} />{/snippet}
 

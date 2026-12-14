@@ -76,7 +76,7 @@
 	{/if}
 	{#if dismissible}
 		<span class="callout-dismiss">
-			<IconButton icon="x" inline label={dismissLabel} onclick={() => ondismiss?.()} />
+			<IconButton icon="x" inline={!actions} box={actions ? 'sm' : undefined} label={dismissLabel} onclick={() => ondismiss?.()} />
 		</span>
 	{/if}
 </Card>
@@ -99,19 +99,19 @@
 		min-height: 1.4em;
 	}
 	:global(.card.callout-ok) .callout-icon {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	:global(.card.callout-warn) .callout-icon {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	:global(.card.callout-danger) .callout-icon {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	:global(.card.callout-info) .callout-icon {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	:global(.card.callout-accent) .callout-icon {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.callout-body {
 		flex: 1 1 12rem;
@@ -126,9 +126,11 @@
 	.callout-title {
 		margin: 0;
 		font-weight: var(--fw-semibold);
+		text-wrap: pretty;
 	}
 	.callout-text {
 		overflow-wrap: anywhere;
+		text-wrap: pretty;
 	}
 	.callout-actions {
 		display: flex;

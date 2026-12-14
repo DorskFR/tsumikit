@@ -13,6 +13,7 @@
 	// snippet for custom markup, else a char via the `char` prop.
 	import type { Snippet } from 'svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
+	import { cutTitle } from './cut-title.js';
 
 	let {
 		items,
@@ -66,9 +67,9 @@
 				{#if 'ellipsis' in item}
 					<span class="ellipsis" aria-hidden="true">…</span>
 				{:else if item.href && i < shown.length - 1}
-					<a class="link" href={item.href}>{item.label}</a>
+					<a class="link" href={item.href} {@attach cutTitle}>{item.label}</a>
 				{:else}
-					<span class="current" aria-current={i === shown.length - 1 ? 'page' : undefined}>{item.label}</span>
+					<span class="current" aria-current={i === shown.length - 1 ? 'page' : undefined} {@attach cutTitle}>{item.label}</span>
 				{/if}
 				{#if i < shown.length - 1}
 					<span class="sep" aria-hidden="true">

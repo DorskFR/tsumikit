@@ -86,7 +86,7 @@
 		{#if actions || copyText}
 			<span class="actions">
 				{#if actions}{@render actions()}{/if}
-				{#if copyText}<CopyButton text={copyText} showLabel={false} box="xs" />{/if}
+				{#if copyText}<CopyButton text={copyText} showLabel={false} box={actions ? 'sm' : 'xs'} />{/if}
 			</span>
 		{/if}
 	</header>
@@ -112,31 +112,31 @@
 		gap: var(--sp-1);
 		max-width: min(100%, 72ch);
 		padding: var(--sp-2) var(--sp-3);
-		border: 1px solid color-mix(in srgb, var(--role-assistant) 30%, var(--border));
+		border: var(--edge-width) solid var(--role-assistant-edge);
 		border-inline-start: 3px solid var(--role-assistant);
 		border-radius: var(--r-lg);
-		background: color-mix(in srgb, var(--role-assistant) 6%, var(--surface));
+		background: var(--role-assistant-wash);
 		font-size: var(--fs-sm);
 	}
 	.role-user {
-		border-color: color-mix(in srgb, var(--role-user) 30%, var(--border));
+		border-color: var(--role-user-edge);
 		border-inline-start-color: var(--role-user);
-		background: color-mix(in srgb, var(--role-user) 6%, var(--surface));
+		background: var(--role-user-wash);
 	}
 	.role-system {
-		border-color: color-mix(in srgb, var(--role-system) 30%, var(--border));
+		border-color: var(--role-system-edge);
 		border-inline-start-color: var(--role-system);
-		background: color-mix(in srgb, var(--role-system) 6%, var(--surface));
+		background: var(--role-system-wash);
 	}
 	.role-tool {
-		border-color: color-mix(in srgb, var(--role-tool) 30%, var(--border));
+		border-color: var(--role-tool-edge);
 		border-inline-start-color: var(--role-tool);
-		background: color-mix(in srgb, var(--role-tool) 6%, var(--surface));
+		background: var(--role-tool-wash);
 	}
 	.role-mcp {
-		border-color: color-mix(in srgb, var(--role-mcp) 30%, var(--border));
+		border-color: var(--role-mcp-edge);
 		border-inline-start-color: var(--role-mcp);
-		background: color-mix(in srgb, var(--role-mcp) 6%, var(--surface));
+		background: var(--role-mcp-wash);
 	}
 	.align-end {
 		align-self: flex-end;
@@ -149,7 +149,7 @@
 		outline-offset: var(--focus-ring-offset);
 	}
 	.bubble[data-state='sending'] {
-		opacity: 0.7;
+		border-style: dashed;
 	}
 	.meta {
 		display: flex;
@@ -159,34 +159,35 @@
 		font-size: var(--fs-xs);
 		color: var(--text-muted);
 	}
+	@media (pointer: coarse) {
+		.meta {
+			row-gap: var(--sp-5);
+		}
+	}
 	.meta :global(.role-pill) {
-		color: var(--role-assistant);
-		border-color: color-mix(in srgb, var(--role-assistant) 40%, transparent);
+		color: var(--text);
+		border-color: var(--role-assistant-line);
 		text-transform: capitalize;
 	}
 	.role-user .meta :global(.role-pill) {
-		color: var(--role-user);
-		border-color: color-mix(in srgb, var(--role-user) 40%, transparent);
+		border-color: var(--role-user-line);
 	}
 	.role-system .meta :global(.role-pill) {
-		color: var(--role-system);
-		border-color: color-mix(in srgb, var(--role-system) 40%, transparent);
+		border-color: var(--role-system-line);
 	}
 	.role-tool .meta :global(.role-pill) {
-		color: var(--role-tool);
-		border-color: color-mix(in srgb, var(--role-tool) 40%, transparent);
+		border-color: var(--role-tool-line);
 	}
 	.role-mcp .meta :global(.role-pill) {
-		color: var(--role-mcp);
-		border-color: color-mix(in srgb, var(--role-mcp) 40%, transparent);
+		border-color: var(--role-mcp-line);
 	}
 	.state.failed {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.actions {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--sp-1);
+		gap: var(--sp-2);
 		margin-inline-start: auto;
 	}
 	.body {

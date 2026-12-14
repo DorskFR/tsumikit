@@ -65,6 +65,7 @@
 	}
 </script>
 
+<!-- tsumikit-lint-ignore no-raw-control -- this component is the option control -->
 <button
 	data-tsu="OptionButton"
 	{...rest}
@@ -168,57 +169,57 @@
 	}
 	.opt.selected {
 		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 14%, var(--bg));
-		color: var(--accent);
+		background: var(--accent-wash);
+		color: var(--accent-text);
 	}
 	.opt.selected .description,
 	.opt.selected :global(.faint) {
-		color: color-mix(in srgb, var(--accent) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	.opt.selected.tone-neutral {
 		border-color: var(--text);
-		background: color-mix(in srgb, var(--text) 14%, var(--bg));
+		background: var(--bg-elevated-2);
 		color: var(--text);
 	}
 	.opt.selected.tone-neutral .description,
 	.opt.selected.tone-neutral :global(.faint) {
-		color: color-mix(in srgb, var(--text) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	.opt.selected.tone-ok {
 		border-color: var(--ok);
-		background: color-mix(in srgb, var(--ok) 14%, var(--bg));
-		color: var(--ok);
+		background: var(--ok-wash);
+		color: var(--ok-text);
 	}
 	.opt.selected.tone-ok .description,
 	.opt.selected.tone-ok :global(.faint) {
-		color: color-mix(in srgb, var(--ok) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	.opt.selected.tone-warn {
 		border-color: var(--warn);
-		background: color-mix(in srgb, var(--warn) 14%, var(--bg));
-		color: var(--warn);
+		background: var(--warn-wash);
+		color: var(--warn-text);
 	}
 	.opt.selected.tone-warn .description,
 	.opt.selected.tone-warn :global(.faint) {
-		color: color-mix(in srgb, var(--warn) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	.opt.selected.tone-danger {
 		border-color: var(--danger);
-		background: color-mix(in srgb, var(--danger) 14%, var(--bg));
-		color: var(--danger);
+		background: var(--danger-wash);
+		color: var(--danger-text);
 	}
 	.opt.selected.tone-danger .description,
 	.opt.selected.tone-danger :global(.faint) {
-		color: color-mix(in srgb, var(--danger) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	.opt.selected.tone-info {
 		border-color: var(--info);
-		background: color-mix(in srgb, var(--info) 14%, var(--bg));
-		color: var(--info);
+		background: var(--info-wash);
+		color: var(--info-text);
 	}
 	.opt.selected.tone-info .description,
 	.opt.selected.tone-info :global(.faint) {
-		color: color-mix(in srgb, var(--info) 70%, var(--text-muted));
+		color: var(--text-muted);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.opt:hover:not(:disabled) {
@@ -228,22 +229,22 @@
 			border-color: var(--control-edge);
 		}
 		.opt.selected:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+			background: var(--accent-tint);
 		}
 		.opt.selected.tone-neutral:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--text) 20%, var(--bg));
+			background: var(--surface-fill-2);
 		}
 		.opt.selected.tone-ok:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--ok) 20%, var(--bg));
+			background: var(--ok-tint);
 		}
 		.opt.selected.tone-warn:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--warn) 20%, var(--bg));
+			background: var(--warn-tint);
 		}
 		.opt.selected.tone-danger:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--danger) 20%, var(--bg));
+			background: var(--danger-tint);
 		}
 		.opt.selected.tone-info:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--info) 20%, var(--bg));
+			background: var(--info-tint);
 		}
 	}
 </style>

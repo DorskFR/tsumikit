@@ -6,9 +6,11 @@
 </script>
 
 <script lang="ts">
-	import { SoundSettings } from '@dorsk/tsumikit';
+	import { Cluster, SoundSettings } from '@dorsk/tsumikit';
 </script>
 
-<SoundSettings size="sm" />
-<SoundSettings size="md" />
-<SoundSettings size="md" variant="primary" label="Audio" />
+<Cluster align="center" gap="var(--sp-10)">
+	<SoundSettings size="sm" />
+	<SoundSettings size="md" />
+	<SoundSettings size="md" variant="primary" label="Audio" />
+</Cluster>

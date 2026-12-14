@@ -146,9 +146,10 @@
 						aria-label="Page {item}"
 						onclick={(e) => onlinkclick(e, item)}
 					>
-						{item}
+						<span class="page-num">{item}</span>
 					</a>
 				{:else}
+					<!-- tsumikit-lint-ignore no-raw-control -- a page number cell of the pager -->
 					<button
 						type="button"
 						class="page"
@@ -157,7 +158,7 @@
 						aria-label="Page {item}"
 						onclick={() => go(item)}
 					>
-						{item}
+						<span class="page-num">{item}</span>
 					</button>
 				{/if}
 			</li>
@@ -201,15 +202,30 @@
 		display: flex;
 		align-items: center;
 		gap: var(--sp-1);
+		min-width: 0;
 		list-style: none;
 		margin: 0;
 		padding: 0;
+	}
+	.pages li {
+		display: flex;
+		min-width: 0;
+	}
+	/* A page label wider than its cell ends in an ellipsis; the cell's
+	   aria-label keeps the full number. */
+	.page-num {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		line-height: var(--lh-normal);
 	}
 	.page {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-width: var(--box-md);
+		max-width: 100%;
 		height: var(--box-md);
 		padding: 0 var(--control-px-md);
 		border: var(--edge-width) solid transparent;
@@ -244,9 +260,9 @@
 		}
 	}
 	.page.on {
-		background: color-mix(in srgb, var(--accent) 16%, transparent);
-		border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-		color: var(--accent);
+		background: var(--accent-tint);
+		border-color: var(--accent-edge);
+		color: var(--accent-text);
 		font-weight: var(--fw-semibold);
 	}
 	.pagination-sm .page {

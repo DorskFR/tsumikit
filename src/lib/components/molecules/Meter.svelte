@@ -75,7 +75,7 @@
 	}
 	.readout {
 		font-variant-numeric: tabular-nums;
-		font-family: var(--font-mono);
+		font-family: var(--font-numeric);
 		color: var(--text);
 		white-space: nowrap;
 	}

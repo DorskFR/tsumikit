@@ -24,17 +24,14 @@
 </Cluster>
 <Cluster align="center">
 	{#each ['sm', 'md', 'lg'] as const as size (size)}
-		<SplitButton variant="primary" {size} label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
+		<SplitButton {size} label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
 			Export
 		</SplitButton>
 	{/each}
 </Cluster>
 <Cluster align="center">
 	<SplitButton caret="half" label="Export formats" items={formats} onclick={() => toasts.show('Exported')}>Half caret</SplitButton>
-	<SplitButton variant="primary" caret="half" label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
-		Half caret
-	</SplitButton>
-	<SplitButton variant="primary" caret="half" size="lg" label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
+	<SplitButton caret="half" size="lg" label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
 		Large
 	</SplitButton>
 </Cluster>

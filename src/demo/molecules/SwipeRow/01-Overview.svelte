@@ -28,7 +28,7 @@
 			<div class="mail">
 				<Cluster justify="space-between" wrap={false}>
 					<Text weight="semibold" truncate>{mail.from}</Text>
-					<Text size="xs" tone="muted" nowrap>{mail.at}</Text>
+					<Text size="xs" tone="muted" truncate>{mail.at}</Text>
 				</Cluster>
 				<Text size="sm" truncate block>{mail.subject}</Text>
 				<Text size="sm" tone="muted" truncate block>{mail.preview}</Text>

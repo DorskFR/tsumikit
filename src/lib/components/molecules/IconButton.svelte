@@ -100,7 +100,7 @@
 	const glyphCss = $derived(
 		glyphSize === undefined ? undefined : typeof glyphSize === 'number' ? `${glyphSize}px` : glyphSize
 	);
-	const emojiCss = $derived(glyphCss ?? `${size * 1.35}px`);
+	const emojiCss = $derived(glyphCss ?? `${Math.round((size * 4) / 3)}px`);
 </script>
 
 <!-- Composition: the icon-only button is a Button (canonical control styling)

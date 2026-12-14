@@ -13,7 +13,7 @@
 </script>
 
 <Toolbar label="Site header" density="compact">
-	<LookPicker control size="sm" onchange={(l) => (picked = l)} />
+	<LookPicker control size="sm" scroll onchange={(l) => (picked = l)} />
 	<ThemePicker box="sm" auto />
 </Toolbar>
 <Cluster align="center">

@@ -19,7 +19,7 @@
 	<Disclosure bind:open>
 		{#snippet header({ open })}
 			<span>Advanced options</span>
-			<Badge size="xs" tone={open ? 'info' : 'neutral'}>{open ? 'editing' : '2 changed'}</Badge>
+			<Badge size="xs" truncate tone={open ? 'info' : 'neutral'}>{open ? 'editing' : '2 changed'}</Badge>
 		{/snippet}
 		<div class="rows">
 			<Switch bind:checked={canary} label="Canary 10% for 15 minutes" labelVisible />
