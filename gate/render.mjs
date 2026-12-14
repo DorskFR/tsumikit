@@ -403,8 +403,10 @@ export function themeStyled(css, attribute, theme) {
 	return new RegExp(`\\[\\s*${attribute}\\s*[~|]?=\\s*["']?${theme}["']?\\s*(?:\\s[is]\\s*)?\\]`).test(css);
 }
 
-/** @param {string} html */
-const openDialogs = (html) => html.replace(/<dialog\b(?![^>]*\sopen[\s=>])/g, '<dialog open');
+export const MODAL_ATTRIBUTE = 'data-tsu-modal';
+
+/** Opens the closed dialogs the way `showModal()` does, marked so the checks treat the page behind them as inert. @param {string} html */
+const openDialogs = (html) => html.replace(/<dialog\b(?![^>]*\sopen[\s=>])/g, `<dialog open ${MODAL_ATTRIBUTE}`);
 
 /** @param {string} html */
 const stripMarkers = (html) => html.replace(/<!--(?:\[-?\d*|\]|)-->/g, '');

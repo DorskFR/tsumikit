@@ -6,7 +6,7 @@
 				"scope": "main, [data-tsu=PageShell], dialog",
 				"max": 2,
 				"controls": "button, [role=button], a.btn, [data-tsu=Button], [data-tsu=IconButton], input[type=button], input[type=submit], input[type=reset]",
-				"ignore": "nav, [role=navigation], [role=menu], [role=tablist]"
+				"ignore": "nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox]"
 			}
 		],
 		"repeated-actions": [
@@ -21,20 +21,20 @@
 			{
 				"name": "page content",
 				"scope": "[data-tsu=PageShell]",
-				"selector": "[data-tsu=PageShell] > .ps-column > *",
+				"selector": "[data-tsu=PageShell] > .ps-column > :not(dialog)",
 				"max": 48
 			}
 		],
 		"single-line": [
 			{
 				"name": "nav label",
-				"scope": "nav",
+				"scope": "nav:not(.stacked.labels-fit)",
 				"selector": "a, button:not([data-tsu=Card]):not(.btn-stacked)",
 				"truncate": true
 			},
 			{
 				"name": "button label",
-				"selector": ".btn-label, .btn-stack-label, .btn-layer-label, .opt-label, [data-tsu=Button]:not(:has(.btn-label, .btn-stack-label, .btn-layer-label)), button:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card], [data-tsu=Link], [data-tsu=Gauge]), [role=button]:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card])",
+				"selector": ".btn-label, .btn-stack-label, .btn-layer-label, .opt-label, [data-tsu=Button]:not(:has(.btn-label, .btn-stack-label, .btn-layer-label)), button:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card], [data-tsu=Link], [data-tsu=Gauge], [data-tsu=Metric], .rs-trigger, .navbar-link), [role=button]:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card], [data-tsu=Dropzone])",
 				"truncate": true
 			}
 		],

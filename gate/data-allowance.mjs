@@ -1,5 +1,6 @@
 export const DATA_ATTRIBUTE = 'data-tsu-data';
 export const DATA_KINDS = /** @type {const} */ (['color', 'size']);
+const DATA_COLOR = 'var(--accent)';
 
 const COLOR_PROPS = /^(?:color|background|background-color|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?-color|border-color|outline-color|fill|stroke|accent-color|caret-color|text-decoration-color|column-rule-color)$/;
 const SIZE_PROPS =
@@ -55,8 +56,9 @@ const encodeAttr = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace
 /**
  * The consumer-data allowance for cssdiff tokens: on an element marked `data-tsu-data="color"` (or `size`, or both),
  * the colour (or size) declarations of its own inline style are consumer data, not the kit's or the app's design
- * choices. They are removed from the copy cssdiff tokens reads; what the stylesheets set is still checked, on that
- * element too. A mark on an element whose inline style carries no value of a kind it lists, or with an unknown kind,
+ * choices. In the copy cssdiff tokens reads, a colour becomes the accent token, so what the stylesheets derive from it
+ * (`currentColor` mixes) is checked against the scale as the accent's; a size is removed. What the stylesheets set is
+ * still checked, on that element too. A mark on an element whose inline style carries no value of a kind it lists, or with an unknown kind,
  * is a misuse.
  * @param {string} html
  * @returns {{ html: string, misuse: { element: string, message: string }[] }}
@@ -82,7 +84,11 @@ export function allowData(html) {
 			return whole;
 		}
 		const decls = declarations(map.get('style') ?? '');
-		const kept = decls.filter((d) => !kinds.includes(/** @type {string} */ (kindOf(d.prop, d.value))));
+		const kept = decls.flatMap((d) => {
+			const kind = kindOf(d.prop, d.value);
+			if (!kind || !kinds.includes(kind)) return [d.text.trim()];
+			return kind === 'color' ? [`${d.prop.trim()}: ${DATA_COLOR}`] : [];
+		});
 		const carried = new Set(decls.map((d) => kindOf(d.prop, d.value)));
 		const empty = kinds.filter((k) => !carried.has(/** @type {any} */ (k)));
 		if (empty.length) {
@@ -91,8 +97,8 @@ export function allowData(html) {
 				message: `${DATA_ATTRIBUTE}="${kinds.join(' ')}" on an element whose inline style carries no ${empty.join(' or ')} value: the allowance covers consumer values only, never the kit's or the app's own styles`
 			});
 		}
-		if (kept.length === decls.length) return whole;
-		const style = kept.map((d) => d.text.trim()).join('; ');
+		if (!decls.some((d) => kinds.includes(/** @type {string} */ (kindOf(d.prop, d.value))))) return whole;
+		const style = kept.join('; ');
 		const rest = attrs.replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/i, '');
 		return `<${tag}${rest}${style ? ` style="${encodeAttr(style)}"` : ''}${end}>`;
 	});

@@ -43,7 +43,8 @@
   `--role-user-edge`, `--role-user-line`, and likewise for `assistant`, `system`,
   `tool` and `mcp`. Faint fills and rings: `--skeleton`, `--redact`,
   `--border-faint`, `--ring-selected`, `--ring-edge`, `--ring-inset-edge`,
-  `--ring-accent`, `--dot-ring`, `--glow-active` (and the other dot statuses).
+  `--ring-accent`, `--dot-ring`, `--glow-active` (and the other dot statuses),
+  `--glow-current` (the same halo in the element's `currentColor`).
   `--scrim` dims the page behind overlays; `--bar-fill` and `--bar-fill-raised`
   are the translucent fills of sticky headers and the tab bar.
   `--btn-primary-fill-hover` is the primary hover fill: the accent moved 12% away

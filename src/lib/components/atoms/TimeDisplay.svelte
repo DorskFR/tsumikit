@@ -73,7 +73,13 @@
 	.td--md {
 		font-size: var(--fs-base);
 	}
+	.td--md.td--button {
+		min-height: var(--control-height-default);
+	}
 	.td--button {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--control-height-compact);
 		border: 0;
 		background: none;
 		padding: 0;

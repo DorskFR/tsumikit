@@ -5,6 +5,8 @@
 	import Input from '#lib/components/atoms/Input.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
 	import { type EmojiGroup, EMOJI_GROUPS, searchEmoji } from '#lib/emoji.js';
+	import type { ControlSize } from '#lib/size.js';
+	import { getControlSizeContext, setControlSizeContext } from '#lib/size-context.js';
 	import { playSound } from '#lib/sound.js';
 
 	let {
@@ -17,6 +19,7 @@
 		emptyLabel = 'No emoji matches.',
 		placement = 'bottom-start',
 		triggerClass = '',
+		size,
 		disabled = false,
 		sound = true,
 		class: klass = '',
@@ -34,12 +37,21 @@
 		emptyLabel?: string;
 		placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 		triggerClass?: string;
+		/** Trigger height tier; `sm` matches a row of reaction `Toggle`s. Default: the control height. */
+		size?: ControlSize;
 		disabled?: boolean;
 		/** Play UI sounds when enabled globally; false silences this instance. */
 		sound?: boolean;
 		class?: string;
 		style?: string;
 	} = $props();
+
+	const outer = getControlSizeContext();
+	setControlSizeContext({
+		get size() {
+			return size ?? outer?.size;
+		}
+	});
 
 	const uid = `emoji-${Math.random().toString(36).slice(2, 8)}`;
 	const tabId = (id: string) => `${uid}-tab-${id}`;

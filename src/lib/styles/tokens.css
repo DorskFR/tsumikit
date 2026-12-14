@@ -166,6 +166,7 @@
   --glow-stale: 0 0 6px var(--dot-stale);
   --glow-dead: 0 0 6px var(--dot-dead);
   --glow-hibernated: 0 0 6px var(--dot-hibernated);
+  --glow-current: 0 0 6px currentColor;
 
   /* machine-badge tinting (CCT-271, fixed CCT-272) — the hue is per-machine
 	   (name hash or operator override, --mh, set on the badge element), but the

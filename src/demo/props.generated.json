@@ -3426,6 +3426,12 @@
 				"default": "''"
 			},
 			{
+				"name": "size",
+				"type": "ControlSize",
+				"optional": true,
+				"description": "Trigger height tier; `sm` matches a row of reaction `Toggle`s. Default: the control height."
+			},
+			{
 				"name": "disabled",
 				"type": "boolean",
 				"optional": true,

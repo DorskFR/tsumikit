@@ -34,7 +34,7 @@
 		{#each reactions as r (r.emoji)}
 			<Toggle pill pressed={r.mine} onclick={() => react(r.emoji)}>{r.emoji} {r.count}</Toggle>
 		{/each}
-		<EmojiPicker label="Add a reaction" placement="top-end" columns={6} onselect={react} />
+		<EmojiPicker label="Add a reaction" size="sm" placement="top-end" columns={6} onselect={react} />
 	</Cluster>
 </div>
 

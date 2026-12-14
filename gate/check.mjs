@@ -10,13 +10,14 @@ import { elements, parse } from './html.mjs';
 import { createPool, defaultParallelism, hashFile, layout as layoutRun, run, stable, tokens as tokensRun } from './cssdiff.mjs';
 import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 import { lockOut } from './lock.mjs';
-import { renderSite } from './render.mjs';
+import { MODAL_ATTRIBUTE, renderSite } from './render.mjs';
 
 export const MIN_CSSDIFF = '0.17.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
 const CONSTRAINT_KINDS = ['action-rows', 'repeated-actions', 'insets', 'single-line', 'unique-text', 'contrast-exceptions'];
+const SHOWCASE = '[data-floor-showcase]';
 const BASELINED = new Set(['lint', 'layout:phone', 'layout:desktop', 'tokens']);
 
 /**
@@ -32,6 +33,7 @@ const BASELINED = new Set(['lint', 'layout:phone', 'layout:desktop', 'tokens']);
  *   cssdiff?: {
  *     config?: string,
  *     defaults?: boolean,
+ *     allowShowcase?: boolean,
  *     requireContrastCoverage?: number,
  *     maxSkippedShare?: number,
  *     stress?: string[],
@@ -52,7 +54,7 @@ const BASELINED = new Set(['lint', 'layout:phone', 'layout:desktop', 'tokens']);
  *   baseline?: 'new' | 'worse' | 'known'
  * }} Finding
  * @typedef {{ stage: string, status: 'pass' | 'fail' | 'error' | 'blocked' | 'skipped', summary: string, findings: Finding[], ms: number, coverage?: unknown, rules?: string[], exempt?: string[], skipped?: Record<string, number> }} StageResult
- * @typedef {{ maxShare: number, blocks: (page: string) => number }} SkipGuard
+ * @typedef {{ maxShare: number, blocks: (page: string) => number, modals?: (page: string) => string[] }} SkipGuard
  */
 
 /** @param {string | Buffer} data */
@@ -225,7 +227,7 @@ function formatWidths(widths) {
  * @returns {Omit<StageResult, 'ms'>}
  */
 export function readLayout(stage, viewport, r, expectedPages, timeout, requireCoverage, guard) {
-	const result = readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage);
+	const result = readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage, guard?.modals);
 	if (result.status === 'error') return result;
 	let json;
 	try {
@@ -290,9 +292,10 @@ export function textBlocks(html) {
  * @param {number} expectedPages
  * @param {number} timeout
  * @param {number} [requireCoverage]
+ * @param {(page: string) => string[]} [modals] paths of the modal dialogs open on a page
  * @returns {Omit<StageResult, 'ms'>}
  */
-function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage) {
+function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage, modals) {
 	const tail = r.stderr.trim().split('\n').slice(-3).join(' / ');
 	if (r.timedOut) return { stage, status: 'error', summary: `cssdiff timed out after ${timeout / 1000}s`, findings: [] };
 	if (r.spawnError) return { stage, status: 'error', summary: `cssdiff did not start: ${r.spawnError.message}`, findings: [] };
@@ -306,10 +309,16 @@ function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCov
 	const pages = /** @type {{ page: string, findings: any[], coverage?: unknown }[]} */ (json.pages ?? []);
 	/** @type {Finding[]} */
 	const findings = [];
+	let inert = 0;
 	for (const p of pages) {
 		const page = `${viewport}/${p.page}`;
 		const parts = pageParts(page);
+		const open = modals?.(page) ?? [];
 		for (const f of p.findings ?? []) {
+			if (open.length && acrossModal(f, open)) {
+				inert++;
+				continue;
+			}
 			findings.push({
 				stage,
 				rule: f.rule,
@@ -364,24 +373,66 @@ function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCov
 	const blocking = findings.filter((f) => f.severity === 'error' && f.rule !== 'contrast-coverage');
 	const short = new Set(findings.filter((f) => f.rule === 'contrast-coverage').map((f) => f.page)).size;
 	const warnings = findings.filter((f) => f.severity === 'warning').length;
+	const inertNote = inert ? `; ${inert} finding${inert === 1 ? '' : 's'} pairing an open modal dialog with the inert page behind it left out` : '';
 	if (r.code === 0 && short) {
 		return { stage, status: 'error', summary: 'cssdiff exited 0 with contrast coverage under the requirement', findings, coverage };
 	}
 	if (r.code === 1) {
 		const shortNote = short ? `; contrast coverage under ${requireCoverage}% on ${short} page${short === 1 ? '' : 's'}` : '';
+		if (!blocking.length && !short && inert) {
+			return { stage, status: 'pass', summary: `${pages.length} pages, ${warnings} warning${warnings === 1 ? '' : 's'}${inertNote}`, findings, coverage };
+		}
 		if (!blocking.length && !short) {
 			return { stage, status: 'error', summary: `cssdiff exited 1 with no error finding and no coverage shortfall: ${tail || 'no reason given'}`, findings, coverage };
 		}
 		return {
 			stage,
 			status: 'fail',
-			summary: `${blocking.length} error${blocking.length === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} on ${pages.length} pages${shortNote}`,
+			summary: `${blocking.length} error${blocking.length === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} on ${pages.length} pages${shortNote}${inertNote}`,
 			findings,
 			coverage
 		};
 	}
 	if (r.code !== 0) return { stage, status: 'error', summary: `cssdiff exited ${r.code}: ${tail}`, findings, coverage };
-	return { stage, status: 'pass', summary: `${pages.length} pages, ${warnings} warning${warnings === 1 ? '' : 's'}`, findings, coverage };
+	return { stage, status: 'pass', summary: `${pages.length} pages, ${warnings} warning${warnings === 1 ? '' : 's'}${inertNote}`, findings, coverage };
+}
+
+const PAIRED = /^(?:hit area )?overlaps (.+)$/;
+
+/** cssdiff's element label (`html > body > main > a.chip[2]`) as its XPath (`/html[1]/body[1]/main[1]/a[2]`). @param {string} label */
+export function labelPath(label) {
+	return label
+		.split(' > ')
+		.map((step) => `/${/^[\w-]+/.exec(step)?.[0] ?? ''}[${/\[(\d+)\]$/.exec(step)?.[1] ?? 1}]`)
+		.join('');
+}
+
+/**
+ * A browser makes the page behind a modal dialog inert: a pair finding (tap-target, overlap) between an element inside
+ * an open modal and one outside it cannot happen there.
+ * @param {{ rule?: string, subject?: string, path?: string, element?: string }} f
+ * @param {string[]} modals XPaths of the open modal dialogs
+ */
+export function acrossModal(f, modals) {
+	if (f.rule !== 'tap-target' && f.rule !== 'overlap') return false;
+	const other = PAIRED.exec(f.subject ?? '')?.[1];
+	const self = f.path ?? (f.element ? labelPath(f.element) : '');
+	if (!other || !self) return false;
+	const inside = (/** @type {string} */ p) => modals.some((m) => p === m || p.startsWith(`${m}/`));
+	return inside(self) !== inside(labelPath(other));
+}
+
+/** XPaths of the dialogs the render opened as modals. @param {string} html */
+export function modalPaths(html) {
+	if (!html.includes(MODAL_ATTRIBUTE)) return [];
+	/** @param {import('./html.mjs').Element} el @returns {string} */
+	const xpath = (el) => {
+		const parent = /** @type {import('./html.mjs').Element} */ (el.parent);
+		const same = parent.children.filter((c) => 'tag' in c && c.tag === el.tag);
+		const step = `/${el.tag}[${same.indexOf(el) + 1}]`;
+		return parent.tag === '#root' ? step : xpath(parent) + step;
+	};
+	return [...elements(parse(html))].filter((el) => el.tag === 'dialog' && el.attrs.has(MODAL_ATTRIBUTE)).map(xpath);
 }
 
 /**
@@ -505,7 +556,7 @@ function readLintOutput(r, timeout, cwd) {
  * @param {boolean} defaults
  * @returns {Record<string, Record<string, unknown>[]>}
  */
-export function mergeConstraints(file, defaults = true) {
+export function mergeConstraints(file, defaults = true, allowShowcase = false) {
 	/** @param {string} f */
 	const read = (f) => {
 		let json;
@@ -530,7 +581,8 @@ export function mergeConstraints(file, defaults = true) {
 	for (const kind of CONSTRAINT_KINDS) {
 		const mine = own[kind] ?? [];
 		const names = new Set(mine.map((e) => e.name).filter(Boolean));
-		const list = [...(base[kind] ?? []).filter((e) => !names.has(e.name)), ...mine];
+		let list = [...(base[kind] ?? []).filter((e) => !names.has(e.name)), ...mine];
+		if (allowShowcase && kind === 'action-rows') list = list.map((e) => ({ ...e, ignore: e.ignore ? `${e.ignore}, ${SHOWCASE}` : SHOWCASE }));
 		if (list.length) merged[kind] = list;
 	}
 	return merged;
@@ -660,7 +712,7 @@ async function runUnlocked(config, options) {
 	let constraintsError = '';
 	const constraintsFile = join(out, 'constraints.json');
 	try {
-		constraints = mergeConstraints(cd.config ? at(cd.config) : undefined, cd.defaults !== false);
+		constraints = mergeConstraints(cd.config ? at(cd.config) : undefined, cd.defaults !== false, cd.allowShowcase === true);
 		mkdirSync(out, { recursive: true });
 		writeFileSync(constraintsFile, `${JSON.stringify({ constraints }, null, '\t')}\n`);
 	} catch (e) {
@@ -751,7 +803,11 @@ async function runUnlocked(config, options) {
 	const jobs = jobsOf(cd);
 	const maxSkipped = cd.maxSkippedShare ?? 5;
 	/** @type {SkipGuard} */
-	const guard = { maxShare: maxSkipped, blocks: (page) => (existsSync(join(out, page)) ? textBlocks(readFileSync(join(out, page), 'utf8')) : 0) };
+	const guard = {
+		maxShare: maxSkipped,
+		blocks: (page) => (existsSync(join(out, page)) ? textBlocks(readFileSync(join(out, page), 'utf8')) : 0),
+		modals: (page) => (existsSync(join(out, page)) ? modalPaths(readFileSync(join(out, page), 'utf8')) : [])
+	};
 	/** @param {Omit<StageResult, 'ms'>} r @param {number} cached @param {number} checked */
 	const cacheNote = (r, cached, checked) => (cached ? { ...r, summary: `${r.summary}; ${checked} checked, ${cached} unchanged since the last run` } : r);
 	/** @type {Map<string, string>} */
