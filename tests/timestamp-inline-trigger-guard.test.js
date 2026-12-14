@@ -8,8 +8,10 @@ const [timestamp, popover] = await Promise.all([read('Timestamp.svelte'), read('
 
 test('Timestamp details trigger is a bare Popover with a dotted-underlined inline <time> at rest', () => {
 	assert.match(timestamp, /<Popover label="{label}, details" placement="bottom-start" openOn="hover" bare style={TRIGGER_FIT}>/);
-	assert.match(timestamp, /TRIGGER_FIT =\s*'display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top'/);
+	assert.match(timestamp, /TRIGGER_FIT = 'display: inline-flex; min-width: 0; max-width: 100%; vertical-align: top'/);
 	const t = rule(timestamp, '.ts-trigger');
+	assert.equal(t.overflow, 'hidden', 'the label ellipsizes inside the trigger, which keeps its touch slab');
+	assert.equal(t['text-overflow'], 'ellipsis');
 	assert.equal(t['text-decoration-line'], 'underline', 'underlined at rest');
 	assert.equal(t['text-decoration-style'], 'dotted');
 	assert.equal(t['text-underline-offset'], '2px');

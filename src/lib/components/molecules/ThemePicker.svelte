@@ -177,7 +177,7 @@
 		height: 1.25rem;
 		overflow: hidden;
 		border-radius: var(--r-sm);
-		box-shadow: inset 0 0 0 1px var(--border);
+		box-shadow: var(--ring-inset-edge);
 	}
 	.q {
 		display: block;

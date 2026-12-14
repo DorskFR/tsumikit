@@ -367,6 +367,7 @@
 		gap: 0;
 	}
 	.stacked.labels-fit .navbar-link {
+		justify-content: flex-start;
 		container-type: inline-size;
 		contain-intrinsic-inline-size: 4rem;
 		padding-inline: 0;

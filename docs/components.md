@@ -159,7 +159,7 @@ strings case-insensitively (`Column.sortValue(row)` supplies a key when it diffe
 displayed value), clickable rows (`onrowclick`) on a plain table with one Tab stop: ↑/↓ move
 between rows, Home/End jump, Enter/Space activate, `onloadmore` footer button, `empty` as string or snippet; `data-part`
 hooks on head/row/cell; `responsive="stack"` turns rows into cards below
-`stackBelow` (48rem, measured on the table's own box) using `Column.role`
+`stackBelow` (48rem, a container query on the table's own box, so the first paint and a static render are already stacked; give the table a width from its parent) using `Column.role`
 `title | detail | meta | actions | hidden` — detail cells get a `data-label`
 prefix, `Column.stackLabel: false` drops it so metas join on one `·` line
 and details share lines, meta values are set in `--font-numeric` with tabular figures, stacked tables use `table-layout: fixed`,
@@ -204,7 +204,7 @@ registry, `iconPath` / `iconChildren` for custom glyphs, `activeStyle="bar"`
 for the inset-bar active look), MasterDetail (list + detail columns that
 become two pages — one pane at a time with a sticky 44px back header (a `Button`), keeping the
 list's scroll and focus — below
-their own `breakpoint`, so `selected` can be driven from the URL; `gap` spaces
+their own `breakpoint` (a container query on the component's box: the first paint and a static render already show one pane; give it a width from its parent), so `selected` can be driven from the URL; `gap` spaces
 the columns and `divider="none"` drops the seam), Container, Stack
 (vertical), Cluster (wrapping row; `stackAt="xs|sm|md|lg"` makes it its own
 query container and stacks children full-width below 18/30/40/48rem — phone

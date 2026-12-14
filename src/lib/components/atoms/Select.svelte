@@ -225,10 +225,10 @@
 	.select-wrap .select {
 		appearance: none;
 		-webkit-appearance: none;
-		padding-right: calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-1));
+		padding-right: max(var(--sp-8), calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-1)));
 	}
 	.select-wrap .select.select-lg {
-		padding-right: calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-1));
+		padding-right: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-1)));
 	}
 	/* No custom chevron: reclaim the reserved right padding. */
 	.select-wrap.no-chevron .select {
@@ -245,7 +245,7 @@
 		font-size: var(--control-fs-sm);
 	}
 	.select-wrap:not(.no-chevron) .select.compact {
-		padding-right: calc(var(--control-px-sm) + var(--control-icon-sm) + var(--sp-1));
+		padding-right: max(var(--sp-8), calc(var(--control-px-sm) + var(--control-icon-sm) + var(--sp-1)));
 	}
 	/* Toolbar contract: size="sm" shares the compact control height so it lines up
 	   with Button size="sm", Popover size="sm" and SegmentedControl size="sm". */
@@ -350,14 +350,14 @@
 		align-items: center;
 		gap: var(--sp-2);
 		padding: 0 var(--control-px-md);
-		padding-right: calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-1));
+		padding-right: max(var(--sp-8), calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-1)));
 		font-size: var(--control-fs-md);
 		color: var(--text);
 		pointer-events: none;
 		overflow: hidden;
 	}
 	.select-face.select-lg {
-		padding-right: calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-1));
+		padding-right: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-1)));
 	}
 	.select-face > :global(svg) {
 		flex: none;
@@ -374,7 +374,7 @@
 	}
 	.select-face.compact {
 		padding: 0 var(--control-px-sm);
-		padding-right: calc(var(--control-px-sm) + var(--control-icon-sm) + var(--sp-1));
+		padding-right: max(var(--sp-8), calc(var(--control-px-sm) + var(--control-icon-sm) + var(--sp-1)));
 		font-size: var(--control-fs-sm);
 	}
 	.select-wrap.no-chevron .select-face.compact {

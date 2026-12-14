@@ -60,7 +60,7 @@ test('primary success controls share filled success chrome and disabled-safe hov
 		assert.match(
 			source,
 			new RegExp(
-				`${selector}:hover:not\\(${off}\\)\\s*\\{\\s*background: var\\(--ok\\);\\s*border-color: var\\(--ok\\);\\s*filter: brightness\\(1\\.08\\);`
+				`${selector}:hover:not\\(${off}\\)\\s*\\{\\s*background: color-mix\\(in oklab, var\\(--ok\\) 88%, oklch\\(from var\\(--text-on-success\\) clamp\\(0, \\(0\\.6 - l\\) \\* 1000, 1\\) 0 0\\)\\);\\s*border-color: var\\(--ok\\);`
 			)
 		);
 	}

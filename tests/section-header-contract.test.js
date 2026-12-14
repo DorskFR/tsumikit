@@ -42,7 +42,7 @@ test('title is a Heading at the given level; count is muted, normal-weight tabul
 });
 
 test('hue renders a swatch chip coloured inline; icon glyphs resolve from the registry', () => {
-	assert.match(component, /{#if hue !== undefined}\s*<span class="sh-swatch" style:background="hsl\({hue} 70% 55%\)" aria-hidden="true">/);
+	assert.match(component, /{#if hue !== undefined}\s*<span class="sh-swatch" style:background="hsl\({hue} 70% 55%\)" data-tsu-data="color" aria-hidden="true">/);
 	assert.doesNotMatch(component, /--sh-hue/);
 	assert.match(component, /<Icon name="chevron-right" class="sh-chevron" \/>/);
 	assert.match(icon, /^\s+'chevron-right': '/m);

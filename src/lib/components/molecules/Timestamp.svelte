@@ -104,9 +104,8 @@
 	// timestamp inherits its surrounding run.
 	const sizeVar = $derived(size ? `var(--fs-${size})` : null);
 
-	// One line that ellipsizes when its row is too narrow; the full value stays in the trigger's name.
-	const TRIGGER_FIT =
-		'display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top';
+	// The label ellipsizes, not the trigger, so the trigger's touch slab is not clipped; the full value stays in its name.
+	const TRIGGER_FIT = 'display: inline-flex; min-width: 0; max-width: 100%; vertical-align: top';
 
 	const MODES: { id: TimestampMode; name: string }[] = [
 		{ id: 'date', name: 'Date' },
@@ -196,6 +195,9 @@
 		color: var(--text-muted);
 	}
 	.ts-trigger {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 		cursor: pointer;
 		border-radius: var(--r-sm);

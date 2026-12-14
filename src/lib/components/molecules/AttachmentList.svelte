@@ -199,6 +199,11 @@
 		padding: 0;
 		list-style: none;
 	}
+	@media (pointer: coarse) {
+		.attachments {
+			row-gap: var(--sp-3);
+		}
+	}
 	.attachments.auto {
 		container-type: inline-size;
 	}
@@ -256,6 +261,7 @@
 		align-self: stretch;
 		align-items: center;
 		gap: var(--sp-1);
+		overflow: visible;
 	}
 	.name,
 	.open {
@@ -274,6 +280,7 @@
 		flex: none;
 	}
 	.open {
+		position: relative;
 		align-self: stretch;
 		align-items: center;
 		padding: 0;
@@ -288,7 +295,15 @@
 			text-decoration: underline;
 		}
 	}
-	/* The clip span hides overflow, so the ring sits inside the name. */
+	@media (pointer: coarse) {
+		.open::before {
+			content: '';
+			position: absolute;
+			inset-block: var(--touch-slab-block-bordered);
+			inset-inline-start: var(--touch-slab-inline);
+			inset-inline-end: 0;
+		}
+	}
 	.open:focus-visible {
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset-inset);

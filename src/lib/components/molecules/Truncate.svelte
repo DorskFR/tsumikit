@@ -129,7 +129,7 @@
 	{#if copyable}
 		<!-- tsumikit-lint-ignore no-raw-control -- the truncated text itself is the copy target -->
 		<button type="button" class="trunc copy {klass}" class:mono style={styleProp} data-tsu="Truncate" title={text} onclick={copy}>
-			{shown}
+			<span class="copy-text">{shown}</span>
 		</button>
 		<span class="sr-only" role="status" aria-live="polite">{status}</span>
 	{:else if focusable}
@@ -180,12 +180,27 @@
 		font-family: var(--font-mono);
 	}
 	.copy {
+		position: relative;
+		display: inline-flex;
+		overflow: visible;
 		border: 0;
 		padding: 0;
 		background: none;
 		color: inherit;
 		font: inherit;
 		cursor: copy;
+	}
+	.copy-text {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.copy::before {
+		content: '';
+		position: absolute;
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
+		inset-inline-end: 0;
 	}
 	.rail {
 		display: inline-flex;

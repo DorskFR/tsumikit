@@ -858,7 +858,7 @@
 		min-width: calc(var(--control-height-default) + var(--sp-1) + var(--sp-0-5));
 		gap: var(--sp-0-5);
 		padding: var(--sp-1);
-		font-size: calc(var(--fs-xs) * 0.85);
+		font-size: var(--fs-micro);
 	}
 	.btn-stacked.btn-lg,
 	.btn-stacked.btn-xl {
@@ -918,7 +918,7 @@
 		top: var(--sp-0-5);
 		left: var(--sp-1);
 		font-family: var(--font-label);
-		font-size: calc(var(--fs-xs) * 0.75);
+		font-size: var(--fs-micro);
 		font-weight: var(--fw-normal);
 		color: var(--text-faint);
 		line-height: var(--lh-none);
@@ -1023,7 +1023,7 @@
 			translate: 0 calc(-1 * var(--hover-lift));
 		}
 		.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
-			filter: brightness(1.08);
+			background-color: var(--btn-primary-fill-hover);
 		}
 		.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
 			background: var(--danger-tint);
@@ -1064,7 +1064,7 @@
 		}
 		.btn-control.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
 			border-color: var(--accent);
-			filter: brightness(1.08);
+			background-color: var(--btn-primary-fill-hover);
 		}
 		.btn-control.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
 			background: var(--ok-tint);
@@ -1078,29 +1078,29 @@
 			border-color: var(--danger);
 		}
 		.btn-primary.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
-			background: var(--ok);
+			background: color-mix(in oklab, var(--ok) 88%, oklch(from var(--text-on-success) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--ok);
-			filter: brightness(1.08);
+			color: var(--text-on-success);
 		}
 		.btn-primary.btn-tone-accent:hover:not(:disabled, [aria-disabled='true']) {
-			background: var(--accent);
+			background: color-mix(in oklab, var(--accent) 88%, oklch(from var(--text-on-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--accent);
-			filter: brightness(1.08);
+			color: var(--text-on-accent);
 		}
 		.btn-primary.btn-tone-info:hover:not(:disabled, [aria-disabled='true']) {
-			background: var(--info);
+			background: color-mix(in oklab, var(--info) 88%, oklch(from var(--bg) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--info);
-			filter: brightness(1.08);
+			color: var(--bg);
 		}
 		.btn-primary.btn-tone-warn:hover:not(:disabled, [aria-disabled='true']) {
-			background: var(--warn);
+			background: color-mix(in oklab, var(--warn) 88%, oklch(from var(--bg) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--warn);
-			filter: brightness(1.08);
+			color: var(--bg);
 		}
 		.btn-primary.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
-			background: var(--danger);
+			background: color-mix(in oklab, var(--danger) 88%, oklch(from var(--text-on-danger) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--danger);
-			filter: brightness(1.08);
+			color: var(--text-on-danger);
 		}
 		.btn-link:hover:not(:disabled, [aria-disabled='true']) {
 			background: none;
@@ -1191,7 +1191,7 @@
 		pointer-events: none;
 	}
 	.btn-fill.btn-primary .btn-fill-bar {
-		background: color-mix(in srgb, var(--text-on-accent) 22%, transparent);
+		background: var(--progress-on-accent);
 	}
 	.btn-fill .btn-layers {
 		z-index: 1;

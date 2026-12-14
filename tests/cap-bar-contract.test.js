@@ -56,7 +56,7 @@ test('track base up to the cap, subdued bg + border region past it', () => {
 test('handle: 3x16 bar in --text with a 2px surface ring, role=slider with aria values', () => {
 	assert.match(component, /\.handle\s*{[^}]*box-sizing: content-box;[^}]*width: 3px;[^}]*height: 16px;[^}]*border: 2px solid var\(--surface\);[^}]*background: var\(--text\) padding-box;[^}]*cursor: ew-resize;/);
 	assert.doesNotMatch(component, /\.handle\s*{[^}]*box-shadow/);
-	assert.match(component, /\.handle::before\s*{\s*content: '';\s*position: absolute;\s*inset: min\(0px, calc\(\(100% - var\(--hit-target\)\) \/ 2\)\);/);
+	assert.match(component, /\.handle::before\s*{\s*content: '';\s*position: absolute;\s*inset-inline: min\(0px, calc\(\(100% - var\(--hit-target\)\) \/ 2\)\);\s*inset-block: var\(--hit-slab-block\);/);
 	assert.match(component, /role="slider"/);
 	assert.match(component, /aria-valuemin={min}/);
 	assert.match(component, /aria-valuemax={max}/);

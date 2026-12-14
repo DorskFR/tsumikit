@@ -8,11 +8,13 @@ import { readDocs } from './helpers.mjs';
 
 /** @param {string} p */
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const [source, readme, page] = await Promise.all([
+const [raw, readme, page] = await Promise.all([
 	read('../src/lib/components/organisms/DataTable.svelte'),
 	readDocs('components.md'),
 	readDemo()
 ]);
+/** The stacked-card rules the component applies under its container query, scoped back to [data-stacked]. */
+const source = `${raw}\n${(raw.match(/const STACK_CSS = `([^`]*)`;/)?.[1] ?? '').replaceAll('&', '[data-stacked]')}`;
 const bundle = await buildFixture('mount-data-table.js');
 
 const COLUMNS = [

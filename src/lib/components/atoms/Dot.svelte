@@ -42,12 +42,12 @@
 {#if label}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<span class="dot-row {klass}" data-tsu="Dot" role={interactive ? 'img' : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive ? label : undefined} style={styleProp} {...rest}>
-		<span class="dot {color ? 'dot-colored' : `dot-${status}`}" class:glow class:ring style={inline || undefined}></span>
+		<span class="dot {color ? 'dot-colored' : `dot-${status}`}" class:glow class:ring style={inline || undefined} data-tsu-data={color ? 'color' : undefined}></span>
 		<Text variant="caption">{label}</Text>
 	</span>
 {:else}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<span class="dot {color ? 'dot-colored' : `dot-${status}`} {klass}" class:glow class:ring style={inline + (styleProp ?? '') || undefined} data-tsu="Dot" role={interactive ? 'img' : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive && !color ? status : undefined} {...rest}></span>
+	<span class="dot {color ? 'dot-colored' : `dot-${status}`} {klass}" class:glow class:ring style={inline + (styleProp ?? '') || undefined} data-tsu="Dot" data-tsu-data={color ? 'color' : undefined} role={interactive ? 'img' : undefined} tabindex={interactive ? 0 : undefined} aria-label={interactive && !color ? status : undefined} {...rest}></span>
 {/if}
 
 <style>

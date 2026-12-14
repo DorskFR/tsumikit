@@ -309,9 +309,9 @@ test('CopyButton stacks both glyphs in one cell: check springs in, copy fades ou
 	assert.equal(r.q('.cp .copy svg') !== null && r.q('.cp .check svg') !== null, true);
 });
 
-test('SplitButton half caret keeps a 24px hit box on coarse pointers', () => {
+test('SplitButton half caret keeps a 24px hit box on every pointer', () => {
 	const flat = normalize(styleOf('molecules/SplitButton.svelte'));
-	assert.match(flat, /@media \(pointer: coarse\) { \.split-half \.split-caret { min-width: var\(--box-xs\); }/);
+	assert.match(flat, /\.split-half \.split-caret { min-width: var\(--box-xs\); } @media \(pointer: coarse\)/);
 });
 
 test('every F1 component compiles for client and server', async () => {

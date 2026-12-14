@@ -478,7 +478,7 @@
   height: 0.5rem;
 }
 :root[data-look="tactile"] .slider input[type="range"]::-webkit-slider-thumb {
-  margin-top: calc((0.5rem - 1.5rem) / 2);
+  margin-top: calc(-1 * var(--sp-2));
   width: 1.5rem;
   height: 1.5rem;
   border: 0;
@@ -503,12 +503,12 @@
   box-shadow: var(--look-knob-shadow), 0 0 0 6px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 :root[data-look="tactile"] .slider .ticks {
-  inset-inline: 0.15rem;
+  inset-inline: var(--sp-0-5);
 }
 :root[data-look="tactile"] .slider .tick {
   width: 0.5rem;
   height: 0.5rem;
-  margin: -0.25rem 0 0 -0.25rem;
+  margin: calc(-1 * var(--sp-1)) 0 0 calc(-1 * var(--sp-1));
 }
 
 /* ---------- Segmented control ---------- */
@@ -1306,7 +1306,6 @@
 }
 @keyframes tsu-tactile-bloom {
   from {
-    outline-offset: 7px;
     outline-color: transparent;
   }
 }

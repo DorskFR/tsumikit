@@ -122,10 +122,15 @@
 		overflow-wrap: anywhere;
 	}
 	.prose :global(pre code) {
+		display: block;
+		width: max-content;
 		padding: 0;
 		background: none;
 		color: inherit;
 		font-size: inherit;
+	}
+	.wrap :global(pre code) {
+		width: auto;
 	}
 	.prose :global(blockquote) {
 		margin: 0;

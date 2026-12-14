@@ -537,6 +537,8 @@
 		position: relative;
 		display: flex;
 		flex: 1;
+		align-self: stretch;
+		margin-block: calc(-1 * var(--edge-width));
 		min-width: min(100%, 6rem);
 	}
 	.fi__display {
@@ -578,7 +580,13 @@
 		color: transparent;
 	}
 	.fi__clear {
+		position: relative;
 		display: flex;
+		align-items: center;
+		justify-content: center;
+		align-self: stretch;
+		margin-block: calc(-1 * var(--edge-width));
+		min-width: var(--box-xs);
 		border: 0;
 		background: transparent;
 		font-size: var(--control-icon-md);
@@ -595,6 +603,15 @@
 	@starting-style {
 		.fi__clear {
 			opacity: 0;
+		}
+	}
+	@media (pointer: coarse) {
+		.fi__clear::before {
+			content: '';
+			position: absolute;
+			inset-block: var(--hit-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
+			inset-inline-end: calc(-1 * var(--control-px-sm));
 		}
 	}
 	.fi__clear:active {

@@ -225,7 +225,8 @@
 	/* Focus bloom: a solid ring whose soft halo swells, then settles to a quieter glow. */
 	.input:not(.grouped):focus:not(:global([data-fx-focus='none']) *),
 	:global(:is([data-fx-focus='bloom'], [data-fx-focus='label'])) .input:not(.grouped):focus:not(:global(:is([data-fx-focus='bloom'], [data-fx-focus='label']) [data-fx-focus='none']) *) {
-		outline: none;
+		outline: var(--focus-ring-width) solid var(--accent);
+		outline-offset: 0;
 		box-shadow:
 			var(--control-shadow),
 			0 0 0 var(--focus-ring-width) var(--accent),
@@ -234,6 +235,7 @@
 	}
 	.input:is([aria-invalid='true'], :user-invalid):not(.grouped):focus:not(:global([data-fx-focus='none']) *),
 	:global(:is([data-fx-focus='bloom'], [data-fx-focus='label'])) .input:is([aria-invalid='true'], :user-invalid):not(.grouped):focus:not(:global(:is([data-fx-focus='bloom'], [data-fx-focus='label']) [data-fx-focus='none']) *) {
+		outline-color: var(--danger);
 		box-shadow:
 			var(--control-shadow),
 			0 0 0 var(--focus-ring-width) var(--danger),
@@ -303,22 +305,22 @@
 		opacity: 1;
 	}
 	.has-icon {
-		padding-inline-start: calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-2));
+		padding-inline-start: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-2)));
 	}
 	.has-clear {
-		padding-inline-end: calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-2));
+		padding-inline-end: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-md) + var(--sp-2)));
 	}
 	.input-sm.has-icon {
-		padding-inline-start: calc(var(--control-px-md) + var(--control-icon-sm) + var(--sp-2));
+		padding-inline-start: max(var(--sp-8), calc(var(--control-px-md) + var(--control-icon-sm) + var(--sp-1)));
 	}
 	.input-sm.has-clear {
-		padding-inline-end: calc(var(--control-px-md) + var(--control-icon-sm) + var(--sp-2));
+		padding-inline-end: max(var(--sp-8), calc(var(--control-px-md) + var(--control-icon-sm) + var(--sp-1)));
 	}
 	.input-lg.has-icon {
-		padding-inline-start: calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-2));
+		padding-inline-start: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-2)));
 	}
 	.input-lg.has-clear {
-		padding-inline-end: calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-2));
+		padding-inline-end: max(var(--sp-10), calc(var(--control-px-md) + var(--control-icon-lg) + var(--sp-2)));
 	}
 	.input-icon,
 	.input-clear {

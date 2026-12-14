@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, CopyButton } from '@dorsk/tsumikit';
+	import { Cluster, CopyButton, Stack, Text } from '@dorsk/tsumikit';
 
 	const hash = '7f3c9e2a';
 </script>
@@ -18,10 +18,9 @@
 	<CopyButton text={hash} variant="primary" label="Copy hash" />
 	<CopyButton text={hash} variant="danger" label="Copy error id" />
 </Cluster>
-<Cluster align="center">
-	<CopyButton text={hash} box="xs" />
-	<CopyButton text={hash} box="sm" />
-	<CopyButton text={hash} box="md" />
-	<CopyButton text={hash} box="lg" />
-	<CopyButton text={hash} box="sm" showLabel />
+<Cluster align="end" data-floor-showcase="every box size side by side">
+	{#each ['xs', 'sm', 'md', 'lg'] as const as box (box)}
+		<Stack gap="var(--sp-1)" align="center"><CopyButton text={hash} {box} /><Text size="xs" tone="muted">{box}</Text></Stack>
+	{/each}
+	<Stack gap="var(--sp-1)" align="center"><CopyButton text={hash} box="sm" showLabel /><Text size="xs" tone="muted">showLabel</Text></Stack>
 </Cluster>

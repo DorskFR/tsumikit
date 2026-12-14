@@ -15,7 +15,7 @@
 
 <Cluster align="center">
 	<Tooltip text="Pick at least one service before deploying.">
-		{#snippet trigger()}<Button variant="primary" disabled>Deploy</Button>{/snippet}
+		{#snippet trigger()}<Button variant="primary" size="sm" disabled>Deploy</Button>{/snippet}
 	</Tooltip>
 	<Tooltip placement="bottom" closeDelay={400}>
 		{#snippet trigger()}

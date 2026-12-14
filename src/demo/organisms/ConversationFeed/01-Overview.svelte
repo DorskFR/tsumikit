@@ -52,4 +52,7 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
+	.line > :global(:not(:last-child)) {
+		flex: none;
+	}
 </style>

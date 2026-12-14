@@ -280,7 +280,7 @@
 		height: calc(var(--header-h) + var(--safe-top));
 		padding-inline: max(var(--sp-4), var(--safe-left)) max(var(--sp-4), var(--safe-right));
 		padding-top: var(--safe-top);
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		background: var(--bar-fill);
 		backdrop-filter: blur(8px);
 		border-bottom: var(--edge-width) solid var(--surface-edge);
 	}

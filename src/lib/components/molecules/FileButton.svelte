@@ -294,8 +294,8 @@
 			box-shadow: var(--btn-shadow-hover), var(--focus-glow);
 		}
 		.file-btn.primary:hover:not(.disabled) {
+			background-color: var(--btn-primary-fill-hover);
 			box-shadow: var(--btn-primary-shadow-hover);
-			filter: brightness(1.08);
 		}
 		.file-btn.primary:hover:focus-within:not(.disabled) {
 			box-shadow: var(--btn-primary-shadow-hover), var(--focus-glow);

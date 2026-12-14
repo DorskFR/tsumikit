@@ -194,6 +194,7 @@
 	class:interactive={clickable}
 	class:split
 	style={inline + (styleProp ?? '') || undefined}
+	data-tsu-data={color !== undefined ? 'color' : undefined}
 	type={!split && !href && as === 'button' ? 'button' : undefined}
 	{...(split ? {} : rest)}
 >
@@ -327,8 +328,10 @@
 	.numeric.badge-xs {
 		min-height: var(--chip-xs);
 	}
+	/* Only the label clips: the global .truncate utility shares this class name and would cut the action slab. */
 	.truncate {
 		min-width: 0;
+		overflow: visible;
 	}
 	.clip {
 		min-width: 0;
@@ -403,7 +406,6 @@
 		.interactive.solid:hover {
 			color: var(--text-on-accent);
 			border-color: var(--accent);
-			filter: brightness(1.08);
 		}
 		.interactive.active.badge-ok:hover,
 		.interactive.solid.badge-ok:hover {
@@ -546,7 +548,7 @@
 		align-items: center;
 		justify-content: center;
 		margin: 0 calc(-1 * var(--sp-0-5)) 0 0;
-		padding: 0 var(--sp-0-5);
+		padding: 0 var(--sp-1);
 		border: 0;
 		border-radius: var(--r-xs);
 		background: none;
@@ -581,7 +583,10 @@
 		position: absolute;
 		inset-block: var(--hit-slab-block);
 		inset-inline-start: var(--hit-slab-inline);
-		inset-inline-end: 0;
+		inset-inline-end: calc(-1 * var(--sp-1));
+	}
+	.badge-sm .action::before {
+		inset-inline-end: calc(-1 * var(--sp-0-5));
 	}
 	@media (pointer: coarse) {
 		.action {

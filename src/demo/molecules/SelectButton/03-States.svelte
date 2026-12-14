@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, SelectButton } from '@dorsk/tsumikit';
+	import { Cluster, SelectButton, Stack, Text } from '@dorsk/tsumikit';
 
 	const opts = [
 		{ value: 'a', label: 'Auto' },
@@ -16,10 +16,18 @@
 	let v = $state('a');
 </script>
 
-<Cluster align="center">
-	<SelectButton glyph="A" label="Text size" title="Text size (sound off)" sound={false} value={v} options={opts} onchange={(x) => (v = x)} />
-	<SelectButton glyph="A" label="Compact" box="xs" hitArea="compact" value={v} options={opts} onchange={(x) => (v = x)} />
-	<SelectButton glyph="A" label="Compact" box="xs" hitArea="compact" value={v} options={opts} onchange={(x) => (v = x)} />
+<Cluster align="end" data-floor-showcase="a default and a compact box side by side">
+	<Stack gap="var(--sp-1)" align="center">
+		<SelectButton glyph="A" label="Text size" title="Text size (sound off)" sound={false} value={v} options={opts} onchange={(x) => (v = x)} />
+		<Text size="xs" tone="muted">sound off</Text>
+	</Stack>
+	<Stack gap="var(--sp-1)" align="center">
+		<Cluster gap="var(--sp-0-5)">
+			<SelectButton glyph="A" label="Compact" box="xs" hitArea="compact" value={v} options={opts} onchange={(x) => (v = x)} />
+			<SelectButton glyph="A" label="Compact" box="xs" hitArea="compact" value={v} options={opts} onchange={(x) => (v = x)} />
+		</Cluster>
+		<Text size="xs" tone="muted">hitArea compact</Text>
+	</Stack>
 </Cluster>
 <div class="squeeze">
 	<span class="filler"></span>

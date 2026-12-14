@@ -116,7 +116,6 @@
 	}
 	.v-code {
 		font-family: var(--font-mono);
-		font-size: 0.92em;
 	}
 	.v-eyebrow {
 		font-size: var(--fs-xs);

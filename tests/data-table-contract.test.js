@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [component, index] = await Promise.all([
+const [raw, index] = await Promise.all([
 	readFile(new URL('../src/lib/components/organisms/DataTable.svelte', import.meta.url), 'utf8'),
 	readFile(new URL('../src/lib/index.ts', import.meta.url), 'utf8')
 ]);
+/** The stacked-card rules the component applies under its container query, scoped back to [data-stacked]. */
+const stackRules = (/** @type {string} */ src) => (src.match(/const STACK_CSS = `([^`]*)`;/)?.[1] ?? '').replaceAll('&', '[data-stacked]');
+const component = `${raw}\n${stackRules(raw)}`;
 
 test('DataTable and its Column type stay exported', () => {
 	assert.match(index, /type Column,\s+default as DataTable,\s+type RowAction,\s+type RowTone/);
@@ -75,7 +78,8 @@ test('rowTone renders data-tone + accent bar; rowClass is the escape hatch', () 
 			new RegExp(`\\[data-stacked\\] tr\\[data-tone='${tone}'\\]\\s*{\\s*background-image: linear-gradient\\(var\\(--${tone}\\), var\\(--${tone}\\)\\);`)
 		);
 	}
-	assert.match(component, /tr\.toned td:first-child,\s*\[data-stacked\] tr\.toned\s*{\s*background-size: 3px 100%;/);
+	assert.match(component, /tr\.toned td:first-child\s*{\s*background-size: 3px 100%;/);
+	assert.match(component, /\[data-stacked\] tr\.toned\s*{\s*background-size: 3px 100%;/);
 	assert.match(component, /\[data-stacked\] tr\.toned td:first-child\s*{\s*background-image: none;/);
 	assert.doesNotMatch(component, /box-shadow: inset 3px/, 'a stripe, not an off-scale shadow');
 	assert.doesNotMatch(component, /--dt-tone/);

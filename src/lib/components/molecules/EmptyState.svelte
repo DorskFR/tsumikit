@@ -113,6 +113,10 @@
 		gap: var(--sp-2);
 		padding: var(--sp-4) var(--sp-3);
 	}
+	/* PageShell owns the page gutter: an empty state inside it adds no inline inset of its own. */
+	:global([data-tsu='PageShell']) .empty {
+		padding-inline: 0;
+	}
 
 	.empty-chip {
 		display: inline-flex;

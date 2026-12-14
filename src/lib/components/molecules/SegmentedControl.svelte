@@ -695,7 +695,7 @@
 			min-height: var(--touch-target);
 		}
 		.seg.seg-wrap .seg-item::before {
-			inset-block: 0;
+			inset: 0;
 		}
 	}
 	.seg-item.selected .seg-count {

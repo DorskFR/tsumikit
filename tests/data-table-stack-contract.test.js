@@ -3,10 +3,13 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { normalize } from './helpers.mjs';
 
-const source = await readFile(
+const raw = await readFile(
 	new URL('../src/lib/components/organisms/DataTable.svelte', import.meta.url),
 	'utf8'
 );
+/** The stacked-card rules the component applies under its container query, scoped back to [data-stacked]. */
+const stackRules = (/** @type {string} */ src) => (src.match(/const STACK_CSS = `([^`]*)`;/)?.[1] ?? '').replaceAll('&', '[data-stacked]');
+const source = `${raw}\n${stackRules(raw)}`;
 
 test('responsive defaults to scroll and stackBelow to 48rem', () => {
 	assert.match(source, /responsive\?: 'scroll' \| 'stack'/);

@@ -98,9 +98,9 @@
 		border: var(--edge-width) solid var(--surface-edge);
 		border-radius: var(--r-lg);
 		background: var(--bg);
-		overflow: hidden;
 	}
 	.cb-head {
+		border-radius: var(--r-lg) var(--r-lg) 0 0;
 		display: flex;
 		align-items: center;
 		gap: var(--sp-2);
@@ -121,8 +121,13 @@
 	.cb-body {
 		display: flex;
 		align-items: flex-start;
+		border-radius: var(--r-lg);
 		overflow: auto;
 		-webkit-overflow-scrolling: touch;
+	}
+	.cb-head + .cb-body {
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
 	}
 	.cb-gutter {
 		flex: none;

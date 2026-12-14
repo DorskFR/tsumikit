@@ -1055,7 +1055,7 @@
 }
 
 :root[data-look="depth"] .tablist {
-	padding-block: var(--sp-2) 10px;
+	padding-block: var(--sp-2) var(--sp-3);
 	border-bottom: 1px solid;
 	border-image: linear-gradient(90deg, color-mix(in oklab, var(--depth-line) 12%, transparent), transparent 90%) 1;
 }
@@ -1915,8 +1915,7 @@
 		text-underline-offset: 0.3em;
 		transition:
 			color var(--dur-fast) var(--ease),
-			text-decoration-color var(--dur-fast) var(--ease-out),
-			text-underline-offset var(--dur-fast) var(--ease-out);
+			text-decoration-color var(--dur-fast) var(--ease-out);
 	}
 	:root[data-look="depth"] .crumbs .link:hover,
 	:root[data-look="depth"] .btn.btn-link:hover:not(:disabled) {

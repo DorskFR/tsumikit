@@ -1,7 +1,7 @@
 <script module>
 	export const meta = {
 		title: 'States',
-		caption: 'disabled selected and unselected, a card with a long label and description wrapping, and a Badge-only card.',
+		caption: 'disabled selected and unselected, a card whose long label ends in an ellipsis while its description wraps, and a Badge-only card.',
 		layout: 'stack'
 	};
 </script>

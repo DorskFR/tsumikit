@@ -317,7 +317,7 @@
 
 			<section data-section="actions">
 				<Card title="Actions" subtitle="Every variant and size" gap="var(--sp-4)">
-					<ul class="specimens">
+					<ul class="specimens" data-floor-showcase="every button variant, size and state of the look">
 						{#each SIZES as size (size)}
 							<li>
 								<Text size="xs" tone="muted" mono class="specimen-label">{size}</Text>
@@ -361,7 +361,7 @@
 								<IconButton icon="edit" label="Edit" />
 								<IconButton icon="copy" label="Copy" />
 								<IconButton icon="star" label="Star" pressed filled />
-								<IconButton icon="settings" label="Settings" box="md" />
+								<IconButton icon="settings" label="Settings" />
 								<IconButton icon="trash" label="Delete" hoverDanger />
 								<Menu label="More actions" items={rowMenu} placement="bottom-end">
 									{#snippet trigger()}<Icon name="more" size={16} />{/snippet}
@@ -432,7 +432,7 @@
 
 		<section data-section="status">
 			<SectionHeader title="Status" subtitle="Badges, dots and callouts in every tone" divider />
-			<Stack gap="var(--sp-3)">
+			<Stack gap="var(--sp-3)" data-floor-showcase="badges, dots and callouts in every tone">
 				<Cluster gap="var(--sp-2)">
 					{#each TONES as tone (tone)}<Badge {tone}>{tone}</Badge>{/each}
 				</Cluster>

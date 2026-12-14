@@ -42,9 +42,15 @@
   `--T-text`. Chat roles have the same shape: `--role-user-wash`,
   `--role-user-edge`, `--role-user-line`, and likewise for `assistant`, `system`,
   `tool` and `mcp`. Faint fills and rings: `--skeleton`, `--redact`,
-  `--border-faint`, `--ring-selected`, `--dot-ring`, `--glow-active` (and the
-  other dot statuses).
-  `--scrim` dims the page behind overlays.
+  `--border-faint`, `--ring-selected`, `--ring-edge`, `--ring-inset-edge`,
+  `--ring-accent`, `--dot-ring`, `--glow-active` (and the other dot statuses).
+  `--scrim` dims the page behind overlays; `--bar-fill` and `--bar-fill-raised`
+  are the translucent fills of sticky headers and the tab bar.
+  `--btn-primary-fill-hover` is the primary hover fill: the accent moved 12% away
+  from `--text-on-accent` (towards black under a light ink, white under a dark
+  one), so the label keeps its contrast on hover in every theme; set it with your
+  own `--btn-primary-fill`. `--progress-on-accent` is the fill bar of a busy
+  primary button. `--fs-micro` (10px) is only for corner hints and hotbar labels.
 - **Nested themes:** `data-theme` on any element (a preview card, a swatch)
   repaints that subtree: `themes.css` re-derives every alias (`--bg`, `--text`,
   `--surface-fill`, the tints, …) from the palette on each `[data-theme]`

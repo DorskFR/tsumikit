@@ -53,8 +53,8 @@ test('Carousel dots: touch-target wide on coarse pointers, slabs grow only verti
 	assert.ok(len(must(/\.dot\s*\{[^}]*width:\s*([^;]+);/, carousel)) >= 24, 'fine-pointer dots own 24px each');
 });
 
-test('SplitButton half caret keeps a >= 24px hit box on coarse pointers', () => {
-	const coarse = /@media \(pointer: coarse\)\s*\{\s*\.split-half \.split-caret\s*\{\s*min-width:\s*([^;]+);/.exec(split);
-	assert.ok(coarse, 'coarse min-width rule');
-	assert.ok(len(coarse[1]) >= 24);
+test('SplitButton half caret keeps a >= 24px hit box on every pointer', () => {
+	const rule = /\n\t\.split-half \.split-caret\s*\{\s*min-width:\s*([^;]+);/.exec(split);
+	assert.ok(rule, 'min-width rule outside any media query');
+	assert.ok(len(rule[1]) >= 24);
 });
