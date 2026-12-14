@@ -15,6 +15,33 @@ you drag the sidebar down to that icon rail (width persisted).
 AppShell's header is `--header-h` plus the top safe-area inset tall; offset sticky
 content under `viewport-fit=cover` with `calc(var(--header-h) + var(--safe-top))`.
 
+## Page shell
+
+`PageShell` is the column of a detail page. It owns the inline gutter (`--sp-4`, `--sp-6` from
+40rem, `--sp-8` from 64rem, safe-area insets winning), the reading width (`--content-max`, or
+`size`) and the gap between its sections (`--sp-8`), so every section starts on the same edge.
+A `Container` or another `PageShell` inside it renders flush: its `gutter` and `size` are ignored,
+so a section cannot add a second page inset. Use it in place of `Container` for detail pages;
+`as="main"` when it is the page's main landmark.
+
+## Action row overflow
+
+`ActionBar` (and `DetailHeader`, which renders one) decides which secondaries sit inline from the
+declared actions alone: `planActions(primary, secondary)` estimates each action's width (icon
+actions are one 44px box, text actions their label) and, for each width in `ACTION_TIERS`
+(4–80rem), keeps the longest prefix that fits next to the primary and the More button. The
+result is emitted as container-query classes, so the row is right in a static render with no
+script and never wraps; a ResizeObserver only keeps the More menu in step with what is hidden.
+
+Renderers without container queries (cssdiff, other static checkers) get a safe fallback: every
+secondary in More. To check a specific width there, pass `assumeWidth` (rem): `DetailHeader`
+picks its stacked or side-by-side layout and the inline set for that header width, with no
+container query involved.
+
+```svelte
+<DetailHeader {title} {primary} {secondary} assumeWidth={(390 - 2 * 16) / 16} />
+```
+
 ## Sizing & zoom
 
 The kit is **`rem`-based and never resets the root font-size**, so the user's

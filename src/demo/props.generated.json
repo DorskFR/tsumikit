@@ -60,6 +60,56 @@
 			}
 		]
 	},
+	"ActionBar": {
+		"file": "organisms/ActionBar.svelte",
+		"family": "organisms",
+		"props": [
+			{
+				"name": "primary",
+				"type": "PageAction",
+				"optional": true
+			},
+			{
+				"name": "secondary",
+				"type": "PageAction[]",
+				"optional": true,
+				"default": "[]",
+				"description": "Highest priority first; the tail moves into More as the bar narrows."
+			},
+			{
+				"name": "label",
+				"type": "string",
+				"optional": true,
+				"default": "'Actions'",
+				"description": "Accessible name of the toolbar; also names the region in duplicate-action errors."
+			},
+			{
+				"name": "moreLabel",
+				"type": "string",
+				"optional": true,
+				"default": "'More'"
+			},
+			{
+				"name": "maxInline",
+				"type": "number",
+				"optional": true,
+				"default": "4",
+				"description": "Most secondaries shown inline, however wide the bar."
+			},
+			{
+				"name": "assumeWidth",
+				"type": "number",
+				"optional": true,
+				"description": "Lay out for this bar width (rem) instead of container queries: for static renderers without them."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			}
+		]
+	},
 	"AppShell": {
 		"file": "layouts/AppShell.svelte",
 		"family": "layouts",
@@ -2844,6 +2894,94 @@
 				"optional": true,
 				"default": "''",
 				"description": "Class on the inner <table>."
+			}
+		]
+	},
+	"DetailHeader": {
+		"file": "organisms/DetailHeader.svelte",
+		"family": "organisms",
+		"props": [
+			{
+				"name": "title",
+				"type": "string",
+				"optional": false
+			},
+			{
+				"name": "eyebrow",
+				"type": "string",
+				"optional": true,
+				"description": "Kind of page above the title (\"Album\", \"Series\")."
+			},
+			{
+				"name": "subtitle",
+				"type": "string | Snippet",
+				"optional": true
+			},
+			{
+				"name": "meta",
+				"type": "string[]",
+				"optional": true,
+				"default": "[]",
+				"description": "Short facts joined with a middle dot (\"2020\", \"11 songs\")."
+			},
+			{
+				"name": "artwork",
+				"type": "{ src?: string | null; alt?: string; seed?: string; aspect?: string; fallback?: 'initials' | 'icon' | 'none'; icon?: IconName; }",
+				"optional": true,
+				"description": "`src: null` keeps the seeded placeholder; omit `artwork` for a text-only header."
+			},
+			{
+				"name": "primary",
+				"type": "PageAction",
+				"optional": true
+			},
+			{
+				"name": "secondary",
+				"type": "PageAction[]",
+				"optional": true,
+				"default": "[]"
+			},
+			{
+				"name": "actionsLabel",
+				"type": "string",
+				"optional": true,
+				"description": "Accessible name of the action toolbar. Defaults to \"{title} actions\"."
+			},
+			{
+				"name": "moreLabel",
+				"type": "string",
+				"optional": true
+			},
+			{
+				"name": "maxInline",
+				"type": "number",
+				"optional": true
+			},
+			{
+				"name": "assumeWidth",
+				"type": "number",
+				"optional": true,
+				"description": "Lay out for this header width (rem) instead of container queries: for static renderers without them."
+			},
+			{
+				"name": "titleVisible",
+				"type": "boolean",
+				"optional": true,
+				"default": "true",
+				"bindable": true,
+				"description": "False once the h1 has scrolled out of view: an app bar shows the title only then."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": true,
+				"description": "Description or extra content under the actions."
 			}
 		]
 	},
@@ -6242,6 +6380,35 @@
 				"optional": true,
 				"default": "true",
 				"description": "Play UI sounds when enabled globally; false silences this instance."
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": true
+			}
+		]
+	},
+	"PageShell": {
+		"file": "layouts/PageShell.svelte",
+		"family": "layouts",
+		"props": [
+			{
+				"name": "as",
+				"type": "'div' | 'main' | 'article'",
+				"optional": true,
+				"default": "'div'"
+			},
+			{
+				"name": "size",
+				"type": "string | 'none'",
+				"optional": true,
+				"description": "Max width of the column (any CSS length), or `'none'` to fill. Defaults to --content-max."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
 			},
 			{
 				"name": "children",
@@ -9656,6 +9823,74 @@
 				"name": "children",
 				"type": "Snippet",
 				"optional": true
+			}
+		]
+	},
+	"ToggleGroup": {
+		"file": "molecules/ToggleGroup.svelte",
+		"family": "molecules",
+		"props": [
+			{
+				"name": "items",
+				"type": "ToggleGroupItem[]",
+				"optional": false
+			},
+			{
+				"name": "value",
+				"type": "string[]",
+				"optional": true,
+				"default": "[]",
+				"bindable": true,
+				"description": "Values of the pressed options, in `items` order."
+			},
+			{
+				"name": "label",
+				"type": "string",
+				"optional": false,
+				"description": "Accessible name of the group."
+			},
+			{
+				"name": "onchange",
+				"type": "(value: string[], item: ToggleGroupItem) => void",
+				"optional": true
+			},
+			{
+				"name": "size",
+				"type": "'sm' | 'md'",
+				"optional": true,
+				"default": "'sm'"
+			},
+			{
+				"name": "pill",
+				"type": "boolean",
+				"optional": true,
+				"default": "false"
+			},
+			{
+				"name": "equal",
+				"type": "boolean",
+				"optional": true,
+				"default": "true",
+				"description": "Every option takes the same width; `false` keeps intrinsic widths and wraps."
+			},
+			{
+				"name": "disabled",
+				"type": "boolean",
+				"optional": true,
+				"default": "false"
+			},
+			{
+				"name": "sound",
+				"type": "boolean",
+				"optional": true,
+				"default": "true",
+				"description": "Play UI sounds when enabled globally; false silences this instance."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
 			}
 		]
 	},
