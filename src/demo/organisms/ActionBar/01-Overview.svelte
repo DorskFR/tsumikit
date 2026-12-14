@@ -16,7 +16,7 @@
 		{ id: 'watched', label: 'Mark as watched', icon: 'check', onselect: act('Mark as watched') },
 		{ id: 'search', label: 'Search for a release', icon: 'search', onselect: act('Search') },
 		{ id: 'subtitles', label: 'Subtitles', icon: 'text-cursor', onselect: act('Subtitles') },
-		{ id: 'open', label: 'Open on TVDB', icon: 'external', href: '#tvdb' },
+		{ id: 'open', label: 'Open on TVDB', icon: 'external', href: 'https://thetvdb.com' },
 		{ id: 'delete', label: 'Delete files', icon: 'trash', danger: true, onselect: act('Delete files') }
 	];
 </script>
