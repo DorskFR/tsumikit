@@ -17,6 +17,7 @@ const READS = [1, 2];
  *   failOn: string[],
  *   constraints: ConstraintRecord[],
  *   contrastExceptions: string[],
+ *   exceptionPages?: Record<string, string[]>,
  *   requireContrastCoverage: number | null,
  *   tokens: string | false,
  *   skipped?: Record<string, number>,
@@ -25,7 +26,7 @@ const READS = [1, 2];
  * @typedef {{ key: string, legacy?: string, stage: string, rule: string, where: string, count: number, measure?: number }} Entry
  * @typedef {{ version: number, scope: Scope, findings: Entry[] }} Baseline
  * @typedef {{ key: string, stage: string, rule: string, where: string, was: string, now: string }} Change
- * @typedef {{ new: Entry[], worse: Change[], improved: Change[], fixed: Entry[], dropped: string[], legacy: boolean }} Comparison
+ * @typedef {{ new: Entry[], worse: Change[], improved: Change[], fixed: Entry[], dropped: string[], allowances: string[], legacy: boolean }} Comparison
  */
 
 /** Kit default constraints of earlier releases, recorded before records said which were the kit's. */
@@ -218,8 +219,15 @@ export function scopeDrops(old, cur) {
 		else if (c.max !== undefined && (now.max === undefined || now.max > c.max)) drops.push(`constraint ${c.kind} ${c.id}: max raised from ${c.max} to ${now.max ?? 'none'}`);
 		else if (c.min !== undefined && (now.min === undefined || now.min < c.min)) drops.push(`constraint ${c.kind} ${c.id}: min lowered from ${c.min} to ${now.min ?? 'none'}`);
 	}
-	const exceptions = cur.contrastExceptions.filter((s) => !old.contrastExceptions.includes(s));
-	if (exceptions.length) drops.push(`contrast exceptions added: ${exceptions.join(', ')}`);
+	const added = cur.contrastExceptions.filter((s) => !old.contrastExceptions.includes(s));
+	const wider = widerExceptions(old, cur);
+	if (!wider) {
+		if (added.length) drops.push(`contrast exceptions added: ${added.join(', ')}`);
+	} else {
+		for (const [selector, pages] of wider) {
+			drops.push(`contrast exception ${selector} ${added.includes(selector) ? 'added' : 'newly applies'} on ${pages.length} recorded page${pages.length > 1 ? 's' : ''}: ${summarizePages(pages)}`);
+		}
+	}
 	if ((cur.requireContrastCoverage ?? 0) < (old.requireContrastCoverage ?? 0)) {
 		drops.push(`required contrast coverage lowered from ${old.requireContrastCoverage}% to ${cur.requireContrastCoverage ?? 0}%`);
 	}
@@ -237,6 +245,44 @@ export function scopeDrops(old, cur) {
 		drops.push(`allowed share of skipped text blocks raised from ${old.maxSkippedShare}% to ${cur.maxSkippedShare}%`);
 	}
 	return drops;
+}
+
+/**
+ * Each contrast exception that excuses text on a page the baseline recorded where it excused none, with those pages;
+ * null when the run reported no contrast coverage, so any added exception is judged as checking less. A file without
+ * the per-page record is compared on added exceptions only.
+ * @param {Scope} old
+ * @param {Scope} cur
+ * @returns {Map<string, string[]> | null}
+ */
+function widerExceptions(old, cur) {
+	if (!cur.exceptionPages) return null;
+	const known = old.exceptionPages;
+	/** @type {Map<string, string[]>} */
+	const out = new Map();
+	for (const page of old.pages) {
+		const was = known?.[page] ?? [];
+		for (const s of cur.exceptionPages[page] ?? []) {
+			if (!known && old.contrastExceptions.includes(s)) continue;
+			if (!was.includes(s)) out.set(s, [...(out.get(s) ?? []), page]);
+		}
+	}
+	return new Map([...out].sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/**
+ * Allowances the current run adds that check nothing recorded less: contrast exceptions that apply only to pages the
+ * baseline never recorded.
+ * @param {Scope} old
+ * @param {Scope} cur
+ * @returns {string[]}
+ */
+export function scopeAllowances(old, cur) {
+	const wider = widerExceptions(old, cur);
+	if (!wider) return [];
+	const fresh = cur.contrastExceptions.filter((s) => !old.contrastExceptions.includes(s) && !wider.has(s));
+	if (!fresh.length) return [];
+	return [`${fresh.length} contrast exception${fresh.length > 1 ? 's apply' : ' applies'} only to newly covered pages: ${fresh.join(', ')}`];
 }
 
 /**
@@ -264,7 +310,7 @@ export function compare(baseline, current, scope) {
 	/** @type {Set<Entry>} */
 	const seen = new Set();
 	/** @type {Comparison} */
-	const c = { new: [], worse: [], improved: [], fixed: [], dropped: scopeDrops(baseline.scope, scope), legacy: baseline.version < BASELINE_VERSION };
+	const c = { new: [], worse: [], improved: [], fixed: [], dropped: scopeDrops(baseline.scope, scope), allowances: scopeAllowances(baseline.scope, scope), legacy: baseline.version < BASELINE_VERSION };
 	for (const e of current) {
 		const b = find(e);
 		if (!b) {

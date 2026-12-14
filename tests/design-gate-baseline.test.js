@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wri
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { aggregate, BASELINE_VERSION, compare, growth, parseBaseline, scopeDrops } from '../gate/baseline.mjs';
+import { aggregate, BASELINE_VERSION, compare, growth, parseBaseline, scopeAllowances, scopeDrops } from '../gate/baseline.mjs';
 import { mergeConstraints, runCheck } from '../gate/check.mjs';
 import { differing, verifyPushed } from '../gate/pushed.mjs';
 
@@ -115,6 +115,26 @@ describe('baseline: no laundering', () => {
 		assert.deepEqual(scopeDrops(old, added), []);
 		const more = scope({ skipped: { 'phone/a.dark.html': 3, 'phone/a.light.html': 1 } });
 		assert.match(scopeDrops(old, more).join('\n'), /more text blocks skipped by cssdiff \(not checked\) on 2 pages: phone\/a\.dark\.html 2 → 3, phone\/a\.light\.html 0 → 1/);
+	});
+	test('a contrast exception checks less only where it applies on a recorded page', () => {
+		const pages = [...scope().pages, 'phone/b.dark.html'];
+		const old = scope({ contrastExceptions: ['.scrim'], exceptionPages: { 'phone/a.dark.html': ['.scrim'] } });
+		const fresh = scope({ pages, contrastExceptions: ['.player', '.scrim'], exceptionPages: { 'phone/a.dark.html': ['.scrim'], 'phone/b.dark.html': ['.player', '.scrim'] } });
+		assert.deepEqual(scopeDrops(old, fresh), []);
+		assert.deepEqual(scopeAllowances(old, fresh), ['1 contrast exception applies only to newly covered pages: .player']);
+
+		const recorded = scope({ pages, contrastExceptions: ['.player', '.scrim'], exceptionPages: { 'phone/a.dark.html': ['.scrim'], 'phone/a.light.html': ['.player'], 'phone/b.dark.html': ['.player'] } });
+		assert.deepEqual(scopeDrops(old, recorded), ['contrast exception .player added on 1 recorded page: phone/a.light.html']);
+		assert.deepEqual(scopeAllowances(old, recorded), []);
+
+		const spread = scope({ contrastExceptions: ['.scrim'], exceptionPages: { 'phone/a.dark.html': ['.scrim'], 'desktop/a.dark.html': ['.scrim'] } });
+		assert.deepEqual(scopeDrops(old, spread), ['contrast exception .scrim newly applies on 1 recorded page: desktop/a.dark.html']);
+
+		const unrecorded = scope({ contrastExceptions: ['.scrim'] });
+		assert.deepEqual(scopeDrops(unrecorded, fresh), [], 'a file without the per-page record still knows its pages');
+		assert.deepEqual(scopeAllowances(unrecorded, fresh), ['1 contrast exception applies only to newly covered pages: .player']);
+		assert.deepEqual(scopeDrops(unrecorded, recorded), ['contrast exception .player added on 1 recorded page: phone/a.light.html']);
+		assert.match(scopeDrops(old, scope({ pages, contrastExceptions: ['.player', '.scrim'] })).join('\n'), /contrast exceptions added: \.player/);
 	});
 	test('a newer baseline file may not add, grow or check less', () => {
 		const old = { version: 1, scope: scope(), findings: aggregate([rows('phone/a.dark.html', 5), raw('src/A.svelte', 1)]) };
@@ -272,6 +292,104 @@ describe('tsumikit-check: a baseline that only shrinks', () => {
 		assert.notEqual(d.inputs.digest, a.inputs.digest);
 		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.17.1' }) });
 		assert.notEqual(other.inputs.digest, d.inputs.digest, 'the cssdiff version is part of the inputs');
+	});
+});
+
+describe('tsumikit-check: contrast exceptions on newly covered pages', () => {
+	/** @param {string} cwd @param {string[]} args */
+	const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' } }).trim();
+
+	test('an exception applying only to pages new to the baseline is recorded and pushed, from an old file too; on a recorded page it checks less', () => {
+		const c = consumer('exception-scope');
+		/** @param {string} name @param {string} filter */
+		const manifest = (name, filter) => {
+			const file = join(c.dir, name);
+			writeFileSync(
+				file,
+				`import m from ${JSON.stringify(join(FIX, 'manifest-good.mjs'))};\nexport default { ...m, vite: ${JSON.stringify(join(FIX, 'vite.config.mjs'))}, css: [${JSON.stringify(join(FIX, 'app.css'))}], entries: m.entries.filter((e) => ${filter}).map((e) => ({ ...e, view: ${JSON.stringify(join(FIX, 'views/Album.svelte'))}, fixture: ${JSON.stringify(join(FIX, 'fixtures-album.js'))}, ...(e.id === 'single' ? { fixture: ${JSON.stringify(join(FIX, 'fixtures-single.js'))} } : {}) })) };\n`
+			);
+			return file;
+		};
+		const albumOnly = manifest('manifest-album.mjs', "e.id === 'album'");
+		const full = manifest('manifest-full.mjs', 'true');
+		/** @param {string} selector */
+		const except = (selector) => {
+			writeFileSync(join(c.dir, 'constraints.json'), JSON.stringify({ constraints: { 'contrast-exceptions': [{ selector, reason: 'text over a playing video' }] } }));
+			c.write({ manifest: full, cssdiff: { config: './constraints.json' } });
+		};
+		const file = join(c.dir, 'baseline.json');
+
+		c.write({ manifest: albumOnly });
+		const first = c.cli(['--update-baseline']);
+		assert.equal(first.status, 0, first.stdout + first.stderr);
+		const before = c.baseline();
+		assert.deepEqual(before.scope.exceptionPages, {});
+
+		except('li:only-child');
+		const covered = c.cli([]);
+		assert.equal(covered.status, 0, covered.stdout + covered.stderr);
+		assert.match(covered.stdout, /baseline .*1 contrast exception applies only to newly covered pages: li:only-child/);
+		const update = c.cli(['--update-baseline']);
+		assert.equal(update.status, 0, update.stdout + update.stderr);
+		assert.match(update.stdout, /recorded 1 contrast exception applies only to newly covered pages: li:only-child/);
+		const after = c.baseline();
+		assert.deepEqual(after.scope.exceptionPages, { 'phone/single.dark.html': ['li:only-child'], 'phone/single.light.html': ['li:only-child'] });
+		assert.equal(c.cli([]).status, 0);
+
+		const repo = join(c.dir, 'repo');
+		mkdirSync(repo);
+		git(repo, ['init', '-q']);
+		const tree = (/** @type {object} */ b) => {
+			writeFileSync(join(repo, 'baseline.json'), JSON.stringify(b));
+			git(repo, ['add', '-A']);
+			return git(repo, ['write-tree']);
+		};
+		const remote = tree(before);
+		const push = (/** @type {object} */ b) =>
+			verifyPushed({ cwd: repo, lines: [{ localRef: 'refs/heads/main', localSha: tree(b), remoteRef: 'refs/heads/main', remoteSha: remote }], inputs: [], before: new Map(), baseline: join(repo, 'baseline.json') });
+		const pushed = push(after);
+		assert.deepEqual(pushed.problems, []);
+		assert.deepEqual(pushed.notes, ['refs/heads/main: 1 contrast exception applies only to newly covered pages: li:only-child']);
+
+		writeFileSync(file, JSON.stringify(before));
+		except('li');
+		const wide = c.cli([]);
+		assert.equal(wide.status, 1);
+		assert.match(wide.stdout, /checks less than the baseline: contrast exception li added on 4 recorded pages: desktop\/album\.dark\.html, desktop\/album\.light\.html, phone\/album\.dark\.html, phone\/album\.light\.html/);
+		const refused = c.cli(['--update-baseline']);
+		assert.equal(refused.status, 1);
+		assert.match(refused.stdout, /not written: a baseline only shrinks\.\n {2}checks less: contrast exception li added on 4 recorded pages/);
+		assert.deepEqual(c.baseline(), before);
+		const widePages = Object.fromEntries([...before.scope.pages, 'phone/single.dark.html', 'phone/single.light.html'].map((p) => [p, ['li']]));
+		const widePush = push({ ...after, scope: { ...after.scope, contrastExceptions: ['li'], exceptionPages: widePages } });
+		assert.match(widePush.problems.join('\n'), /baseline grows over [0-9a-f]{12}: checks less: contrast exception li added on 4 recorded pages/);
+
+		const { exceptionPages, ...oldScope } = before.scope;
+		const legacy = { ...before, scope: oldScope };
+		writeFileSync(file, JSON.stringify(legacy));
+		const oldWide = c.cli([]);
+		assert.equal(oldWide.status, 1);
+		assert.match(oldWide.stdout, /checks less than the baseline: contrast exception li added on 4 recorded pages/);
+		assert.equal(c.cli(['--update-baseline']).status, 1);
+		assert.deepEqual(c.baseline(), legacy, 'a refused update leaves the old file as it was');
+		assert.equal(push({ ...after, scope: { ...after.scope, exceptionPages: undefined } }).problems.length, 1, 'a pushed file without the record is never loosened');
+
+		except('li:only-child');
+		const migrated = c.cli(['--update-baseline']);
+		assert.equal(migrated.status, 0, migrated.stdout + migrated.stderr);
+		assert.match(migrated.stdout, /recorded 1 contrast exception applies only to newly covered pages: li:only-child/);
+		assert.deepEqual(c.baseline().scope.exceptionPages, after.scope.exceptionPages);
+		assert.equal(c.cli([]).status, 0);
+		const legacyRemote = tree(legacy);
+		const fromLegacy = verifyPushed({
+			cwd: repo,
+			lines: [{ localRef: 'refs/heads/main', localSha: tree(c.baseline()), remoteRef: 'refs/heads/main', remoteSha: legacyRemote }],
+			inputs: [],
+			before: new Map(),
+			baseline: join(repo, 'baseline.json')
+		});
+		assert.deepEqual(fromLegacy.problems, []);
+		assert.deepEqual(fromLegacy.notes, ['refs/heads/main: 1 contrast exception applies only to newly covered pages: li:only-child']);
 	});
 });
 
