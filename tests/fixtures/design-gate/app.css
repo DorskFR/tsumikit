@@ -1,0 +1,18 @@
+@font-face {
+	font-family: 'Inter';
+	src: url('../../../src/lib/styles/fonts/inter.woff2') format('woff2');
+}
+:root {
+	--bg: #fff;
+	--text: #111;
+	font-family: 'Inter', sans-serif;
+}
+[data-theme='dark'] {
+	--bg: #111;
+	--text: #eee;
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+}
