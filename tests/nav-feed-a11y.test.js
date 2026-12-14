@@ -62,7 +62,7 @@ test('MasterDetail on mobile keeps the list mounted, restores its scroll and ret
 	assert.equal(list.hidden, true);
 	assert.equal(detail.hidden, false);
 	assert.equal(ui.doc.querySelector('.md-list'), list, 'list pane is not re-created');
-	assert.equal(ui.doc.activeElement, ui.doc.querySelector('.md-back'));
+	assert.equal(ui.doc.activeElement, ui.doc.querySelector('.md-back button'));
 
 	list.scrollTop = 0;
 	ui.state.selected = false;

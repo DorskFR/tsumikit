@@ -250,12 +250,12 @@ test('polish sweeps: no literal disabled opacity, focus ring, radius, line-heigh
 		assert.doesNotMatch(css.replace(doneCheck, '').replace(swatchGlyph, ''), /font-size: [0-9.]+(rem|em)/, `${f}: font-size literal`);
 	}
 	for (const [sel, box, glyph] of [
-		['.swatch', '1rem', '0.6rem'],
+		['.swatch', '1rem', 'var(--fs-xs)'],
 		['.sm', '0.75rem', '0.45rem'],
-		['.lg', '1.5rem', '0.9rem']
+		['.lg', '1.5rem', 'var(--icon-sm)']
 	]) {
 		assert.ok(hasDecl(styleOf('atoms/Swatch.svelte'), sel, 'width', box), `Swatch ${sel} box`);
-		assert.ok(hasDecl(styleOf('atoms/Swatch.svelte'), sel, 'font-size', glyph), `Swatch ${sel} glyph is 0.6 of its box`);
+		assert.ok(hasDecl(styleOf('atoms/Swatch.svelte'), sel, 'font-size', glyph), `Swatch ${sel} glyph`);
 	}
 	assert.doesNotMatch(sources['molecules/SplitButton.svelte'], /size=\{size === 'sm' \? 14 : 16\}/);
 	assert.doesNotMatch(sources['molecules/Breadcrumb.svelte'], /size=\{size === 'md' \? 16 : 14\}/);
@@ -288,12 +288,12 @@ test('Button reads the per-tier tokens: height ladder, label size, padding, icon
 	assert.ok(hasDecl(page, '.page', 'padding', '0 var(--control-px-md)'));
 });
 
-test('a long Button label wraps inside its container instead of overflowing', () => {
+test('a long Button label stays on one line inside its container and ends in an ellipsis', () => {
 	const css = styleOf('atoms/Button.svelte');
-	assert.ok(hasDecl(css, '.btn', 'white-space', 'normal'));
-	assert.ok(hasDecl(css, '.btn', 'overflow-wrap', 'break-word'));
+	assert.ok(hasDecl(css, '.btn', 'white-space', 'nowrap'));
 	assert.ok(hasDecl(css, '.btn', 'max-width', '100%'));
-	assert.ok(!hasDecl(css, '.btn-sm', 'height'), 'sm keeps min-height only so two lines fit');
+	assert.ok(hasDecl(css, '.btn-label', 'text-overflow', 'ellipsis'));
+	assert.ok(hasDecl(css, '.btn-label', 'min-width', '0'));
 	assert.ok(hasDecl(styleOf('molecules/LoadMore.svelte'), '.load-more', 'flex-shrink', '0'));
 });
 
@@ -311,7 +311,7 @@ test('CopyButton stacks both glyphs in one cell: check springs in, copy fades ou
 
 test('SplitButton half caret keeps a 24px hit box on coarse pointers', () => {
 	const flat = normalize(styleOf('molecules/SplitButton.svelte'));
-	assert.match(flat, /@media \(pointer: coarse\) { \.split-half \.split-caret { min-width: var\(--box-xs\); } }/);
+	assert.match(flat, /@media \(pointer: coarse\) { \.split-half \.split-caret { min-width: var\(--box-xs\); }/);
 });
 
 test('every F1 component compiles for client and server', async () => {

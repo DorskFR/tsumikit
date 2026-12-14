@@ -11,17 +11,44 @@
 - Every built-in clears WCAG AA on `bg`, `bg-elev` and `surface`: text 7:1,
   muted 4.5:1, every accent/status hue 4.5:1, `accent-ink` on `accent` 4.5:1,
   and `--c-border-strong` (the outline of every control) 3:1.
-- Three text levels: `--text` for values and titles, `--text-muted` for labels
-  and secondary text (4.5:1 on every surface, well and tinted card),
-  `--text-faint` only for placeholders, disabled, decorative text and
-  uppercase eyebrow labels (3:1). Each step is visible: text is at least 1.5x
-  muted and muted at least 1.35x faint (contrast on `--bg`).
+- Three text levels, all readable: `--text` for values and titles,
+  `--text-muted` for labels and secondary text, `--text-faint` for
+  placeholders, shortcut hints, separators and disabled labels. Every level
+  clears 4.5:1 on `bg`, `bg-elev`, `bg-elev-2`, `surface` and the tinted card
+  washes, and each step stays visible: text is at least 1.2x muted and muted at
+  least 1.2x faint (contrast on `--bg`).
+- `tests/theme-token-pairs.test.js` checks every text colour a component paints
+  against every surface it paints, in every theme, and fails when a component
+  starts using a colour or fill the test does not model.
 - The accent is never a status colour: every theme keeps `--c-accent` at least
   OKLab deltaE 0.08 away from `--c-green`, `--c-amber` and `--c-red`, and at
   least 30° of OKLCH hue from `--c-green`, so the primary action never reads as
   "success".
   `tests/theme-contrast.mjs` holds the floors; the test suite fails on any
   breach.
+- **Tone tints** are tokens, so every tint is on the design scale. For `T` in
+  `accent`, `info`, `ok`, `warn`, `danger`:
+
+  | Token | Value | Use |
+  |---|---|---|
+  | `--T-tint` | `T` 12% over transparent | soft fills, hover washes, selected rows |
+  | `--T-tint-strong` | `T` 20% over transparent | pressed and active fills; put `--text` on it |
+  | `--T-line` | `T` 40% over transparent | rings, outlines, translucent borders |
+  | `--T-wash` | `T` 8% over `--surface-fill` | opaque toned card |
+  | `--T-edge` | `T` 50% over `--border` | toned border |
+  | `--T-text` | `T` 75% mixed with `--text` (OKLab) | tone-coloured text on `--T-tint`, `--T-wash` or a surface |
+
+  Bare `var(--T)` text on a tint falls under 4.5:1 in light and dim themes; use
+  `--T-text`. Chat roles have the same shape: `--role-user-wash`,
+  `--role-user-edge`, `--role-user-line`, and likewise for `assistant`, `system`,
+  `tool` and `mcp`. Faint fills and rings: `--skeleton`, `--redact`,
+  `--border-faint`, `--ring-selected`, `--dot-ring`, `--glow-active` (and the
+  other dot statuses).
+  `--scrim` dims the page behind overlays.
+- **Nested themes:** `data-theme` on any element (a preview card, a swatch)
+  repaints that subtree: `themes.css` re-derives every alias (`--bg`, `--text`,
+  `--surface-fill`, the tints, …) from the palette on each `[data-theme]`
+  element, at zero specificity so your own `:root` overrides still win.
 - `<ThemePicker />` and `<FontScalePicker />` wire the stores to the UI. Theme
   is persisted to `localStorage` and applied with no flash (head snippet in
   `app.html`) and updates the mobile `<meta name="theme-color">`.
@@ -109,7 +136,7 @@ theme.setDefault('kusaritoi');
   color-scheme: dark;
   --c-bg: #2a2a2a;         --c-bg-elev: #323232;    --c-bg-elev-2: #3a3a3a;
   --c-surface: #323232;    --c-border: #484848;     --c-border-strong: #585858;
-  --c-text: #e8e8e8;       --c-text-muted: #b0b0b0; --c-text-faint: #808080;
+  --c-text: #e8e8e8;       --c-text-muted: #bebebe; --c-text-faint: #a6a6a6;
   --c-accent: #5ac8c8;     --c-accent-ink: #0d1f1f; --c-accent-dim: #3a8a8a;
   --c-blue: #5a9fd4;       --c-amber: #d9a543;      --c-red: #e06060;
   --c-green: #6abf69;      --c-violet: #b48ef0;     --c-gold: #d9a543;

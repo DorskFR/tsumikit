@@ -27,7 +27,7 @@ test('tagged items render a soft xs Badge after the label, tinted by tagTone', (
 	assert.match(menu, /import Badge from '#lib\/components\/atoms\/Badge\.svelte'/);
 	assert.match(
 		menu,
-		/<span>{item\.label}<\/span>\s*{#if item\.tag !== undefined}[\s\S]*?<span class="menu-tag">\s*<Badge size="xs" tone={item\.tagTone \?\? 'neutral'} border={false}>{item\.tag}<\/Badge>\s*<\/span>/
+		/<span class=\"menu-label\" {@attach cutTitle}>{item\.label}<\/span>\s*{#if item\.tag !== undefined}[\s\S]*?<span class="menu-tag">\s*<Badge size="xs" tone={item\.tagTone \?\? 'neutral'} border={false}>{item\.tag}<\/Badge>\s*<\/span>/
 	);
 	assert.match(menu, /\.menu-tag\s*{[^}]*margin-inline-start: auto;/s);
 	assert.match(menu, /class:danger={item\.danger}/);

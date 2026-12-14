@@ -36,9 +36,9 @@ test('ChatBubble: role tokens, align, meta/actions, delivery state + retry, clam
 	assert.match(bubble, /style:-webkit-line-clamp={clamp && !expanded \? clamp : undefined}/);
 	assert.match(bubble, /style:line-clamp={clamp && !expanded \? clamp : undefined}/);
 	assert.match(bubble, /copyText\?: string;/);
-	assert.match(bubble, /<CopyButton text={copyText} showLabel={false} box="xs" \/>/);
+	assert.match(bubble, /<CopyButton text={copyText} showLabel={false} box={actions \? 'sm' : 'xs'} \/>/);
 	for (const r of ['user', 'system', 'tool', 'mcp']) {
-		assert.match(bubble, new RegExp(`\\.role-${r}\\s*{[^}]*border-inline-start-color: var\\(--role-${r}\\);[^}]*background: color-mix\\(in srgb, var\\(--role-${r}\\) 6%, var\\(--surface\\)\\);`));
+		assert.match(bubble, new RegExp(`\\.role-${r}\\s*{[^}]*border-inline-start-color: var\\(--role-${r}\\);[^}]*background: var\\(--role-${r}-wash\\);`));
 	}
 	assert.doesNotMatch(bubble, /--role\s*:/);
 });

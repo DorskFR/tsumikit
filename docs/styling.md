@@ -65,6 +65,24 @@ renders, and the trigger belongs to `Popover`, so `.toolbar .my-trigger` compile
 to `.toolbar.svelte-x .my-trigger.svelte-x` and matches nothing. Use the
 trigger's props (`variant`, `size`, `box`, `pill`, `tone`) instead.
 
+## Controls in a row
+
+- **One height per size.** `sm`, `md` and `lg` are 32, 40 and 48 px for
+  `Button`, `IconButton` (`box`), `Input` and `Select`, so mixed controls of one
+  size line up. `--box-lg` follows the lg control height (48 px); the outlined
+  `chip` keeps 40 px. `control` is the separate 44 px composer height: pair it
+  with other `control` buttons, not with an md field. On coarse pointers `md`
+  grows to 44 px and `sm` fields grow to 44 px (a field cannot host a hit slab);
+  `sm` buttons keep a 32 px box with a 44 px hit slab.
+- **Button labels stay on one line.** A label that runs out of room ends in an
+  ellipsis; the accessible name keeps the whole label, and a `title` with the
+  full text appears only while the label is cut (your own `title` wins).
+- **Loading keeps the size.** `loading` lays the spinner over the label and
+  hides the label, so the button never changes width.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` the atoms drop
+  movement (check pop, switch slide, gauge fill, underline sweep, focus bloom,
+  hover growth, ambient hover effects); colour fades and the busy spinner stay.
+
 ## Anchoring to a component
 
 Components that render a single addressable element forward rest props onto it,

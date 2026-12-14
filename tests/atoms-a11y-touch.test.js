@@ -128,11 +128,11 @@ test('copyToClipboard fallback restores focus and selection', async () => {
 	assert.equal(doc.querySelector('textarea'), null);
 });
 
-test('interactive Swatch and Slider range get coarse-pointer hit areas', () => {
+test('interactive Swatch gets a 24px hit area on every pointer and Slider range a coarse-pointer one', () => {
 	const flat = (/** @type {string} */ s) => s.replace(/\s+/g, ' ');
 	assert.match(
 		flat(swatch),
-		/@media \(pointer: coarse\) \{ \.interactive \{ position: relative; \} \.interactive::before \{ content: ''; position: absolute; inset-block: var\(--touch-slab\); inset-inline-start: var\(--touch-slab\); inset-inline-end: 0; \} \}/
+		/\.interactive \{ position: relative; \} \.interactive::before \{ content: ''; position: absolute; inset: min\(0px, calc\(\(100% - var\(--box-xs\)\) \/ 2\)\); \}/
 	);
 	assert.match(flat(slider), /@media \(pointer: coarse\) \{ input\[type='range'\] \{ min-height: var\(--touch-target-compact\); \} \}/);
 });

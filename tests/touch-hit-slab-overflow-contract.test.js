@@ -30,21 +30,43 @@ function slab(/** @type {string} */ src) {
 	);
 }
 
+/** @param {string} body @returns {string[]} */
+function args(body) {
+	const out = [];
+	let depth = 0;
+	let cur = '';
+	for (const ch of body) {
+		if (ch === '(') depth++;
+		if (ch === ')') depth--;
+		if (ch === ',' && depth === 0) {
+			out.push(cur);
+			cur = '';
+		} else cur += ch;
+	}
+	out.push(cur);
+	return out.map((a) => a.trim());
+}
+
+/** @param {string} expr @returns {number} */
+function evaluate(expr) {
+	const fn = expr.match(/^(min|max)\((.*)\)$/s);
+	if (fn) return Math[/** @type {'min' | 'max'} */ (fn[1])](...args(fn[2]).map(evaluate));
+	const calc = expr.match(/^calc\((.*)\)$/s);
+	const body = (calc ? calc[1] : expr).trim();
+	const term = body.match(/^\(?\s*(-?[\d.]+)px(?:\s*([-+*])\s*(-?[\d.]+)(?:px)?)?\s*\)?(?:\s*\/\s*(-?[\d.]+))?$/);
+	assert.ok(term, `cannot evaluate inset term: ${expr}`);
+	const [, a, op, b, divisor] = term;
+	const sum = op === '*' ? Number(a) * Number(b) : Number(a) + (b === undefined ? 0 : (op === '-' ? -1 : 1) * Number(b));
+	return divisor === undefined ? sum : sum / Number(divisor);
+}
+
 function inset(/** @type {string} */ expr, /** @type {number} */ boxPx) {
-	const resolved = expr.replaceAll('100%', `${boxPx}px`).replaceAll('var(--touch-target)', `${touchTarget}px`);
-	const min = resolved.match(/^min\((.*)\)$/s);
-	assert.ok(min, `cannot evaluate inset: ${expr}`);
-	return Math.min(
-		...min[1].split(',').map((arg) => {
-			const calc = arg.trim().match(/^calc\((.*)\)$/s);
-			const body = (calc ? calc[1] : arg).trim();
-			const term = body.match(/^\(?\s*(-?[\d.]+)px(?:\s*([-+])\s*([\d.]+)px)?\s*\)?(?:\s*\/\s*([\d.]+))?$/);
-			assert.ok(term, `cannot evaluate inset term: ${arg}`);
-			const [, a, op, b, divisor] = term;
-			const sum = Number(a) + (b === undefined ? 0 : (op === '-' ? -1 : 1) * Number(b));
-			return divisor === undefined ? sum : sum / Number(divisor);
-		})
-	);
+	const resolved = expr
+		.replaceAll('100%', `${boxPx}px`)
+		.replaceAll('var(--touch-target)', `${touchTarget}px`)
+		.replaceAll('calc(-1 * var(--sp-1))', '-4px')
+		.replaceAll('calc(var(--sp-3) / -2)', '-6px');
+	return evaluate(resolved);
 }
 
 const slabs = Object.entries({
@@ -62,16 +84,17 @@ for (const [name, src] of slabs) {
 		assert.ok(decls['inset-block'], 'the slab must size its block axis explicitly');
 	});
 
-	test(`${name}: the coarse hit slab is the centred target minus its inline-end half`, () => {
+	test(`${name}: the coarse hit slab is the centred target minus its inline-end half, capped short of its neighbours`, () => {
 		const decls = slab(src);
 		for (const box of [20, 24, 32, 44, 56]) {
 			const start = inset(decls['inset-inline-start'], box);
 			assert.ok(start <= 0, `inline-start inset must never be positive (box ${box}px)`);
-			assert.equal(start, Math.min(0, (box - touchTarget) / 2), `inline-start inset at box ${box}px`);
+			assert.equal(start, Math.max(Math.min(0, (box - touchTarget) / 2), -4), `inline-start reach stops at the 4px gap (box ${box}px)`);
 
 			const blockStart = inset(decls['inset-block'], box);
 			assert.ok(blockStart <= 0, `block inset must never be positive (box ${box}px)`);
-			if (box <= touchTarget) assert.equal(box - 2 * blockStart, touchTarget, `hit height at box ${box}px`);
+			assert.equal(blockStart, Math.max(Math.min(0, (box - touchTarget) / 2), -6), `block reach stops at half a 12px row gap (box ${box}px)`);
+			if (box >= 32 && box <= touchTarget) assert.equal(box - 2 * blockStart, touchTarget, `hit height at box ${box}px`);
 		}
 	});
 

@@ -68,13 +68,16 @@ test('rowTone renders data-tone + accent bar; rowClass is the escape hatch', () 
 	for (const tone of ['ok', 'warn', 'danger', 'info']) {
 		assert.match(
 			component,
-			new RegExp(`\\ttr\\[data-tone='${tone}'\\] td:first-child\\s*{\\s*box-shadow: inset 3px 0 0 var\\(--${tone}\\);`)
+			new RegExp(`\\ttr\\[data-tone='${tone}'\\] td:first-child\\s*{\\s*background-image: linear-gradient\\(var\\(--${tone}\\), var\\(--${tone}\\)\\);`)
 		);
 		assert.match(
 			component,
-			new RegExp(`\\[data-stacked\\] tr\\[data-tone='${tone}'\\]\\s*{\\s*box-shadow: inset 3px 0 0 var\\(--${tone}\\);`)
+			new RegExp(`\\[data-stacked\\] tr\\[data-tone='${tone}'\\]\\s*{\\s*background-image: linear-gradient\\(var\\(--${tone}\\), var\\(--${tone}\\)\\);`)
 		);
 	}
+	assert.match(component, /tr\.toned td:first-child,\s*\[data-stacked\] tr\.toned\s*{\s*background-size: 3px 100%;/);
+	assert.match(component, /\[data-stacked\] tr\.toned td:first-child\s*{\s*background-image: none;/);
+	assert.doesNotMatch(component, /box-shadow: inset 3px/, 'a stripe, not an off-scale shadow');
 	assert.doesNotMatch(component, /--dt-tone/);
 });
 
@@ -123,13 +126,16 @@ test('empty accepts a string or a snippet; loading and onloadmore render rows/fo
 	assert.doesNotMatch(component, /data-part="loading"/);
 	assert.match(component, /onloadmore\?: \(\) => void/);
 	assert.match(component, /{#if onloadmore && !loading}\s*<tfoot>/);
-	assert.match(component, /<button type="button" class="dt-more-btn" onclick={onloadmore}>{loadMoreLabel}<\/button>/);
+	assert.match(component, /<Button class="dt-more-btn" size="sm" variant="ghost" tone="accent" onclick={onloadmore}>{loadMoreLabel}<\/Button>/);
 });
 
 test('semantics kept: real table, th scope, keyboard-operable sort and rows', () => {
 	assert.match(component, /<table\s/);
 	assert.match(component, /<th\s+scope="col"/);
-	assert.match(component, /<button type="button" class="dt-sort" onclick={\(\) => toggleSort\(col\)}>/);
+	assert.match(
+		component,
+		/<!-- tsumikit-lint-ignore no-raw-control -- [^>]+ -->\s*<button type="button" class="dt-sort" onclick={\(\) => toggleSort\(col\)}>/
+	);
 	assert.match(component, /aria-sort={col\.sortable/);
 	assert.doesNotMatch(component, /role="grid"|'grid'/);
 	assert.match(component, /tabindex={onrowclick \? \(rowKey\(row\) === tabKey \? 0 : -1\) : undefined}/);
@@ -145,4 +151,18 @@ test('fixed layout gives the actions column a definite width so it never overflo
 		/const actionsWidth = \$derived\(\s*layout === 'fixed' && actionsW \? `calc\(\${actionsW}px \+ 2 \* var\(--sp-3\)\)` : undefined\s*\);/
 	);
 	assert.equal(component.match(/style:width={actionsWidth}/g)?.length, 3);
+});
+
+test('sort header stays on one line; the inactive arrow is a muted tier, not a faded one', () => {
+	const style = component.slice(component.indexOf('<style>'));
+	const sort = style.match(/\n\t\.dt-sort\s*{([^}]*)}/)?.[1] ?? '';
+	assert.match(sort, /white-space: nowrap;/);
+	const arrow = style.match(/\n\t\.dt-arrow\s*{([^}]*)}/)?.[1] ?? '';
+	assert.match(arrow, /color: var\(--text-faint\);/);
+	assert.doesNotMatch(arrow, /opacity|font-size/);
+	assert.match(style, /\.dt-arrow\.active\s*{\s*color: var\(--accent\);\s*}/);
+});
+
+test('selected rows use the accent tint token', () => {
+	assert.match(component, /tr\[data-selected\]\s*{\s*background-color: var\(--accent-tint\);/);
 });

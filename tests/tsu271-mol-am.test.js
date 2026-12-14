@@ -48,7 +48,7 @@ const src = Object.fromEntries(
 
 // ChatBubble tints its edge with the role colour via color-mix; no role token reproduces it.
 /** @type {Record<string, number>} */
-const allowed = { ChatBubble: 1 };
+const allowed = {};
 
 test('no hardcoded 1px border/border-strong edges remain in molecules A–M', () => {
 	for (const n of names) {
@@ -82,7 +82,7 @@ test('raised panels and the drawer read the raised/overlay tokens', () => {
 test('controls and tracks read the control/track tokens', () => {
 	assert.match(src.InputGroup, /background: var\(--control-fill\);\s*border: var\(--edge-width\) solid var\(--control-edge\);/);
 	assert.match(src.FilterInput, /\.fi__bar {[^}]*border: var\(--edge-width\) solid var\(--control-edge\);/);
-	assert.match(src.CapBar, /box-shadow: inset 0 0 0 var\(--edge-width\) var\(--track-edge\);/);
+	assert.match(src.CapBar, /border: var\(--edge-width\) solid var\(--track-edge\);/);
 });
 
 test('FileButton reads the button tokens on rest, hover and focus', () => {

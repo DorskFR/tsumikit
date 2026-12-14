@@ -75,6 +75,23 @@ stack above it.
 </DataTable>
 ```
 
+## Tables on phones
+
+A table never widens the page. With the default `responsive="scroll"` the table scrolls
+sideways inside its own box, and a soft shadow on the left or right edge says columns are
+hidden on that side; it fades out once you reach that edge, and shows nothing when the
+table fits. The root carries the state as `data-overflow="start|end|both"`. Drop the least
+useful columns first with `hideBelow`, so the shadow is the exception.
+
+When each row reads better as a card (a title, two or three facts, one action), use
+`responsive="stack"`: below `stackBelow` (48rem of the table's own width) rows become cards
+laid out by `Column.role`, and nothing scrolls sideways.
+
+```svelte
+<DataTable {columns} {rows} rowKey={(r) => r.id} />
+<DataTable {columns} {rows} rowKey={(r) => r.id} responsive="stack" />
+```
+
 ## Detail pages
 
 An album, series or book page is `PageShell` + `DetailHeader` + sections. The composition makes

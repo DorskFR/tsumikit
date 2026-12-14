@@ -88,6 +88,13 @@ test('bell: badge hidden at 0, capped at 99+, exact count in the accessible name
 	}
 });
 
+test('bell: the popover and the drawer bell are the same --box-md square', () => {
+	const pop = render({ sheet: false }).q('[data-tsu="NotificationCenter"] [aria-haspopup="dialog"]');
+	assert.ok(pop.classList.contains('trigger-box-md'), pop.className);
+	const sheet = render({ sheet: true }).q('[data-tsu="NotificationCenter"] [aria-haspopup="dialog"]');
+	assert.ok(sheet.classList.contains('btn-box-md'), sheet.className);
+});
+
 test('bell: unread defaults to the unread items', () => {
 	const t = render({ items: [approval, info] });
 	assert.equal(t.q('.pop-count').textContent, '1');

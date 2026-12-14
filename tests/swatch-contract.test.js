@@ -42,7 +42,7 @@ test('Swatch prop surface: colour, Dot/Badge size scale, shape, label, selected,
 test('Swatch root carries the anchor attribute, class passthrough and the inline colour', () => {
 	assert.match(swatch, /data-tsu="Swatch"/);
 	assert.match(swatch, /class="swatch \{klass\}"/);
-	assert.match(swatch, /style:background=\{color\}/);
+	assert.match(swatch, /style:background=\{color\}\s*style:color=\{color\}/);
 	assert.match(swatch, /\{\.\.\.rest\}/);
 	assert.doesNotMatch(swatch, /--swatch-/);
 });
@@ -68,13 +68,25 @@ test('Swatch uses only tokens: hairline border, radii, selection ring, focus rin
 	assert.equal(hasDecl(css, '.sm', 'width', '0.75rem'), true);
 	assert.equal(hasDecl(css, '.sm', 'font-size', '0.45rem'), true);
 	assert.equal(hasDecl(css, '.lg', 'width', '1.5rem'), true);
-	assert.equal(hasDecl(css, '.lg', 'font-size', '0.9rem'), true);
+	assert.equal(hasDecl(css, '.lg', 'font-size', 'var(--icon-sm)'), true);
+	assert.equal(hasDecl(css, '.swatch', 'font-size', 'var(--fs-xs)'), true);
 	assert.match(css, /\.selected \{[^}]*border-color: var\(--text\);/);
-	assert.match(css, /\.selected \{[^}]*0 0 0 2px var\(--bg\),\s*0 0 0 3px var\(--text\)/);
+	assert.match(css, /\.selected \{[^}]*box-shadow: var\(--ring-selected\);/);
 	assert.match(css, /\.interactive \{[^}]*cursor: pointer;/);
 	assert.match(css, /\.interactive:focus-visible \{[^}]*outline: var\(--focus-ring\);/);
 	assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
 	assert.doesNotMatch(css, /\b(?:rgb|hsl)a?\(/);
+});
+
+test('a glyph on the swatch takes black or white ink from the swatch colour', () => {
+	assert.match(swatch, /\{#if children\}<span class="swatch-ink">\{@render children\(\)\}<\/span>\{\/if\}/);
+	assert.match(css, /\.swatch-ink \{\s*color: var\(--text\);\s*color: color\(from currentColor srgb-linear clamp\(0, \(0\.179 - /);
+});
+
+test('an interactive swatch is a 24px target on every pointer without growing into its neighbours', () => {
+	assert.match(css, /\.interactive \{\s*position: relative;\s*\}/);
+	assert.match(css, /\.interactive::before \{[^}]*inset: min\(0px, calc\(\(100% - var\(--box-xs\)\) \/ 2\)\);/);
+	assert.doesNotMatch(css, /touch-slab|hit-slab/);
 });
 
 test('Swatch compiles for client and server', async () => {

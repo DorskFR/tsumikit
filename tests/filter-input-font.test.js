@@ -27,9 +27,16 @@ test('sans does not touch the coarse-pointer 16px floor', () => {
 	assert.doesNotMatch(coarse.slice(0, coarse.indexOf('} }') + 3), /font-family/);
 });
 
-test('FilterSearchBar forwards font and keeps its chip values mono', () => {
+test('FilterSearchBar forwards font; chip values are not code, so they use --font-numeric', () => {
 	assert.match(bar, /font\?: 'mono' \| 'sans'/);
 	assert.match(bar, /font = 'mono'/);
 	assert.match(bar, /\{font\}/);
-	assert.ok(hasDecl(normalize(bar), '.fsb__chip-val', 'font-family', 'var(--font-mono)'));
+	assert.ok(hasDecl(normalize(bar), '.fsb__chip-val', 'font-family', 'var(--font-numeric)'));
+	assert.ok(hasDecl(normalize(bar), '.fsb__chip-val', 'font-variant-numeric', 'tabular-nums'));
+});
+
+test('FilterSearchBar chip operator stays at full ink (no opacity), so it keeps the badge text contrast', () => {
+	const op = normalize(bar).match(/\.fsb__chip-op \{[^}]*\}/)?.[0] ?? '';
+	assert.ok(op, '.fsb__chip-op rule exists');
+	assert.doesNotMatch(op, /opacity/);
 });

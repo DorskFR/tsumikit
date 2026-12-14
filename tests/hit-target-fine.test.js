@@ -33,8 +33,8 @@ for (const [file, host, pseudo] of targets) {
 		const slab = rule(base, `${host}${pseudo}`);
 		assert.equal(slab.content, "''", host);
 		assert.equal(slab.position, 'absolute', host);
-		assert.equal(slab['inset-block'], 'var(--hit-slab)', host);
-		assert.equal(slab['inset-inline-start'], 'var(--hit-slab)', host);
+		assert.equal(slab['inset-block'], 'var(--hit-slab-block)', host);
+		assert.equal(slab['inset-inline-start'], 'var(--hit-slab-inline)', host);
 		assert.equal(slab['inset-inline-end'], '0', host);
 	});
 }

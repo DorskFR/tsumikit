@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { buildFixture } from './fixtures/build.mjs';
+
+const PLAYWRIGHT = 'playwright';
+
+/** @returns {Promise<any>} */
+async function chromium() {
+	try {
+		const { chromium } = await import(PLAYWRIGHT);
+		await (await chromium.launch()).close();
+		return chromium;
+	} catch {
+		return null;
+	}
+}
+
+const browser = await chromium();
+const skip = browser ? false : 'playwright chromium cannot launch';
+
+/** @param {string} entry @param {Record<string, unknown>} [context] */
+async function open(entry, context = {}) {
+	const [bundle, styles] = await Promise.all([
+		buildFixture(entry),
+		Promise.all(
+			['tokens', 'themes', 'reset', 'utilities'].map((f) =>
+				readFile(new URL(`../src/lib/styles/${f}.css`, import.meta.url), 'utf8')
+			)
+		).then((parts) => parts.join('\n'))
+	]);
+	const instance = await browser.launch();
+	const page = await (await instance.newContext({ viewport: { width: 800, height: 900 }, ...context })).newPage();
+	await page.setContent(
+		`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles}</style></head><body></body></html>`
+	);
+	await page.addScriptTag({ content: bundle });
+	await page.evaluate(() => {
+		const { mount, flushSync, Fixture } = /** @type {any} */ (globalThis).__fixture;
+		mount(Fixture, { target: document.body });
+		flushSync();
+	});
+	return { page, close: () => instance.close() };
+}
+
+test('a SortableList ordinal stays a few characters wide so the row body keeps its room', { skip }, async () => {
+	const { page, close } = await open('SortableListOrdinalMount.js');
+	try {
+		const got = await page.evaluate(() => {
+			const ord = /** @type {HTMLElement} */ (document.querySelector('.sl-ordinal'));
+			ord.textContent = '1 '.repeat(50);
+			const body = /** @type {HTMLElement} */ (document.querySelector('.sl-body'));
+			return { ord: ord.getBoundingClientRect().width, body: body.getBoundingClientRect().width, em: parseFloat(getComputedStyle(ord).fontSize) };
+		});
+		assert.ok(got.ord <= got.em * 3, `ordinal capped ${JSON.stringify(got)}`);
+		assert.ok(got.body > 150, `body keeps its width ${JSON.stringify(got)}`);
+	} finally {
+		await close();
+	}
+});

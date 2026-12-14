@@ -118,3 +118,8 @@ test('litSegments lights 1 at >=1/3, 2 at >=2/3, 3 at 100', () => {
 	assert.equal(helpers.litSegments(100, 5), 5);
 	assert.equal(helpers.litSegments(50, 0), 0);
 });
+
+test('an interactive gauge is a 24px target without growing into its neighbours', () => {
+	assert.match(component, /\.interactive::before \{\s*content: '';\s*position: absolute;\s*inset: min\(0px, calc\(\(100% - var\(--box-xs\)\) \/ 2\)\);/);
+	assert.match(component, /\.gauge \{[^}]*position: relative;/);
+});

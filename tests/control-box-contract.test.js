@@ -21,15 +21,15 @@ const [button, iconButton, selectButton, popover, copyButton, fileButton, cluste
 
 const BOX_PROP = /box\?: 'xs' \| 'sm' \| 'md' \| 'lg'/;
 const HIT_PROP = /hitArea\?: 'auto' \| 'compact'/;
-const HIT_SLAB_BLOCK = /inset-block: min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\);/;
+const HIT_SLAB_BLOCK = /inset-block: max\(min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\), calc\(var\(--sp-3\) \/ -2\)\);/;
 const HIT_SLAB_INLINE =
-	/inset-inline-start: min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\);\s*inset-inline-end: 0;/;
+	/inset-inline-start: max\(min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\), calc\(-1 \* var\(--sp-1\)\)\);\s*inset-inline-end: 0;/;
 
 test('box scale tokens derive from the control-height scale', () => {
 	assert.match(variables, /--box-xs: [\d.]+rem;/);
 	assert.match(variables, /--box-sm: var\(--control-height-compact\);/);
 	assert.match(variables, /--box-md: [\d.]+rem;/);
-	assert.match(variables, /--box-lg: var\(--control-height-default\);/);
+	assert.match(variables, /--box-lg: var\(--control-height-large\);/);
 	assert.match(variables, /--touch-target: \d+px;/);
 });
 
@@ -57,7 +57,7 @@ test('Button box/square/chip render square, padding-less, non-flexing boxes', ()
 	assert.match(button, /square\?: boolean/);
 	assert.match(button, /\.btn-square\s*{[^}]*width: var\(--control-height-default\);[^}]*padding: 0;/s);
 	assert.match(button, /\.btn-square\.btn-control-md\s*{[^}]*width: var\(--control-height-default\);/s);
-	assert.match(button, /\.btn-chip\s*{[^}]*height: var\(--box-lg\);/s);
+	assert.match(button, /\.btn-chip\s*{[^}]*height: var\(--control-height-default\);/s);
 	assert.match(button, /\.btn-icon\s*{[^}]*min-width: var\(--box-md\);/s);
 });
 
@@ -94,7 +94,7 @@ test('coarse pointers get a 44px hit slab only inside @media (pointer: coarse)',
 
 test('IconButton glyphSize sizes SVG and text glyphs alike', () => {
 	assert.match(iconButton, /glyphSize\?: number \| string/);
-	assert.match(iconButton, /const emojiCss = \$derived\(glyphCss \?\? `\${size \* 1\.35}px`\)/);
+	assert.match(iconButton, /const emojiCss = \$derived\(glyphCss \?\? `\${Math\.round\(\(size \* 4\) \/ 3\)}px`\)/);
 	assert.match(iconButton, /<span class="emoji" style="font-size: {emojiCss}"/);
 	assert.match(iconButton, /<span class="glyph" style="font-size: {glyphCss}"><Icon name={icon} {spin} {filled} \/><\/span>/);
 });
@@ -121,7 +121,7 @@ test('Cluster stackAt is a self-contained container query that stacks children f
 
 test('Button chip sizes to its text and only squares up for a lone glyph', () => {
 	assert.match(button, /\.btn-chip\s*{[^}]*width: auto;[^}]*padding: 0 var\(--sp-2\);/s);
-	assert.match(button, /\.btn-chip:has\(> :global\(svg\):only-child\)\s*{\s*width: var\(--box-lg\);\s*padding: 0;/);
+	assert.match(button, /\.btn-chip:has\(> :global\(svg\):only-child\)\s*{\s*width: var\(--control-height-default\);\s*padding: 0;/);
 });
 
 test('the chrome-less Popover trigger floors at the sm box and yields its size to triggerClass (TSU-102)', () => {
@@ -132,14 +132,14 @@ test('the chrome-less Popover trigger floors at the sm box and yields its size t
 	assert.equal(def['min-height'].includes('--box-md'), false);
 	// The 24px floor and the 44px coarse-pointer target stay on the absolute slab, off the box.
 	const slab = rule(popover, '.pop-trigger:not(.canonical, .hit-compact)::after');
-	assert.equal(slab['inset-block'], 'var(--hit-slab)');
-	assert.equal(slab['inset-inline-start'], 'var(--hit-slab)');
+	assert.equal(slab['inset-block'], 'var(--hit-slab-block)');
+	assert.equal(slab['inset-inline-start'], 'var(--hit-slab-inline)');
 	assert.equal(slab['inset-inline-end'], '0');
 	assert.equal(slab.inset, undefined);
 	assert.equal(slab.height, undefined);
 	const coarse = popover.slice(popover.indexOf('@media (pointer: coarse) {\n\t\t.pop-trigger'));
 	const touch = rule(coarse, '.pop-trigger:not(.hit-compact)::after');
-	assert.equal(touch['inset-block'], 'min(0px, calc((100% - var(--touch-target)) / 2))');
-	assert.equal(touch['inset-inline-start'], 'min(0px, calc((100% - var(--touch-target)) / 2))');
+	assert.equal(touch['inset-block'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2))');
+	assert.equal(touch['inset-inline-start'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)))');
 	assert.equal(touch['inset-inline-end'], '0');
 });

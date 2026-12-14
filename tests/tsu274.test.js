@@ -29,8 +29,8 @@ test('DataTable: the sort button covers the whole sortable header cell', () => {
 test('Card tone="accent" gets the same tinted border and wash as the other tones', () => {
 	for (const t of ['ok', 'warn', 'danger', 'info', 'accent']) {
 		const r = rule(style(card), `.card-${t}`);
-		assert.equal(r['border-color'], `color-mix(in srgb, var(--${t}) 55%, var(--surface-edge))`, `.card-${t} border is tinted`);
-		assert.equal(r.background, `color-mix(in srgb, var(--${t}) 8%, var(--surface-fill))`, `.card-${t} wash is tinted`);
+		assert.equal(r['border-color'], `var(--${t}-edge)`, `.card-${t} border is tinted`);
+		assert.equal(r.background, `var(--${t}-wash)`, `.card-${t} wash is tinted`);
 	}
 	assert.doesNotMatch(style(card), /--card-tone/);
 	assert.match(callout, /<Card\s+tone=\{t\}/);

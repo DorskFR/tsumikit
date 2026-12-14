@@ -54,28 +54,27 @@ test('the default tone adds no class; each other tone adds its own, success fold
 });
 
 test('a pressed Toggle paints text, edge and tint straight from the tone token', () => {
-	const paint = (/** @type {string} */ v) => ({
-		color: v,
-		'border-color': `color-mix(in srgb, ${v} 55%, transparent)`,
-		background: `color-mix(in srgb, ${v} 16%, transparent)`
-	});
-	assert.deepEqual(rule(toggle, '.toggle.on'), paint('var(--accent)'));
-	for (const [t, v] of TONES) assert.deepEqual(rule(toggle, `.toggle.on.tone-${t}`), paint(v), t);
+	const paint = (/** @type {string} */ t) =>
+		t === 'neutral'
+			? { color: 'var(--text)', 'border-color': 'var(--text-muted)', background: 'var(--bg-elevated-2)' }
+			: { color: `var(--${t}-text)`, 'border-color': `var(--${t}-edge)`, background: `var(--${t}-tint)` };
+	assert.deepEqual(rule(toggle, '.toggle.on'), paint('accent'));
+	for (const [t] of TONES) assert.deepEqual(rule(toggle, `.toggle.on.tone-${t}`), paint(t), t);
 });
 
 test('a selected OptionButton paints ring, tint, text and hint text straight from the tone token', () => {
-	const paint = (/** @type {string} */ v) => ({
-		'border-color': v,
-		background: `color-mix(in srgb, ${v} 14%, var(--bg))`,
-		color: v
-	});
+	const paint = (/** @type {string} */ t) =>
+		t === 'neutral'
+			? { 'border-color': 'var(--text)', background: 'var(--bg-elevated-2)', color: 'var(--text)' }
+			: { 'border-color': `var(--${t})`, background: `var(--${t}-wash)`, color: `var(--${t}-text)` };
+	const hover = (/** @type {string} */ t) => (t === 'neutral' ? 'var(--surface-fill-2)' : `var(--${t}-tint)`);
 	const hint = (/** @type {string} */ c) => `.opt.selected${c} .description,\n\t.opt.selected${c} :global(.faint)`;
-	assert.deepEqual(rule(option, '.opt.selected'), paint('var(--accent)'));
-	assert.equal(rule(option, hint('')).color, 'color-mix(in srgb, var(--accent) 70%, var(--text-muted))');
-	for (const [t, v] of TONES) {
-		assert.deepEqual(rule(option, `.opt.selected.tone-${t}`), paint(v), t);
-		assert.equal(rule(option, hint(`.tone-${t}`)).color, `color-mix(in srgb, ${v} 70%, var(--text-muted))`, t);
-		assert.equal(rule(option, `.opt.selected.tone-${t}:hover:not(:disabled)`).background, `color-mix(in srgb, ${v} 20%, var(--bg))`, t);
+	assert.deepEqual(rule(option, '.opt.selected'), paint('accent'));
+	assert.equal(rule(option, hint('')).color, 'var(--text-muted)');
+	for (const [t] of TONES) {
+		assert.deepEqual(rule(option, `.opt.selected.tone-${t}`), paint(t), t);
+		assert.equal(rule(option, hint(`.tone-${t}`)).color, 'var(--text-muted)', t);
+		assert.equal(rule(option, `.opt.selected.tone-${t}:hover:not(:disabled)`).background, hover(t), t);
 	}
 });
 

@@ -89,17 +89,22 @@ test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pil
 					return c;
 				};
 				const shadow = (/** @type {Element} */ el) => getComputedStyle(el).boxShadow;
+				const ring = (/** @type {Element} */ el) => {
+					const cs = getComputedStyle(el);
+					return cs.borderTopWidth === '0px' ? 'none' : `${cs.borderTopColor} ${cs.borderTopWidth}`;
+				};
 				const out = {
 					placed: root.classList.contains('placed'),
 					radius: getComputedStyle(root).borderRadius,
 					trackBg: getComputedStyle(root).backgroundColor,
-					thumb: shadow(/** @type {Element} */ (root.querySelector('.seg-thumb'))),
+					thumb: ring(/** @type {Element} */ (root.querySelector('.seg-thumb'))),
 					selected: shadow(/** @type {Element} */ (root.querySelector('.seg-item.selected'))),
-					rest: shadow(/** @type {Element} */ (root.querySelector('.seg-item:not(.selected)'))),
+					rest: ring(/** @type {Element} */ (root.querySelector('.seg-item:not(.selected)'))),
 					count: getComputedStyle(/** @type {Element} */ (root.querySelector('.seg-count'))).color,
 					itemRadius: getComputedStyle(/** @type {Element} */ (root.querySelector('.seg-item'))).borderTopLeftRadius,
 					want: {
 						danger: color('var(--danger)'),
+						dangerText: color('var(--danger-text)'),
 						text: color('var(--text)'),
 						edge: color('var(--control-edge)'),
 						custom: color('rgb(1, 2, 3)'),
@@ -110,7 +115,7 @@ test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pil
 				unmount(app);
 				return out;
 			}, props);
-		const inset = (/** @type {string} */ c) => `${c} 0px 0px 0px 1px inset`;
+		const inset = (/** @type {string} */ c) => `${c} 1px`;
 
 		const danger = await probe({ value: 'danger', shape: 'square' });
 		assert.ok(danger.placed, 'thumb placed');
@@ -120,7 +125,7 @@ test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pil
 		assert.ok(danger.thumb.startsWith(inset(danger.want.danger)), `thumb ring ${danger.thumb}`);
 		assert.equal(danger.selected, 'none', 'the thumb carries the selected ring');
 		assert.equal(danger.rest, inset(danger.want.edge), 'unselected tiles keep a neutral ring');
-		assert.equal(danger.count, danger.want.danger, 'the selected count takes the tone');
+		assert.equal(danger.count, danger.want.dangerText, 'the selected count takes the tone text');
 
 		const custom = await probe({ value: 'custom', shape: 'square' });
 		assert.ok(custom.thumb.startsWith(inset(custom.want.custom)), `color wins over tone: ${custom.thumb}`);
@@ -133,7 +138,7 @@ test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pil
 		assert.equal(pill.rest, 'none', 'pill segments have no ring at rest');
 
 		const pillPlain = await probe({ value: 'plain', shape: 'pill' });
-		assert.ok(!pillPlain.thumb.includes('inset'), `untoned pill thumb keeps only its shadow: ${pillPlain.thumb}`);
+		assert.equal(pillPlain.thumb, 'none', `untoned pill thumb keeps only its shadow: ${pillPlain.thumb}`);
 	} finally {
 		await instance.close();
 	}

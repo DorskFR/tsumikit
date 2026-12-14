@@ -57,7 +57,7 @@ test('tokens: --touch-slab is a centred slab, >= 8px past each edge and >= the c
 for (const [name, src, sel] of /** @type {const} */ ([
 	['Toggle', toggle, '.toggle'],
 	['Switch', sw, '.switch'],
-	['Link', link, '.link'],
+	['Link', link, ".link:not(:global(:is(p, li, [data-tsu='Text'], [data-tsu='Prose']) *))"],
 	[
 		'Button sm',
 		button,
@@ -66,21 +66,35 @@ for (const [name, src, sel] of /** @type {const} */ ([
 ])) {
 	test(`${name}: coarse pointers get a --touch-slab with no inline-end overflow`, () => {
 		const block = coarse(src);
-		assert.equal(rule(block, sel).position, 'relative');
+		assert.equal(rule(block, sel.startsWith('.link:not') ? '.link' : sel).position, 'relative');
 		const before = rule(block, `${sel}::before`);
 		assert.equal(before.content, "''");
 		assert.equal(before.position, 'absolute');
 		assert.equal(before.inset, undefined, 'a shorthand inset grows the slab past the inline end');
 		assert.equal(before['inset-inline'], undefined);
-		assert.equal(before['inset-block'], 'var(--touch-slab)');
-		assert.equal(before['inset-inline-start'], 'var(--touch-slab)');
+		assert.equal(before['inset-block'], 'var(--touch-slab-block)');
+		assert.equal(before['inset-inline-start'], 'var(--touch-slab-inline)');
 		assert.equal(before['inset-inline-end'], '0');
 	});
 }
 
+test('slab tokens cap growth so neighbours never share a hit area', () => {
+	assert.match(tokens, /--hit-slab-inline: max\(var\(--hit-slab\), calc\(-1 \* var\(--sp-1\)\)\);/);
+	assert.match(tokens, /--touch-slab-inline: max\(var\(--touch-slab\), calc\(-1 \* var\(--sp-1\)\)\);/);
+	assert.match(tokens, /--hit-slab-block: max\(var\(--hit-slab\), calc\(var\(--sp-3\) \/ -2\)\);/);
+	assert.match(tokens, /--touch-slab-block: max\(var\(--touch-slab\), calc\(var\(--sp-3\) \/ -2\)\);/);
+	const [inlineCap, blockCap, rowGap] = [4, 6, 12];
+	for (const box of [20, 24, 32, 40]) {
+		const block = Math.min(-slabAt(box), blockCap);
+		assert.ok(2 * block <= rowGap, `rows ${rowGap}px apart keep their slabs apart (box ${box}px)`);
+		for (const gap of [4, 8]) assert.ok(Math.min(-slabAt(box), inlineCap) <= gap, `inline reach stays in a ${gap}px gap (box ${box}px)`);
+	}
+	assert.equal(32 + 2 * Math.min(-slabAt(32), blockCap), 44, 'a 32px control reaches 44px in rows 12px apart');
+});
+
 test('in a row of shape-A slabs, each visual centre hits its own control', () => {
 	for (const box of [24, 28, 32, 48, 96]) {
-		const reach = -slabAt(box);
+		const reach = Math.min(-slabAt(box), 4);
 		for (const gap of [0, 2, 4, 8]) {
 			// Later siblings paint, and so hit-test, on top: own box, then its slab.
 			const layers = [0, 1, 2].flatMap((i) => {
@@ -109,7 +123,7 @@ test('Button: text sm buttons never stack a second slab on the icon/box ::after 
 test('SegmentedControl: items grow on the block axis and only half the gap sideways', () => {
 	const block = coarse(seg);
 	const before = rule(block, '.seg-item::before');
-	assert.equal(before['inset-block'], 'var(--touch-slab)');
+	assert.equal(before['inset-block'], 'var(--touch-slab-block)');
 	assert.equal(before['inset-inline'], 'calc(var(--sp-1) / -2)');
 	assert.equal(before.inset, undefined);
 	assert.equal(rule(seg, '.seg').gap, 'var(--sp-1)', 'the half-gap matches the group gap');

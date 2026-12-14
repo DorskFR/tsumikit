@@ -49,7 +49,7 @@ test('wrap radius is capped at half a row so a wrapped pill squares its corners'
 	assert.equal(rule(css, '.seg')['border-radius'], 'var(--r-control)');
 });
 
-test('icon segments stay concentric with the track', () => {
-	assert.equal(rule(css, '.seg-icon .seg-item,\n\t.seg-icon .seg-thumb')['border-radius'], `calc(var(--r-md) - ${inset})`);
+test('icon segments take the small radius of the scale inside the track', () => {
+	assert.equal(rule(css, '.seg-icon .seg-item,\n\t.seg-icon .seg-thumb')['border-radius'], 'var(--r-sm)');
 	assert.doesNotMatch(css, /--seg-|--icon-size/);
 });

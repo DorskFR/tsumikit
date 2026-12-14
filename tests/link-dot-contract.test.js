@@ -41,24 +41,31 @@ test('Link align applies to both the anchor and button forms', () => {
 	assert.equal(link.match(classAttr)?.length, 2);
 });
 
-test('Dot ring adds a dark halo and composes with glow', () => {
+test('Dot ring adds a halo outline that composes with glow', () => {
 	assert.match(dot, /ring = false/);
 	assert.match(dot, /ring\?: boolean;/);
 	assert.equal(dot.match(/class:ring/g)?.length, 2);
-	assert.match(dot, /\.dot\.ring \{\s*box-shadow: 0 0 0 3px rgb\(0 0 0 \/ 0\.35\);/);
+	assert.match(dot, /\.dot\.ring \{\s*outline: 3px solid var\(--dot-ring\);/, 'the halo is an outline, so it stacks with any glow');
 	assert.match(dot, /const inline = \$derived\(color \? `color: \$\{color\};` : ''\);/);
 	assert.equal(dot.match(/class="dot \{color \? 'dot-colored' : `dot-\$\{status\}`\}/g)?.length, 2);
 	assert.match(dot, /\.dot-colored \{\s*background: currentColor;/);
 	assert.match(dot, /\.dot-colored\.glow \{\s*box-shadow: 0 0 6px currentColor;/);
-	assert.match(dot, /\.dot-colored\.ring\.glow \{\s*box-shadow:\s*0 0 0 3px rgb\(0 0 0 \/ 0\.35\),\s*0 0 6px currentColor;/);
+	assert.doesNotMatch(dot, /\.ring\.glow/);
 	for (const status of ['active', 'stale', 'dead', 'hibernated']) {
 		assert.match(dot, new RegExp(`\\.dot-${status} \\{\\s*background: var\\(--dot-${status}\\);`));
-		assert.match(dot, new RegExp(`\\.dot-${status}\\.glow \\{\\s*box-shadow: 0 0 6px var\\(--dot-${status}\\);`));
-		assert.match(
-			dot,
-			new RegExp(`\\.dot-${status}\\.ring\\.glow \\{\\s*box-shadow:\\s*0 0 0 3px rgb\\(0 0 0 / 0\\.35\\),\\s*0 0 6px var\\(--dot-${status}\\);`)
-		);
+		assert.match(dot, new RegExp(`\\.dot-${status}\\.glow \\{\\s*box-shadow: var\\(--glow-${status}\\);`));
 	}
 	assert.doesNotMatch(dot, /box-shadow: \$\{|background: \$\{/);
 	assert.doesNotMatch(dot, /--dot-color/);
+});
+
+test('a block Link is its own line box and a full touch target with no slab, so stacked links never share a hit area', () => {
+	assert.match(link, /block\?: boolean;/);
+	assert.match(link, /block = false,/);
+	assert.equal(link.match(/class:link-block=\{block\}/g)?.length, 2);
+	assert.match(link, /\.link-block \{\s*display: flex;\s*align-items: center;\s*width: fit-content;\s*max-width: 100%;/);
+	const coarse = link.slice(link.indexOf('@media (pointer: coarse)'));
+	assert.match(coarse, /\.link-block \{\s*min-height: var\(--touch-target\);\s*\}/);
+	assert.match(coarse, /\.link-block::before \{\s*content: none;/);
+	assert.match(coarse, /\.link:not\(:global\(:is\(p, li, \[data-tsu='Text'\], \[data-tsu='Prose'\]\) \*\)\)::before \{[^}]*inset-block: var\(--touch-slab-block\);\s*inset-inline-start: var\(--touch-slab-inline\);/, 'links in running text keep the WCAG in-sentence exemption and grow no slab');
 });

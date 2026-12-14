@@ -66,3 +66,22 @@ test('the prerendered page contains every principle title and anchor', { skip: !
 		assert.ok(html.includes(`href="#p-${d.id}"`), `${d.file}: no sidebar link`);
 	}
 });
+
+test('a principle\'s Sources line becomes a list of cited links, out of the prose', async () => {
+	const { parseSources } = await import('../src/routes/principles/sources.ts');
+	const { body, sources } = parseSources(
+		'Body text.\n\nSources: https://lawsofux.com/hicks-law/ , Refactoring UI (hierarchy of actions) https://www.refactoringui.com/ , https://interfaces.rauno.me/\n'
+	);
+	assert.doesNotMatch(body, /Sources:|https:/);
+	assert.deepEqual(sources, [
+		{ label: 'Hicks law', host: 'lawsofux.com', href: 'https://lawsofux.com/hicks-law/' },
+		{ label: 'Refactoring UI (hierarchy of actions)', host: 'refactoringui.com', href: 'https://www.refactoringui.com/' },
+		{ label: 'Home page', host: 'interfaces.rauno.me', href: 'https://interfaces.rauno.me/' }
+	]);
+});
+
+test('each source is a full-height link with its site as text beside it', async () => {
+	const page = await readFile(join(ROUTE, '+page.svelte'), 'utf8');
+	assert.match(page, /\.sources li > :global\(a\) \{[^}]*min-height: var\(--hit-target\);/s);
+	assert.match(page, /<li><Link href=\{src\.href\}>\{src\.label\}<\/Link> <Text size="sm" tone="muted">\{src\.host\}<\/Text><\/li>/);
+});

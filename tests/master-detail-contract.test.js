@@ -35,7 +35,7 @@ test('desktop shows both panes; mobile shows exactly the pane selected dictates,
 test('back button exists only on mobile, calls onback, and sits in a sticky touch-sized header', () => {
 	assert.match(
 		markup,
-		/{#if mobile}\s*<header class="md-detail-header">\s*<button bind:this={backEl} type="button" class="md-back" onclick={\(\) => onback\?\.\(\)}>/
+		/{#if mobile}\s*<header class="md-detail-header">\s*<span bind:this={backEl} class="md-back">\s*<Button variant="ghost" tone="accent" onclick={\(\) => onback\?\.\(\)}>/
 	);
 	assert.match(markup, /{:else if detailHeader}\s*<header class="md-detail-header">/);
 	assert.doesNotMatch(markup.slice(markup.indexOf('{:else if detailHeader}')), /md-back/);

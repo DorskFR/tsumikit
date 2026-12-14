@@ -42,8 +42,10 @@ test('Badge exposes actionIcon, actionLabel, onaction and removed alongside remo
 	assert.match(badge, /onclick=\{\(e\) => \(onaction \?\? onremove\)\?\.\(e\)\}/);
 });
 
-test('removed mutes the pill and strikes the label but not the action glyph', () => {
-	assert.ok(hasDecl(css, '.removed', 'opacity', '0.55'));
+test('removed mutes the pill to readable faint text and strikes the label but not the action glyph', () => {
+	assert.ok(hasDecl(css, '.removed', 'color', 'var(--text-faint)'));
+	assert.ok(hasDecl(css, '.removed', 'background', 'transparent'));
+	assert.ok(!hasDecl(css, '.removed', 'opacity'), 'opacity would drop the label under 4.5:1');
 	assert.ok(hasDecl(css, '.removed', 'text-decoration', 'line-through'));
 	assert.ok(hasDecl(css, '.removed .action', 'text-decoration', 'none'));
 });
