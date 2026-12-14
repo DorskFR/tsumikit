@@ -41,7 +41,7 @@ describe('kit default action-rows: rows of button-likes, not links or navigation
 		]);
 		const merged = JSON.parse(readFileSync(join(TMP, 'out/constraints.json'), 'utf8')).constraints['action-rows'][0];
 		assert.equal(merged.controls, 'button, [role=button], a.btn, [data-tsu=Button], [data-tsu=IconButton], input[type=button], input[type=submit], input[type=reset]');
-		assert.equal(merged.ignore, 'nav, [role=navigation], [role=menu], [role=tablist]');
+		assert.equal(merged.ignore, 'nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox]');
 	});
 
 	test('without the controls and ignore selectors the same rail and nav list fail', async () => {
@@ -155,11 +155,11 @@ describe('per-entry widths', () => {
 });
 
 describe('data colour and size allowance for tokens', () => {
-	test('the colour of a marked element is left out of the tokens copy; its other declarations stay', () => {
+	test('the colour of a marked element is the accent token in the tokens copy; its other declarations stay', () => {
 		const html = '<main><span class="dot svelte-x1" data-tsu-data="color" style="display: inline-block; background-color: #123457; --badge-ink: rgb(1 2 3)"></span></main>';
 		const r = allowData(html);
 		assert.deepEqual(r.misuse, []);
-		assert.equal(r.html, '<main><span class="dot svelte-x1" data-tsu-data="color" style="display: inline-block"></span></main>');
+		assert.equal(r.html, '<main><span class="dot svelte-x1" data-tsu-data="color" style="display: inline-block; background-color: var(--accent); --badge-ink: var(--accent)"></span></main>');
 		const size = allowData('<div data-tsu-data="size" style="--avatar-size: 37px; width: 37px; color: #123457"></div>');
 		assert.equal(size.html, '<div data-tsu-data="size" style="color: #123457"></div>');
 		assert.equal(allowData('<p style="color: #123457">x</p>').html, '<p style="color: #123457">x</p>');

@@ -34,6 +34,7 @@ export default {
 	cssdiff: {
 		config: 'design/constraints.json', // your constraints, merged with the kit's
 		defaults: true,                 // false: only your constraints
+		allowShowcase: false,           // true: action-rows ignores [data-floor-showcase] regions, as tsumikit-floor's allowShowcase
 		requireContrastCoverage: 100,   // --require-contrast-coverage
 		maxSkippedShare: 5,             // % of a page's text blocks cssdiff may skip (default 5)
 		stress: ['text-spacing'],       // --stress, both layout runs
@@ -59,10 +60,10 @@ Paths are relative to the config file. Every `cssdiff` key is optional.
 
 | Kit default | Rule | Catches |
 | --- | --- | --- |
-| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) is left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
+| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) and single-tab-stop widgets (`[role=radiogroup]`, `[role=listbox]`) are left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
 | `page actions`: each action once per `main`, `PageShell` or dialog, per-item copies (`li`, `tr`, rows, options, menu items) exempt | `repeated-action` | ten Play buttons from an `{#each}` outside a list, which `tsumikit-lint` cannot see |
-| `page content`: at most 48 px of inset from a `PageShell` to its content | `inset` | nested paddings inside the shell gutter |
-| `nav label`: links and buttons in a `nav` on one line; `button label`: the label of every button on one line: a kit `Button` or `OptionButton` through its label element (`.btn-label`, `.btn-stack-label`, `.btn-layer-label`, `.opt-label`, so a description row is not a second line), a kit `Button` without a label element (icon, box, square, chip) whole, any other button whole; tappable `Card`s, `Link`s and `Gauge`s are not labels; all may end in an ellipsis (`truncate`) | `single-line` | wrapped labels, labels cut without an ellipsis |
+| `page content`: at most 48 px of inset from a `PageShell` to its content, a `dialog` (top layer) left out | `inset` | nested paddings inside the shell gutter |
+| `nav label`: links and buttons in a `nav` on one line, except a `NavBar` stacked with `labels="fit"` (two clamped lines by design), whose links are not button labels either; `button label`: the label of every button on one line: a kit `Button` or `OptionButton` through its label element (`.btn-label`, `.btn-stack-label`, `.btn-layer-label`, `.opt-label`, so a description row is not a second line), a kit `Button` without a label element (icon, box, square, chip) whole, any other button whole; tappable `Card`s, `Link`s, `Gauge`s, `Metric`s, `Dropzone`s and the `RichSelect` trigger are multi-row blocks, not labels; all may end in an ellipsis (`truncate`) | `single-line` | wrapped labels, labels cut without an ellipsis |
 | `page title`: `h1` and `header .title` texts unique | `unique-text` | a header title repeating the `h1` |
 
 ```jsonc
@@ -107,7 +108,7 @@ Colours and sizes that come from your data (a label's colour, a theme swatch, an
 <span class="label-dot" data-tsu-data="color" style:background-color={label.colour}></span>
 ```
 
-`cssdiff tokens` then reads a copy of the page without that element's inline colour declarations (`color`, `background`, `border-*-color`, `fill`, `stroke`…, and custom properties whose value is a colour) or size declarations (widths, heights, font size, line height, spacing, radii, border widths, and custom properties whose value is a length or a number), so neither the element nor what derives from those custom properties is reported. Everything else is still checked, that element's stylesheet values included: the mark covers your data, never the kit's or the app's own styles.
+`cssdiff tokens` then reads a copy of the page with that element's inline colour declarations (`color`, `background`, `border-*-color`, `fill`, `stroke`…, and custom properties whose value is a colour) set to `var(--accent)` and its size declarations (widths, heights, font size, line height, spacing, radii, border widths, and custom properties whose value is a length or a number) removed, so neither the element nor what derives from those custom properties is reported. Tints and edges your stylesheet derives from `currentColor` are checked as the accent's: `color-mix(in srgb, currentColor 12%, transparent)` is `--accent-tint`, a 17% mix is still off the scale. Everything else is still checked, that element's stylesheet values included: the mark covers your data, never the kit's or the app's own styles.
 
 The `tokens` stage reports a `data-allowance` error, and fails, for a mark on an element whose inline style carries no value of a kind it names, and for an unknown kind. A mark on chrome (a heading, a button, a panel with no inline data value) cannot hide its values.
 
@@ -223,7 +224,7 @@ The manifest may also be a JSON file, or export a bare array of entries. Paths a
 | `widths` | the widths this entry is checked at: a list (`'360,390'`) or a range (`'320..1440:16'`) for each of its viewports, or `{ phone, desktop }` to set one and let the other inherit. Inherited: the config's `widths` on desktop, cssdiff's `--device mobile` viewports (390×844 and 844×390) on phone. A phone list runs at 844 px high, still with `--device mobile` |
 | `state` | `loaded` (default) fails on any spinner, skeleton or `aria-busy`; any other value (`loading`, `showcase`…) allows them |
 | `expect` | selectors that must match: a string means at least one; `{ selector, count }`, `{ selector, min, max }` |
-| `openDialogs` | adds `open` to every `<dialog>`, as `showModal()` would; dialogs are closed in server output |
+| `openDialogs` | adds `open` to every closed `<dialog>`, as `showModal()` would; dialogs are closed in server output. The page behind is inert, as in a browser: a `tap-target` or `overlap` finding pairing an element inside such a dialog with one outside it is left out, and the layout summary counts them. A `<dialog open>` in your markup is not modal and is checked as is |
 | `wrapper`, `wrapperProps` | a component rendered around the view, as the page around it does; it gets `view` (the component), `exports` (the view module's exports), `props` and `wrapperProps` |
 | `now` | the clock the render sees (default `2026-01-01T00:00:00.000Z`) |
 | `skip` | a reason; the entry is reported as skipped |
