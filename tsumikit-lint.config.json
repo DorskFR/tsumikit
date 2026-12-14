@@ -1,0 +1,17 @@
+{
+	"overrides": [
+		{
+			"files": [
+				"src/lib/components/atoms/Button.svelte",
+				"src/lib/components/atoms/Checkbox.svelte",
+				"src/lib/components/atoms/Input.svelte",
+				"src/lib/components/atoms/Select.svelte",
+				"src/lib/components/atoms/Slider.svelte",
+				"src/lib/components/atoms/Switch.svelte",
+				"src/lib/components/atoms/Textarea.svelte"
+			],
+			"disable": ["no-raw-control"],
+			"reason": "these atoms are the kit's raw controls: every other component and consumer renders them instead of the bare element"
+		}
+	]
+}

@@ -73,20 +73,36 @@ export const RULES = [
 		id: 'request-failed',
 		description: 'a same-origin request or an image answered 4xx/5xx',
 		hint: 'fix the request or stop making it'
+	},
+	{
+		id: 'showcase',
+		description: 'a showcase region without a reason, or in an app whose config does not allow showcases',
+		hint: 'give data-floor-showcase the reason the busy state is shown on purpose, or remove it and fix the busy state'
 	}
 ];
 
 /**
  * Runs inside the page: it is serialised by `page.evaluate`, so it cannot reference anything
  * outside its own body.
- * @param {{ pass?: 'rest' | 'end', maxActionRows?: number, minTarget?: number, ignore?: string[] }} [options]
+ *
+ * `regions`: a selector whose matches are each checked as a page of their own by the page-level rules (action-rows,
+ * control-mix, row-height, duplicate-title); whatever lies outside every region is one more. `showcase`: regions that
+ * show states or variants on purpose, by selector, on top of `[data-floor-showcase="<reason>"]` markers; honoured only
+ * with `allowShowcase`, and then they skip stuck-busy, action-rows and control-mix, nothing else.
+ * @param {{
+ *   pass?: 'rest' | 'end', maxActionRows?: number, minTarget?: number, ignore?: string[], regions?: string,
+ *   allowShowcase?: boolean, showcase?: { selector: string, reason: string }[],
+ * }} [options]
  */
 export function auditFloor(options) {
 	const o = {
 		pass: options?.pass ?? 'rest',
 		maxActionRows: options?.maxActionRows ?? 2,
 		minTarget: options?.minTarget ?? 24,
-		ignore: options?.ignore ?? []
+		ignore: options?.ignore ?? [],
+		regions: options?.regions ?? '',
+		allowShowcase: options?.allowShowcase ?? false,
+		showcase: options?.showcase ?? []
 	};
 	const W = document.documentElement.clientWidth;
 	const H = window.innerHeight;
@@ -237,12 +253,24 @@ export function auditFloor(options) {
 		}
 		return el.getBoundingClientRect();
 	};
+	/** @param {Element} el @param {DOMRect} r */
+	const scrolledOut = (el, r) => {
+		for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+			const s = getComputedStyle(node);
+			if (!/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) continue;
+			const box = node.getBoundingClientRect();
+			const cx = r.left + r.width / 2;
+			const cy = r.top + r.height / 2;
+			if (cx < box.left || cx > box.right || cy < box.top || cy > box.bottom) return true;
+		}
+		return false;
+	};
 	/** @param {Element} el */
 	const occluder = (el) => {
 		const r = inkRect(el);
 		const cx = r.left + r.width / 2;
 		const cy = r.top + r.height / 2;
-		if (cx < 0 || cy < 0 || cx >= W || cy >= H) return null;
+		if (cx < 0 || cy < 0 || cx >= W || cy >= H || scrolledOut(el, r)) return null;
 		const top = document.elementFromPoint(cx, cy);
 		if (!top || top === el || el.contains(top) || top.contains(el)) return null;
 		const label = el.closest('label') ?? (el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null);
@@ -252,6 +280,18 @@ export function auditFloor(options) {
 
 	/** @param {Element} el */
 	const isButton = (el) => el.matches(BUTTONISH) && !el.matches('[role]:not([role="button"])');
+	/** @param {Element} el */
+	const regionOf = (el) => (o.regions ? el.closest(o.regions) : null);
+	/** @template T @param {T[]} list @param {(item: T) => Element} at @returns {T[][]} */
+	const byRegion = (list, at) => {
+		/** @type {Map<Element | null, T[]>} */
+		const groups = new Map();
+		for (const item of list) {
+			const key = regionOf(at(item));
+			groups.set(key, [...(groups.get(key) ?? []), item]);
+		}
+		return [...groups.values()];
+	};
 
 	const all = [...scope.querySelectorAll('*')];
 	const controls = all.filter(
@@ -314,43 +354,61 @@ export function auditFloor(options) {
 			!el.closest(INTERACTIVE) &&
 			(ownText(el).length > 0 || (el.matches(MEDIA) && !el.parentElement?.closest('svg')))
 	);
-	/** @type {{ top: number, bottom: number, items: Element[] }[]} */
-	const rows = [];
-	for (const el of buttons
-		.map((b) => ({ b, r: docRect(b) }))
-		.sort((a, b) => a.r.y - b.r.y)
-		.map((x) => x.b)) {
-		const r = docRect(el);
-		const mid = r.y + r.h / 2;
-		const row = rows.find((candidate) => mid > candidate.top && mid < candidate.bottom);
-		if (row) {
-			row.items.push(el);
-			row.top = Math.min(row.top, r.y);
-			row.bottom = Math.max(row.bottom, r.y + r.h);
-		} else rows.push({ top: r.y, bottom: r.y + r.h, items: [el] });
-	}
-	rows.sort((a, b) => a.top - b.top);
 	const mids = other.map((el) => {
 		const r = docRect(el);
 		return r.y + r.h / 2;
 	});
 	/** @param {number} from @param {number} to */
 	const contentBetween = (from, to) => mids.some((m) => m > from && m < to);
-	/** @type {(typeof rows)[]} */
+	/** @typedef {{ top: number, bottom: number, items: Element[] }} Row */
+	/** @type {Row[]} */
+	const rows = [];
+	/** @type {Row[][]} */
 	const stacks = [];
-	/** @type {typeof rows} */
-	let stack = [];
-	for (const row of rows) {
-		const pure = !contentBetween(row.top, row.bottom);
-		const last = stack[stack.length - 1];
-		if (pure && last && !contentBetween(last.bottom, row.top)) stack.push(row);
-		else {
-			if (stack.length) stacks.push(stack);
-			stack = pure ? [row] : [];
+	for (const region of byRegion(buttons, (b) => b)) {
+		/** @type {Row[]} */
+		const own = [];
+		for (const el of region
+			.map((b) => ({ b, r: docRect(b) }))
+			.sort((a, b) => a.r.y - b.r.y)
+			.map((x) => x.b)) {
+			const r = docRect(el);
+			const mid = r.y + r.h / 2;
+			const row = own.find((candidate) => mid > candidate.top && mid < candidate.bottom);
+			if (row) {
+				row.items.push(el);
+				row.top = Math.min(row.top, r.y);
+				row.bottom = Math.max(row.bottom, r.y + r.h);
+			} else own.push({ top: r.y, bottom: r.y + r.h, items: [el] });
 		}
+		own.sort((a, b) => a.top - b.top);
+		/** @type {Row[]} */
+		let stack = [];
+		for (const row of own) {
+			const pure = !contentBetween(row.top, row.bottom);
+			const last = stack[stack.length - 1];
+			if (pure && last && !contentBetween(last.bottom, row.top)) stack.push(row);
+			else {
+				if (stack.length) stacks.push(stack);
+				stack = pure ? [row] : [];
+			}
+		}
+		if (stack.length) stacks.push(stack);
+		rows.push(...own);
 	}
-	if (stack.length) stacks.push(stack);
+	rows.sort((a, b) => a.top - b.top);
+	stacks.sort((a, b) => a[0].top - b[0].top);
 
+	const SHOWCASE = 'data-floor-showcase';
+	/** @param {Element} el @returns {{ reason: string } | null} */
+	const showcaseOf = (el) => {
+		const marked = el.closest(`[${SHOWCASE}]`);
+		if (marked) return { reason: (marked.getAttribute(SHOWCASE) ?? '').trim() };
+		const declared = o.showcase.find((s) => el.closest(s.selector));
+		return declared ? { reason: declared.reason.trim() } : null;
+	};
+	/** @param {Element} el */
+	const showcased = (el) => o.allowShowcase && !!showcaseOf(el)?.reason;
 	/** @param {Element} el */
 	const iconOnly = (el) => visibleText(el).length === 0 && !!el.querySelector('svg, img, [data-tsu="Icon"]');
 	let stackNumber = 0;
@@ -361,7 +419,7 @@ export function auditFloor(options) {
 				.map((row) => row.items.map((el) => name(el).slice(0, 20) || '?').join(', '))
 				.join(' | ');
 			const el = group[o.maxActionRows].items[0];
-			if (!ignored(el))
+			if (!ignored(el) && !showcased(el))
 				findings.push({
 					rule: 'action-rows',
 					key: `action-rows|stack ${stackNumber}`,
@@ -380,7 +438,7 @@ export function auditFloor(options) {
 		if (withBox.length === 1 && icons.length >= 3) continue;
 		const minority = withBox.length * 2 <= icons.length ? withBox : icons.filter((el) => !boxed(el));
 		for (const el of minority) {
-			if (mixed.has(el)) continue;
+			if (mixed.has(el) || showcased(el)) continue;
 			mixed.add(el);
 			add(
 				'control-mix',
@@ -414,7 +472,7 @@ export function auditFloor(options) {
 		const key = text.toLowerCase();
 		titles.set(key, [...(titles.get(key) ?? []), el]);
 	}
-	for (const [text, list] of titles) {
+	for (const [text, all] of titles) for (const list of byRegion(all, (el) => el)) {
 		const distinct = list.filter((el) => !list.some((x) => x !== el && x.contains(el)));
 		if (distinct.length < 2) continue;
 		add('duplicate-title', distinct[1], `"${text.slice(0, 60)}" is shown ${distinct.length} times as a title`);
@@ -461,8 +519,14 @@ export function auditFloor(options) {
 			);
 	}
 
+	for (const el of scope.querySelectorAll(`[${SHOWCASE}]`)) {
+		if (ignored(el)) continue;
+		if (!o.allowShowcase) add('showcase', el, `${describe(el)} is marked ${SHOWCASE}, which this config does not allow; its busy state counts`);
+		else if (!(el.getAttribute(SHOWCASE) ?? '').trim()) add('showcase', el, `${describe(el)} is marked ${SHOWCASE} without a reason`);
+	}
 	for (const el of scope.querySelectorAll(BUSY)) {
 		if (!visible(el) || [...el.querySelectorAll(BUSY)].some(visible)) continue;
+		if (showcased(el)) continue;
 		add('stuck-busy', el, `${describe(el)} is still shown after the page settled`);
 	}
 
@@ -510,3 +574,28 @@ export function auditFloor(options) {
 
 	return findings;
 }
+
+/**
+ * Runs inside the page: the showcase regions the audit honours, each with its reason and how many busy markers it
+ * shows, so a run lists every region whose busy state and button rows it let pass.
+ * @param {{ allowShowcase?: boolean, showcase?: { selector: string, reason: string }[] }} [options]
+ * @returns {{ region: string, reason: string, busy: number }[]}
+ */
+export function listShowcases(options) {
+	if (!options?.allowShowcase) return [];
+	const BUSY =
+		'[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-tsu="Spinner"], [data-tsu="Skeleton"], .spinner, .skeleton';
+	const SHOWCASE = 'data-floor-showcase';
+	/** @type {Map<Element, string>} */
+	const regions = new Map();
+	for (const s of options.showcase ?? []) for (const el of document.querySelectorAll(s.selector)) if (!regions.has(el)) regions.set(el, s.reason.trim());
+	for (const el of document.querySelectorAll(`[${SHOWCASE}]`)) regions.set(el, (el.getAttribute(SHOWCASE) ?? '').trim());
+	return [...regions]
+		.filter(([el, reason]) => reason && !el.parentElement?.closest(`[${SHOWCASE}]`))
+		.map(([el, reason]) => ({
+			region: `${el.getAttribute('data-tsu') ?? el.tagName.toLowerCase()}${el.id ? `#${el.id}` : el.classList[0] ? `.${el.classList[0]}` : ''}`,
+			reason,
+			busy: [...el.querySelectorAll(BUSY)].filter((b) => b.checkVisibility()).length
+		}));
+}
+

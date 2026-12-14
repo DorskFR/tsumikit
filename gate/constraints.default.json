@@ -18,8 +18,17 @@
 			}
 		],
 		"single-line": [
-			{ "name": "nav label", "scope": "nav", "selector": "a, button" },
-			{ "name": "button label", "selector": "button, [role=button]" }
+			{
+				"name": "nav label",
+				"scope": "nav",
+				"selector": "a, button:not([data-tsu=Card]):not(.btn-stacked)",
+				"truncate": true
+			},
+			{
+				"name": "button label",
+				"selector": ".btn-label, .btn-stack-label, .btn-layer-label, .opt-label, [data-tsu=Button]:not(:has(.btn-label, .btn-stack-label, .btn-layer-label)), button:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card], [data-tsu=Link], [data-tsu=Gauge]), [role=button]:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card])",
+				"truncate": true
+			}
 		],
 		"unique-text": [{ "name": "page title", "selector": "h1, header .title" }]
 	}

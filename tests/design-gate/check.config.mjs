@@ -2,7 +2,6 @@ export default {
 	manifest: './manifest.mjs',
 	out: '../../tmp/design-gate',
 	themes: ['dark', 'light', 'highcontrast', 'sepia'],
-	widths: '320..1440:8',
-	lint: { paths: ['../../src', './views'] },
-	cssdiff: { scale: 'site' }
+	lint: { paths: ['../../src/lib', '../../src/demo', '../../src/routes', './views'], config: '../../tsumikit-lint.config.json' },
+	cssdiff: { scale: 'site', fontDirs: ['/usr/share/fonts/truetype/dejavu'] }
 };

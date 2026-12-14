@@ -4,13 +4,15 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wri
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { aggregate, compare, growth, scopeDrops } from '../gate/baseline.mjs';
+import { aggregate, BASELINE_VERSION, compare, growth, parseBaseline, scopeDrops } from '../gate/baseline.mjs';
 import { mergeConstraints, runCheck } from '../gate/check.mjs';
 import { differing, verifyPushed } from '../gate/pushed.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
 const FAKE = join(FIX, 'fake-cssdiff.mjs');
+/** The fake cssdiff changes behaviour through env variables between runs; a real one only through its version. */
+const FRESH = { cssdiff: false };
 const CLI = join(REPO, 'gate/check-cli.mjs');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-baseline-'));
@@ -167,7 +169,7 @@ function consumer(name, over = {}) {
 		);
 	write();
 	/** @param {string[]} args @param {Record<string, string>} [env] */
-	const cli = (args = [], env = {}) => spawnSync(process.execPath, [CLI, '--config', join(dir, 'check.config.mjs'), ...args], { env: envWith(env), encoding: 'utf8' });
+	const cli = (args = [], env = {}) => spawnSync(process.execPath, [CLI, '--config', join(dir, 'check.config.mjs'), '--no-cache', ...args], { env: envWith(env), encoding: 'utf8' });
 	return { dir, write, cli, baseline: () => JSON.parse(readFileSync(join(dir, 'baseline.json'), 'utf8')) };
 }
 
@@ -219,7 +221,7 @@ describe('tsumikit-check: a baseline that only shrinks', () => {
 			lint: { paths: ['./lint'] }
 		};
 		/** @param {Partial<import('../gate/check.mjs').CheckConfig>} over */
-		const run = (over) => runCheck({ ...base, ...over }, { dir: c.dir, env: envWith({ FAKE_CSSDIFF_FINDINGS: '1' }) });
+		const run = (over) => runCheck({ ...base, ...over }, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_FINDINGS: '1' }) });
 		const why = (/** @type {Awaited<ReturnType<typeof runCheck>>} */ r) =>
 			r.stages.find((s) => s.stage === 'baseline')?.findings.map((f) => f.message).join('\n') ?? '';
 
@@ -253,16 +255,16 @@ describe('tsumikit-check: a baseline that only shrinks', () => {
 	test('the result is bound to its inputs: a changed view changes the digest', async () => {
 		const c = consumer('digest', { baseline: undefined });
 		const cfg = { manifest: join(FIX, 'manifest-good.mjs'), out: join(c.dir, 'out'), lint: { paths: ['./lint'] } };
-		const a = await runCheck(cfg, { dir: c.dir, env: envWith() });
-		const b = await runCheck(cfg, { dir: c.dir, env: envWith() });
+		const a = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith() });
+		const b = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith() });
 		assert.equal(a.inputs.digest, b.inputs.digest);
 		assert.ok(a.inputFiles.includes(join(FIX, 'views/Album.svelte')), 'the view is an input');
 		assert.ok(a.inputFiles.includes(join(c.dir, 'lint/Bad.svelte')), 'a linted file is an input');
 		writeFileSync(join(c.dir, 'lint/Bad.svelte'), '<p>fine</p>\n');
-		const d = await runCheck(cfg, { dir: c.dir, env: envWith() });
+		const d = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith() });
 		assert.notEqual(d.inputs.digest, a.inputs.digest);
-		const older = await runCheck(cfg, { dir: c.dir, env: envWith({ FAKE_CSSDIFF_VERSION: '0.14.1' }) });
-		assert.notEqual(older.inputs.digest, d.inputs.digest, 'the cssdiff version is part of the inputs');
+		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.15.1' }) });
+		assert.notEqual(other.inputs.digest, d.inputs.digest, 'the cssdiff version is part of the inputs');
 	});
 });
 
@@ -334,5 +336,43 @@ describe('tsumikit-check --pushed', () => {
 		assert.match(g, /checks less: 3 pages no longer rendered/);
 		const fresh = verifyPushed({ cwd: repo, lines: [{ localRef: 'refs/heads/new', localSha: shrunk, remoteRef: 'refs/heads/new', remoteSha: ZERO }], inputs: [], before: new Map(), baseline: file });
 		assert.deepEqual(fresh.problems, []);
+	});
+});
+
+describe('baseline keys', () => {
+	/** @param {{ element: string, path: string, anchor: string }} at @param {string} subject */
+	const wraps = (at, subject = 'wraps onto 2 lines') => ({
+		stage: 'layout:phone',
+		rule: 'single-line',
+		severity: 'error',
+		message: subject,
+		page: 'phone/a.dark.html',
+		...at,
+		fingerprint: subject.replace(/\d+/g, '#'),
+		role: 'button label'
+	});
+	const before = { element: 'main > button.btn.svelte-1n46o8q > span.btn-label', path: '/html[1]/body[1]/main[1]/button[2]/span[1]', anchor: 'main > button.btn > span.btn-label' };
+
+	test('a rebuilt scoped class or a sibling added above keeps a finding known; a moved element does not', () => {
+		const base = { version: BASELINE_VERSION, scope: scope(), findings: aggregate([wraps(before)]) };
+		const rebuilt = { element: 'main > button.btn.svelte-9zz0abc > span.btn-label', path: '/html[1]/body[1]/main[1]/button[3]/span[1]', anchor: before.anchor };
+		const same = compare(base, aggregate([wraps(rebuilt, 'wraps onto 3 lines')]), scope());
+		assert.deepEqual([same.new.length, same.fixed.length], [0, 0]);
+		const moved = { ...rebuilt, anchor: 'main > aside > button.btn > span.btn-label' };
+		const other = compare(base, aggregate([wraps(moved)]), scope());
+		assert.deepEqual([other.new.length, other.fixed.length], [1, 1]);
+	});
+
+	test('a version 1 file is read by its old keys, flagged for a rewrite, and an upgraded file does not count as growth', () => {
+		const current = aggregate([wraps(before)]);
+		const v1 = parseBaseline(
+			{ version: 1, scope: scope(), findings: current.map(({ legacy, ...e }) => ({ ...e, key: /** @type {string} */ (legacy) })) },
+			'old.json'
+		);
+		const c = compare(v1, current, scope());
+		assert.deepEqual([c.new.length, c.fixed.length, c.legacy], [0, 0, true]);
+		assert.equal(compare({ ...v1, version: BASELINE_VERSION, findings: current }, current, scope()).legacy, false);
+		assert.deepEqual(growth(v1, { version: BASELINE_VERSION, scope: scope(), findings: current }), []);
+		assert.throws(() => parseBaseline({ version: 3, scope: scope(), findings: [] }, 'new.json'), /new\.json has version 3; this tsumikit-check reads 1 and 2/);
 	});
 });

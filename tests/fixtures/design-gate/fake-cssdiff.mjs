@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Stand-in for cssdiff 0.14 following its documented contract (README, docs/config.md). Layout is not computed:
-// single-line text wraps past a fixed character budget, contrast reads inline colours only, action-rows and insets
-// are validated but never reported.
-import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// Stand-in for cssdiff 0.15 following its documented contract (README, docs/config.md). Layout is not computed:
+// single-line text wraps past a fixed character budget (nothing clips it, so "truncate" does not excuse it),
+// contrast reads inline colours only, action-rows and insets are validated but never reported.
+import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
 if (process.env.FAKE_CSSDIFF_LOG) appendFileSync(process.env.FAKE_CSSDIFF_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === '--version') {
-	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.14.0'}\n`);
+	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.15.0'}\n`);
 	process.exit(0);
 }
 if (process.env.FAKE_CSSDIFF_SLEEP) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_CSSDIFF_SLEEP)));
@@ -25,6 +25,9 @@ const list = (dir) =>
 	readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? list(join(dir, f)).map((g) => `${f}/${g}`) : f.endsWith('.html') ? [f] : []));
 const pages = list(site).slice(Number(process.env.FAKE_CSSDIFF_DROP ?? 0));
 const fail = process.env.FAKE_CSSDIFF_FINDINGS === '1';
+// FAKE_CSSDIFF_FINDINGS marks the first page of the viewport, also when the gate passes it a shard of linked pages.
+const whole = existsSync(join(site, 'assets')) ? dirname(realpathSync(join(site, 'assets'))) : site;
+const marked = list(whole).sort()[0];
 if (args[0] === 'tokens') {
 	const findings = fail ? [{ kind: 'off-scale', category: 'spacing', value: '13px', elements: 2, page: pages[0], element: 'html > body > main' }] : [];
 	process.stdout.write(JSON.stringify({ viewports: ['1440x900'], pages: pages.length, categories: [], findings, errors: [] }));
@@ -121,12 +124,14 @@ const finding = (rule, el, subject, extra = {}) => ({
 	severity: 'error',
 	element: selectorOf(el),
 	path: pathOf(el),
+	anchor: selectorOf(el).replace(/\.svelte-[a-z0-9]+/g, ''),
+	fingerprint: subject.replace(/\d+(?:\.\d+)?/g, '#'),
 	subject,
 	widths,
 	...extra
 });
 
-const report = pages.map((page, i) => {
+const report = pages.map((page) => {
 	const doc = new JSDOM(readFileSync(join(site, page), 'utf8')).window.document;
 	const findings = [];
 	for (const c of constraints['repeated-actions'] ?? []) {
@@ -155,7 +160,7 @@ const report = pages.map((page, i) => {
 				const t = text(el);
 				if (hidden(el) || t.length <= budget) continue;
 				const lines = Math.ceil(t.length / budget);
-				findings.push(finding('single-line', el, c.truncate ? `truncated by ${selectorOf(el)}` : `wraps onto ${lines} lines`, { role: c.name, selector: c.selector, measured: lines, allowed: 1 }));
+				findings.push(finding('single-line', el, `wraps onto ${lines} lines`, { role: c.name, selector: c.selector, measured: lines, allowed: 1 }));
 			}
 		}
 	}
@@ -185,8 +190,17 @@ const report = pages.map((page, i) => {
 			findings.push(finding('contrast', el, `${ratio.toFixed(2)}:1, needs 4.5:1`));
 		}
 	}
-	if (fail && i === 0) {
-		findings.push({ rule: 'contrast', severity: 'error', element: 'html > body > main > p', path: '/html[1]/body[1]/main[1]/p[1]', subject: '1.94:1, needs 4.5:1', widths: [[390, 844]] });
+	if (fail && page === marked) {
+		findings.push({
+			rule: 'contrast',
+			severity: 'error',
+			element: 'html > body > main > p',
+			path: '/html[1]/body[1]/main[1]/p[1]',
+			anchor: 'html > body > main > p',
+			fingerprint: '#:#, needs #:#',
+			subject: '1.94:1, needs 4.5:1',
+			widths: [[390, 844]]
+		});
 	}
 	const coverage = [
 		{
@@ -201,11 +215,15 @@ const report = pages.map((page, i) => {
 			exceptions: []
 		}
 	];
-	return { page, findings, coverage };
+	const skipped = [...(doc.body?.querySelectorAll('[style]') ?? [])]
+		.map((el) => ({ el, m: /(text-wrap:\s*(?:pretty|balance)|hyphens:\s*auto)/.exec(el.getAttribute('style') ?? '') }))
+		.filter(({ el, m }) => m && text(el) && !hidden(el))
+		.map(({ el, m }) => ({ element: selectorOf(el), path: pathOf(el), reason: m[1].replace(/\s+/, ' ') }));
+	return { page, findings, skipped, coverage };
 });
 
 process.stdout.write(JSON.stringify({ viewports: phone ? ['390x844', '844x390'] : ['1440x900'], pages: report, errors: [] }));
 const blocking = report.some((p) => p.findings.some((f) => f.severity === 'error' && (!failOn.length || failOn.includes(f.rule))));
 const short = requireCoverage !== undefined && report.some((p) => p.coverage.some((c) => c.checked && (c.verified / c.checked) * 100 + 0.001 < Number(requireCoverage)));
 if (short) process.stderr.write(`contrast coverage under ${requireCoverage}%\n`);
-process.exit(blocking || short ? 1 : 0);
+process.exit(process.env.FAKE_CSSDIFF_EXIT ? Number(process.env.FAKE_CSSDIFF_EXIT) : blocking || short ? 1 : 0);

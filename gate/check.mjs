@@ -1,14 +1,16 @@
-import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { COMPOSITION_RULES } from '../lint/context.mjs';
 import { collectFiles } from '../lint/index.mjs';
-import { aggregate, BASELINE_VERSION, compare, fingerprint, judge, readBaseline, writeBaseline } from './baseline.mjs';
+import { BREAKPOINTS } from '../lint/breakpoints.mjs';
+import { aggregate, BASELINE_VERSION, compare, fingerprint, judge, matcher, parseWidths, readBaseline, writeBaseline } from './baseline.mjs';
+import { elements, parse } from './html.mjs';
+import { createPool, defaultParallelism, hashFile, layout as layoutRun, run, stable, tokens as tokensRun } from './cssdiff.mjs';
 import { renderSite } from './render.mjs';
 
-export const MIN_CSSDIFF = '0.14.0';
+export const MIN_CSSDIFF = '0.15.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
@@ -24,41 +26,35 @@ const BASELINED = new Set(['lint', 'layout:phone', 'layout:desktop', 'tokens']);
  *   widths?: string,
  *   timeout?: number,
  *   baseline?: string,
- *   lint?: false | { paths?: string[], rules?: string[], disable?: string[] },
+ *   lint?: false | { paths?: string[], rules?: string[], disable?: string[], config?: string },
  *   cssdiff?: {
  *     config?: string,
  *     defaults?: boolean,
  *     requireContrastCoverage?: number,
+ *     maxSkippedShare?: number,
  *     stress?: string[],
  *     failOn?: string[],
  *     fontDirs?: string[],
  *     scale?: string | false,
  *     tokens?: boolean,
+ *     jobs?: number | null,
+ *     shards?: number,
+ *     parallel?: number,
  *   },
  * }} CheckConfig
  * @typedef {{
  *   stage: string, rule: string, severity: string, message: string, file?: string, line?: number, page?: string, entry?: string,
  *   theme?: string, viewport?: string, element?: string, path?: string, widths?: string, condition?: string, role?: string,
  *   selector?: string, measured?: number, allowed?: number, margin?: number, measure?: number, value?: string,
+ *   anchor?: string, fingerprint?: string,
  *   baseline?: 'new' | 'worse' | 'known'
  * }} Finding
- * @typedef {{ stage: string, status: 'pass' | 'fail' | 'error' | 'blocked' | 'skipped', summary: string, findings: Finding[], ms: number, coverage?: unknown, rules?: string[] }} StageResult
+ * @typedef {{ stage: string, status: 'pass' | 'fail' | 'error' | 'blocked' | 'skipped', summary: string, findings: Finding[], ms: number, coverage?: unknown, rules?: string[], exempt?: string[], skipped?: Record<string, number> }} StageResult
+ * @typedef {{ maxShare: number, blocks: (page: string) => number }} SkipGuard
  */
 
 /** @param {string | Buffer} data */
 const sha = (data) => createHash('sha256').update(data).digest('hex');
-
-/** @param {unknown} value @returns {string} */
-function stable(value) {
-	if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
-	if (value && typeof value === 'object') {
-		return `{${Object.keys(value)
-			.sort()
-			.map((k) => `${JSON.stringify(k)}:${stable(/** @type {Record<string, unknown>} */ (value)[k])}`)
-			.join(',')}}`;
-	}
-	return JSON.stringify(value) ?? 'undefined';
-}
 
 /** @param {string} file */
 export async function loadCheckConfig(file) {
@@ -68,6 +64,11 @@ export async function loadCheckConfig(file) {
 	if (!config || typeof config.manifest !== 'string') throw new Error(`${file} needs a default export with "manifest"`);
 	if (/** @type {any} */ (config.cssdiff)?.baseline) {
 		throw new Error(`${file}: "cssdiff.baseline" is replaced by one top-level "baseline" file that tsumikit-check keeps for every stage`);
+	}
+	try {
+		resolveWidths(config.widths);
+	} catch (e) {
+		throw new Error(`${file}: ${/** @type {Error} */ (e).message}`);
 	}
 	return { config, dir: dirname(path), file: path };
 }
@@ -80,6 +81,46 @@ export function versionAtLeast(a, b) {
 		if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
 	}
 	return true;
+}
+
+export const FULL_SWEEP = '320..1440:8';
+const COMMON_WIDTHS = [320, 390, 768, 1280, 1440];
+
+/** Every kit breakpoint and the pixel on each side of it, with the common phone, tablet and desktop widths. */
+export function breakpointWidths() {
+	const all = new Set(COMMON_WIDTHS);
+	for (const bp of BREAKPOINTS) for (const w of [bp.px - 1, bp.px, bp.px + 1]) all.add(w);
+	return [...all].sort((a, b) => a - b).join(',');
+}
+
+/**
+ * The desktop widths a run checks: "breakpoints" (the default), "full" (every 8px from 320 to 1440) or a cssdiff
+ * width list / range.
+ * @param {string | undefined} spec
+ * @param {boolean} fullSweep
+ * @returns {{ policy: string, widths: string }}
+ */
+export function resolveWidths(spec, fullSweep = false) {
+	if (fullSweep || spec === 'full') return { policy: 'full', widths: FULL_SWEEP };
+	if (spec === undefined || spec === 'breakpoints') return { policy: 'breakpoints', widths: breakpointWidths() };
+	if (!parseWidths(spec)?.size) throw new Error(`widths "${spec}" is not "breakpoints", "full", a list (320,768) or a range (320..1440:8)`);
+	return { policy: 'custom', widths: spec };
+}
+
+/** @param {string} widths @param {number} height */
+function widthArgs(widths, height = 900) {
+	if (/^\d+\.\.\d+(?::\d+)?$/.test(widths)) return ['--widths', widths];
+	return ['--viewport', [.../** @type {Set<number>} */ (parseWidths(widths))].sort((a, b) => a - b).map((w) => `${w}x${height}`).join(',')];
+}
+
+/**
+ * @param {string[] | undefined} patterns entry ids or globs (`*` matches any run of characters)
+ * @returns {((id: string) => boolean) | undefined}
+ */
+export function entryFilter(patterns) {
+	if (!patterns?.length) return undefined;
+	const res = patterns.map((p) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`));
+	return (id) => res.some((re) => re.test(id));
 }
 
 function installHint() {
@@ -95,37 +136,6 @@ function installHint() {
 		'  chmod +x ~/.local/bin/cssdiff',
 		'or point CSSDIFF_BIN at the binary.'
 	].join('\n');
-}
-
-/**
- * @param {string} cmd
- * @param {string[]} args
- * @param {{ cwd?: string, timeout?: number, env?: NodeJS.ProcessEnv }} [opts]
- * @returns {Promise<{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }>}
- */
-function run(cmd, args, opts = {}) {
-	return new Promise((done) => {
-		let stdout = '';
-		let stderr = '';
-		let timedOut = false;
-		const child = spawn(cmd, args, { cwd: opts.cwd, env: opts.env ?? process.env, stdio: ['ignore', 'pipe', 'pipe'] });
-		const timer = opts.timeout
-			? setTimeout(() => {
-					timedOut = true;
-					child.kill('SIGKILL');
-				}, opts.timeout)
-			: null;
-		child.stdout.on('data', (d) => (stdout += d));
-		child.stderr.on('data', (d) => (stderr += d));
-		child.on('error', (e) => {
-			if (timer) clearTimeout(timer);
-			done({ code: null, stdout, stderr, timedOut, spawnError: e });
-		});
-		child.on('close', (code) => {
-			if (timer) clearTimeout(timer);
-			done({ code, stdout, stderr, timedOut });
-		});
-	});
 }
 
 /** @param {NodeJS.ProcessEnv} env */
@@ -180,9 +190,78 @@ function formatWidths(widths) {
  * @param {number} expectedPages
  * @param {number} timeout
  * @param {number} [requireCoverage]
+ * @param {SkipGuard} [guard] text blocks cssdiff skips (checks no rule on) per page, and the share that fails a page
  * @returns {Omit<StageResult, 'ms'>}
  */
-export function readLayout(stage, viewport, r, expectedPages, timeout, requireCoverage) {
+export function readLayout(stage, viewport, r, expectedPages, timeout, requireCoverage, guard) {
+	const result = readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage);
+	if (result.status === 'error') return result;
+	let json;
+	try {
+		json = JSON.parse(r.stdout);
+	} catch {
+		return result;
+	}
+	/** @type {Record<string, number>} */
+	const skipped = {};
+	/** @type {Map<string, number>} */
+	const reasons = new Map();
+	/** @type {Finding[]} */
+	const over = [];
+	for (const p of /** @type {{ page: string, skipped?: { path?: string, element?: string, reason?: string }[] }[]} */ (json.pages ?? [])) {
+		const unique = new Map((p.skipped ?? []).map((s) => [s.path ?? s.element ?? '', s.reason ?? 'unknown']));
+		if (!unique.size) continue;
+		const page = `${viewport}/${p.page}`;
+		skipped[page] = unique.size;
+		/** @type {Map<string, number>} */
+		const own = new Map();
+		for (const reason of unique.values()) {
+			reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+			own.set(reason, (own.get(reason) ?? 0) + 1);
+		}
+		if (!guard) continue;
+		const total = Math.max(guard.blocks(page), unique.size);
+		const share = (unique.size / total) * 100;
+		if (share <= guard.maxShare + 1e-9) continue;
+		over.push({
+			stage,
+			rule: 'skipped',
+			severity: 'error',
+			message: `${unique.size} of ${total} text blocks skipped (${share.toFixed(0)}%, max ${guard.maxShare}%): ${[...own].map(([k, n]) => `${k} ${n}`).join(', ')}; cssdiff checks no rule on them`,
+			page,
+			...pageParts(page),
+			path: 'skipped',
+			measure: unique.size
+		});
+	}
+	const blocks = Object.values(skipped).reduce((a, b) => a + b, 0);
+	if (!blocks) return { ...result, skipped };
+	const note = `${blocks} text block${blocks === 1 ? '' : 's'} skipped (not checked) on ${Object.keys(skipped).length} pages: ${[...reasons].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`;
+	const findings = [...result.findings, ...over];
+	const status = over.length && result.status === 'pass' ? 'fail' : result.status;
+	return { ...result, status, summary: `${result.summary}; ${note}`, findings, skipped };
+}
+
+/** Elements with text of their own in a rendered page: what cssdiff lays out as text blocks. @param {string} html */
+export function textBlocks(html) {
+	let n = 0;
+	for (const el of elements(parse(html))) {
+		if (['script', 'style', 'title', 'head', 'template', 'noscript'].includes(el.tag)) continue;
+		if (el.children.some((c) => 'text' in c && c.text.trim())) n++;
+	}
+	return n;
+}
+
+/**
+ * @param {string} stage
+ * @param {string} viewport
+ * @param {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} r
+ * @param {number} expectedPages
+ * @param {number} timeout
+ * @param {number} [requireCoverage]
+ * @returns {Omit<StageResult, 'ms'>}
+ */
+function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCoverage) {
 	const tail = r.stderr.trim().split('\n').slice(-3).join(' / ');
 	if (r.timedOut) return { stage, status: 'error', summary: `cssdiff timed out after ${timeout / 1000}s`, findings: [] };
 	if (r.spawnError) return { stage, status: 'error', summary: `cssdiff did not start: ${r.spawnError.message}`, findings: [] };
@@ -211,6 +290,8 @@ export function readLayout(stage, viewport, r, expectedPages, timeout, requireCo
 				viewport: f.condition ? `${viewport} ${f.condition}` : viewport,
 				element: f.element,
 				path: f.path,
+				...(f.anchor ? { anchor: f.anchor } : {}),
+				...(f.fingerprint ? { fingerprint: f.fingerprint } : {}),
 				widths: formatWidths(f.widths),
 				...(f.condition ? { condition: f.condition } : {}),
 				...(f.role ? { role: f.role } : {}),
@@ -350,9 +431,12 @@ function readLintOutput(r, timeout, cwd) {
 	}));
 	const rules = Array.isArray(json.rules) ? /** @type {string[]} */ (json.rules) : undefined;
 	if (!rules) return { stage, status: 'error', summary: 'tsumikit-lint --json listed no rules', findings };
-	if (r.code === 0 && findings.length === 0) return { stage, status: 'pass', summary: `no problems in ${json.files} files`, findings, rules };
-	if (r.code === 1) return { stage, status: 'fail', summary: `${findings.length} problem${findings.length === 1 ? '' : 's'} in ${json.files} files`, findings, rules };
-	return { stage, status: 'error', summary: `tsumikit-lint exited ${r.code}`, findings, rules };
+	const exempt = (/** @type {{ file: string, rules: string[] }[]} */ (json.exempt ?? [])).flatMap((e) =>
+		e.rules.map((rule) => `${rule} ${relative(cwd, resolve(cwd, e.file))}`)
+	);
+	if (r.code === 0 && findings.length === 0) return { stage, status: 'pass', summary: `no problems in ${json.files} files`, findings, rules, exempt };
+	if (r.code === 1) return { stage, status: 'fail', summary: `${findings.length} problem${findings.length === 1 ? '' : 's'} in ${json.files} files`, findings, rules, exempt };
+	return { stage, status: 'error', summary: `tsumikit-lint exited ${r.code}`, findings, rules, exempt };
 }
 
 /**
@@ -424,7 +508,10 @@ const KIT_CODE = (() => {
 
 /**
  * @param {CheckConfig} config
- * @param {{ dir: string, file?: string, env?: NodeJS.ProcessEnv, onStage?: (result: StageResult) => void }} options
+ * @param {{
+ *   dir: string, file?: string, env?: NodeJS.ProcessEnv, onStage?: (result: StageResult) => void,
+ *   entries?: string[], fullSweep?: boolean, cache?: boolean | { render?: boolean, cssdiff?: boolean },
+ * }} options
  */
 export async function runCheck(config, options) {
 	const { dir } = options;
@@ -432,7 +519,11 @@ export async function runCheck(config, options) {
 	const at = (/** @type {string} */ p) => resolve(dir, p);
 	const timeout = (config.timeout ?? 300) * 1000;
 	const out = at(config.out ?? '.tsumikit/render');
-	const widths = config.widths ?? '320..1440:8';
+	const { policy: widthPolicy, widths } = resolveWidths(config.widths, options.fullSweep);
+	const only = entryFilter(options.entries);
+	const cacheOpt = options.cache ?? true;
+	const renderCache = typeof cacheOpt === 'object' ? cacheOpt.render !== false : cacheOpt;
+	const useCache = typeof cacheOpt === 'object' ? cacheOpt.cssdiff !== false : cacheOpt;
 	const cd = config.cssdiff ?? {};
 	const failOn = cd.failOn ?? [];
 	const baselineFile = config.baseline ? at(config.baseline) : null;
@@ -451,14 +542,15 @@ export async function runCheck(config, options) {
 	}
 	/** @param {Finding} f */
 	const blocking = (f) =>
-		f.severity === 'error' && (!f.stage.startsWith('layout:') || !failOn.length || failOn.includes(f.rule) || f.rule === 'contrast-coverage');
+		f.severity === 'error' &&
+		(!f.stage.startsWith('layout:') || !failOn.length || failOn.includes(f.rule) || f.rule === 'contrast-coverage' || f.rule === 'skipped');
 
 	/** @param {Omit<StageResult, 'ms'>} r */
 	const judgeStage = (r) => {
 		if (!baseline || !BASELINED.has(r.stage)) return r;
-		const recorded = new Map(baseline.findings.filter((e) => e.stage === r.stage).map((e) => [e.key, e]));
+		const find = matcher(baseline.findings.filter((e) => e.stage === r.stage));
 		const blockers = r.findings.filter(blocking);
-		const verdict = new Map(aggregate(blockers).map((e) => [e.key, judge(recorded.get(e.key), e)]));
+		const verdict = new Map(aggregate(blockers).map((e) => [e.key, judge(find(e), e)]));
 		for (const f of blockers) {
 			const v = verdict.get(fingerprint(f).key);
 			f.baseline = v === 'worse' ? 'worse' : v === 'new' ? 'new' : 'known';
@@ -491,12 +583,15 @@ export async function runCheck(config, options) {
 	}
 
 	const lintPaths = config.lint === false ? [] : (config.lint?.paths ?? ['src']);
+	const lintConfig = config.lint === false ? null : config.lint?.config ? at(config.lint.config) : existsSync(at('tsumikit-lint.config.json')) ? at('tsumikit-lint.config.json') : null;
 	const lintStage = (async () => {
 		const start = performance.now();
 		if (config.lint === false) return emit({ stage: 'lint', status: 'skipped', summary: 'disabled in the config', findings: [] }, start);
+		if (lintConfig && !existsSync(lintConfig)) return emit({ stage: 'lint', status: 'error', summary: `no lint config at ${config.lint?.config}`, findings: [] }, start);
 		const args = [
 			LINT_CLI,
 			'--json',
+			...(lintConfig ? ['--config', lintConfig] : []),
 			...(config.lint?.rules?.length ? ['--rule', config.lint.rules.join(',')] : []),
 			...(config.lint?.disable?.length ? ['--disable', config.lint.disable.join(',')] : []),
 			...lintPaths
@@ -523,7 +618,7 @@ export async function runCheck(config, options) {
 		let timer;
 		try {
 			const report = await Promise.race([
-				renderSite({ manifest: at(config.manifest), root: config.root ? at(config.root) : undefined, out, themes: config.themes }),
+				renderSite({ manifest: at(config.manifest), root: config.root ? at(config.root) : undefined, out, themes: config.themes, only, cache: renderCache }),
 				new Promise((_, reject) => {
 					timer = setTimeout(() => reject(new Error(`timed out after ${timeout / 1000}s`)), timeout);
 				})
@@ -562,24 +657,52 @@ export async function runCheck(config, options) {
 	/** @type {Promise<unknown>[]} */
 	const cssdiffStages = [];
 	const why = !tool.ok ? 'cssdiff is unavailable' : !report ? 'the render did not finish' : null;
+	const bin = tool.ok ? tool.path : '';
+	const toolId = tool.ok ? `${tool.version} ${hashFile(tool.path)}` : '';
+	const fonts = (cd.fontDirs ?? []).map((d) => [d, existsSync(at(d)) ? readdirSync(at(d), { recursive: true }).map(String).sort().map((f) => [f, hashFile(join(at(d), f))]) : 'missing']);
+	const parallel = cd.parallel ?? defaultParallelism();
+	const pool = createPool(parallel);
+	const jobs = jobsOf(cd);
+	const maxSkipped = cd.maxSkippedShare ?? 5;
+	/** @type {SkipGuard} */
+	const guard = { maxShare: maxSkipped, blocks: (page) => (existsSync(join(out, page)) ? textBlocks(readFileSync(join(out, page), 'utf8')) : 0) };
+	/** @param {Omit<StageResult, 'ms'>} r @param {number} cached @param {number} checked */
+	const cacheNote = (r, cached, checked) => (cached ? { ...r, summary: `${r.summary}; ${checked} checked, ${cached} unchanged since the last run` } : r);
 	for (const vp of /** @type {const} */ (['phone', 'desktop'])) {
 		const stage = `layout:${vp}`;
 		if (why || constraintsError) {
 			blocked(stage, why ?? 'the constraints file is invalid');
 			continue;
 		}
-		const pages = /** @type {import('./render.mjs').RenderReport} */ (report).pages[vp].length;
-		if (pages === 0) {
+		const pages = /** @type {import('./render.mjs').RenderReport} */ (report).pages[vp];
+		if (pages.length === 0) {
 			if (/** @type {import('./render.mjs').RenderReport} */ (report).errors.length) blocked(stage, `no ${vp} page rendered`);
 			else emit({ stage, status: 'skipped', summary: `no ${vp} entries in the manifest`, findings: [] }, performance.now());
 			continue;
 		}
-		const args = ['layout', '--json', ...(vp === 'phone' ? ['--device', 'mobile'] : ['--widths', widths]), ...common, join(out, vp)];
+		const args = [...(vp === 'phone' ? ['--device', 'mobile'] : widthArgs(widths)), ...common];
 		const start = performance.now();
 		cssdiffStages.push(
-			run(/** @type {{ path: string }} */ (tool).path, args, { cwd: dir, timeout, env }).then((r) =>
-				emit(readLayout(stage, vp, r, pages, timeout, cd.requireContrastCoverage), start)
-			)
+			layoutRun({
+				bin,
+				tool: toolId,
+				stage,
+				out,
+				pages,
+				args,
+				key: { constraints, fonts },
+				failOn,
+				requireCoverage: cd.requireContrastCoverage,
+				jobs: jobs ?? undefined,
+				shards: cd.shards ?? (jobs ? parallel * 2 : 1),
+				timeout,
+				widths: vp === 'phone' ? 2 : /** @type {Set<number>} */ (parseWidths(widths)).size,
+				cwd: dir,
+				env,
+				pool,
+				cache: useCache,
+				partial: Boolean(only)
+			}).then(({ r, cached, checked, timeout: used }) => emit(cacheNote(readLayout(stage, vp, r, pages.length, used, cd.requireContrastCoverage, guard), cached, checked), start))
 		);
 	}
 	const scale = cd.scale === undefined ? 'site' : cd.scale;
@@ -589,11 +712,25 @@ export async function runCheck(config, options) {
 		blocked('tokens', 'no page rendered');
 	} else {
 		const r = /** @type {import('./render.mjs').RenderReport} */ (report);
-		const pages = r.pages.phone.length + r.pages.desktop.length;
-		const args = ['tokens', '--json', ...(scale ? ['--scale', scale === 'site' ? 'site' : at(scale)] : []), out];
+		const pages = [...r.pages.phone, ...r.pages.desktop];
+		const args = scale ? ['--scale', scale === 'site' ? 'site' : at(scale)] : [];
 		const start = performance.now();
 		cssdiffStages.push(
-			run(/** @type {{ path: string }} */ (tool).path, args, { cwd: dir, timeout, env }).then((r2) => emit(readTokens(r2, pages, timeout), start))
+			tokensRun({
+				bin,
+				tool: toolId,
+				out,
+				pages,
+				args,
+				key: { scale: scale && scale !== 'site' ? hashFile(at(scale)) : scale },
+				timeout,
+				cwd: dir,
+				env,
+				cache: useCache
+			}).then(({ r: r2, cached, timeout: used }) => {
+				const read = readTokens(r2, pages.length, used);
+				emit(cached ? { ...read, summary: `${read.summary}; no page changed since the last run` } : read, start);
+			})
 		);
 	}
 	const lint = await lintStage;
@@ -603,6 +740,7 @@ export async function runCheck(config, options) {
 	const scope = {
 		lintRules: lint.rules ? [...lint.rules].sort() : null,
 		lintPaths: [...lintPaths].sort(),
+		lintExempt: [...(lint.exempt ?? [])].sort(),
 		pages: report ? [...report.pages.phone, ...report.pages.desktop].sort() : [],
 		widths,
 		stress: [...(cd.stress ?? [])].sort(),
@@ -610,6 +748,12 @@ export async function runCheck(config, options) {
 		constraints: constraintRecords(constraints),
 		contrastExceptions: (constraints['contrast-exceptions'] ?? []).map((e) => String(e.selector)).sort(),
 		requireContrastCoverage: cd.requireContrastCoverage ?? null,
+		skipped: Object.fromEntries(
+			results
+				.flatMap((r) => Object.entries(r.skipped ?? {}))
+				.sort(([a], [b]) => (a < b ? -1 : 1))
+		),
+		maxSkippedShare: maxSkipped,
 		tokens: cd.tokens === false || !scale ? false : scale === 'site' ? 'site' : relative(dir, at(scale))
 	};
 	const current = aggregate(results.filter((r) => BASELINED.has(r.stage)).flatMap((r) => r.findings.filter(blocking)));
@@ -621,6 +765,8 @@ export async function runCheck(config, options) {
 		if (baselineError) emit({ stage: 'baseline', status: 'error', summary: baselineError, findings: [] }, start);
 		else if (!baseline) {
 			emit({ stage: 'baseline', status: 'skipped', summary: `no ${config.baseline} yet: every finding fails (--update-baseline records them)`, findings: [] }, start);
+		} else if (only) {
+			emit({ stage: 'baseline', status: 'skipped', summary: '--entries checks part of the manifest: findings are matched one by one, the baseline is compared on full runs', findings: [] }, start);
 		} else if (unfinished.length) {
 			emit({ stage: 'baseline', status: 'blocked', summary: `cannot compare: ${unfinished.join(', ')} did not finish`, findings: [] }, start);
 		} else {
@@ -637,7 +783,8 @@ export async function runCheck(config, options) {
 				comparison.worse.length ? `${comparison.worse.length} worse` : '',
 				comparison.fixed.length ? `${comparison.fixed.length} fixed` : '',
 				comparison.improved.length ? `${comparison.improved.length} improved` : '',
-				comparison.dropped.length ? `checks less than recorded (${comparison.dropped.length})` : ''
+				comparison.dropped.length ? `checks less than recorded (${comparison.dropped.length})` : '',
+				comparison.legacy ? `read a version ${baseline.version} file by its old keys: --update-baseline rewrites it as version ${BASELINE_VERSION}` : ''
 			].filter(Boolean);
 			const stale = comparison.fixed.length + comparison.improved.length;
 			emit(
@@ -661,12 +808,14 @@ export async function runCheck(config, options) {
 		out: relative(dir, out) || '.',
 		themes: config.themes ?? null,
 		widths,
+		widthPolicy,
+		entries: options.entries?.length ? [...options.entries] : null,
 		baseline: config.baseline ?? null,
 		lint:
 			config.lint === false
 				? false
-				: { paths: lintPaths, rules: config.lint?.rules ?? [], disable: config.lint?.disable ?? [], ran: lint.rules ?? null },
-		cssdiff: { ...cd, min: MIN_CSSDIFF, constraints: constraints }
+				: { paths: lintPaths, rules: config.lint?.rules ?? [], disable: config.lint?.disable ?? [], ran: lint.rules ?? null, config: lintConfig ? relative(dir, lintConfig) : null },
+		cssdiff: { ...cd, min: MIN_CSSDIFF, constraints: constraints, jobs: jobsOf(cd) }
 	};
 	/** @type {Map<string, string>} */
 	const files = new Map();
@@ -675,7 +824,8 @@ export async function runCheck(config, options) {
 	for (const [f, h] of Object.entries(report?.inputs.files ?? {})) files.set(f, h);
 	if (lintPaths.length) {
 		for (const f of await collectFiles(lintPaths.map(at).filter((p) => existsSync(p)))) files.set(resolve(f), hashOf(f));
-		files.set(at('tsumikit-lint.config.json'), hashOf(at('tsumikit-lint.config.json')));
+		const lintFile = lintConfig ?? at('tsumikit-lint.config.json');
+		files.set(lintFile, hashOf(lintFile));
 	}
 	if (cd.config) files.set(at(cd.config), hashOf(at(cd.config)));
 	if (scale && scale !== 'site') files.set(at(scale), hashOf(at(scale)));
@@ -693,6 +843,13 @@ export async function runCheck(config, options) {
 		baseline: { file: baselineFile, scope, current, comparison }
 	};
 }
+
+/**
+ * cssdiff --jobs per layout call; by default none, so cssdiff uses every CPU in one call per viewport. With a number,
+ * the pages to check are split into shards run side by side instead.
+ * @param {NonNullable<CheckConfig['cssdiff']>} cd
+ */
+const jobsOf = (cd) => cd.jobs ?? null;
 
 const SHOWN = 12;
 
@@ -726,6 +883,7 @@ export function formatStage(r) {
 export function updateBaseline(result) {
 	const { file, scope, current, comparison } = result.baseline;
 	if (!file) return { ok: false, message: 'the config names no "baseline" file' };
+	if (result.config.entries) return { ok: false, message: 'not written: --entries checks part of the manifest; a baseline is written from full runs only' };
 	const unfinished = result.stages.filter((r) => r.stage !== 'baseline' && (r.status === 'error' || r.status === 'blocked'));
 	if (unfinished.length) return { ok: false, message: `not written: ${unfinished.map((r) => `${r.stage} ${r.status}`).join(', ')}` };
 	const render = result.stages.find((r) => r.stage === 'render');

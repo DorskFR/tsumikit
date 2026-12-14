@@ -68,6 +68,14 @@ Extend the lists (never replace them) in `tsumikit-lint.config.json` at the proj
 }
 ```
 
+A component that *is* a raw control (your own button primitive) can skip a rule for the whole file, with a reason. Paths and globs are relative to the config file; composition rules cannot be skipped this way:
+
+```json
+{
+  "overrides": [{ "files": ["src/lib/ui/Button.svelte"], "disable": ["no-raw-control"], "reason": "the app's button primitive" }]
+}
+```
+
 What the lint follows: `{#if}` / `{:else}` branches (exclusive, so a header in one branch and a row in the other pass), `{#key}` / `{#await}`, snippets defined in the same file and rendered with `{@render}` or passed as props, scoped `<style>` rules whose selector it can prove (tags, classes, ids, `>` and descendant combinators, simple pseudo-classes), inline `style="…"` and `style:` directives, static `class` tokens and `class:` directives, and top-level `const` / `{@const}` action arrays including spreads of literal arrays.
 
 **Left to the rendered check** (`tsumikit-check` on the static render): the lint emits nothing when proof needs runtime values. That covers `{#each}` loops (a row of buttons built by a loop, buttons inside a header via a loop), action arrays built with `.map()`, function calls, `$state` or props, spreads of unknown arrays (known items are still checked), dynamic `class={…}` / `style="…{x}"` values, `:global`, sibling (`+`, `~`), attribute and `:is()` / `:has()` selectors, nested CSS rules, styles in other components, and snippets or children that cross a component boundary.
@@ -132,6 +140,8 @@ export default {
 ```
 
 `steps` receives the Playwright page, for states no URL reaches; a page may carry `viewports: ['phone']`. When a modal dialog is open, only the dialog is checked. Other keys: `viewports`, `ignore` (selectors whose subtree is skipped), `ignoreErrors` (console and request patterns), `maxActionRows`, `minTarget`, `storageState`, `setup(context)`.
+
+A page that stacks independent examples (a component catalog, a style guide) sets `regions: '.example'`: each match is checked as a page of its own by `action-rows`, `control-mix`, `row-height` and `duplicate-title`, and everything outside the regions is one more, so a row in one example never stacks with the next. A region that shows states or variants on purpose (a loading showcase, a grid of button sizes) carries `data-floor-showcase="<reason>"` (or is declared in the config as `showcase: [{ selector, reason }]`): with `allowShowcase: true` it skips `stuck-busy`, `action-rows` and `control-mix`, and nothing else; every such region is listed in the output with its reason and its busy count. A region that composes a real screen is not a showcase. Without `allowShowcase` (the default, for apps) a marker is itself a `showcase` finding and its busy state counts, and so is a marker without a reason.
 
 | Rule | Flags |
 | --- | --- |

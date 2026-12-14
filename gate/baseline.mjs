@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-export const BASELINE_VERSION = 1;
+export const BASELINE_VERSION = 2;
+const READS = [1, 2];
 
 /**
  * @typedef {import('./check.mjs').Finding} Finding
@@ -8,6 +9,7 @@ export const BASELINE_VERSION = 1;
  * @typedef {{
  *   lintRules: string[] | null,
  *   lintPaths: string[],
+ *   lintExempt?: string[],
  *   pages: string[],
  *   widths: string,
  *   stress: string[],
@@ -16,11 +18,13 @@ export const BASELINE_VERSION = 1;
  *   contrastExceptions: string[],
  *   requireContrastCoverage: number | null,
  *   tokens: string | false,
+ *   skipped?: Record<string, number>,
+ *   maxSkippedShare?: number,
  * }} Scope
- * @typedef {{ key: string, stage: string, rule: string, where: string, count: number, measure?: number }} Entry
+ * @typedef {{ key: string, legacy?: string, stage: string, rule: string, where: string, count: number, measure?: number }} Entry
  * @typedef {{ version: number, scope: Scope, findings: Entry[] }} Baseline
  * @typedef {{ key: string, stage: string, rule: string, where: string, was: string, now: string }} Change
- * @typedef {{ new: Entry[], worse: Change[], improved: Change[], fixed: Entry[], dropped: string[] }} Comparison
+ * @typedef {{ new: Entry[], worse: Change[], improved: Change[], fixed: Entry[], dropped: string[], legacy: boolean }} Comparison
  */
 
 /** @param {string} s */
@@ -40,15 +44,35 @@ export function where(f) {
 		.join(' ');
 }
 
-/** @param {Finding} f @returns {{ key: string, measure?: number }} */
+/**
+ * A layout finding is known by cssdiff's anchor (nearest id, then tag, classes without framework hashes and role) and
+ * fingerprint (the subject without hashes or numbers), so a rebuilt scoped class or a sibling added above keeps it
+ * known. `legacy` is the key version 1 baselines used: the element path and the subject without its numbers.
+ * @param {Finding} f
+ * @returns {{ key: string, legacy?: string, measure?: number }}
+ */
 export function fingerprint(f) {
 	if (f.stage === 'lint') return { key: ['lint', f.rule, f.file, f.message].join('|') };
 	if (f.stage === 'tokens') return { key: ['tokens', f.rule, f.value ?? f.message].join('|'), measure: f.measure };
 	const measure = f.measure ?? f.measured ?? (f.margin !== undefined ? Math.abs(f.margin) : contrastDeficit(f.message));
-	return {
-		key: [f.stage, f.page, f.rule, f.path ?? f.element, f.condition ?? '', f.role ?? '', norm(f.message)].join('|'),
-		measure
-	};
+	const tail = [f.condition ?? '', f.role ?? ''];
+	const key = [f.stage, f.page, f.rule, f.anchor ?? f.path ?? f.element, ...tail, f.fingerprint ?? norm(f.message)].join('|');
+	const legacy = [f.stage, f.page, f.rule, f.path ?? f.element, ...tail, norm(f.message)].join('|');
+	return { key, ...(legacy !== key ? { legacy } : {}), measure };
+}
+
+/**
+ * Finds the recorded entry for a current one: by key, else by the key a version 1 baseline used.
+ * @param {Entry[]} recorded
+ */
+export function matcher(recorded) {
+	/** @type {Map<string, Entry>} */
+	const index = new Map();
+	for (const e of recorded) {
+		index.set(e.key, e);
+		if (e.legacy && !index.has(e.legacy)) index.set(e.legacy, e);
+	}
+	return (/** @type {Entry} */ e) => index.get(e.key) ?? (e.legacy ? index.get(e.legacy) : undefined);
 }
 
 /** @param {string} rule */
@@ -63,10 +87,18 @@ export function aggregate(findings) {
 	/** @type {Map<string, Entry>} */
 	const byKey = new Map();
 	for (const f of findings) {
-		const { key, measure } = fingerprint(f);
+		const { key, legacy, measure } = fingerprint(f);
 		const e = byKey.get(key);
 		if (!e) {
-			byKey.set(key, { key, stage: f.stage, rule: f.rule, where: where(f), count: 1, ...(measure !== undefined ? { measure: round(measure) } : {}) });
+			byKey.set(key, {
+				key,
+				...(legacy ? { legacy } : {}),
+				stage: f.stage,
+				rule: f.rule,
+				where: where(f),
+				count: 1,
+				...(measure !== undefined ? { measure: round(measure) } : {})
+			});
 			continue;
 		}
 		if (f.stage === 'tokens' && measure !== undefined) e.measure = round((e.measure ?? 0) + measure);
@@ -119,6 +151,8 @@ export function scopeDrops(old, cur) {
 	}
 	const paths = old.lintPaths.filter((p) => !cur.lintPaths.includes(p));
 	if (paths.length) drops.push(`lint paths no longer linted: ${paths.join(', ')}`);
+	const exempt = (cur.lintExempt ?? []).filter((e) => !(old.lintExempt ?? []).includes(e));
+	if (exempt.length) drops.push(`lint rules newly skipped for whole files: ${exempt.join(', ')}`);
 	const curPages = new Set(cur.pages);
 	const pages = old.pages.filter((p) => !curPages.has(p));
 	if (pages.length) drops.push(`${pages.length} page${pages.length > 1 ? 's' : ''} no longer rendered: ${summarizePages(pages)}`);
@@ -145,6 +179,17 @@ export function scopeDrops(old, cur) {
 		drops.push(`required contrast coverage lowered from ${old.requireContrastCoverage}% to ${cur.requireContrastCoverage ?? 0}%`);
 	}
 	if (old.tokens !== false && cur.tokens !== old.tokens) drops.push(`tokens no longer checked against ${old.tokens}`);
+	if (old.skipped && cur.skipped) {
+		const before = old.skipped;
+		const more = Object.entries(cur.skipped).filter(([page, n]) => n > (before[page] ?? 0));
+		if (more.length) {
+			const shown = more.slice(0, 5).map(([page, n]) => `${page} ${before[page] ?? 0} → ${n}`);
+			drops.push(`more text blocks skipped by cssdiff (not checked) on ${more.length} page${more.length > 1 ? 's' : ''}: ${shown.join(', ')}${more.length > 5 ? ` and ${more.length - 5} more` : ''}`);
+		}
+	}
+	if (old.maxSkippedShare !== undefined && (cur.maxSkippedShare ?? Infinity) > old.maxSkippedShare) {
+		drops.push(`allowed share of skipped text blocks raised from ${old.maxSkippedShare}% to ${cur.maxSkippedShare}%`);
+	}
 	return drops;
 }
 
@@ -169,22 +214,24 @@ export function judge(b, e) {
  * @returns {Comparison}
  */
 export function compare(baseline, current, scope) {
-	const old = new Map(baseline.findings.map((e) => [e.key, e]));
-	const now = new Set(current.map((e) => e.key));
+	const find = matcher(baseline.findings);
+	/** @type {Set<Entry>} */
+	const seen = new Set();
 	/** @type {Comparison} */
-	const c = { new: [], worse: [], improved: [], fixed: [], dropped: scopeDrops(baseline.scope, scope) };
+	const c = { new: [], worse: [], improved: [], fixed: [], dropped: scopeDrops(baseline.scope, scope), legacy: baseline.version < BASELINE_VERSION };
 	for (const e of current) {
-		const b = old.get(e.key);
+		const b = find(e);
 		if (!b) {
 			c.new.push(e);
 			continue;
 		}
+		seen.add(b);
 		const v = judge(b, e);
 		const change = { key: e.key, stage: e.stage, rule: e.rule, where: e.where, was: describe(b), now: describe(e) };
 		if (v === 'worse') c.worse.push(change);
 		else if (v === 'improved') c.improved.push(change);
 	}
-	for (const b of baseline.findings) if (!now.has(b.key)) c.fixed.push(b);
+	for (const b of baseline.findings) if (!seen.has(b)) c.fixed.push(b);
 	return c;
 }
 
@@ -196,11 +243,11 @@ export function compare(baseline, current, scope) {
  */
 export function growth(old, next) {
 	if (!old) return [];
-	const known = new Map(old.findings.map((e) => [e.key, e]));
+	const find = matcher(old.findings);
 	/** @type {string[]} */
 	const out = [];
 	for (const e of next.findings) {
-		const b = known.get(e.key);
+		const b = find(e);
 		if (!b) out.push(`added: ${e.rule} ${e.where}`);
 		else if (e.count > b.count || (e.measure !== undefined && (b.measure === undefined || e.measure > b.measure))) {
 			out.push(`grown: ${e.rule} ${e.where} (${describe(b)} → ${describe(e)})`);
@@ -214,7 +261,7 @@ export function growth(old, next) {
 export function parseBaseline(json, label) {
 	const b = /** @type {Baseline} */ (json);
 	if (!b || typeof b !== 'object' || !Array.isArray(b.findings) || !b.scope) throw new Error(`${label} is not a tsumikit-check baseline`);
-	if (b.version !== BASELINE_VERSION) throw new Error(`${label} has version ${b.version}; this tsumikit-check reads ${BASELINE_VERSION}`);
+	if (!READS.includes(b.version)) throw new Error(`${label} has version ${b.version}; this tsumikit-check reads ${READS.join(' and ')}`);
 	return b;
 }
 

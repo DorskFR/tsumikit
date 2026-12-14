@@ -1,5 +1,5 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { COMPOSITION_RULES, createContext } from './context.mjs';
 import breakpoints from './rules/breakpoints.mjs';
 import duplicateActionId from './rules/duplicate-action-id.mjs';
@@ -99,17 +99,83 @@ export async function collectFiles(paths) {
 }
 
 /**
- * @param {string[]} paths
- * @param {{ rules?: LintRule[], cwd?: string } & LintOptions} [options]
+ * @typedef {{ files: string[], disable: string[], reason: string }} Override
  */
-export async function lintPaths(paths, { rules = RULES, cwd = process.cwd(), ...options } = {}) {
+
+/** @param {string} glob */
+function globRegExp(glob) {
+	const parts = glob.split('/');
+	const body = parts
+		.map((part, i) => {
+			const last = i === parts.length - 1;
+			if (part === '**') return last ? '.*' : '(?:[^/]+/)*';
+			const re = part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]');
+			return last ? re : `${re}/`;
+		})
+		.join('');
+	return new RegExp(`^${body}$`);
+}
+
+/**
+ * Validates the "overrides" of a lint config: each names files (paths or globs relative to the config file), the
+ * rules they skip and why. Composition rules are never skipped per file.
+ * @param {unknown} raw
+ * @param {string} where
+ * @returns {Override[]}
+ */
+export function resolveOverrides(raw, where = 'config') {
+	if (raw === undefined) return [];
+	if (!Array.isArray(raw)) throw new Error(`${where}: "overrides" must be a list`);
+	return raw.map((o, i) => {
+		const at = `${where}: overrides[${i}]`;
+		if (!o || typeof o !== 'object') throw new Error(`${at} must be an object`);
+		const extra = Object.keys(o).filter((k) => !['files', 'disable', 'reason'].includes(k));
+		if (extra.length) throw new Error(`${at}: unknown key${extra.length > 1 ? 's' : ''} ${extra.join(', ')}`);
+		if (!Array.isArray(o.files) || !o.files.length || o.files.some((/** @type {unknown} */ f) => typeof f !== 'string' || !f)) {
+			throw new Error(`${at}: "files" must list paths or globs`);
+		}
+		if (!Array.isArray(o.disable) || !o.disable.length) throw new Error(`${at}: "disable" must list rule ids`);
+		const unknown = o.disable.filter((/** @type {string} */ id) => !RULE_IDS.includes(id));
+		if (unknown.length) throw new Error(`${at}: unknown rule${unknown.length > 1 ? 's' : ''} ${unknown.join(', ')}`);
+		const locked = o.disable.filter((/** @type {string} */ id) => COMPOSITION_RULES.has(id));
+		if (locked.length) throw new Error(`${at}: composition rules cannot be disabled per file (${locked.join(', ')})`);
+		if (typeof o.reason !== 'string' || !o.reason.trim()) throw new Error(`${at}: "reason" is required`);
+		return { files: [...o.files], disable: [...o.disable], reason: o.reason.trim() };
+	});
+}
+
+/**
+ * The rules an override list skips for one file.
+ * @param {Override[]} overrides
+ * @param {string} file path relative to the config's directory, with forward slashes
+ */
+export function disabledFor(overrides, file) {
+	/** @type {Set<string>} */
+	const off = new Set();
+	for (const o of overrides) {
+		if (o.files.some((g) => globRegExp(g.replace(/^\.\//, '')).test(file))) for (const id of o.disable) off.add(id);
+	}
+	return off;
+}
+
+/**
+ * @param {string[]} paths
+ * @param {{ rules?: LintRule[], cwd?: string, overrides?: Override[], base?: string } & LintOptions} [options]
+ */
+export async function lintPaths(paths, { rules = RULES, cwd = process.cwd(), overrides = [], base = cwd, ...options } = {}) {
 	const files = await collectFiles(paths);
 	/** @type {Finding[]} */
 	const findings = [];
+	/** @type {{ file: string, rules: string[] }[]} */
+	const exempt = [];
 	for (const file of files) {
 		const source = await readFile(file, 'utf8');
-		const result = lintSource(relative(cwd, file) || file, source, rules, options);
+		const off = overrides.length ? disabledFor(overrides, relative(base, resolve(cwd, file)).split(sep).join('/')) : new Set();
+		const own = off.size ? rules.filter((r) => !off.has(r.id)) : rules;
+		const skipped = rules.filter((r) => off.has(r.id)).map((r) => r.id);
+		if (skipped.length) exempt.push({ file: relative(cwd, file) || file, rules: skipped });
+		const result = lintSource(relative(cwd, file) || file, source, own, options);
 		findings.push(...result.findings);
 	}
-	return { files: files.length, findings };
+	return { files: files.length, findings, exempt };
 }

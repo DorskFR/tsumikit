@@ -22,6 +22,9 @@ export const ROUTE_SKIPS = {
 	'(demo)/[family]/[id]/+page.svelte': 'a demo section page: every example it shows is an entry of its own'
 };
 
+/** The container the demo page shows each example in (src/demo/framework/Example.svelte). */
+export const DEMO_PREVIEW = './views/DemoPreview.svelte';
+
 /** @param {string} p */
 const rel = (p) => relative(HERE, p).split('\\').join('/');
 
@@ -88,7 +91,13 @@ const manifest = {
 			...(SHOWCASE_ROUTES.has(route) ? { state: 'showcase' } : {}),
 			...(route in ROUTE_SKIPS ? { skip: ROUTE_SKIPS[/** @type {keyof typeof ROUTE_SKIPS} */ (route)] } : {})
 		})),
-		...demoExamples().map((e) => ({ id: e.id, view: rel(e.file), state: 'showcase', title: `${e.dir} · ${e.id.split('.').pop()}` }))
+		...demoExamples().map((e) => ({
+			id: e.id,
+			view: rel(e.file),
+			wrapper: DEMO_PREVIEW,
+			state: 'showcase',
+			title: `${e.dir} · ${e.id.split('.').pop()}`
+		}))
 	]
 };
 

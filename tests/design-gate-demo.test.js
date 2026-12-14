@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import config from './design-gate/check.config.mjs';
-import manifest, { FAMILIES, ROUTE_SKIPS } from './design-gate/manifest.mjs';
+import manifest, { DEMO_PREVIEW, FAMILIES, ROUTE_SKIPS } from './design-gate/manifest.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = join(REPO, 'tests/design-gate');
@@ -49,5 +49,24 @@ describe('the Tsumikit design-gate manifest covers the whole demo', () => {
 		assert.ok(config.themes.includes('dark') && config.themes.includes('light'));
 		assert.ok(config.themes.filter((t) => t !== 'dark' && t !== 'light').length >= 2);
 		assert.equal(new Set(manifest.entries.map((e) => e.id)).size, manifest.entries.length);
+	});
+});
+
+describe('demo examples render in the demo page\'s preview container', () => {
+	/** @param {string} file */
+	const previewRules = (file) =>
+		[...readFileSync(file, 'utf8').matchAll(/^\t\.example__preview[^{]*\{[^}]*\}/gm)].map((m) => m[0].replace(/\s+/g, ' ')).join('\n');
+
+	test('every demo example is wrapped, route pages are not', () => {
+		for (const e of manifest.entries) {
+			const demo = resolve(GATE, e.view).startsWith(join(REPO, 'src/demo/'));
+			assert.equal(e.wrapper, demo ? DEMO_PREVIEW : undefined, e.id);
+		}
+	});
+
+	test('the wrapper styles the preview exactly like src/demo/framework/Example.svelte', () => {
+		const demo = previewRules(join(REPO, 'src/demo/framework/Example.svelte'));
+		assert.ok(demo.includes('.example__preview--stack'), 'Example.svelte still has the preview layouts');
+		assert.equal(previewRules(resolve(GATE, DEMO_PREVIEW)), demo);
 	});
 });

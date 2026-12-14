@@ -17,7 +17,12 @@ Reads ./floor.config.mjs:
     pages: [
       { name: 'home', path: '/' },
       { name: 'player', path: '/library', steps: async (page) => { await page.click('[data-journey="play"]'); } }
-    ]
+    ],
+    regions: '.example',          // optional: each match is its own page for action-rows, control-mix,
+                                  // row-height and duplicate-title
+    allowShowcase: false          // true lets [data-floor-showcase="<reason>"] regions (and "showcase":
+                                  // [{ selector, reason }]) show busy states and variant rows; they are
+                                  // listed in the output
   };
 
 Every page is checked at phone (390x844) and desktop (1440x900). A finding fails the run unless its
@@ -167,7 +172,7 @@ async function main() {
 
 	if (opts.json) {
 		process.stdout.write(
-			`${JSON.stringify({ errorCount: failing.length, known: result.findings.length - fresh.length, fixed: gone.length, findings: fresh }, null, 2)}\n`
+			`${JSON.stringify({ errorCount: failing.length, known: result.findings.length - fresh.length, fixed: gone.length, findings: fresh, showcases: result.showcases }, null, 2)}\n`
 		);
 	} else {
 		const hints = new Map(RULES.map((r) => [r.id, r.hint]));
@@ -183,6 +188,10 @@ async function main() {
 			if (shown.length === 0) continue;
 			lines.push(`${id}  ${relative(process.cwd(), join(out, 'shots', `${list[0].page}-${list[0].viewport}.png`))}`);
 			for (const { f, n } of shown) lines.push(`  ${String(n).padStart(2)}  ${f.rule.padEnd(16)} ${f.message}`);
+		}
+		if (result.showcases.length) {
+			lines.push('', `${result.showcases.length} showcase region${result.showcases.length === 1 ? '' : 's'} (stuck-busy, action-rows and control-mix not checked):`);
+			for (const s of result.showcases) lines.push(`  ${s.page} [${s.viewport}] ${s.region}: ${s.busy} busy, ${s.reason}`);
 		}
 		const rules = [...new Set(fresh.map((f) => f.rule))];
 		if (rules.length && !opts.accept) {

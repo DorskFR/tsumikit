@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { auditFloor, RULES } from './audit.mjs';
+import { auditFloor, listShowcases, RULES } from './audit.mjs';
 
 export { RULES };
 
@@ -29,7 +29,11 @@ const BUSY =
  *   settle?: number,
  *   storageState?: string,
  *   setup?: (context: any) => Promise<void>,
+ *   regions?: string,
+ *   allowShowcase?: boolean,
+ *   showcase?: { selector: string, reason: string }[],
  * }} FloorConfig
+ * @typedef {{ page: string, viewport: string, region: string, reason: string, busy: number }} Showcase
  */
 
 /** @param {string} file */
@@ -44,6 +48,15 @@ export async function loadConfig(file) {
 		if (!page.name || !page.path) throw new Error(`${file}: every page needs "name" and "path"`);
 		if (names.has(page.name)) throw new Error(`${file}: page name "${page.name}" is used twice`);
 		names.add(page.name);
+	}
+	if (config.regions !== undefined && (typeof config.regions !== 'string' || !config.regions.trim())) throw new Error(`${file}: "regions" must be a selector`);
+	if (config.showcase !== undefined) {
+		if (!Array.isArray(config.showcase)) throw new Error(`${file}: "showcase" must be a list of { selector, reason }`);
+		if (config.showcase.length && !config.allowShowcase) throw new Error(`${file}: "showcase" needs "allowShowcase: true"`);
+		for (const s of config.showcase) {
+			if (!s?.selector || typeof s.selector !== 'string') throw new Error(`${file}: every showcase needs a "selector"`);
+			if (typeof s.reason !== 'string' || !s.reason.trim()) throw new Error(`${file}: showcase "${s.selector}" needs a "reason"`);
+		}
 	}
 	return { config, dir: dirname(path) };
 }
@@ -143,9 +156,18 @@ export async function runFloor(config, options) {
 		.filter((v) => !options.viewports?.length || options.viewports.includes(v.name));
 	const pages = config.pages.filter((p) => !options.pages?.length || options.pages.includes(p.name));
 	const ignoreErrors = (config.ignoreErrors ?? []).map((p) => (typeof p === 'string' ? new RegExp(p) : p));
-	const auditOptions = { maxActionRows: config.maxActionRows, minTarget: config.minTarget, ignore: config.ignore };
+	const auditOptions = {
+		maxActionRows: config.maxActionRows,
+		minTarget: config.minTarget,
+		ignore: config.ignore,
+		regions: config.regions,
+		allowShowcase: config.allowShowcase ?? false,
+		showcase: config.showcase ?? []
+	};
 	/** @type {Finding[]} */
 	const findings = [];
+	/** @type {Showcase[]} */
+	const showcases = [];
 	/** @type {string[]} */
 	const shots = [];
 	const browser = await chromium.launch();
@@ -195,6 +217,7 @@ export async function runFloor(config, options) {
 					await page.waitForTimeout(300);
 					const rest = await page.evaluate(auditFloor, { ...auditOptions, pass: 'rest' });
 					for (const f of rest) local.push({ ...f, page: spec.name, viewport: viewportName });
+					for (const s of await page.evaluate(listShowcases, auditOptions)) showcases.push({ ...s, page: spec.name, viewport: viewportName });
 					if (options.snapshots) {
 						const snap = join(options.out, 'snap', `${spec.name}-${viewportName}.html`);
 						mkdirSync(dirname(snap), { recursive: true });
@@ -228,5 +251,6 @@ export async function runFloor(config, options) {
 		(a, b) => (order.get(a.page) ?? 0) - (order.get(b.page) ?? 0) || a.viewport.localeCompare(b.viewport) * -1
 	);
 	const full = !options.pages?.length && !options.viewports?.length;
-	return { findings, shots, full, pages: pages.length, viewports: viewports.map((v) => v.name) };
+	showcases.sort((a, b) => (order.get(a.page) ?? 0) - (order.get(b.page) ?? 0) || a.viewport.localeCompare(b.viewport) || a.region.localeCompare(b.region));
+	return { findings, shots, showcases, full, pages: pages.length, viewports: viewports.map((v) => v.name) };
 }

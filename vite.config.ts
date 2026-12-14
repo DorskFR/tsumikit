@@ -14,6 +14,9 @@ export default defineConfig({
 			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` },
 		}),
 	],
+	server: {
+		watch: { ignored: ['**/tmp/**'] },
+	},
 	resolve: {
 		alias: [
 			{
