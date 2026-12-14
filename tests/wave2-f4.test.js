@@ -272,7 +272,7 @@ test('Popover panel, Tooltip and Menu rows follow the F6 enter/exit and highligh
 	const m = normalize(css(menu));
 	assert.match(m, /\.menu-item { [^}]*transition: background-color var\(--dur-fast\) var\(--ease\); }/);
 	assert.match(m, /@media \(hover: hover\) and \(pointer: fine\) { \.menu-item:hover:not\(:disabled\) { background: var\(--bg-elevated-2\); transition-duration: var\(--dur-instant\); } }/);
-	assert.match(m, /\.menu-item\[data-flash\] { background: color-mix\(in srgb, var\(--accent\) 18%, transparent\); }/);
+	assert.match(m, /\.menu-item\[data-flash\] { background: var\(--accent-tint-strong\); }/);
 });
 
 test('Popover trigger: press scale, gated hover, control tier tokens', () => {

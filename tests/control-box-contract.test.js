@@ -21,7 +21,8 @@ const [button, iconButton, selectButton, popover, copyButton, fileButton, cluste
 
 const BOX_PROP = /box\?: 'xs' \| 'sm' \| 'md' \| 'lg'/;
 const HIT_PROP = /hitArea\?: 'auto' \| 'compact'/;
-const HIT_SLAB_BLOCK = /inset-block: max\(min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\), calc\(var\(--sp-3\) \/ -2\)\);/;
+const HIT_SLAB_BLOCK =
+	/inset-block: max\(min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\), calc\(var\(--sp-3\) \/ -2 - var\(--edge-width\)\)\);/;
 const HIT_SLAB_INLINE =
 	/inset-inline-start: max\(min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\), calc\(-1 \* var\(--sp-1\)\)\);\s*inset-inline-end: 0;/;
 
@@ -139,7 +140,9 @@ test('the chrome-less Popover trigger floors at the sm box and yields its size t
 	assert.equal(slab.height, undefined);
 	const coarse = popover.slice(popover.indexOf('@media (pointer: coarse) {\n\t\t.pop-trigger'));
 	const touch = rule(coarse, '.pop-trigger:not(.hit-compact)::after');
-	assert.equal(touch['inset-block'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2))');
+	assert.equal(touch['inset-block'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)))');
+	const bare = rule(coarse, '.pop-trigger.bare:not(.hit-compact)::after');
+	assert.equal(bare['inset-block'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2))', 'a borderless bare trigger caps at the plain half gap');
 	assert.equal(touch['inset-inline-start'], 'max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)))');
 	assert.equal(touch['inset-inline-end'], '0');
 });

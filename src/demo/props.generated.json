@@ -4075,7 +4075,7 @@
 				"type": "'mono' | 'sans'",
 				"optional": true,
 				"default": "'mono'",
-				"description": "`sans` renders the typed text and placeholder in `--font-sans`; chips stay mono."
+				"description": "`sans` renders the typed text and placeholder in `--font-sans`; chip values use `--font-numeric`."
 			},
 			{
 				"name": "hotkey",
@@ -4981,6 +4981,13 @@
 				"optional": true,
 				"default": "'start'",
 				"description": "Text alignment of the <button> form; multi-line titles want `start`."
+			},
+			{
+				"name": "block",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "A standalone link in a list or menu: its own line box, a full 44px target on coarse pointers. Links inside running text stay inline."
 			},
 			{
 				"name": "class",
@@ -9128,7 +9135,7 @@
 				"name": "tabMaxWidth",
 				"type": "string",
 				"optional": true,
-				"description": "Widest a tab may grow before its label truncates (any CSS length)."
+				"description": "Widest a tab may grow before its label truncates (any CSS length); 20rem by default."
 			},
 			{
 				"name": "leading",

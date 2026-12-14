@@ -675,9 +675,12 @@
 		.pop-trigger:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
-			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)));
 			inset-inline-start: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)));
 			inset-inline-end: 0;
+		}
+		.pop-trigger.bare:not(.hit-compact)::after {
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
 		}
 	}
 	.pop-trigger.trigger-tone-accent {

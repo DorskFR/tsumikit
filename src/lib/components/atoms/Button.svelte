@@ -791,7 +791,7 @@
 		.btn-stacked:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
-			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)));
 			inset-inline-start: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)));
 			inset-inline-end: 0;
 			animation: none;
@@ -799,13 +799,16 @@
 			rotate: none;
 			scale: none;
 		}
+		.btn-icon-inline:not(.hit-compact)::after {
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
+		}
 		.btn-sm:not(.btn-icon, .btn-icon-inline, .btn-box, .btn-square, .btn-chip, .btn-stacked, .hit-compact) {
 			position: relative;
 		}
 		.btn-sm:not(.btn-icon, .btn-icon-inline, .btn-box, .btn-square, .btn-chip, .btn-stacked, .hit-compact)::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab-block);
+			inset-block: var(--touch-slab-block-bordered);
 			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 			animation: none;

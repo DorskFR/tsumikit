@@ -6,7 +6,7 @@
 <div id="box" style="width: 120px">
 	<GlyphStack stack="never">
 		<Dot status="active" label="Running on worker zero two in the east region" />
-		<Dot status="idle" label="Idle" />
+		<Dot status="stale" label="Idle" />
 	</GlyphStack>
 </div>
 <div id="one" style="width: 120px">

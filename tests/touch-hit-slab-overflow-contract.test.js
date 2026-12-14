@@ -14,6 +14,7 @@ const [tokens, reset, button, popover, fileButton, resizablePanel] = await Promi
 ]);
 
 const touchTarget = Number(tokens.match(/--touch-target:\s*(\d+)px/)?.[1]);
+const edge = Number(tokens.match(/--edge-width:\s*(\d+)px/)?.[1]);
 
 function slab(/** @type {string} */ src) {
 	const body = src.match(/::after\s*{([^}]*--touch-target[^}]*)}/)?.[1];
@@ -65,6 +66,7 @@ function inset(/** @type {string} */ expr, /** @type {number} */ boxPx) {
 		.replaceAll('100%', `${boxPx}px`)
 		.replaceAll('var(--touch-target)', `${touchTarget}px`)
 		.replaceAll('calc(-1 * var(--sp-1))', '-4px')
+		.replaceAll('calc(var(--sp-3) / -2 - var(--edge-width))', `${-6 - edge}px`)
 		.replaceAll('calc(var(--sp-3) / -2)', '-6px');
 	return evaluate(resolved);
 }
@@ -91,10 +93,13 @@ for (const [name, src] of slabs) {
 			assert.ok(start <= 0, `inline-start inset must never be positive (box ${box}px)`);
 			assert.equal(start, Math.max(Math.min(0, (box - touchTarget) / 2), -4), `inline-start reach stops at the 4px gap (box ${box}px)`);
 
-			const blockStart = inset(decls['inset-block'], box);
+			// The slab insets from the padding box, inside the control's border.
+			const padding = box - 2 * edge;
+			const blockStart = inset(decls['inset-block'], padding);
 			assert.ok(blockStart <= 0, `block inset must never be positive (box ${box}px)`);
-			assert.equal(blockStart, Math.max(Math.min(0, (box - touchTarget) / 2), -6), `block reach stops at half a 12px row gap (box ${box}px)`);
-			if (box >= 32 && box <= touchTarget) assert.equal(box - 2 * blockStart, touchTarget, `hit height at box ${box}px`);
+			assert.equal(blockStart, Math.max(Math.min(0, (padding - touchTarget) / 2), -6 - edge), `block reach (box ${box}px)`);
+			assert.ok(-blockStart - edge <= 6, `block reach past the border stops at half a 12px row gap (box ${box}px)`);
+			if (box >= 32 && box <= touchTarget) assert.equal(padding - 2 * blockStart, touchTarget, `hit height at box ${box}px`);
 		}
 	});
 

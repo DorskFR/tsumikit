@@ -92,7 +92,8 @@ test('sweep and highlight paint on .link-ink, never on the link box', () => {
 	);
 	const outside = css.replace(/\.link-ink \{[^{}]*\}/g, '');
 	assert.doesNotMatch(outside, /background-(image|size|position)/, 'the link box paints nothing');
-	assert.doesNotMatch(css, /display:/, 'the outer run keeps its default display so a flex link blockifies it, not the ink');
+	assert.match(css, /\.link-block \{ display: flex; align-items: center;/, 'a block link is the flex box');
+	assert.doesNotMatch(css.replace(/\.link-block \{[^{}]*\}/, ''), /display:/, 'the outer run keeps its default display so a flex link blockifies it, not the ink');
 	assert.match(css, /@property --link-mark \{ syntax: '<color>'; inherits: false;/, 'the marker colour is set on the ink itself');
 	assert.deepEqual([...new Set(css.match(/--link-[a-z]+/g))], ['--link-mark'], 'the animated marker colour is the only variable');
 	assert.doesNotMatch(css, /prefers-reduced-motion/, 'reduced motion stays with the global reset');
@@ -160,7 +161,7 @@ test('fit shrinks the stacked label with a container clamp, then wraps two lines
 test('demos show tap-sized links and a seven-item phone bar in every label mode', async () => {
 	const taps = await read('src/demo/atoms/Link/05-TapTargets.svelte');
 	assert.match(taps, /\['sweep', 'highlight'\]/);
-	assert.match(taps, /display: inline-flex;[\s\S]*min-height: var\(--touch-target\);/);
+	assert.match(taps, /<Link block href="#link">Exam tasks<\/Link>/, 'standalone links use the public block mode for their tap size');
 	assert.match(taps, /<Text>[\s\S]*<Link href="#link" underline="always">wraps across lines/);
 	const many = await read('src/demo/layouts/NavBar/04-ManyItems.svelte');
 	for (const l of ['Today', 'Practice', 'Lecture', 'Grammar', 'Tasks', 'Progress', 'Me']) assert.match(many, new RegExp(`label: '${l}'`));

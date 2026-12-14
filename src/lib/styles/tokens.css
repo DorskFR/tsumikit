@@ -355,11 +355,13 @@
   --touch-target-compact: 40px;
   --touch-slab: min(-8px, calc((100% - var(--touch-target-compact)) / 2));
   /* Slabs never reach a neighbour: inline-start growth stops at the tightest gap (--sp-1), block growth at half a
-     coarse row gap (--sp-3), so a 32px control reaches 44px in rows 12px apart. */
+     coarse row gap (--sp-3). A slab insets from the padding box, so a bordered owner takes the -bordered cap and a
+     32px control reaches 44px in rows 12px apart. */
   --hit-slab-inline: max(var(--hit-slab), calc(-1 * var(--sp-1)));
   --touch-slab-inline: max(var(--touch-slab), calc(-1 * var(--sp-1)));
   --hit-slab-block: max(var(--hit-slab), calc(var(--sp-3) / -2));
   --touch-slab-block: max(var(--touch-slab), calc(var(--sp-3) / -2));
+  --touch-slab-block-bordered: max(var(--touch-slab), calc(var(--sp-3) / -2 - var(--edge-width)));
 
   /* ---- Layout ---- */
   /* Fixed (px, not rem): the header is chrome that must NOT scale with the

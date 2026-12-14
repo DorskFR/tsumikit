@@ -170,9 +170,12 @@ from the hidden text unless `aria-label` is set:
 ```
 
 Compact text controls (`Button size="sm"`, `Toggle`, `Switch`, `Link`) take
-the same shape, sized by `--touch-slab`: at least 8px past the block edges and
-the inline start, and at least `--touch-target-compact` tall (44px on coarse
-pointers, 40px otherwise), with no inline-end overflow. `SegmentedControl` items grow on the block axis and by
+the same shape, sized by `--touch-slab-block` and `--touch-slab-inline`: they
+grow towards `--touch-target-compact` (44px on coarse pointers) but never more
+than half a coarse row gap (6px) past a block edge or `--sp-1` past the inline
+start, with no inline-end overflow. A slab insets from the padding box, so an
+owner with a border uses `--touch-slab-block-bordered`. A 32px control reaches 44px; a smaller one
+stays short of it rather than covering a neighbour. `SegmentedControl` items grow on the block axis and by
 half the gap sideways, which stays inside the group's padding, so neighbours
 never overlap. `Input size="sm"` cannot host a pseudo-element and grows to `--touch-target-compact`
 instead, as should any control that clips its own overflow:

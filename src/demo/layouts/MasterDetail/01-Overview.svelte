@@ -26,6 +26,7 @@
 	{#snippet list()}
 		{#each inbox as mail (mail.id)}
 			<a
+				id="mail-{mail.id}"
 				href="#mail-{mail.id}"
 				class="mail"
 				class:active={mail.id === openId}

@@ -3,6 +3,7 @@
 	import Button from '#lib/components/atoms/Button.svelte';
 	import Checkbox from '#lib/components/atoms/Checkbox.svelte';
 	import Switch from '#lib/components/atoms/Switch.svelte';
+	import Toggle from '#lib/components/molecules/Toggle.svelte';
 	import IconButton from '#lib/components/molecules/IconButton.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
 </script>
@@ -17,4 +18,6 @@
 	<Badge id="badge" size="sm" removable onremove={() => {}}>tag</Badge>
 	<Switch id="switch" size="sm" label="Notify" />
 	<Checkbox id="checkbox" label="Pin" />
+	<Button id="sm" size="sm">Save</Button>
+	<Toggle id="toggle">Filter</Toggle>
 </div>

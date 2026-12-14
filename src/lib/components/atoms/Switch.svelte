@@ -293,7 +293,7 @@
 		.switch::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab-block);
+			inset-block: var(--touch-slab-block-bordered);
 			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 		}
