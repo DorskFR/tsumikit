@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, SplitButton, toasts, type MenuItem } from '@dorsk/tsumikit';
+	import { Cluster, SplitButton, Stack, Text, toasts, type MenuItem } from '@dorsk/tsumikit';
 
 	const formats: MenuItem[] = [
 		{ label: 'CSV', icon: 'file-text', onselect: () => toasts.show('Exporting CSV') },
@@ -22,16 +22,25 @@
 	<SplitButton variant="ghost" label="Send options" items={formats} onclick={() => toasts.ok('Sent')}>Send</SplitButton>
 	<SplitButton variant="danger" label="Delete options" items={formats} onclick={() => toasts.error('Deleted')}>Delete</SplitButton>
 </Cluster>
-<Cluster align="center">
+<Cluster align="end" data-floor-showcase="every size side by side">
 	{#each ['sm', 'md', 'lg'] as const as size (size)}
-		<SplitButton {size} label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
-			Export
-		</SplitButton>
+		<Stack gap="var(--sp-1)" align="center">
+			<SplitButton {size} label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
+				Export
+			</SplitButton>
+			<Text size="xs" tone="muted">{size}</Text>
+		</Stack>
 	{/each}
 </Cluster>
-<Cluster align="center">
-	<SplitButton caret="half" label="Export formats" items={formats} onclick={() => toasts.show('Exported')}>Half caret</SplitButton>
-	<SplitButton caret="half" size="lg" label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
-		Large
-	</SplitButton>
+<Cluster align="end" data-floor-showcase="half caret at two sizes">
+	<Stack gap="var(--sp-1)" align="center">
+		<SplitButton caret="half" label="Export formats" items={formats} onclick={() => toasts.show('Exported')}>Half caret</SplitButton>
+		<Text size="xs" tone="muted">md</Text>
+	</Stack>
+	<Stack gap="var(--sp-1)" align="center">
+		<SplitButton caret="half" size="lg" label="Export formats" items={formats} onclick={() => toasts.ok('Exported')}>
+			Large
+		</SplitButton>
+		<Text size="xs" tone="muted">lg</Text>
+	</Stack>
 </Cluster>

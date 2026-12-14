@@ -129,10 +129,10 @@ describe('tsumikit-check: cssdiff cache', () => {
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.15.1' }) });
+		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.17.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'a new cssdiff version checks again');
 		writeFileSync(log, '');
-		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.15.1' }) });
+		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.17.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'new arguments check again');
 	});
 

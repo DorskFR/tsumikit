@@ -98,7 +98,7 @@ test('morph stacks label, spinner and done check in one grid cell; fill drives a
 	assert.match(style, /\.btn-layer \{\s*grid-area: 1 \/ 1;/);
 	assert.match(style, /\.btn-fill-bar \{[^}]*background: var\(--accent\);\s*transform-origin: left;\s*transition: scale var\(--dur-slow\) var\(--ease-out\);/);
 	assert.match(style, /\.btn-layer-ink \{\s*position: absolute;\s*inset: 0;\s*justify-content: center;\s*color: var\(--text-on-accent\);\s*transition: clip-path var\(--dur-slow\) var\(--ease-out\);/);
-	assert.match(style, /\.btn-fill\.btn-primary \.btn-fill-bar \{\s*background: color-mix\(in srgb, var\(--text-on-accent\) 22%, transparent\);/);
+	assert.match(style, /\.btn-fill\.btn-primary \.btn-fill-bar \{\s*background: var\(--progress-on-accent\);/);
 	assert.doesNotMatch(style.slice(style.indexOf('/* Loading styles')), /transition:[^;]*\b(width|height|top|left|margin|padding|transform)\b/);
 });
 

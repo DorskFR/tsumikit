@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Button, Cluster, RadialMenu, Text, toasts, type MenuItem } from '@dorsk/tsumikit';
+	import { Button, Cluster, RadialMenu, Stack, Text, toasts, type MenuItem } from '@dorsk/tsumikit';
 
 	let open = $state(false);
 	let picked = $state('nothing');
@@ -21,8 +21,10 @@
 
 <Cluster align="center">
 	<RadialMenu label="Capture" {items} bind:open onclose={() => toasts.show(`Picked ${picked}`)} />
-	<Button size="sm" onclick={() => (open = !open)}>{open ? 'Close' : 'Open'} from outside</Button>
-	<Text size="sm" tone="muted">last: {picked}</Text>
+	<Stack gap="var(--sp-1)">
+		<Button size="sm" onclick={() => (open = !open)}>{open ? 'Close' : 'Open'} from outside</Button>
+		<Text size="sm" tone="muted">last: {picked}</Text>
+	</Stack>
 </Cluster>
 <div class="corner">
 	<RadialMenu label="Quick actions" {items} arc={{ from: 90, to: 180 }} radius="7rem" scrim={false}>

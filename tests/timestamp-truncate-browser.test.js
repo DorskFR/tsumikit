@@ -57,8 +57,8 @@ test('a Timestamp trigger stays on one line and ellipsizes in a narrow flex row 
 					id,
 					oneLine: [...time.getClientRects()].every((c, _, all) => Math.abs(c.top - all[0].top) < lh / 2) && r.height < 2 * lh,
 					inside: r.right <= box.getBoundingClientRect().right + 0.5,
-					cut: trigger.scrollWidth > trigger.clientWidth,
-					ellipsis: getComputedStyle(trigger).textOverflow,
+					cut: time.scrollWidth > time.clientWidth,
+					ellipsis: getComputedStyle(time).textOverflow,
 					name: trigger.getAttribute('aria-label')
 				};
 			})

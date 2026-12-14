@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { TEXT_FLOOR, contrast, mixOklab, mixSrgb, palettes } from './theme-contrast.mjs';
+import { TEXT_FLOOR, contrast, mixOklab, mixSrgb, oklch, palettes } from './theme-contrast.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 /** @param {string} p */
@@ -22,6 +22,13 @@ const resolve = (p, name, depth = 0) => {
 	if (!v || depth > 12) return null;
 	const alias = v.match(/^var\((--[a-z0-9-]+)\)$/);
 	if (alias) return resolve(p, alias[1], depth + 1);
+	const veil = v.match(/^color-mix\(in srgb, var\((--[a-z0-9-]+)\) \d+%, transparent\)$/);
+	if (veil) return resolve(p, veil[1], depth + 1);
+	const away = v.match(/^color-mix\(in oklab, var\((--[a-z0-9-]+)\) (\d+)%, oklch\(from var\((--[a-z0-9-]+)\) clamp\(0, \(0\.6 - l\) \* 1000, 1\) 0 0\)\)$/);
+	if (away) {
+		const [fill, ink] = [resolve(p, away[1], depth + 1), resolve(p, away[3], depth + 1)];
+		return fill && ink ? mixOklab(fill, oklch(ink)[0] < 0.6 ? '#ffffff' : '#000000', Number(away[2]) / 100) : null;
+	}
 	const mix = v.match(/^color-mix\(in (srgb|oklab), var\((--[a-z0-9-]+)\) (\d+)%, var\((--[a-z0-9-]+)\)\)$/);
 	if (mix) {
 		const [a, b] = [resolve(p, mix[2], depth + 1), resolve(p, mix[4], depth + 1)];
@@ -75,11 +82,13 @@ const TEXT_SURFACES = [
 	'--raised-fill',
 	'--btn-fill',
 	'--track-fill',
-	'--thumb-fill'
+	'--thumb-fill',
+	'--bar-fill',
+	'--bar-fill-raised'
 ];
 
 const INKS = {
-	'--text-on-accent': ['--accent', '--btn-primary-fill'],
+	'--text-on-accent': ['--accent', '--btn-primary-fill', '--btn-primary-fill-hover'],
 	'--text-on-success': ['--ok'],
 	'--text-on-danger': ['--danger'],
 	'--bg': ['--accent', '--ok', '--info', '--warn', '--danger', '--text'],
@@ -87,6 +96,7 @@ const INKS = {
 };
 
 const TEXT_FREE_FILLS = [
+	'--progress-on-accent',
 	'--border',
 	'--border-strong',
 	'--text-muted',

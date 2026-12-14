@@ -31,7 +31,7 @@ test('icon is inset, clear button appears only with a value and restores focus',
 	assert.match(source, /{#if clearable && value && !isDisabled && !rest\.readonly}/);
 	assert.match(source, /aria-label={clearLabel} onclick={clear}/);
 	assert.match(source, /function clear\(\) {\s*value = '';\s*if \(el\) {\s*el\.value = '';\s*el\.dispatchEvent\(new Event\('input', \{ bubbles: true \}\)\);\s*}\s*onclear\?\.\(\);\s*el\?\.focus\(\);/);
-	assert.match(source, /\.has-icon\s*{[^}]*padding-inline-start: calc\(var\(--control-px-md\) \+ var\(--control-icon-md\) \+ var\(--sp-2\)\);/s);
+	assert.match(source, /\.has-icon\s*{[^}]*padding-inline-start: max\(var\(--sp-10\), calc\(var\(--control-px-md\) \+ var\(--control-icon-md\) \+ var\(--sp-2\)\)\);/s);
 });
 
 test('width sets a fixed width with flex: none; pill uses the pill radius', () => {

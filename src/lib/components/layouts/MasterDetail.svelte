@@ -50,6 +50,16 @@
 		[key: string]: unknown;
 	} = $props();
 
+	const uid = $props.id();
+	const SHEET = 'style';
+	const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/;
+	// Container query on the component's own box: the first paint (and a static render) already shows the narrow layout;
+	// the ResizeObserver below only adds focus and scroll handling.
+	const narrowCss = $derived.by(() => {
+		const at = `[data-md="${uid}"][data-md]`;
+		return `<${SHEET}>@container (width < ${LENGTH.test(breakpoint) ? breakpoint : '48rem'}) {${at} > .md-list, ${at} > .md-detail { grid-column: 1 / -1; } ${at}.selected > .md-list, ${at}:not(.selected) > .md-detail { display: none; } ${at} .md-back { display: inline-flex; } ${at} .md-detail-header.back-only { display: flex; }}</${SHEET}>`;
+	});
+
 	let root = $state<HTMLElement | null>(null);
 	let mobile = $state(false);
 	let listEl = $state<HTMLElement | null>(null);
@@ -101,15 +111,18 @@
 	});
 </script>
 
+<svelte:head>{@html narrowCss}</svelte:head>
+
 <div
 	bind:this={root}
 	class="md {klass}"
 	class:mobile
 	class:selected
 	class:no-divider={divider === 'none'}
-	style:grid-template-columns={mobile ? undefined : `${listWidth} minmax(0, 1fr)`}
-	style:gap={mobile ? undefined : gap}
+	style:grid-template-columns={`min(${listWidth}, 100%) minmax(0, 1fr)`}
+	style:column-gap={gap}
 	{style}
+	data-md={uid}
 	data-tsu="MasterDetail"
 	{...rest}
 >
@@ -117,23 +130,17 @@
 		{@render list()}
 	</aside>
 	<section class="md-detail" hidden={!showDetail}>
-		{#if mobile}
-			<header class="md-detail-header">
-				<span bind:this={backEl} class="md-back">
-					<Button variant="ghost" tone="accent" onclick={() => onback?.()}>
-						<Icon name="chevron-left" />
-						<span>{backLabel}</span>
-					</Button>
-				</span>
-				{#if detailHeader}
-					<div class="md-detail-header-content">{@render detailHeader()}</div>
-				{/if}
-			</header>
-		{:else if detailHeader}
-			<header class="md-detail-header">
+		<header class="md-detail-header" class:back-only={!detailHeader}>
+			<span bind:this={backEl} class="md-back">
+				<Button variant="ghost" tone="accent" onclick={() => onback?.()}>
+					<Icon name="chevron-left" />
+					<span>{backLabel}</span>
+				</Button>
+			</span>
+			{#if detailHeader}
 				<div class="md-detail-header-content">{@render detailHeader()}</div>
-			</header>
-		{/if}
+			{/if}
+		</header>
 		<div class="md-detail-body">
 			{#if selected}
 				{@render detail()}
@@ -146,6 +153,7 @@
 
 <style>
 	.md {
+		container-type: inline-size;
 		display: grid;
 		min-width: 0;
 		min-height: 0;
@@ -183,7 +191,7 @@
 		min-width: 0;
 		min-height: var(--touch-target);
 		padding-inline: var(--sp-3);
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		background: var(--bar-fill);
 		backdrop-filter: blur(8px);
 		border-bottom: var(--edge-width) solid var(--surface-edge);
 	}
@@ -195,8 +203,11 @@
 		flex: 1;
 		min-height: 0;
 	}
+	.md-detail-header.back-only {
+		display: none;
+	}
 	.md-back {
-		display: inline-flex;
+		display: none;
 		flex-shrink: 0;
 		align-items: center;
 		min-height: var(--touch-target);
@@ -204,9 +215,14 @@
 		margin-inline-start: calc(-1 * var(--sp-2));
 	}
 
-	.md.mobile {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
+	.md.mobile > :is(.md-list, .md-detail) {
+		grid-column: 1 / -1;
+	}
+	.md.mobile .md-back {
+		display: inline-flex;
+	}
+	.md.mobile .md-detail-header.back-only {
+		display: flex;
 	}
 	.md.mobile .md-list {
 		border-right: 0;

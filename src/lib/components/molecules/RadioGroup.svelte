@@ -90,7 +90,7 @@
 					{onchange}
 				/>
 				{#if o.description}<span class="sr-only" id={descId(o)}>{o.description}</span>{/if}
-				<span class="swatch-chip" aria-hidden="true" style:background={o.color ?? 'var(--accent)'}></span>
+				<span class="swatch-chip" aria-hidden="true" style:background={o.color ?? 'var(--accent)'} data-tsu-data={o.color ? 'color' : undefined}></span>
 			</label>
 		{:else if variant === 'rows'}
 			<div class="row-wrap">
@@ -175,6 +175,9 @@
 		height: 1px;
 		opacity: 0;
 		margin: 0;
+		appearance: none;
+		background: none;
+		border: none;
 	}
 	.dot-ctl {
 		position: relative;
@@ -239,11 +242,11 @@
 		& .dot-ctl::before {
 			content: '';
 			position: absolute;
-			left: -50%;
+			left: -55%;
 			top: 0;
-			width: 200%;
+			width: 210%;
 			height: 200%;
-			border-radius: 42% 46% 40% 44%;
+			border-radius: var(--r-pill);
 			background: var(--accent);
 			translate: 0 50%;
 			pointer-events: none;
@@ -384,12 +387,12 @@
 		height: var(--chip-md);
 		border-radius: var(--r-pill);
 		border: 2px solid transparent;
-		box-shadow: 0 0 0 1px var(--border-strong);
+		box-shadow: var(--ring-edge);
 		transition: box-shadow var(--dur-fast) var(--ease);
 	}
 	.swatch input:checked + .swatch-chip {
 		border-color: var(--bg);
-		box-shadow: 0 0 0 2px var(--accent);
+		box-shadow: var(--ring-accent);
 	}
 	.swatch input:focus-visible + .swatch-chip {
 		outline: var(--focus-ring);

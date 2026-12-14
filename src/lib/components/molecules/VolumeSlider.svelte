@@ -275,6 +275,9 @@
 		height: 7rem;
 	}
 	@media (pointer: coarse) {
+		.vol {
+			min-height: var(--touch-target);
+		}
 		.vol-slab {
 			min-height: var(--touch-target-compact);
 		}

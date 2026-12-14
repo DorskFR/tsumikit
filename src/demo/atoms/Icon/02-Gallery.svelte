@@ -25,7 +25,7 @@
 {/if}
 <div class="gallery">
 	{#each shown as name (name)}
-		<Card as="button" interactive padding="sm" border="none" class="cell" onclick={() => copy(name)} title="Copy {name}">
+		<Card as="button" interactive padding="sm" border="none" class="cell" onclick={() => copy(name)} aria-label="Copy {name}">
 			<Icon {name} size={22} />
 			<Text size="xs" tone="muted" truncate block>{name}</Text>
 		</Card>

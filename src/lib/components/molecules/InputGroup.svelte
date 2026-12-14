@@ -148,6 +148,14 @@
 	.ig .ig-adorn :global(:is(.btn, .btn-control)) {
 		min-height: 100%;
 	}
+	/* Adornments lie over the field: a hit slab reaching past one would take taps meant for the text. */
+	@media (pointer: coarse) {
+		.ig .ig-adorn :global(:is(.btn, .pop-trigger, .file-btn)::before),
+		.ig .ig-adorn :global(:is(.btn, .pop-trigger, .file-btn)::after) {
+			inset-block: 0;
+			inset-inline-start: 0;
+		}
+	}
 	.ig .ig-adorn :global(.btn-control) {
 		height: 100%;
 	}
@@ -167,17 +175,17 @@
 	}
 	.ig .ig-leading > :global(:first-child),
 	.ig .ig-leading > :global(:first-child :is(.btn, .btn-control)) {
-		border-radius: calc(var(--r-md) - var(--sp-px)) 0 0 calc(var(--r-md) - var(--sp-px));
+		border-radius: var(--r-md) 0 0 var(--r-md);
 	}
 	.ig .ig-trailing > :global(:last-child),
 	.ig .ig-trailing > :global(:last-child :is(.btn, .btn-control)) {
-		border-radius: 0 calc(var(--r-md) - var(--sp-px)) calc(var(--r-md) - var(--sp-px)) 0;
+		border-radius: 0 var(--r-md) var(--r-md) 0;
 	}
 	.ig-adorn :global(.split-caret .pop-trigger) {
 		height: 100%;
 	}
 	.ig .ig-trailing > :global(:last-child .split-caret .pop-trigger) {
-		border-radius: 0 calc(var(--r-md) - var(--sp-px)) calc(var(--r-md) - var(--sp-px)) 0;
+		border-radius: 0 var(--r-md) var(--r-md) 0;
 	}
 	.ig-bar .ig-adorn {
 		top: auto;
@@ -191,14 +199,14 @@
 	}
 	.ig-bar .ig-leading > :global(:first-child),
 	.ig-bar .ig-leading > :global(:first-child :is(.btn, .btn-control)) {
-		border-radius: 0 0 0 calc(var(--r-md) - var(--sp-px));
+		border-radius: 0 0 0 var(--r-md);
 	}
 	.ig-bar .ig-trailing > :global(:last-child),
 	.ig-bar .ig-trailing > :global(:last-child :is(.btn, .btn-control)) {
-		border-radius: 0 0 calc(var(--r-md) - var(--sp-px)) 0;
+		border-radius: 0 0 var(--r-md) 0;
 	}
 	.ig-bar .ig-trailing > :global(:last-child .split-caret .pop-trigger) {
-		border-radius: 0 0 calc(var(--r-md) - var(--sp-px)) 0;
+		border-radius: 0 0 var(--r-md) 0;
 	}
 	.ig .ig-trailing > :global(:last-child .split-main :is(.btn, .btn-control)) {
 		border-radius: 0;

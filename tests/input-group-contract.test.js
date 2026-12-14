@@ -24,7 +24,7 @@ const [group, input, textarea, composer, index, readme] = await Promise.all([
 ]);
 const bundle = await buildFixture('mount-input-group.js');
 
-const FUSE = 'calc(var(--r-md) - var(--sp-px))';
+const FUSE = 'var(--r-md)';
 /** The outer adornment and the buttons nested in it share one corner-fusing rule. */
 const fused = (/** @type {string} */ root, /** @type {string} */ side, /** @type {string} */ edge, /** @type {string} */ radius) =>
 	group.includes(

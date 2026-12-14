@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Cluster, SelectButton } from '@dorsk/tsumikit';
+	import { Cluster, SelectButton, Stack, Text } from '@dorsk/tsumikit';
 
 	let theme = $state('cyberia');
 	const themes = [
@@ -22,11 +22,17 @@
 	let locale = $state('en');
 </script>
 
-<Cluster align="center">
+<Cluster align="end" data-floor-showcase="every box size side by side">
 	{#each ['xs', 'sm', 'md', 'lg'] as const as box (box)}
-		<SelectButton {box} glyph="A" label="Text size ({box})" value={locale} options={locales} onchange={(v) => (locale = v)} />
+		<Stack gap="var(--sp-1)" align="center">
+			<SelectButton {box} glyph="A" label="Text size ({box})" value={locale} options={locales} onchange={(v) => (locale = v)} />
+			<Text size="xs" tone="muted">{box}</Text>
+		</Stack>
 	{/each}
-	<SelectButton icon="palette" label="Theme" value={theme} groups={themes} active onchange={(v) => (theme = v)} />
+	<Stack gap="var(--sp-1)" align="center">
+		<SelectButton icon="palette" label="Theme" value={theme} groups={themes} active onchange={(v) => (theme = v)} />
+		<Text size="xs" tone="muted">active</Text>
+	</Stack>
 </Cluster>
 <div class="menu">
 	<SelectButton variant="row" block icon="palette" label="Theme" value={theme} groups={themes} onchange={(v) => (theme = v)} />

@@ -501,10 +501,9 @@
 			translate: 0 calc(-1 * var(--hover-lift));
 		}
 		.pop-trigger.trigger-primary:hover:not(:disabled) {
-			background: var(--btn-primary-fill);
+			background-color: var(--btn-primary-fill-hover);
 			border-color: var(--btn-primary-edge);
 			box-shadow: var(--btn-primary-shadow-hover);
-			filter: brightness(1.08);
 		}
 		.pop-trigger.trigger-ghost:hover:not(:disabled) {
 			background: var(--bg-elevated-2);
@@ -541,9 +540,9 @@
 			border-color: var(--danger);
 		}
 		.pop-trigger.trigger-primary.trigger-tone-success:hover:not(:disabled) {
-			background: var(--ok);
+			background: color-mix(in oklab, var(--ok) 88%, oklch(from var(--text-on-success) clamp(0, (0.6 - l) * 1000, 1) 0 0));
 			border-color: var(--ok);
-			filter: brightness(1.08);
+			color: var(--text-on-success);
 		}
 	}
 	/* Supplying canonical chrome props opts into the same dimensions, variants
@@ -570,7 +569,7 @@
 	}
 	.pop-label :global(.icon) {
 		vertical-align: middle;
-		margin-block: -0.5em;
+		margin-block: calc(-1 * var(--sp-2));
 	}
 	.pop-trigger.trigger-primary {
 		background: var(--btn-primary-fill);
@@ -752,7 +751,7 @@
 	.pop-count.count-sm {
 		min-width: 1rem;
 		height: 1rem;
-		font-size: calc(var(--fs-xs) * 0.85);
+		font-size: var(--fs-micro);
 	}
 	.trigger-primary .pop-count {
 		background: var(--text-on-accent);

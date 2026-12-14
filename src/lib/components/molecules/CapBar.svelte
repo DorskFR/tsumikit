@@ -364,7 +364,8 @@
 	.handle::before {
 		content: '';
 		position: absolute;
-		inset: min(0px, calc((100% - var(--hit-target)) / 2));
+		inset-inline: min(0px, calc((100% - var(--hit-target)) / 2));
+		inset-block: var(--hit-slab-block);
 	}
 	.uncapped .handle {
 		opacity: 0.4;
@@ -403,9 +404,12 @@
 	.readonly .track,
 	.readonly .handle {
 		cursor: default;
+	}
+	.readonly .track {
 		pointer-events: none;
 	}
 	.readonly .handle {
+		pointer-events: auto;
 		opacity: 0.6;
 	}
 	.readout {

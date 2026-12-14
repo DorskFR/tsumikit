@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
+import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 
-export const CACHE_VERSION = 1;
+export const CACHE_VERSION = 2;
 export const MS_PER_CHECK = 50;
 
 /**
@@ -270,7 +271,7 @@ export async function layout(o) {
 export async function tokens(o) {
 	const timeout = o.timeout + o.pages.length * MS_PER_CHECK;
 	const cacheFile = join(o.out, '.cssdiff-cache', 'tokens.json');
-	const key = sha(stable({ v: CACHE_VERSION, tool: o.tool, args: o.args, key: o.key, pages: o.pages.map((p) => [p, hashFile(join(o.out, p))]) }));
+	const key = sha(stable({ v: CACHE_VERSION, allow: DATA_ATTRIBUTE, tool: o.tool, args: o.args, key: o.key, pages: o.pages.map((p) => [p, hashFile(join(o.out, p))]) }));
 	const prev = o.cache ? readJson(cacheFile) : null;
 	if (prev?.key === key && (prev.code === 0 || prev.code === 1)) {
 		return { r: { code: prev.code, stdout: JSON.stringify(prev.json), stderr: '', timedOut: false }, cached: true, timeout };
@@ -278,6 +279,15 @@ export async function tokens(o) {
 	const dir = join(o.out, '.cssdiff-work', 'tokens');
 	try {
 		linkSite(o.out, dir, o.pages);
+		for (const p of o.pages) {
+			const file = join(dir, p);
+			const html = readFileSync(file, 'utf8');
+			if (!html.includes(DATA_ATTRIBUTE)) continue;
+			const allowed = allowData(html).html;
+			if (allowed === html) continue;
+			rmSync(file);
+			writeFileSync(file, allowed);
+		}
 		const r = await run(o.bin, ['tokens', '--json', ...o.args, dir], { cwd: o.cwd, timeout, env: o.env });
 		if (r.code === 0 || r.code === 1) {
 			let json = null;

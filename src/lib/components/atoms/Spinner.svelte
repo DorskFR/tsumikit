@@ -120,7 +120,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		-webkit-mask: radial-gradient(
 			farthest-side,
@@ -178,12 +178,12 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0 0.04em;
+		padding: 0 var(--sp-px);
 	}
 	.v-dots .in span {
 		width: 0.24em;
 		height: 0.24em;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		animation: tsu-spin-dot 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 	}
@@ -214,8 +214,8 @@
 	.v-orbit::before {
 		content: '';
 		position: absolute;
-		inset: 0.08em;
-		border-radius: 50%;
+		inset: var(--sp-px);
+		border-radius: var(--r-pill);
 		border: max(1px, 0.06em) solid currentColor;
 		opacity: 0.22;
 	}
@@ -225,8 +225,8 @@
 		top: 50%;
 		width: 0.3em;
 		height: 0.3em;
-		margin: -0.15em;
-		border-radius: 50%;
+		translate: -50% -50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		animation: tsu-spin-core 1.2s ease-in-out infinite;
 	}
@@ -243,8 +243,8 @@
 		top: 0;
 		width: 0.24em;
 		height: 0.24em;
-		margin-left: -0.12em;
-		border-radius: 50%;
+		translate: -50% 0;
+		border-radius: var(--r-pill);
 		background: currentColor;
 	}
 	@keyframes tsu-spin-orbit {
@@ -271,8 +271,8 @@
 		top: 50%;
 		width: 0.3em;
 		height: 0.3em;
-		margin: -0.15em;
-		border-radius: 50%;
+		translate: -50% -50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 	}
 	.v-pulse::before,
@@ -280,7 +280,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		border: max(1.5px, 0.11em) solid currentColor;
 		transform: scale(0.72);
 		opacity: 0.45;
@@ -304,12 +304,12 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.06em 0.08em;
+		padding: var(--sp-px);
 	}
 	.v-bars .in span {
 		width: 0.13em;
 		height: 100%;
-		border-radius: 0.1em;
+		border-radius: var(--r-xs);
 		background: currentColor;
 		transform-origin: 50% 50%;
 		animation: tsu-spin-bar 1s ease-in-out infinite;
@@ -344,12 +344,12 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		place-items: center;
-		padding: 0.04em;
+		padding: var(--sp-px);
 	}
 	.v-grid .in span {
 		width: 0.2em;
 		height: 0.2em;
-		border-radius: 0.05em;
+		border-radius: 0;
 		background: currentColor;
 		opacity: 1;
 		animation: tsu-spin-cell 1.2s ease-in-out infinite;
@@ -388,7 +388,7 @@
 	}
 
 	.v-clock {
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		border: max(1.5px, 0.11em) solid currentColor;
 	}
 	.v-clock::before,
@@ -398,7 +398,7 @@
 		left: 50%;
 		bottom: 50%;
 		width: max(1.5px, 0.11em);
-		border-radius: max(1.5px, 0.11em);
+		border-radius: var(--r-pill);
 		background: currentColor;
 		transform-origin: 50% 100%;
 		translate: -50% calc(max(1.5px, 0.11em) / 2);
@@ -436,8 +436,8 @@
 		bottom: 0.16em;
 		width: 0.34em;
 		height: 0.34em;
-		margin-left: -0.17em;
-		border-radius: 50%;
+		translate: -50% 0;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		transform-origin: 50% 100%;
 		animation: tsu-spin-ball 0.9s infinite;
@@ -448,8 +448,8 @@
 		bottom: 0.06em;
 		width: 0.46em;
 		height: 0.08em;
-		margin-left: -0.23em;
-		border-radius: 50%;
+		translate: -50% 0;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		opacity: 0.3;
 		animation: tsu-spin-shadow 0.9s infinite;
@@ -489,7 +489,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		-webkit-mask: radial-gradient(
 			farthest-side,
 			transparent calc(100% - max(1.5px, 0.11em)),
@@ -516,9 +516,8 @@
 		left: 50%;
 		width: max(1.5px, 0.11em);
 		height: max(1.5px, 0.11em);
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
-		box-shadow: 0 0 0.25em 0.04em currentColor;
 		transform: translateX(-50%);
 	}
 	@keyframes tsu-spin-comet {
@@ -545,14 +544,14 @@
 	.v-morph::before {
 		content: '';
 		position: absolute;
-		inset: 0.08em;
-		border-radius: 50%;
+		inset: var(--sp-px);
+		border-radius: var(--r-pill);
 		background: currentColor;
 		animation: tsu-spin-morph 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 	}
 	@keyframes tsu-spin-morph {
 		0% {
-			border-radius: 50%;
+			border-radius: var(--r-pill);
 			transform: rotate(0deg) scale(1);
 		}
 		25% {
@@ -560,7 +559,7 @@
 			transform: rotate(90deg) scale(0.92);
 		}
 		50% {
-			border-radius: 50%;
+			border-radius: var(--r-pill);
 			transform: rotate(180deg) scale(1);
 		}
 		75% {
@@ -568,7 +567,7 @@
 			transform: rotate(270deg) scale(0.92);
 		}
 		100% {
-			border-radius: 50%;
+			border-radius: var(--r-pill);
 			transform: rotate(360deg) scale(1);
 		}
 	}
@@ -584,7 +583,7 @@
 	.v-breath .in span {
 		width: 0.34em;
 		height: 0.34em;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		animation: tsu-spin-breath 1.3s cubic-bezier(0.77, 0, 0.175, 1) infinite;
 	}

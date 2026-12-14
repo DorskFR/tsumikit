@@ -113,6 +113,12 @@
   --ring-selected: 0 0 0 2px var(--bg), 0 0 0 3px var(--text);
   --ring-status: 0 0 0 2px var(--bg-elevated);
   --ring-inset-accent: inset 0 0 0 1px var(--accent);
+  --ring-inset-edge: inset 0 0 0 1px var(--border);
+  --ring-edge: 0 0 0 1px var(--border-strong);
+  --ring-accent: 0 0 0 2px var(--accent);
+  --bar-fill: color-mix(in srgb, var(--bg) 88%, transparent);
+  --bar-fill-raised: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  --progress-on-accent: color-mix(in srgb, var(--text-on-accent) 22%, transparent);
   --attention-shadow: inset 3px 0 0 var(--attention-bar);
   --glow-active: 0 0 6px var(--dot-active);
   --glow-stale: 0 0 6px var(--dot-stale);
@@ -160,6 +166,7 @@
   --btn-fill: var(--surface);
   --btn-edge: var(--border-strong);
   --btn-primary-fill: var(--accent);
+  --btn-primary-fill-hover: color-mix(in oklab, var(--accent) 88%, oklch(from var(--text-on-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0));
   --btn-primary-edge: var(--accent);
 }
 

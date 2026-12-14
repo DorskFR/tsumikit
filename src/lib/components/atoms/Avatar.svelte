@@ -66,6 +66,7 @@
 	class:size-sm={size === 'sm'}
 	class:size-lg={size === 'lg'}
 	style={inline + (styleProp ?? '') || undefined}
+	data-tsu-data={typeof size === 'number' ? 'size' : undefined}
 	role={hidden ? undefined : 'img'}
 	aria-label={hidden ? undefined : name}
 	aria-hidden={hidden ? 'true' : undefined}

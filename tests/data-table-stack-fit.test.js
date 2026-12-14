@@ -9,7 +9,10 @@ const source = await readFile(
 	new URL('../src/lib/components/organisms/DataTable.svelte', import.meta.url),
 	'utf8'
 );
-const css = normalize(source);
+
+/** The stacked-card rules the component applies under its container query, scoped back to [data-stacked]. */
+const stackRules = (/** @type {string} */ src) => (src.match(/const STACK_CSS = `([^`]*)`;/)?.[1] ?? '').replaceAll('&', '[data-stacked]');
+const css = `${normalize(source)} ${stackRules(source)}`;
 const bundle = await buildFixture('mount-data-table-stack.js');
 
 const ROWS = [

@@ -127,6 +127,11 @@
 		gap: var(--sp-2);
 		margin-top: var(--sp-3);
 	}
+	@media (pointer: coarse) {
+		.fsb__chips {
+			row-gap: var(--sp-3);
+		}
+	}
 	.fsb__chip-field {
 		font-weight: var(--fw-semibold);
 	}

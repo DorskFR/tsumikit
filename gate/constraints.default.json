@@ -1,6 +1,14 @@
 {
 	"constraints": {
-		"action-rows": [{ "name": "page actions", "scope": "main, [data-tsu=PageShell], dialog", "max": 2 }],
+		"action-rows": [
+			{
+				"name": "page actions",
+				"scope": "main, [data-tsu=PageShell], dialog",
+				"max": 2,
+				"controls": "button, [role=button], a.btn, [data-tsu=Button], [data-tsu=IconButton], input[type=button], input[type=submit], input[type=reset]",
+				"ignore": "nav, [role=navigation], [role=menu], [role=tablist]"
+			}
+		],
 		"repeated-actions": [
 			{
 				"name": "page actions",

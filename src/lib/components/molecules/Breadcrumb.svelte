@@ -145,7 +145,9 @@
 	@media (hover: none) and (pointer: coarse) {
 		.link {
 			min-height: var(--control-md);
+			min-width: var(--box-xs);
 			align-content: center;
+			text-align: center;
 		}
 	}
 	.ellipsis {

@@ -8,9 +8,11 @@ import { BREAKPOINTS } from '../lint/breakpoints.mjs';
 import { aggregate, BASELINE_VERSION, compare, fingerprint, judge, matcher, parseWidths, readBaseline, writeBaseline } from './baseline.mjs';
 import { elements, parse } from './html.mjs';
 import { createPool, defaultParallelism, hashFile, layout as layoutRun, run, stable, tokens as tokensRun } from './cssdiff.mjs';
+import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
+import { lockOut } from './lock.mjs';
 import { renderSite } from './render.mjs';
 
-export const MIN_CSSDIFF = '0.15.0';
+export const MIN_CSSDIFF = '0.17.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
@@ -109,8 +111,37 @@ export function resolveWidths(spec, fullSweep = false) {
 
 /** @param {string} widths @param {number} height */
 function widthArgs(widths, height = 900) {
-	if (/^\d+\.\.\d+(?::\d+)?$/.test(widths)) return ['--widths', widths];
+	if (/^\d+\.\.\d+(?::\d+)?$/.test(widths)) return ['--widths', widths, ...(height !== 900 ? ['--height', String(height)] : [])];
 	return ['--viewport', [.../** @type {Set<number>} */ (parseWidths(widths))].sort((a, b) => a - b).map((w) => `${w}x${height}`).join(',')];
+}
+
+/**
+ * One cssdiff layout result from the runs of one viewport's width groups: the first run that did not finish stands
+ * for all of them.
+ * @param {import('./cssdiff.mjs').RunResult[]} runs
+ * @returns {import('./cssdiff.mjs').RunResult}
+ */
+export function mergeLayoutRuns(runs) {
+	if (runs.length === 1) return runs[0];
+	/** @type {any[]} */
+	const pages = [];
+	/** @type {Set<string>} */
+	const viewports = new Set();
+	let code = 0;
+	for (const r of runs) {
+		if (r.timedOut || r.spawnError || (r.code !== 0 && r.code !== 1)) return r;
+		let json;
+		try {
+			json = JSON.parse(r.stdout);
+		} catch {
+			return r;
+		}
+		if ((json.errors ?? []).length) return r;
+		pages.push(...(json.pages ?? []));
+		for (const v of json.viewports ?? []) viewports.add(v);
+		code = Math.max(code, /** @type {number} */ (r.code));
+	}
+	return { code, stdout: JSON.stringify({ viewports: [...viewports], pages, errors: [] }), stderr: '', timedOut: false };
 }
 
 /**
@@ -330,16 +361,21 @@ function readLayoutResult(stage, viewport, r, expectedPages, timeout, requireCov
 	if (pages.length !== expectedPages) {
 		return { stage, status: 'error', summary: `cssdiff checked ${pages.length} of ${expectedPages} pages`, findings, coverage };
 	}
-	const blocking = findings.filter((f) => f.severity === 'error');
+	const blocking = findings.filter((f) => f.severity === 'error' && f.rule !== 'contrast-coverage');
+	const short = new Set(findings.filter((f) => f.rule === 'contrast-coverage').map((f) => f.page)).size;
 	const warnings = findings.filter((f) => f.severity === 'warning').length;
-	if (r.code === 0 && findings.some((f) => f.rule === 'contrast-coverage')) {
+	if (r.code === 0 && short) {
 		return { stage, status: 'error', summary: 'cssdiff exited 0 with contrast coverage under the requirement', findings, coverage };
 	}
 	if (r.code === 1) {
+		const shortNote = short ? `; contrast coverage under ${requireCoverage}% on ${short} page${short === 1 ? '' : 's'}` : '';
+		if (!blocking.length && !short) {
+			return { stage, status: 'error', summary: `cssdiff exited 1 with no error finding and no coverage shortfall: ${tail || 'no reason given'}`, findings, coverage };
+		}
 		return {
 			stage,
 			status: 'fail',
-			summary: `${blocking.length} error${blocking.length === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} on ${pages.length} pages`,
+			summary: `${blocking.length} error${blocking.length === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'} on ${pages.length} pages${shortNote}`,
 			findings,
 			coverage
 		};
@@ -386,6 +422,30 @@ export function readTokens(r, expectedPages, timeout) {
 	if (r.code === 1) return { stage, status: 'fail', summary: `${off} value${off === 1 ? '' : 's'} off the scale on ${pages} pages`, findings };
 	if (r.code !== 0) return { stage, status: 'error', summary: `cssdiff exited ${r.code}: ${tail}`, findings };
 	return { stage, status: 'pass', summary: `${pages} pages, ${findings.length} near-duplicate${findings.length === 1 ? '' : 's'}`, findings };
+}
+
+/**
+ * Adds a `data-allowance` error for every element of `pages` marked as carrying consumer data that carries none.
+ * @param {Omit<StageResult, 'ms'>} result
+ * @param {string} out
+ * @param {string[]} pages
+ * @returns {Omit<StageResult, 'ms'>}
+ */
+export function withDataMisuse(result, out, pages) {
+	/** @type {Finding[]} */
+	const misuse = [];
+	for (const page of pages) {
+		const file = join(out, page);
+		if (!existsSync(file)) continue;
+		const html = readFileSync(file, 'utf8');
+		if (!html.includes(DATA_ATTRIBUTE)) continue;
+		for (const m of allowData(html).misuse) {
+			misuse.push({ stage: 'tokens', rule: 'data-allowance', severity: 'error', message: `${m.element}: ${m.message}`, page, ...pageParts(page), element: m.element });
+		}
+	}
+	if (!misuse.length) return result;
+	const note = `${misuse.length} ${DATA_ATTRIBUTE} mark${misuse.length === 1 ? '' : 's'} on an element without consumer data`;
+	return { ...result, status: result.status === 'pass' ? 'fail' : result.status, summary: `${result.summary}; ${note}`, findings: [...result.findings, ...misuse] };
 }
 
 /**
@@ -476,8 +536,12 @@ export function mergeConstraints(file, defaults = true) {
 	return merged;
 }
 
-/** @param {Record<string, Record<string, unknown>[]>} merged */
-function constraintRecords(merged) {
+/**
+ * @param {Record<string, Record<string, unknown>[]>} merged
+ * @param {boolean} defaults whether the kit's defaults are in `merged`
+ */
+export function constraintRecords(merged, defaults = true) {
+	const kit = defaults ? mergeConstraints(undefined, true) : {};
 	return Object.entries(merged)
 		.filter(([kind]) => kind !== 'contrast-exceptions')
 		.flatMap(([kind, list]) =>
@@ -487,6 +551,7 @@ function constraintRecords(merged) {
 				return {
 					kind,
 					id: stable(rest),
+					...((kit[kind] ?? []).some((d) => stable(d) === stable(e)) ? { kit: true } : {}),
 					...(typeof m === 'number' ? { max: m } : {}),
 					...(typeof min === 'number' ? { min } : {})
 				};
@@ -507,13 +572,34 @@ const KIT_CODE = (() => {
 })();
 
 /**
- * @param {CheckConfig} config
- * @param {{
+ * @typedef {{
  *   dir: string, file?: string, env?: NodeJS.ProcessEnv, onStage?: (result: StageResult) => void,
  *   entries?: string[], fullSweep?: boolean, cache?: boolean | { render?: boolean, cssdiff?: boolean },
- * }} options
+ *   onWait?: (holder: { pid: number, since: string }) => void,
+ * }} CheckOptions
+ */
+
+/**
+ * Runs every stage. One run at a time per output directory: a second run on the same `out` waits for the first,
+ * then reuses what it rendered and checked.
+ * @param {CheckConfig} config
+ * @param {CheckOptions} options
  */
 export async function runCheck(config, options) {
+	const out = resolve(options.dir, config.out ?? '.tsumikit/render');
+	const release = await lockOut(out, { timeout: (config.timeout ?? 300) * 3000, onWait: options.onWait });
+	try {
+		return await runUnlocked(config, options);
+	} finally {
+		release();
+	}
+}
+
+/**
+ * @param {CheckConfig} config
+ * @param {CheckOptions} options
+ */
+async function runUnlocked(config, options) {
 	const { dir } = options;
 	const env = options.env ?? process.env;
 	const at = (/** @type {string} */ p) => resolve(dir, p);
@@ -668,6 +754,9 @@ export async function runCheck(config, options) {
 	const guard = { maxShare: maxSkipped, blocks: (page) => (existsSync(join(out, page)) ? textBlocks(readFileSync(join(out, page), 'utf8')) : 0) };
 	/** @param {Omit<StageResult, 'ms'>} r @param {number} cached @param {number} checked */
 	const cacheNote = (r, cached, checked) => (cached ? { ...r, summary: `${r.summary}; ${checked} checked, ${cached} unchanged since the last run` } : r);
+	/** @type {Map<string, string>} */
+	const ownWidths = new Map();
+	for (const e of report?.entries ?? []) for (const [vp, spec] of Object.entries(e.widths ?? {})) ownWidths.set(`${vp}/${e.id}`, spec);
 	for (const vp of /** @type {const} */ (['phone', 'desktop'])) {
 		const stage = `layout:${vp}`;
 		if (why || constraintsError) {
@@ -680,29 +769,45 @@ export async function runCheck(config, options) {
 			else emit({ stage, status: 'skipped', summary: `no ${vp} entries in the manifest`, findings: [] }, performance.now());
 			continue;
 		}
-		const args = [...(vp === 'phone' ? ['--device', 'mobile'] : widthArgs(widths)), ...common];
+		/** @type {Map<string, string[]>} */
+		const groups = new Map();
+		for (const p of pages) {
+			const spec = ownWidths.get(p.replace(/\.[^./]+\.html$/, '')) ?? '';
+			groups.set(spec, [...(groups.get(spec) ?? []), p]);
+		}
 		const start = performance.now();
-		cssdiffStages.push(
-			layoutRun({
+		const runs = [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([spec, group]) => {
+			const sized = spec ? spec : vp === 'desktop' ? widths : '';
+			const viewportArgs = vp === 'phone' ? ['--device', 'mobile', ...(spec ? widthArgs(spec, 844) : [])] : widthArgs(sized);
+			return layoutRun({
 				bin,
 				tool: toolId,
-				stage,
+				stage: spec ? `${stage}@${sha(spec).slice(0, 12)}` : stage,
 				out,
-				pages,
-				args,
+				pages: group,
+				args: [...viewportArgs, ...common],
 				key: { constraints, fonts },
 				failOn,
 				requireCoverage: cd.requireContrastCoverage,
 				jobs: jobs ?? undefined,
 				shards: cd.shards ?? (jobs ? parallel * 2 : 1),
 				timeout,
-				widths: vp === 'phone' ? 2 : /** @type {Set<number>} */ (parseWidths(widths)).size,
+				widths: sized ? /** @type {Set<number>} */ (parseWidths(sized)).size : 2,
 				cwd: dir,
 				env,
 				pool,
 				cache: useCache,
 				partial: Boolean(only)
-			}).then(({ r, cached, checked, timeout: used }) => emit(cacheNote(readLayout(stage, vp, r, pages.length, used, cd.requireContrastCoverage, guard), cached, checked), start))
+			});
+		});
+		cssdiffStages.push(
+			Promise.all(runs).then((done) => {
+				const merged = mergeLayoutRuns(done.map((d) => d.r));
+				const cached = done.reduce((n, d) => n + d.cached, 0);
+				const checked = done.reduce((n, d) => n + d.checked, 0);
+				const used = Math.max(...done.map((d) => d.timeout));
+				return emit(cacheNote(readLayout(stage, vp, merged, pages.length, used, cd.requireContrastCoverage, guard), cached, checked), start);
+			})
 		);
 	}
 	const scale = cd.scale === undefined ? 'site' : cd.scale;
@@ -728,7 +833,7 @@ export async function runCheck(config, options) {
 				env,
 				cache: useCache
 			}).then(({ r: r2, cached, timeout: used }) => {
-				const read = readTokens(r2, pages.length, used);
+				const read = withDataMisuse(readTokens(r2, pages.length, used), out, pages);
 				emit(cached ? { ...read, summary: `${read.summary}; no page changed since the last run` } : read, start);
 			})
 		);
@@ -743,9 +848,10 @@ export async function runCheck(config, options) {
 		lintExempt: [...(lint.exempt ?? [])].sort(),
 		pages: report ? [...report.pages.phone, ...report.pages.desktop].sort() : [],
 		widths,
+		...(ownWidths.size ? { entryWidths: Object.fromEntries([...ownWidths].sort(([a], [b]) => (a < b ? -1 : 1))) } : {}),
 		stress: [...(cd.stress ?? [])].sort(),
 		failOn: [...failOn].sort(),
-		constraints: constraintRecords(constraints),
+		constraints: constraintRecords(constraints, cd.defaults !== false),
 		contrastExceptions: (constraints['contrast-exceptions'] ?? []).map((e) => String(e.selector)).sort(),
 		requireContrastCoverage: cd.requireContrastCoverage ?? null,
 		skipped: Object.fromEntries(
@@ -852,6 +958,47 @@ export async function runCheck(config, options) {
 const jobsOf = (cd) => cd.jobs ?? null;
 
 const SHOWN = 12;
+
+/** @param {number} n @param {string} one @param {string} [many] */
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Why each stage that did not pass failed, one line per stage: what a non-zero exit names.
+ * @param {StageResult[]} stages
+ * @returns {string[]}
+ */
+export function failReasons(stages) {
+	/** @type {string[]} */
+	const out = [];
+	for (const r of stages) {
+		if (r.status === 'pass' || r.status === 'skipped') continue;
+		const first = r.summary.split('\n')[0];
+		if (r.status !== 'fail') {
+			out.push(`${r.stage} ${r.status}: ${first}`);
+			continue;
+		}
+		const open = r.findings.filter((f) => f.severity === 'error' && f.baseline !== 'known');
+		/** @type {Map<string, Finding[]>} */
+		const byRule = new Map();
+		for (const f of open) byRule.set(f.rule, [...(byRule.get(f.rule) ?? []), f]);
+		/** @type {string[]} */
+		const bits = [];
+		const pagesOf = (/** @type {Finding[]} */ fs) => new Set(fs.map((f) => f.page)).size;
+		for (const [rule, fs] of byRule) {
+			if (rule === 'contrast-coverage') {
+				const need = /needs ([\d.]+)%/.exec(fs.find((f) => /needs [\d.]+%/.test(f.message))?.message ?? '')?.[1];
+				bits.push(`contrast coverage under ${need ? `${need}%` : 'the requirement'} on ${count(pagesOf(fs), 'page')}`);
+			} else if (rule === 'skipped') bits.push(`too many text blocks skipped on ${count(pagesOf(fs), 'page')}`);
+			else if (rule === 'checks-less') bits.push(`checks less than the baseline: ${fs.map((f) => f.message).join('; ')}`);
+			else if (rule === 'fixed') bits.push(`${count(fs.length, 'recorded finding')} fixed, prune with --update-baseline`);
+			else if (rule === 'improved') bits.push(`${count(fs.length, 'recorded finding')} improved, record with --update-baseline`);
+			else if (r.stage === 'render') bits.push(`${count(fs.length, 'entry', 'entries')} failed to render`);
+			else bits.push(`${fs.length} ${rule}${fs.some((f) => f.baseline === 'new' || f.baseline === 'worse') ? ` (${fs.filter((f) => f.baseline === 'new').length} new, ${fs.filter((f) => f.baseline === 'worse').length} worse than the baseline)` : ''}`);
+		}
+		out.push(`${r.stage}: ${bits.length ? bits.join(', ') : first}`);
+	}
+	return out;
+}
 
 /** @param {StageResult} r */
 export function formatStage(r) {

@@ -110,7 +110,7 @@ test('variant box is 1em, currentColor, with a fixed stroke and tempo', () => {
 	assert.ok(hasDecl(spinnerCss, '.spinner', 'vertical-align', '-0.125em'));
 	assert.ok(hasDecl(spinnerCss, '.spinner', 'color', 'inherit'));
 	assert.ok(hasDecl(spinnerCss, '.v-pulse::before,\n\t.v-pulse::after', 'border', 'max(1.5px, 0.11em) solid currentColor'));
-	assert.deepEqual([...new Set(spinnerCss.match(/--[a-z][a-z0-9-]*/g))].sort(), ['--tsu-spin-arc', '--tsu-spin-sweep']);
+	assert.deepEqual([...new Set(spinnerCss.match(/--[a-z][a-z0-9-]*/g))].sort(), ['--r-pill', '--r-xs', '--sp-px', '--tsu-spin-arc', '--tsu-spin-sweep']);
 	assert.match(spinnerCss, /@property --tsu-spin-sweep\s*{\s*syntax: '<angle>';\s*inherits: false;/);
 	assert.ok(hasDecl(spinnerCss, '.in', 'position', 'absolute'));
 	assert.doesNotMatch(spinnerCss, /var\(--(accent|text|c-)/, 'draws in currentColor only');

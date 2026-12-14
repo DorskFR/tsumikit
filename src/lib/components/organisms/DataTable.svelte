@@ -1,4 +1,7 @@
 <script lang="ts" module>
+	/** The stacked-card layout, scoped by `&`; applied under a container query on the table's own box. */
+	const STACK_CSS = `& tr.toned { background-size: 3px 100%; background-position: left; background-repeat: no-repeat; } & tr.toned:dir(rtl) { background-position: right; } & .dt-edges { display: none; } & .dt { table-layout: fixed; } & thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; } & tbody, & tfoot, & td { display: block; } & tbody tr, & tfoot tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3); border-bottom: var(--edge-width) solid var(--surface-edge); } & tbody tr:last-child { border-bottom: none; } & td { flex: 0 0 100%; min-width: 0; padding: 0; border: 0; } & td.truncate { max-width: none; } & tr.toned td:first-child { background-image: none; } & tr[data-tone='ok'] { background-image: linear-gradient(var(--ok), var(--ok)); } & tr[data-tone='warn'] { background-image: linear-gradient(var(--warn), var(--warn)); } & tr[data-tone='danger'] { background-image: linear-gradient(var(--danger), var(--danger)); } & tr[data-tone='info'] { background-image: linear-gradient(var(--info), var(--info)); } & td[data-role='title'] { flex: 1 1 auto; min-width: min(100%, 12rem); order: -2; font-weight: var(--fw-semibold); font-size: var(--fs-base); color: var(--text); } & td[data-role='detail']::before { content: attr(data-label) ': '; color: var(--text-muted); } & td[data-role='meta'] { flex: none; order: 1; font-family: var(--font-numeric); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); color: var(--text-muted); } & td[data-role='meta']::before { content: attr(data-label) ' '; font-family: var(--font-sans); color: var(--text-muted); } & td[data-role='detail'][data-stack-label='false'] { flex: 0 1 auto; } & td[data-stack-label='false']::before { content: none; } & td[data-part='cell'][data-empty] { display: none; } & td[data-role='meta']:not([data-empty]) ~ td[data-role='meta'][data-stack-label='false']:not([data-empty]) { margin-inline-start: calc(var(--sp-1) - var(--sp-3)); } & td[data-role='meta']:not([data-empty]) ~ td[data-role='meta'][data-stack-label='false']:not([data-empty])::before { content: '·'; margin-inline-end: var(--sp-1); color: var(--text-faint); } & td[data-role='actions'], & td.dt-actions { flex: none; order: -1; margin-inline-start: auto; width: auto; opacity: 1; } &[data-stack-actions='end'] td[data-role='actions'], &[data-stack-actions='end'] td.dt-actions { order: 2; } & td[data-role='hidden'] { display: none; } & td.dt-select { flex: none; order: -3; width: auto; } & tr[data-part='skeleton'] td::before { content: none; } & td.dt-empty, & td.dt-more { text-align: center; }`;
+
 	import type { IconName } from '#lib/components/atoms/Icon.svelte';
 
 	export type RowTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
@@ -197,6 +200,15 @@
 
 	let wrapEl = $state<HTMLDivElement | null>(null);
 	let stacked = $state(false);
+	const uid = $props.id();
+	const SHEET = 'style';
+	const stackCss = $derived.by(() => {
+		if (responsive !== 'stack') return '';
+		const at = `[data-dt="${uid}"][data-dt][data-dt][data-dt]`;
+		const below = /^\d+(?:\.\d+)?(?:px|rem|em)$/.test(stackBelow) ? stackBelow : '48rem';
+		const scoped = STACK_CSS.replaceAll('&', at);
+		return `<${SHEET}>${scoped.replaceAll(at, `${at}[data-stacked]`)} @container (width < ${below}) {${scoped}}</${SHEET}>`;
+	});
 	let overflow = $state<'start' | 'end' | 'both' | undefined>(undefined);
 	let edgeH = $state(0);
 	let actionsW = $state(0);
@@ -466,8 +478,11 @@
 		: undefined}
 />
 
+<svelte:head>{@html stackCss}</svelte:head>
+
 <div
 	bind:this={wrapEl}
+	data-dt={uid}
 	class="dt-scroll {klass}"
 	style={styleProp}
 	class:dt-stack={responsive === 'stack'}
@@ -916,14 +931,12 @@
 		background-image: linear-gradient(var(--info), var(--info));
 	}
 	/* Tone bar: a 3px stripe at the row's start edge. */
-	tr.toned td:first-child,
-	[data-stacked] tr.toned {
+	tr.toned td:first-child {
 		background-size: 3px 100%;
 		background-position: left;
 		background-repeat: no-repeat;
 	}
-	tr.toned td:first-child:dir(rtl),
-	[data-stacked] tr.toned:dir(rtl) {
+	tr.toned td:first-child:dir(rtl) {
 		background-position: right;
 	}
 	tr[data-selected] {
@@ -952,6 +965,9 @@
 	.dt.fixed .dt-actions-head,
 	.dt.fixed .dt-actions {
 		width: 3.5rem;
+	}
+	.dt.fixed .dt-select {
+		width: calc(var(--box-xs) + 2 * var(--sp-3));
 	}
 	.dt-actions {
 		opacity: 0;
@@ -1002,137 +1018,13 @@
 	}
 	/* Stacked cards: the <table> stays a table for AT, but every row lays out as
 	   a wrapping flex row (title | actions, detail lines, trailing meta cluster).
-	   The header is clipped, not removed. */
+	   The header is clipped, not removed. The card rules live in STACK_CSS, under a
+	   container query on this box, so the first paint is already stacked. */
 	[data-stacked] {
 		overflow-x: visible;
 	}
-	[data-stacked] .dt {
-		table-layout: fixed;
-	}
-	[data-stacked] thead {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
-	}
-	[data-stacked] tbody,
-	[data-stacked] tfoot,
-	[data-stacked] td {
-		display: block;
-	}
-	[data-stacked] tbody tr,
-	[data-stacked] tfoot tr {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: var(--sp-1) var(--sp-3);
-		padding: var(--sp-3);
-		border-bottom: var(--edge-width) solid var(--surface-edge);
-	}
-	[data-stacked] tbody tr:last-child {
-		border-bottom: none;
-	}
-	[data-stacked] td {
-		flex: 0 0 100%;
-		min-width: 0;
-		padding: 0;
-		border: 0;
-	}
-	[data-stacked] td.truncate {
-		max-width: none;
-	}
-	[data-stacked] tr.toned td:first-child {
-		background-image: none;
-	}
-	[data-stacked] tr[data-tone='ok'] {
-		background-image: linear-gradient(var(--ok), var(--ok));
-	}
-	[data-stacked] tr[data-tone='warn'] {
-		background-image: linear-gradient(var(--warn), var(--warn));
-	}
-	[data-stacked] tr[data-tone='danger'] {
-		background-image: linear-gradient(var(--danger), var(--danger));
-	}
-	[data-stacked] tr[data-tone='info'] {
-		background-image: linear-gradient(var(--info), var(--info));
-	}
-	[data-stacked] td[data-role='title'] {
-		flex: 1 1 auto;
-		min-width: min(100%, 12rem);
-		order: -2;
-		font-weight: var(--fw-semibold);
-		font-size: var(--fs-base);
-		color: var(--text);
-	}
-	[data-stacked] td[data-role='detail']::before {
-		content: attr(data-label) ': ';
-		color: var(--text-muted);
-	}
-	[data-stacked] td[data-role='meta'] {
-		flex: none;
-		order: 1;
-		font-family: var(--font-numeric);
-		font-variant-numeric: tabular-nums;
-		font-size: var(--fs-xs);
-		color: var(--text-muted);
-	}
-	[data-stacked] td[data-role='meta']::before {
-		content: attr(data-label) ' ';
-		font-family: var(--font-sans);
-		color: var(--text-muted);
-	}
-	[data-stacked] td[data-role='detail'][data-stack-label='false'] {
-		flex: 0 1 auto;
-	}
-	[data-stacked] td[data-stack-label='false']::before {
-		content: none;
-	}
-	[data-stacked] td[data-part='cell'][data-empty] {
-		display: none;
-	}
-	[data-stacked]
-		td[data-role='meta']:not([data-empty])
-		~ td[data-role='meta'][data-stack-label='false']:not([data-empty]) {
-		margin-inline-start: calc(var(--sp-1) - var(--sp-3));
-	}
-	[data-stacked]
-		td[data-role='meta']:not([data-empty])
-		~ td[data-role='meta'][data-stack-label='false']:not([data-empty])::before {
-		content: '·';
-		margin-inline-end: var(--sp-1);
-		color: var(--text-faint);
-	}
-	[data-stacked] td[data-role='actions'],
-	[data-stacked] td.dt-actions {
-		flex: none;
-		order: -1;
-		margin-inline-start: auto;
-		width: auto;
-		opacity: 1;
-	}
-	[data-stacked][data-stack-actions='end'] td[data-role='actions'],
-	[data-stacked][data-stack-actions='end'] td.dt-actions {
-		order: 2;
-	}
-	[data-stacked] td[data-role='hidden'] {
-		display: none;
-	}
-	[data-stacked] td.dt-select {
-		flex: none;
-		order: -3;
-		width: auto;
-	}
-	[data-stacked] tr[data-part='skeleton'] td::before {
-		content: none;
-	}
-	[data-stacked] td.dt-empty,
-	[data-stacked] td.dt-more {
-		text-align: center;
+	.dt-stack {
+		container-type: inline-size;
 	}
 	.dt-empty {
 		text-align: center;

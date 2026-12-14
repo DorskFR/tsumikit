@@ -155,6 +155,12 @@
   --ring-selected: 0 0 0 2px var(--bg), 0 0 0 3px var(--text);
   --ring-status: 0 0 0 2px var(--bg-elevated);
   --ring-inset-accent: inset 0 0 0 1px var(--accent);
+  --ring-inset-edge: inset 0 0 0 1px var(--border);
+  --ring-edge: 0 0 0 1px var(--border-strong);
+  --ring-accent: 0 0 0 2px var(--accent);
+  --bar-fill: color-mix(in srgb, var(--bg) 88%, transparent);
+  --bar-fill-raised: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  --progress-on-accent: color-mix(in srgb, var(--text-on-accent) 22%, transparent);
   --attention-shadow: inset 3px 0 0 var(--attention-bar);
   --glow-active: 0 0 6px var(--dot-active);
   --glow-stale: 0 0 6px var(--dot-stale);
@@ -228,6 +234,7 @@
   /* Type scale: 12 / 13 / 15 / 18 / 22 / 28. 13 and 15 are "UI small / UI",
 	   15 is also body. 2xs, md and 3xl are deprecated aliases of the nearest
 	   kept step. */
+  --fs-micro: calc(0.625rem * var(--fs-scale)); /* 10: corner hints and hotbar labels only */
   --fs-xs: calc(0.75rem * var(--fs-scale)); /* 12 */
   --fs-sm: calc(0.8125rem * var(--fs-scale)); /* 13 */
   --fs-base: calc(0.9375rem * var(--fs-scale)); /* 15 */
@@ -442,6 +449,7 @@
   --btn-shadow: 0 0 0 0 transparent;
   --btn-shadow-hover: var(--btn-shadow);
   --btn-primary-fill: var(--accent);
+  --btn-primary-fill-hover: color-mix(in oklab, var(--accent) 88%, oklch(from var(--text-on-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0));
   --btn-primary-edge: var(--accent);
   --btn-primary-shadow: 0 0 0 0 transparent;
   --btn-primary-shadow-hover: var(--btn-primary-shadow);
@@ -463,6 +471,7 @@
 /* A scaled step lands on whole pixels; without round() it keeps the exact calc. */
 @supports (width: round(1.5px, 1px)) {
   :root {
+    --fs-micro: round(calc(0.625rem * var(--fs-scale)), 1px);
     --fs-xs: round(calc(0.75rem * var(--fs-scale)), 1px);
     --fs-sm: round(calc(0.8125rem * var(--fs-scale)), 1px);
     --fs-base: round(calc(0.9375rem * var(--fs-scale)), 1px);

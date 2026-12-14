@@ -50,14 +50,14 @@
 	.dots {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3em;
-		padding: 0.25em 0;
+		gap: var(--sp-1);
+		padding: var(--sp-1) 0;
 	}
 	.dots span {
 		display: block;
 		width: 0.4em;
 		height: 0.4em;
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: currentColor;
 		animation: tsu-thinking-dot 1.2s var(--ease-in-out) infinite;
 	}
@@ -106,7 +106,7 @@
 		display: inline-block;
 		width: 2px;
 		height: 1em;
-		margin-left: 0.2em;
+		margin-left: var(--sp-0-5);
 		border-radius: 1px;
 		background: var(--accent);
 		animation: tsu-thinking-blink 1s steps(2, jump-none) infinite;

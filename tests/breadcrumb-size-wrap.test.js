@@ -57,6 +57,6 @@ test('coarse pointers grow ellipsised links to 40px instead of a clipped ::befor
 	const at = flat.indexOf('@media (hover: none) and (pointer: coarse) {');
 	assert.ok(at > flat.indexOf('.link {'), 'coarse block follows the base link rule');
 	const block = flat.slice(at, flat.indexOf('} }', at) + 3);
-	assert.match(block, /\.link { min-height: var\(--control-md\); align-content: center; }/);
+	assert.match(block, /\.link { min-height: var\(--control-md\); min-width: var\(--box-xs\); align-content: center; text-align: center; }/);
 	assert.doesNotMatch(css, /\.link::before/);
 });

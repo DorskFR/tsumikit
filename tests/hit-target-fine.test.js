@@ -35,6 +35,6 @@ for (const [file, host, pseudo] of targets) {
 		assert.equal(slab.position, 'absolute', host);
 		assert.equal(slab['inset-block'], 'var(--hit-slab-block)', host);
 		assert.equal(slab['inset-inline-start'], 'var(--hit-slab-inline)', host);
-		assert.equal(slab['inset-inline-end'], '0', host);
+		assert.equal(slab['inset-inline-end'], host === '.action' ? 'calc(-1 * var(--sp-1))' : '0', host);
 	});
 }

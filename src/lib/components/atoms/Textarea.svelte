@@ -472,7 +472,8 @@
 	/* Focus bloom: a solid ring whose soft halo swells, then settles to a quieter glow. */
 	.textarea:not(.grouped):focus:not(:global([data-fx-focus='none']) *),
 	:global(:is([data-fx-focus='bloom'], [data-fx-focus='label'])) .textarea:not(.grouped):focus:not(:global(:is([data-fx-focus='bloom'], [data-fx-focus='label']) [data-fx-focus='none']) *) {
-		outline: none;
+		outline: var(--focus-ring-width) solid var(--accent);
+		outline-offset: 0;
 		box-shadow:
 			var(--control-shadow),
 			0 0 0 var(--focus-ring-width) var(--accent),
@@ -481,6 +482,7 @@
 	}
 	.textarea:is([aria-invalid='true'], :user-invalid):not(.grouped):focus:not(:global([data-fx-focus='none']) *),
 	:global(:is([data-fx-focus='bloom'], [data-fx-focus='label'])) .textarea:is([aria-invalid='true'], :user-invalid):not(.grouped):focus:not(:global(:is([data-fx-focus='bloom'], [data-fx-focus='label']) [data-fx-focus='none']) *) {
+		outline-color: var(--danger);
 		box-shadow:
 			var(--control-shadow),
 			0 0 0 var(--focus-ring-width) var(--danger),

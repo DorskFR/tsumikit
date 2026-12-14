@@ -50,6 +50,7 @@
 	class:interactive
 	style:background={color}
 	style:color={color}
+	data-tsu-data="color"
 	role={!interactive && label ? 'img' : undefined}
 	aria-label={interactive ? (label ?? color) : label}
 	aria-hidden={!interactive && !label ? 'true' : undefined}
@@ -70,6 +71,7 @@
 		height: 1rem;
 		padding: 0;
 		margin: 0;
+		background: none;
 		border: var(--edge-width) solid var(--border);
 		border-radius: var(--r-pill);
 		font: inherit;

@@ -189,11 +189,11 @@
 	.split-lg .caret-glyph {
 		font-size: var(--control-icon-lg);
 	}
-	/* Coarse pointers: the narrow caret keeps a 24px hit box without changing its drawn width. */
+	/* The half caret never draws under the 24px minimum target. */
+	.split-half .split-caret {
+		min-width: var(--box-xs);
+	}
 	@media (pointer: coarse) {
-		.split-half .split-caret {
-			min-width: var(--box-xs);
-		}
 		.split .split-caret :global(.pop-trigger)::after {
 			inset-inline-start: 0;
 		}

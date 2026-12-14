@@ -84,7 +84,7 @@ test('sweep and highlight paint on .link-ink, never on the link box', () => {
 	assert.match(css, /&\.underline-always:hover \.link-ink \{ background-size: 100% 1\.5px, 100% 1px; \}/);
 	assert.match(sweep, /transition: background-size var\(--dur-fast\) var\(--ease-out\);/);
 	assert.match(highlight, /background-size: 0% 100%;/);
-	assert.match(css, /\.link-text, \.link-ink \{ margin-inline: -0\.18em; padding-inline: 0\.18em; \}/, 'each level holds the marker overhang in its own padding');
+	assert.match(css, /\.link-text, \.link-ink \{ margin-inline: calc\(-1 \* var\(--sp-0-5\)\); padding-inline: var\(--sp-0-5\); \}/, 'each level holds the marker overhang in its own padding');
 	assert.match(highlight, /transition: background-size var\(--dur-instant\) var\(--ease-out\) var\(--dur-exit\), --link-mark var\(--dur-exit\) ease;/);
 	assert.match(
 		css,

@@ -60,6 +60,14 @@
 
 	let el = $state<HTMLDivElement | null>(null);
 	let collapsed = $state(false);
+	const uid = $props.id();
+	const SHEET = 'style';
+	const LENGTH = /^\d+(?:\.\d+)?(?:px|rem|em)$/;
+	const collapseCss = $derived.by(() => {
+		if (!collapseBelow || !LENGTH.test(collapseBelow)) return '';
+		const at = `[data-tb="${uid}"][data-tb]`;
+		return `<${SHEET}>@container (width < ${collapseBelow}) {${at} [data-overflow] { display: none; } ${at} > .tb-more { display: contents; }}</${SHEET}>`;
+	});
 
 	function toPx(length: string, node: HTMLElement): number {
 		const n = Number.parseFloat(length);
@@ -163,8 +171,11 @@
 	}
 </script>
 
+<svelte:head>{@html collapseCss}</svelte:head>
+
 <div
 	bind:this={el}
+	data-tb={uid}
 	data-tsu="Toolbar"
 	role={roving ? 'toolbar' : undefined}
 	aria-label={roving ? label : undefined}
@@ -178,17 +189,19 @@
 	style={styleProp || undefined}
 >
 	{@render children()}
-	{#if collapsed && hasOverflow}
-		{#if items?.length}
-			<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box="sm">
-				{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
-			</Menu>
-		{:else if overflow}
-			<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box="sm">
-				{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
-				<div class="overflow-panel">{@render overflow()}</div>
-			</Popover>
-		{/if}
+	{#if collapseBelow && hasOverflow}
+		<span class="tb-more" hidden={!collapsed}>
+			{#if items?.length}
+				<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box="sm">
+					{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
+				</Menu>
+			{:else if overflow}
+				<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box="sm">
+					{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
+					<div class="overflow-panel">{@render overflow()}</div>
+				</Popover>
+			{/if}
+		</span>
 	{/if}
 </div>
 
@@ -217,6 +230,9 @@
 	}
 	.collapsed :global([data-overflow]) {
 		display: none;
+	}
+	.tb-more:not([hidden]) {
+		display: contents;
 	}
 	.overflow-panel {
 		display: flex;

@@ -374,6 +374,11 @@
 	.glyph-stack[data-expand] > .cell {
 		pointer-events: none;
 	}
+	@media (pointer: coarse) {
+		.stacked > .cell {
+			pointer-events: none;
+		}
+	}
 	.glyph-stack[data-expand='slide'] {
 		touch-action: none;
 		user-select: none;

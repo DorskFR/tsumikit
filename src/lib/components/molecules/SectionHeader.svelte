@@ -138,7 +138,7 @@
 		<span class="sh-lead">{@render lead()}</span>
 	{/if}
 	{#if hue !== undefined}
-		<span class="sh-swatch" style:background="hsl({hue} 70% 55%)" aria-hidden="true"></span>
+		<span class="sh-swatch" style:background="hsl({hue} 70% 55%)" data-tsu-data="color" aria-hidden="true"></span>
 	{/if}
 	{#if collapsible}
 		<Heading {level} {size} class="sh-title">

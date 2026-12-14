@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseWidths } from './baseline.mjs';
 import { describe, elements, parse, querySelectorAll, textContent } from './html.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -44,6 +45,7 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   context?: Record<string, unknown>,
  *   themes?: string[],
  *   viewports?: ('phone' | 'desktop')[],
+ *   widths?: string | { phone?: string, desktop?: string },
  *   state?: string,
  *   expect?: Expectation[],
  *   title?: string,
@@ -69,7 +71,7 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  * @typedef {{ entry: string, message: string }} RenderError
  * @typedef {{
  *   id: string, status: 'rendered' | 'cached' | 'skipped' | 'failed', state: string, themes: string[],
- *   viewports: string[], pages: string[], reason?: string
+ *   viewports: string[], pages: string[], widths?: { phone?: string, desktop?: string }, reason?: string
  * }} EntryReport
  * @typedef {{
  *   out: string, pages: { phone: string[], desktop: string[] }, entries: EntryReport[], errors: RenderError[],
@@ -130,12 +132,39 @@ function validate(manifest, dir, themes) {
 		if (e?.wrapper && !existsSync(resolve(dir, e.wrapper))) bad(`wrapper ${e.wrapper} does not exist`);
 		for (const v of e?.viewports ?? []) if (!VIEWPORTS.includes(v)) bad(`unknown viewport "${v}" (phone or desktop)`);
 		if (e?.viewports && e.viewports.length === 0) bad('"viewports" is empty');
+		if (e?.widths !== undefined) {
+			const w = e.widths;
+			if (typeof w !== 'string' && (!w || typeof w !== 'object' || Array.isArray(w))) bad('"widths" must be a list (360,390), a range (320..1440:8), or { phone, desktop } of them');
+			else {
+				for (const [vp, spec] of typeof w === 'string' ? [['', w]] : Object.entries(w)) {
+					if (vp && !VIEWPORTS.includes(/** @type {any} */ (vp))) bad(`"widths" has an unknown viewport "${vp}" (phone or desktop)`);
+					else if (typeof spec !== 'string' || !parseWidths(spec)?.size) bad(`"widths" ${JSON.stringify(spec)} is not a list (360,390) or a range (320..1440:8)`);
+				}
+			}
+		}
 		const t = e?.themes ?? themes ?? manifest.themes;
 		if (t && t.length === 0) bad('"themes" is empty');
 		for (const theme of t ?? []) if (!/^[a-z0-9_-]+$/i.test(theme)) bad(`theme "${theme}" must be letters, digits, "_" or "-"`);
 	}
 	for (const css of manifest.css ?? []) if (!existsSync(resolve(dir, css))) errors.push({ entry: '*', message: `global CSS ${css} does not exist` });
 	return errors;
+}
+
+/**
+ * An entry's own widths per viewport: a string applies to each of its viewports.
+ * @param {NonNullable<Entry['widths']>} widths
+ * @param {readonly string[]} viewports
+ * @returns {{ phone?: string, desktop?: string }}
+ */
+export function entryWidths(widths, viewports) {
+	/** @type {{ phone?: string, desktop?: string }} */
+	const out = {};
+	for (const vp of /** @type {const} */ (['phone', 'desktop'])) {
+		if (!viewports.includes(vp)) continue;
+		const spec = typeof widths === 'string' ? widths : widths[vp];
+		if (spec) out[vp] = spec;
+	}
+	return out;
 }
 
 /** @param {string} seed */
@@ -841,6 +870,7 @@ export async function renderSite(options) {
 			themes: plan.themes,
 			viewports: plan.viewports,
 			pages: ok ? plan.pages : [],
+			...(plan.entry.widths !== undefined ? { widths: entryWidths(plan.entry.widths, plan.viewports) } : {}),
 			...('reason' in o && o.reason ? { reason: o.reason } : {})
 		});
 	}

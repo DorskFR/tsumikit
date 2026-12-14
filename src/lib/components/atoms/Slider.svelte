@@ -204,6 +204,7 @@
 		z-index: 1;
 		height: var(--box-xs);
 		background: none;
+		border: none;
 		cursor: pointer;
 	}
 	/* Track — WebKit/Blink. Filled up to --pct with the accent, then the rail. */

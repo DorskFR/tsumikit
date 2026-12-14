@@ -107,6 +107,13 @@
 	.opt-label {
 		display: contents;
 	}
+	.opt-label > :global(*) {
+		min-width: 0;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.opt {
 		display: flex;
 		flex-direction: column;

@@ -182,7 +182,7 @@
 		z-index: var(--z-nav);
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
-		background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+		background: var(--bar-fill-raised);
 		backdrop-filter: blur(12px);
 	}
 	.tabbar-row {

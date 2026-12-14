@@ -132,17 +132,17 @@
 
 	/* Highlighter: a marker swipes in behind the words and fades on leave. */
 	:global([data-fx-link='highlight']) .link:not(.underline-none):not(:global([data-fx-link='highlight'] [data-fx-link]:not([data-fx-link='highlight'])) *) {
-		margin-inline: -0.18em;
-		padding-inline: 0.18em;
+		margin-inline: calc(-1 * var(--sp-0-5));
+		padding-inline: var(--sp-0-5);
 		text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 		text-underline-offset: 0.2em;
 		.link-text,
 		.link-ink {
-			margin-inline: -0.18em;
-			padding-inline: 0.18em;
+			margin-inline: calc(-1 * var(--sp-0-5));
+			padding-inline: var(--sp-0-5);
 		}
 		.link-ink {
-			border-radius: 0.2em 0.35em 0.25em 0.4em;
+			border-radius: var(--r-xs) var(--r-sm) var(--r-xs) var(--r-sm);
 			background-image: linear-gradient(100deg, var(--link-mark), color-mix(in srgb, var(--link-mark) 70%, transparent));
 			background-repeat: no-repeat;
 			background-size: 0% 100%;

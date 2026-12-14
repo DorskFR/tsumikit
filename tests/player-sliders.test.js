@@ -375,7 +375,7 @@ test('CSS contracts: touch-action none, thin track, coarse slab, hidden thumb, r
 	assert.ok(hasDecl(volCss, '.vol-slab', 'touch-action', 'none'));
 	const flatVol = normalize(volCss);
 	assert.match(flatVol, /@media \(hover: none\) and \(pointer: coarse\) { \.vol--hide-touch \.vol-slab { display: none; } }/);
-	assert.match(flatVol, /@media \(pointer: coarse\) { \.vol-slab { min-height: var\(--touch-target-compact\); }/);
+	assert.match(flatVol, /@media \(pointer: coarse\) { \.vol { min-height: var\(--touch-target\); } \.vol-slab { min-height: var\(--touch-target-compact\); }/);
 	assert.doesNotMatch(flatVol, /prefers-reduced-motion/);
 	for (const css of [seekCss, volCss, tdSrc.slice(tdSrc.indexOf('<style>'))]) {
 		assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(/i, 'no raw colours');
