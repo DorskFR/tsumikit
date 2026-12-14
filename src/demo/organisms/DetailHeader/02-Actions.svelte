@@ -21,14 +21,20 @@
 		{ id: 'delete', label: 'Delete', icon: 'trash', danger: true }
 	];
 	const play: PageAction = { id: 'play', label: 'Play', icon: 'play' };
+	const albums = [
+		{ count: 0, title: 'Low Tide', artist: 'June Hollow' },
+		{ count: 1, title: 'Neon Rain', artist: 'Kaleido' },
+		{ count: 3, title: 'Lantern', artist: 'Paper Moons' },
+		{ count: 8, title: 'Glass Harbour', artist: 'The Quiet Hours' }
+	];
 </script>
 
-{#each [0, 1, 3, 8] as count (count)}
+{#each albums as { count, title, artist } (count)}
 	<DetailHeader
-		title="Low Tide"
+		{title}
 		eyebrow="{count} secondary"
-		meta={['June Hollow', '2025']}
-		artwork={{ src: null, alt: '', seed: 'Low Tide' }}
+		meta={[artist, '2025']}
+		artwork={{ src: null, alt: '', seed: title }}
 		primary={play}
 		secondary={pool.slice(0, count)}
 	/>

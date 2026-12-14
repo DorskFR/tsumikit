@@ -20,7 +20,7 @@
 	{#each shown as group (group.family)}
 		<section class="demo-index__family" aria-labelledby="family-{group.family}">
 			<Heading level={2} size="lg" id="family-{group.family}">{FAMILY_LABEL[group.family]}</Heading>
-			<AutoGrid min="16rem" gap="var(--sp-3)">
+			<AutoGrid min="16rem" gap="var(--sp-3)" align="stretch">
 				{#each group.entries as entry (entry.id)}
 					<Card as="a" href={pageOf(entry)} padding="sm" gap="var(--sp-1)" class="demo-index__card">
 						<Text weight="semibold">{entry.name}</Text>

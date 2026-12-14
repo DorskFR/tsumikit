@@ -9,11 +9,12 @@
 <script lang="ts">
 	import { Backdrop, Badge, Button, Cluster, Heading, Stack, Text } from '@dorsk/tsumikit';
 	import { tracks } from '../../fixtures';
+	import neonRain from './neon-rain.jpg';
 
 	const album = tracks[0];
 </script>
 
-<Backdrop as="header" src="https://picsum.photos/seed/neonrain/1200/600" alt="" height="18rem">
+<Backdrop as="header" src={neonRain} alt="" height="18rem">
 	<Stack gap="var(--sp-2)">
 		<Cluster gap="var(--sp-2)" align="center">
 			<Badge tone="accent">Album</Badge>

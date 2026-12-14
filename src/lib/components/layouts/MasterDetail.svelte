@@ -8,6 +8,7 @@
 	// be its own route.
 	import { type Snippet, tick } from 'svelte';
 	import { browser } from '#lib/env.js';
+	import Button from '#lib/components/atoms/Button.svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
 
 	let {
@@ -52,7 +53,7 @@
 	let root = $state<HTMLElement | null>(null);
 	let mobile = $state(false);
 	let listEl = $state<HTMLElement | null>(null);
-	let backEl = $state<HTMLButtonElement | null>(null);
+	let backEl = $state<HTMLElement | null>(null);
 	let listScroll = 0;
 	let listFocus: HTMLElement | null = null;
 	let wasSelected: boolean | undefined;
@@ -89,7 +90,7 @@
 			listScroll = list?.scrollTop ?? 0;
 			const active = document.activeElement;
 			listFocus = active instanceof HTMLElement && list?.contains(active) ? active : null;
-			tick().then(() => backEl?.focus());
+			tick().then(() => backEl?.querySelector<HTMLElement>('button')?.focus());
 		} else {
 			tick().then(() => {
 				if (list) list.scrollTop = listScroll;
@@ -118,10 +119,12 @@
 	<section class="md-detail" hidden={!showDetail}>
 		{#if mobile}
 			<header class="md-detail-header">
-				<button bind:this={backEl} type="button" class="md-back" onclick={() => onback?.()}>
-					<Icon name="chevron-left" />
-					<span>{backLabel}</span>
-				</button>
+				<span bind:this={backEl} class="md-back">
+					<Button variant="ghost" tone="accent" onclick={() => onback?.()}>
+						<Icon name="chevron-left" />
+						<span>{backLabel}</span>
+					</Button>
+				</span>
 				{#if detailHeader}
 					<div class="md-detail-header-content">{@render detailHeader()}</div>
 				{/if}
@@ -194,30 +197,11 @@
 	}
 	.md-back {
 		display: inline-flex;
+		flex-shrink: 0;
 		align-items: center;
-		gap: var(--sp-1);
 		min-height: var(--touch-target);
 		min-width: var(--touch-target);
-		padding-inline: var(--sp-2);
 		margin-inline-start: calc(-1 * var(--sp-2));
-		border: 0;
-		border-radius: var(--r-sm);
-		background: transparent;
-		color: var(--accent);
-		font: inherit;
-		font-size: var(--fs-sm);
-		font-weight: var(--fw-semibold);
-		cursor: pointer;
-		flex-shrink: 0;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.md-back:hover {
-			background: color-mix(in srgb, var(--accent) 12%, transparent);
-		}
-	}
-	.md-back:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: var(--focus-ring-offset-inset);
 	}
 
 	.md.mobile {

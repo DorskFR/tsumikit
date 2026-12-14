@@ -31,7 +31,7 @@
 		border-radius: var(--r-sm);
 	}
 	:global(.ct-outline) {
-		background: color-mix(in srgb, var(--accent) 22%, transparent);
+		background: var(--accent-tint-strong);
 	}
 	.content {
 		padding: var(--sp-2);

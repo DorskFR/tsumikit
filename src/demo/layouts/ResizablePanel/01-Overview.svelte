@@ -28,7 +28,7 @@
 	style="height: 16rem; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden"
 >
 	{#snippet panel()}
-		<Stack gap="0" style="padding: var(--sp-2)">
+		<Stack as="nav" aria-label="Files" gap="0" style="padding: var(--sp-2)">
 			{#each tree as file (file.path)}
 				<NavItem
 					icon={file.icon}

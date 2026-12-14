@@ -57,7 +57,7 @@
 		size?: ControlSize;
 		shape?: 'square' | 'pill';
 		surface?: 'base' | 'raised' | 'sunken';
-		/** `sans` renders the typed text and placeholder in `--font-sans`; chips stay mono. */
+		/** `sans` renders the typed text and placeholder in `--font-sans`; chip values use `--font-numeric`. */
 		font?: 'mono' | 'sans';
 		hotkey?: string;
 		showHotkey?: boolean;
@@ -131,11 +131,11 @@
 		font-weight: var(--fw-semibold);
 	}
 	.fsb__chip-op {
-		opacity: 0.7;
 		font-style: italic;
 		margin: 0 var(--sp-1);
 	}
 	.fsb__chip-val {
-		font-family: var(--font-mono);
+		font-family: var(--font-numeric);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

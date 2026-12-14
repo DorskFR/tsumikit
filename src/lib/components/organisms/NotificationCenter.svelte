@@ -344,6 +344,7 @@
 				id={bellId}
 				icon="bell"
 				label={title}
+				box="md"
 				{count}
 				class="nc-bell-btn {wiggle ? 'nc-wiggle' : ''}"
 				aria-haspopup="dialog"
@@ -373,6 +374,7 @@
 			bind:open
 			{count}
 			{placement}
+			box="md"
 			role="dialog"
 			haspopup="dialog"
 			panelClass="nc-panel nc-pop"

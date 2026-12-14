@@ -17,7 +17,7 @@
 <Card padding="none" class="example" id={example.id}>
 	<header class="example__head">
 		<div class="example__title">
-			<Heading level={3} size="sm"><a href="#{example.id}">{example.meta.title}</a></Heading>
+			<Heading level={3} size="sm">{example.meta.title}</Heading>
 			{#if example.meta.caption}<Text as="p" variant="caption" tone="muted">{example.meta.caption}</Text>{/if}
 		</div>
 		<CopyButton text={link} label="Copy link" showLabel={false} box="sm" />
@@ -53,15 +53,6 @@
 		flex-direction: column;
 		gap: var(--sp-1);
 		min-width: 0;
-	}
-	.example__title a {
-		color: inherit;
-		text-decoration: none;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.example__title a:hover {
-			text-decoration: underline;
-		}
 	}
 	.example__preview {
 		--example-h: auto;

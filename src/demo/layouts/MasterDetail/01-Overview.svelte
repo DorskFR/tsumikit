@@ -25,7 +25,16 @@
 >
 	{#snippet list()}
 		{#each inbox as mail (mail.id)}
-			<button class="mail" class:active={mail.id === openId} onclick={() => (openId = mail.id)}>
+			<a
+				href="#mail-{mail.id}"
+				class="mail"
+				class:active={mail.id === openId}
+				aria-current={mail.id === openId ? 'true' : undefined}
+				onclick={(e) => {
+					e.preventDefault();
+					openId = mail.id;
+				}}
+			>
 				<Avatar name={mail.from} hue={mail.hue} size="sm" decorative />
 				<Stack gap="0" style="min-width: 0; flex: 1">
 					<Text weight={mail.unread ? 'semibold' : 'normal'} truncate>{mail.from}</Text>
@@ -33,7 +42,7 @@
 					<Text size="xs" tone="muted" truncate>{mail.preview}</Text>
 				</Stack>
 				<Text size="xs" tone="muted" nowrap>{mail.time}</Text>
-			</button>
+			</a>
 		{/each}
 	{/snippet}
 	{#snippet detailHeader()}
@@ -62,17 +71,15 @@
 		padding: var(--sp-3);
 		border: 0;
 		border-bottom: 1px solid var(--border);
-		background: none;
 		color: inherit;
-		font: inherit;
 		text-align: start;
-		cursor: pointer;
+		text-decoration: none;
 	}
 	.mail:focus-visible {
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.mail.active {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		background: var(--accent-tint);
 	}
 </style>

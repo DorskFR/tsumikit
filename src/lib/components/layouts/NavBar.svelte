@@ -159,6 +159,7 @@
 			{@render glyph(item)}
 		</a>
 	{:else if tabs}
+		<!-- tsumikit-lint-ignore no-raw-control -- tab of the bar's own tablist: stacked glyph and label styled by the bar -->
 		<button
 			type="button"
 			role="tab"
@@ -172,6 +173,7 @@
 			{@render glyph(item)}
 		</button>
 	{:else}
+		<!-- tsumikit-lint-ignore no-raw-control -- in-page item of the bar: same chrome as its links -->
 		<button
 			type="button"
 			class="navbar-link"
@@ -320,6 +322,11 @@
 			background var(--dur-fast) var(--ease),
 			color var(--dur-fast) var(--ease);
 	}
+	.navbar:not(.stacked) .navbar-link {
+		flex-wrap: wrap;
+		row-gap: var(--sp-0-5);
+		padding-inline: var(--sp-1);
+	}
 	.stacked .navbar-link {
 		flex-direction: column;
 		gap: var(--sp-0-5);
@@ -334,8 +341,8 @@
 		}
 	}
 	.navbar-link.current {
-		color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		color: var(--accent-text);
+		background: var(--accent-tint);
 	}
 	.navbar-glyph {
 		position: relative;
@@ -344,7 +351,7 @@
 		align-items: center;
 	}
 	.navbar-emoji {
-		font-size: 1.15em;
+		font-size: var(--fs-lg);
 		line-height: var(--lh-none);
 	}
 	.navbar-label {
@@ -379,9 +386,9 @@
 	}
 	.navbar-badge {
 		position: absolute;
-		top: -0.35rem;
-		left: calc(100% - 0.35rem);
-		padding-inline: 0.25rem;
+		top: calc(-1 * var(--sp-1));
+		left: calc(100% - var(--sp-1));
+		padding-inline: var(--sp-1);
 		min-width: 1rem;
 		border-radius: var(--r-pill);
 		background: var(--accent);

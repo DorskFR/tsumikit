@@ -83,6 +83,14 @@
 		return () => ro.disconnect();
 	});
 	const wrapping = $derived(wrapAt ? narrow : wrap);
+
+	// On coarse pointers --hit-target exceeds the compact control height by 12px,
+	// so adjacent compact controls keep room for their touch slabs.
+	function touchGap(value: string): string {
+		if (/\s(?![^(]*\))/.test(value.trim())) return value;
+		const one = value.trim() === '0' ? '0px' : value;
+		return `max(${one}, calc(var(--hit-target) - var(--control-height-compact)))`;
+	}
 </script>
 
 <svelte:element
@@ -100,7 +108,7 @@
 	class:stack-sm={stackAt === 'sm'}
 	class:stack-md={stackAt === 'md'}
 	class:stack-lg={stackAt === 'lg'}
-	style:gap
+	style:gap={touchGap(gap)}
 	style:align-items={align}
 	style:justify-content={justify}
 	style:flex-wrap={wrapping ? 'wrap' : 'nowrap'}

@@ -109,13 +109,22 @@
 	.fade-none .media::after {
 		background-image: none;
 	}
-	.dim .media::after {
-		background-color: color-mix(in srgb, var(--bg) 35%, transparent);
+	.dim .media > :global([data-tsu='Artwork']) {
+		opacity: 0.65;
 	}
 	.content {
 		position: relative;
+		isolation: isolate;
 		padding: var(--sp-6) max(var(--sp-4), var(--safe-left)) var(--sp-4) max(var(--sp-4), var(--safe-right));
-		background: color-mix(in srgb, var(--bg) 86%, transparent);
+	}
+	.content::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: var(--bg);
+		opacity: 0.86;
 	}
 	/* Feather the scrim upward so it never shows a hard edge over the picture. */
 	.content::before {
@@ -131,8 +140,8 @@
 		);
 	}
 	@media (prefers-reduced-transparency: reduce) {
-		.content {
-			background: var(--bg);
+		.content::after {
+			opacity: 1;
 		}
 		.content::before {
 			background: linear-gradient(to top, var(--bg), transparent);
@@ -143,14 +152,14 @@
 		}
 	}
 	@media (prefers-contrast: more) {
-		.content {
-			background: var(--bg);
+		.content::after {
+			opacity: 1;
 		}
 		.content::before {
 			background: linear-gradient(to top, var(--bg), transparent);
 		}
-		.dim .media::after {
-			background-color: color-mix(in srgb, var(--bg) 60%, transparent);
+		.dim .media > :global([data-tsu='Artwork']) {
+			opacity: 0.4;
 		}
 	}
 </style>

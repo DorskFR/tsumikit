@@ -350,6 +350,7 @@
 			bind:this={panelEl}
 			aria-label={label}
 			class="panel"
+			data-control={showCollapseControl ? handlePlacement : undefined}
 			role={overlay ? 'dialog' : undefined}
 			aria-modal={overlay ? 'false' : undefined}
 			tabindex={overlay ? -1 : undefined}
@@ -383,6 +384,7 @@
 			{/if}
 
 			{#if showCollapseControl}
+			<!-- tsumikit-lint-ignore no-raw-control -- edge tab glued to the panel border, follows the sticky shift; not button chrome -->
 			<button
 				bind:this={handleEl}
 				type="button"
@@ -423,9 +425,15 @@
 		min-height: 0;
 		background: var(--surface-fill);
 		border-right: var(--edge-width) solid var(--surface-edge);
-		transition:
-			width var(--dur-base) var(--ease),
-			box-shadow var(--dur-base) var(--ease);
+		transition: box-shadow var(--dur-base) var(--ease);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.panel {
+			/* tsumikit-lint-ignore motion -- the collapse is the width change itself; the grid track follows it, a transform would leave the main column jumping */
+			transition:
+				width var(--dur-base) var(--ease),
+				box-shadow var(--dur-base) var(--ease);
+		}
 	}
 	.resizing .panel {
 		transition: none;
@@ -450,6 +458,12 @@
 		min-height: 0;
 		overflow-y: auto;
 		overflow-x: hidden;
+	}
+	.panel[data-control='bottom'] > .panel-content {
+		margin-block-end: calc(var(--touch-target) + var(--sp-2));
+	}
+	.panel[data-control='top'] > .panel-content {
+		margin-block-start: calc(var(--touch-target) + var(--sp-2));
 	}
 	/* Subtle chevron handle anchored to the panel's inner edge — never a filled
 	   button, never overlapping the neighbouring main content. It stays visible
@@ -510,10 +524,10 @@
 	.resize-handle {
 		position: absolute;
 		top: 0;
-		right: max(-6px, calc(100% + var(--edge-width) - 100cqw));
+		right: max(calc(-1 * (var(--sp-1) + var(--sp-0-5))), calc(100% + var(--edge-width) - 100cqw));
 		bottom: 0;
 		z-index: 2;
-		width: calc(18px + max(-6px, calc(100% + var(--edge-width) - 100cqw)));
+		width: calc(18px + max(calc(-1 * (var(--sp-1) + var(--sp-0-5))), calc(100% + var(--edge-width) - 100cqw)));
 		padding: 0;
 		background: transparent;
 		border: 0;
@@ -522,7 +536,7 @@
 	}
 	.right .resize-handle {
 		right: auto;
-		left: max(-6px, calc(100% + var(--edge-width) - 100cqw));
+		left: max(calc(-1 * (var(--sp-1) + var(--sp-0-5))), calc(100% + var(--edge-width) - 100cqw));
 	}
 	.resize-handle::after {
 		content: '';
@@ -577,12 +591,12 @@
 		/* The 85cqw cap guarantees free space beside the panel, so the handle
 		   always overhangs by the full 6px. */
 		.resize-handle {
-			right: -6px;
+			right: calc(-1 * (var(--sp-1) + var(--sp-0-5)));
 			width: 12px;
 		}
 		.right .resize-handle {
 			right: auto;
-			left: -6px;
+			left: calc(-1 * (var(--sp-1) + var(--sp-0-5)));
 		}
 		.main,
 		.right .main {
@@ -617,12 +631,12 @@
 		animation-name: panel-slide-right;
 	}
 	.overlay .resize-handle {
-		right: -6px;
+		right: calc(-1 * (var(--sp-1) + var(--sp-0-5)));
 		width: 12px;
 	}
 	.overlay.right .resize-handle {
 		right: auto;
-		left: -6px;
+		left: calc(-1 * (var(--sp-1) + var(--sp-0-5)));
 	}
 	.overlay.full-bleed .panel {
 		left: 0;

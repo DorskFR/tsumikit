@@ -25,7 +25,7 @@
 >
 	{#snippet list()}
 		<Card padding="sm">
-			<Stack gap="0">
+			<Stack as="nav" aria-label="Services" gap="0">
 				{#each services as s (s.id)}
 					<NavItem label={s.name} active={s.id === picked} onclick={() => (picked = s.id)} />
 				{/each}

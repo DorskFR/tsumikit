@@ -14,25 +14,32 @@
 	let titleVisible = $state(true);
 </script>
 
-<div class="bar">
-	<Text weight="semibold">{titleVisible ? '' : 'Neon Rain'}</Text>
+<div class="page">
+	<div class="bar">
+		<Text weight="semibold">{titleVisible ? '' : 'Neon Rain'}</Text>
+	</div>
+	<PageShell>
+		<DetailHeader
+			title="Neon Rain"
+			eyebrow="Album"
+			subtitle="Kaleido"
+			artwork={{ src: null, alt: '', seed: 'Neon Rain' }}
+			primary={{ id: 'play', label: 'Play', icon: 'play' }}
+			bind:titleVisible
+		/>
+		<section>
+			<SectionHeader title="Tracks" />
+			{#each tracks as track (track.id)}<Text as="p">{track.title}</Text>{/each}
+		</section>
+	</PageShell>
 </div>
-<PageShell>
-	<DetailHeader
-		title="Neon Rain"
-		eyebrow="Album"
-		subtitle="Kaleido"
-		artwork={{ src: null, alt: '', seed: 'Neon Rain' }}
-		primary={{ id: 'play', label: 'Play', icon: 'play' }}
-		bind:titleVisible
-	/>
-	<section>
-		<SectionHeader title="Tracks" />
-		{#each tracks as track (track.id)}<Text as="p">{track.title}</Text>{/each}
-	</section>
-</PageShell>
 
 <style>
+	.page {
+		height: 100%;
+		overflow-y: auto;
+		scroll-padding-top: var(--control-height-default);
+	}
 	.bar {
 		position: sticky;
 		top: 0;

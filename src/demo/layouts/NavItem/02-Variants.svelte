@@ -12,23 +12,23 @@
 	const tones = ['neutral', 'ok', 'warn', 'danger', 'info'] as const;
 </script>
 
-<Stack gap="var(--sp-1)">
+<Stack as="nav" aria-label="Fill style" gap="var(--sp-1)">
 	<Text size="xs" mono tone="muted">activeStyle="fill"</Text>
 	<NavItem icon="music" label="Music" active badge={24} />
 	<NavItem icon="tv" label="Shows" />
 </Stack>
-<Stack gap="var(--sp-1)">
+<Stack as="nav" aria-label="Bar style" gap="var(--sp-1)">
 	<Text size="xs" mono tone="muted">activeStyle="bar"</Text>
 	<NavItem icon="film" label="Movies" active activeStyle="bar" badge={7} />
 	<NavItem icon="book" label="Books" activeStyle="bar" />
 </Stack>
-<Stack gap="var(--sp-1)">
+<Stack as="nav" aria-label="Badge tones" gap="var(--sp-1)">
 	<Text size="xs" mono tone="muted">badgeTone</Text>
 	{#each tones as tone (tone)}
 		<NavItem icon="bell" label="Alerts · {tone}" badge={4} badgeTone={tone} />
 	{/each}
 </Stack>
-<Stack gap="var(--sp-1)">
+<Stack as="nav" aria-label="Custom glyphs" gap="var(--sp-1)">
 	<Text size="xs" mono tone="muted">iconPath · iconChildren · href</Text>
 	<NavItem
 		iconPath="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"

@@ -206,6 +206,7 @@
 	</header>
 
 	{#if sidebar}
+		<!-- tsumikit-lint-ignore no-raw-control -- aria-hidden, untabbable pointer backdrop; Escape and the toggle are the keyboard paths -->
 		<button
 			class="shell-scrim"
 			class:show={open && isMobile}
@@ -332,7 +333,10 @@
 		   based on the sidebar's own width (see NavItem). */
 		container: sidebar / inline-size;
 		translate: -100% 0;
-		transition: translate var(--dur-exit-slow) var(--ease-drawer);
+		visibility: hidden;
+		transition:
+			translate var(--dur-exit-slow) var(--ease-drawer),
+			visibility var(--dur-exit-slow) var(--ease-drawer);
 	}
 	.shell-sidebar[data-padding='sm'] {
 		padding: var(--sp-2);
@@ -346,15 +350,19 @@
 	}
 	.shell-sidebar.open {
 		translate: 0 0;
+		visibility: visible;
 		box-shadow: var(--overlay-shadow);
 		transition-duration: var(--dur-sheet);
+	}
+	:global(html:has(> body [data-tsu='AppShell'])) {
+		scroll-padding-top: calc(var(--header-h) + var(--safe-top));
 	}
 	.shell-scrim {
 		display: none;
 		position: fixed;
 		inset: 0;
 		z-index: calc(var(--z-drawer) - 1);
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--scrim);
 		border: 0;
 		overflow: hidden;
 		overscroll-behavior: contain;
@@ -409,6 +417,7 @@
 			position: relative; /* anchor the absolute resize handle */
 			grid-area: sidebar;
 			translate: none;
+			visibility: visible;
 			transition: none;
 			z-index: auto;
 			box-shadow: none;

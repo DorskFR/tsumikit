@@ -60,5 +60,5 @@
 		<Button size="sm" variant="ghost" onclick={() => toasts.info('Open notification settings')}>Notification settings</Button>
 	{/snippet}
 </NotificationCenter>
-<Button size="sm" onclick={arrive}>New notification</Button>
-<Button size="sm" variant="ghost" onclick={() => ((items = seed()), (pages = 0))}>Reset</Button>
+<Button onclick={arrive}>New notification</Button>
+<Button variant="ghost" onclick={() => ((items = seed()), (pages = 0))}>Reset</Button>

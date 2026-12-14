@@ -33,7 +33,7 @@
 	}
 	:global(.ct-gutter) {
 		background: linear-gradient(var(--bg-elevated), var(--bg-elevated)) content-box,
-			color-mix(in srgb, var(--accent) 22%, transparent);
+			var(--accent-tint-strong);
 	}
 	:global(.ct-flow) {
 		display: grid;
@@ -42,8 +42,8 @@
 	.bleed {
 		margin-inline: calc(-1 * var(--sp-4));
 		padding: var(--sp-6) var(--sp-4);
-		background: linear-gradient(135deg, hsl(280 60% 45%), hsl(200 70% 45%));
-		color: white;
+		background: var(--accent);
+		color: var(--text-on-accent);
 		text-align: center;
 	}
 </style>
