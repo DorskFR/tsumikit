@@ -87,7 +87,7 @@ FilterChips (one row of filter chips with counts, single or `multiple`, `href` l
 edge fade only where chips are hidden, dropdown-chip form when they do not fit; see
 [patterns.md](patterns.md#one-control-per-kind-of-choice)),
 ThemePicker (popover grid of 2×2 palette swatches: bg · surface · text · accent per theme),
-EmojiPicker (popover with a searchable EN+FR glyph catalogue, grouped tabs, roving-tabindex grid; pass `groups` to swap the catalogue), FontScalePicker (popover with a stepped slider across the five text sizes), SoundSettings (popover with the sound switch, volume and preview; see [sound.md](sound.md)), SectionHeader, KeyValue, LoadMore,
+EmojiPicker (popover with a searchable EN+FR glyph catalogue, grouped tabs, roving-tabindex grid; pass `groups` to swap the catalogue; `size="sm"` sizes the trigger like a row of reaction `Toggle`s), FontScalePicker (popover with a stepped slider across the five text sizes), SoundSettings (popover with the sound switch, volume and preview; see [sound.md](sound.md)), SectionHeader, KeyValue, LoadMore,
 GitRef (branch chip + PR link tinted by state + `+N −N` diff; `collapse`
 auto/never/glyph degrades to icons inside a narrow `.cq` container),
 CapBar (consumption track with a draggable, keyboard-steppable cap handle that
@@ -195,7 +195,7 @@ the tab order and hit testing, and the page's `scroll-padding-top` follows the h
 focused control is never under it), NavBar (horizontal route bar — `<nav>` + `<a aria-current="page">`,
 icon/emoji + label + count badge; `placement="bar"` pins it to the bottom edge
 over `--z-nav` with `--safe-bottom` padding, `orientation` stacks or inlines the
-glyph (inline labels drop under their icon when the item is too narrow, never truncated), `maxWidth` centres the row; items without `href` are buttons that set a
+glyph (inline items are equal width: below 7rem every label drops under its icon at once; a label longer than its item ends in an ellipsis), `maxWidth` centres the row; items without `href` are buttons that set a
 bindable `value` / `onchange`, in a `tablist` when none are links; `center`
 reserves a notch the items split around, for a raised FAB; `variant="floating"`
 insets it as an elevated rounded card), NavItem
@@ -880,7 +880,8 @@ wheel notch), `onchange`/`oninput`/`onmutechange`. Changing the level unmutes.
 `hideOnTouch` (default) hides the slider, not the mute button, on touch screens.
 
 `TimeDisplay` renders "1:02 / 23:45" in tabular numbers; clicking toggles
-`bind:remaining`. `formatMediaTime`, `describeMediaTime` and `isLiveDuration` are
+`bind:remaining`. The toggle is as tall as a control of its `size` (`sm`: `--control-height-compact`,
+`md`: `--control-height-default`), so it lines up with `box="sm"` / `box="md"` transport buttons. `formatMediaTime`, `describeMediaTime` and `isLiveDuration` are
 exported for custom readouts.
 
 ### Syntax highlighting (CodeBlock)

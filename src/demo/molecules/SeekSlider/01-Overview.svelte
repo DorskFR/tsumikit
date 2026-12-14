@@ -39,7 +39,7 @@
 		/>
 		<Cluster justify="space-between" align="center">
 			<Cluster gap="var(--sp-2)" align="center">
-				<IconButton icon={playing ? 'pause' : 'play'} label={playing ? 'Pause' : 'Play'} onclick={() => (playing = !playing)} />
+				<IconButton icon={playing ? 'pause' : 'play'} label={playing ? 'Pause' : 'Play'} box="sm" onclick={() => (playing = !playing)} />
 				<TimeDisplay current={position} duration={track.durationS} />
 			</Cluster>
 			<VolumeSlider bind:value={volume} bind:muted />

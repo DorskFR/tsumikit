@@ -124,6 +124,7 @@
   --glow-stale: 0 0 6px var(--dot-stale);
   --glow-dead: 0 0 6px var(--dot-dead);
   --glow-hibernated: 0 0 6px var(--dot-hibernated);
+  --glow-current: 0 0 6px currentColor;
   --id-0-fill: color-mix(in srgb, hsl(0 var(--mach-bg-sl)) 70%, var(--bg));
   --id-0-text: color-mix(in srgb, hsl(0 var(--mach-fg-sl)) 25%, var(--text));
   --id-1-fill: color-mix(in srgb, hsl(30 var(--mach-bg-sl)) 70%, var(--bg));

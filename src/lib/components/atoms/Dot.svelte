@@ -79,7 +79,7 @@
 		background: var(--dot-hibernated);
 	}
 	.dot-colored.glow {
-		box-shadow: 0 0 6px currentColor;
+		box-shadow: var(--glow-current);
 	}
 	.dot-active.glow {
 		box-shadow: var(--glow-active);

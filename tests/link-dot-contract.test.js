@@ -49,7 +49,7 @@ test('Dot ring adds a halo outline that composes with glow', () => {
 	assert.match(dot, /const inline = \$derived\(color \? `color: \$\{color\};` : ''\);/);
 	assert.equal(dot.match(/class="dot \{color \? 'dot-colored' : `dot-\$\{status\}`\}/g)?.length, 2);
 	assert.match(dot, /\.dot-colored \{\s*background: currentColor;/);
-	assert.match(dot, /\.dot-colored\.glow \{\s*box-shadow: 0 0 6px currentColor;/);
+	assert.match(dot, /\.dot-colored\.glow \{\s*box-shadow: var\(--glow-current\);/);
 	assert.doesNotMatch(dot, /\.ring\.glow/);
 	for (const status of ['active', 'stale', 'dead', 'hibernated']) {
 		assert.match(dot, new RegExp(`\\.dot-${status} \\{\\s*background: var\\(--dot-${status}\\);`));
