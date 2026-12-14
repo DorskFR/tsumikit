@@ -5,13 +5,14 @@ const READS = [1, 2];
 
 /**
  * @typedef {import('./check.mjs').Finding} Finding
- * @typedef {{ kind: string, id: string, max?: number, min?: number }} ConstraintRecord
+ * @typedef {{ kind: string, id: string, kit?: boolean, max?: number, min?: number }} ConstraintRecord
  * @typedef {{
  *   lintRules: string[] | null,
  *   lintPaths: string[],
  *   lintExempt?: string[],
  *   pages: string[],
  *   widths: string,
+ *   entryWidths?: Record<string, string>,
  *   stress: string[],
  *   failOn: string[],
  *   constraints: ConstraintRecord[],
@@ -26,6 +27,18 @@ const READS = [1, 2];
  * @typedef {{ key: string, stage: string, rule: string, where: string, was: string, now: string }} Change
  * @typedef {{ new: Entry[], worse: Change[], improved: Change[], fixed: Entry[], dropped: string[], legacy: boolean }} Comparison
  */
+
+/** Kit default constraints of earlier releases, recorded before records said which were the kit's. */
+const FORMER_KIT_DEFAULTS = new Set(['action-rows {"name":"page actions","scope":"main, [data-tsu=PageShell], dialog"}']);
+
+/** @param {ConstraintRecord} c */
+function nameOf(c) {
+	try {
+		return JSON.parse(c.id).name;
+	} catch {
+		return undefined;
+	}
+}
 
 /** @param {string} s */
 const norm = (s) => s.replace(/\d+(?:\.\d+)?/g, '#');
@@ -130,6 +143,24 @@ export function parseWidths(spec) {
 	return out;
 }
 
+/** What cssdiff --device mobile checks when an entry sets no phone widths: 390x844 and 844x390. */
+export const PHONE_WIDTHS = 'device';
+const PHONE_DEVICE_WIDTHS = '390,844';
+
+/**
+ * The widths a page of `key` (`<viewport>/<entry id>`) is checked at under `scope`.
+ * @param {Scope} scope
+ * @param {string} key
+ */
+function entryWidthsOf(scope, key) {
+	const own = scope.entryWidths?.[key];
+	if (own) return own;
+	return key.startsWith('phone/') ? PHONE_WIDTHS : scope.widths;
+}
+
+/** @param {string} spec */
+const widthSet = (spec) => parseWidths(spec === PHONE_WIDTHS ? PHONE_DEVICE_WIDTHS : spec);
+
 /** @param {string[]} pages */
 function summarizePages(pages) {
 	const shown = pages.slice(0, 5).join(', ');
@@ -162,6 +193,18 @@ export function scopeDrops(old, cur) {
 		const lost = a && b ? [...a].filter((w) => !b.has(w)) : null;
 		if (!lost || lost.length) drops.push(`desktop widths ${old.widths} narrowed to ${cur.widths}`);
 	}
+	const entryKeys = new Set([...Object.keys(old.entryWidths ?? {}), ...Object.keys(cur.entryWidths ?? {})]);
+	const rendered = new Set(cur.pages.map((p) => p.replace(/\.[^./]+\.html$/, '')));
+	for (const key of [...entryKeys].sort()) {
+		if (!rendered.has(key)) continue;
+		const was = entryWidthsOf(old, key);
+		const now = entryWidthsOf(cur, key);
+		if (was === now) continue;
+		const a = widthSet(was);
+		const b = widthSet(now);
+		const lost = a && b ? [...a].filter((w) => !b.has(w)) : null;
+		if (!lost || lost.length) drops.push(`${key} widths ${was} narrowed to ${now}`);
+	}
 	const stress = old.stress.filter((s) => !cur.stress.includes(s));
 	if (stress.length) drops.push(`stress no longer applied: ${stress.join(', ')}`);
 	if (cur.failOn.length && (!old.failOn.length || old.failOn.some((r) => !cur.failOn.includes(r)))) {
@@ -169,6 +212,8 @@ export function scopeDrops(old, cur) {
 	}
 	for (const c of old.constraints) {
 		const now = cur.constraints.find((d) => d.kind === c.kind && d.id === c.id);
+		if (!now && (c.kit || FORMER_KIT_DEFAULTS.has(`${c.kind} ${c.id}`)) && cur.constraints.some((d) => d.kit && d.kind === c.kind && nameOf(d) === nameOf(c))) continue;
+		if (now?.kit && c.kit) continue;
 		if (!now) drops.push(`constraint ${c.kind} ${c.id} removed or changed`);
 		else if (c.max !== undefined && (now.max === undefined || now.max > c.max)) drops.push(`constraint ${c.kind} ${c.id}: max raised from ${c.max} to ${now.max ?? 'none'}`);
 		else if (c.min !== undefined && (now.min === undefined || now.min < c.min)) drops.push(`constraint ${c.kind} ${c.id}: min lowered from ${c.min} to ${now.min ?? 'none'}`);
@@ -181,7 +226,8 @@ export function scopeDrops(old, cur) {
 	if (old.tokens !== false && cur.tokens !== old.tokens) drops.push(`tokens no longer checked against ${old.tokens}`);
 	if (old.skipped && cur.skipped) {
 		const before = old.skipped;
-		const more = Object.entries(cur.skipped).filter(([page, n]) => n > (before[page] ?? 0));
+		const recorded = new Set(old.pages);
+		const more = Object.entries(cur.skipped).filter(([page, n]) => recorded.has(page) && n > (before[page] ?? 0));
 		if (more.length) {
 			const shown = more.slice(0, 5).map(([page, n]) => `${page} ${before[page] ?? 0} → ${n}`);
 			drops.push(`more text blocks skipped by cssdiff (not checked) on ${more.length} page${more.length > 1 ? 's' : ''}: ${shown.join(', ')}${more.length > 5 ? ` and ${more.length - 5} more` : ''}`);

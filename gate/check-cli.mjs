@@ -1,7 +1,20 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { formatStage, loadCheckConfig, MIN_CSSDIFF, resolveWidths, runCheck, updateBaseline } from './check.mjs';
+import { failReasons, formatStage, loadCheckConfig, MIN_CSSDIFF, resolveWidths, runCheck, updateBaseline } from './check.mjs';
 import { differing, gitTop, parsePrePush, verifyPushed } from './pushed.mjs';
+
+const STDOUT = process.stdout.write.bind(process.stdout);
+process.stdout.on('error', (e) => {
+	if (/** @type {NodeJS.ErrnoException} */ (e).code !== 'EPIPE') throw e;
+	process.exit(process.exitCode ?? 1);
+});
+
+/**
+ * Resolves once the stream took `data`: process.exit drops whatever a pipe has not read yet.
+ * @param {(chunk: string, cb: (err?: Error | null) => void) => boolean} out
+ * @param {string} data
+ */
+const write = (out, data) => new Promise((done) => out(data, () => done(undefined)));
 
 const HELP = `tsumikit-check [--config <file>] [--json] [--entries <ids>] [--full-sweep] [--no-cache] [--update-baseline] [--pushed]
 
@@ -9,7 +22,8 @@ One design gate for "npm run lint": runs tsumikit-lint, renders the manifest's v
 pages (tsumikit-render), then cssdiff layout (phone: --device mobile; desktop: every kit breakpoint
 and the pixel on each side, plus 320, 390, 768, 1280 and 1440) with the kit's constraints and yours,
 and cssdiff tokens on them. Every stage reports, even when another fails; stages that need missing
-input are "blocked". Exits 1 on any finding, error or blocked stage.
+input are "blocked". Exits 1 on any finding, error or blocked stage, naming every reason on the
+last line (and in --json "reasons"); 2 on a usage or config error.
 
 Pages whose HTML and CSS did not change since the last run, with the same cssdiff and arguments,
 reuse that run's findings (they still count and still fail); the rest run in parallel shards.
@@ -34,7 +48,8 @@ cssdiff ${MIN_CSSDIFF} or newer is found through CSSDIFF_BIN, else PATH.
 
 Options:
   --config <file>     default ./tsumikit.check.config.mjs
-  --json              one JSON report on stdout instead of the streamed summary
+  --json              one JSON report on stdout instead of the streamed summary; every other line,
+                      the render's and its Vite plugins' logs included, goes to stderr
   --entries <ids>     only these manifest entries: ids or globs, comma-separated (atoms.Button.*);
                       for local iteration, refused with --update-baseline and --pushed
   --full-sweep        desktop widths 320..1440 every 8px instead of the breakpoints (nightly)
@@ -97,7 +112,7 @@ async function main() {
 		return 2;
 	}
 	if (opts.help) {
-		process.stdout.write(HELP);
+		await write(STDOUT, HELP);
 		return 0;
 	}
 	let loaded;
@@ -109,6 +124,7 @@ async function main() {
 	}
 	const { config, dir, file } = loaded;
 	const say = (/** @type {string} */ s) => process[opts.json ? 'stderr' : 'stdout'].write(s);
+	if (opts.json) process.stdout.write = /** @type {typeof process.stdout.write} */ (/** @type {unknown} */ (process.stderr.write.bind(process.stderr)));
 
 	/** @type {ReturnType<typeof parsePrePush>} */
 	let lines = [];
@@ -137,14 +153,22 @@ async function main() {
 		);
 	}
 	const start = performance.now();
-	const result = await runCheck(config, {
-		dir,
-		file,
-		entries: opts.entries,
-		fullSweep: opts.fullSweep,
-		cache: opts.cache,
-		onStage: opts.json ? undefined : (r) => process.stdout.write(`${formatStage(r)}\n`)
-	});
+	let result;
+	try {
+		result = await runCheck(config, {
+			dir,
+			file,
+			entries: opts.entries,
+			fullSweep: opts.fullSweep,
+			cache: opts.cache,
+			onStage: opts.json ? undefined : (r) => process.stdout.write(`${formatStage(r)}\n`),
+			onWait: (h) => process.stderr.write(`tsumikit-check: waiting for the tsumikit-check run (pid ${h.pid}, since ${h.since}) using ${config.out ?? '.tsumikit/render'}\n`)
+		});
+	} catch (e) {
+		process.stderr.write(`tsumikit-check: ${/** @type {Error} */ (e).stack ?? e}\n`);
+		process.exitCode = 2;
+		return 2;
+	}
 	let ok = result.ok;
 	/** @type {{ ok: boolean, message: string } | null} */
 	let update = null;
@@ -161,15 +185,18 @@ async function main() {
 		for (const p of pushed.problems) say(`pushed: FAIL ${p}\n`);
 		if (pushed.problems.length) ok = false;
 	}
+	const reasons = [
+		...failReasons(result.stages.filter((r) => !(update?.ok && r.stage === 'baseline'))),
+		...(update && !update.ok ? [`baseline update refused: ${update.message.split('\n')[0]}`] : []),
+		...(pushed?.problems.length ? [`pushed content: ${pushed.problems.join('; ')}`] : [])
+	];
+	process.exitCode = ok ? 0 : 1;
+	const line = `${ok ? 'design gate passed' : `design gate failed: ${reasons.join(' | ') || 'no reason recorded'}`} in ${((performance.now() - start) / 1000).toFixed(1)}s (inputs ${result.inputs.digest.slice(0, 12)})\n`;
 	if (opts.json) {
 		const { inputFiles: _, ...report } = result;
-		process.stdout.write(`${JSON.stringify({ ...report, ok, ...(update ? { update } : {}), ...(pushed ? { pushed } : {}) }, null, 2)}\n`);
-	} else {
-		const bad = result.stages.filter((r) => r.status !== 'pass' && r.status !== 'skipped' && !(update?.ok && r.stage === 'baseline'));
-		process.stdout.write(
-			`${ok ? 'design gate passed' : `design gate failed: ${[...bad.map((r) => `${r.stage} ${r.status}`), ...(pushed?.problems.length ? ['pushed content'] : [])].join(', ')}`} in ${((performance.now() - start) / 1000).toFixed(1)}s (inputs ${result.inputs.digest.slice(0, 12)})\n`
-		);
-	}
+		process.stderr.write(line);
+		await write(STDOUT, `${JSON.stringify({ ...report, ok, reasons: ok ? [] : reasons, ...(update ? { update } : {}), ...(pushed ? { pushed } : {}) }, null, 2)}\n`);
+	} else await write(STDOUT, line);
 	return ok ? 0 : 1;
 }
 

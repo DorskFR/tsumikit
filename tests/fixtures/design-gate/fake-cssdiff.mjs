@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// Stand-in for cssdiff 0.15 following its documented contract (README, docs/config.md). Layout is not computed:
+// Stand-in for cssdiff 0.17 following its documented contract (README, docs/config.md). Layout is not computed:
 // single-line text wraps past a fixed character budget (nothing clips it, so "truncate" does not excuse it),
-// contrast reads inline colours only, action-rows and insets are validated but never reported.
+// contrast reads inline colours only, an action row is a parent whose children are all controls, four to a row,
+// insets are validated but never reported. With FAKE_CSSDIFF_INLINE_TOKENS, tokens reports inline hex colours.
 import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
 if (process.env.FAKE_CSSDIFF_LOG) appendFileSync(process.env.FAKE_CSSDIFF_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === '--version') {
-	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.15.0'}\n`);
+	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.17.0'}\n`);
 	process.exit(0);
 }
 if (process.env.FAKE_CSSDIFF_SLEEP) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_CSSDIFF_SLEEP)));
@@ -30,12 +31,29 @@ const whole = existsSync(join(site, 'assets')) ? dirname(realpathSync(join(site,
 const marked = list(whole).sort()[0];
 if (args[0] === 'tokens') {
 	const findings = fail ? [{ kind: 'off-scale', category: 'spacing', value: '13px', elements: 2, page: pages[0], element: 'html > body > main' }] : [];
+	if (process.env.FAKE_CSSDIFF_INLINE_TOKENS) {
+		const seen = new Map();
+		for (const page of pages) {
+			for (const m of readFileSync(join(site, page), 'utf8').matchAll(/style="([^"]*)"/g)) {
+				for (const d of m[1].split(';')) {
+					const [prop, value] = d.split(':').map((x) => x?.trim());
+					if (!value || !/^#[0-9a-f]{3,8}$/i.test(value)) continue;
+					const category = /background/.test(prop) || prop.startsWith('--') ? 'background' : 'color';
+					const key = `${category} ${value}`;
+					const f = seen.get(key) ?? { kind: 'off-scale', category, value, elements: 0, page, element: 'html > body > main' };
+					f.elements++;
+					seen.set(key, f);
+				}
+			}
+		}
+		findings.push(...seen.values());
+	}
 	process.stdout.write(JSON.stringify({ viewports: ['1440x900'], pages: pages.length, categories: [], findings, errors: [] }));
-	process.exit(fail ? 1 : 0);
+	process.exit(findings.length ? 1 : 0);
 }
 
 const KEYS = {
-	'action-rows': ['name', 'scope', 'max'],
+	'action-rows': ['name', 'scope', 'max', 'controls', 'ignore'],
 	'repeated-actions': ['name', 'scope', 'max', 'item'],
 	insets: ['name', 'scope', 'selector', 'min', 'max', 'sides'],
 	'single-line': ['name', 'scope', 'selector', 'truncate', 'icon'],
@@ -154,6 +172,22 @@ const report = pages.map((page) => {
 			}
 		}
 	}
+	for (const c of constraints['action-rows'] ?? []) {
+		const controls = c.controls ?? CONTROL;
+		for (const scope of scoped(doc, c.scope)) {
+			const own = [...scope.querySelectorAll(controls)].filter(
+				(el) => !hidden(el) && !(c.ignore && el.closest(c.ignore)) && !(el.parentElement?.closest(controls) && scope.contains(el.parentElement.closest(controls)))
+			);
+			const parents = new Set(own.map((el) => el.parentElement));
+			let rows = 0;
+			for (const parent of parents) {
+				const kids = [...parent.children];
+				const text = [...parent.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+				if (!text && kids.every((k) => own.includes(k))) rows += Math.ceil(kids.length / 4);
+			}
+			if (rows > c.max) findings.push(finding('action-rows', scope, `${rows} rows of actions, max ${c.max}`, { role: c.name, selector: c.scope, measured: rows, allowed: c.max }));
+		}
+	}
 	for (const c of constraints['single-line'] ?? []) {
 		for (const scope of scoped(doc, c.scope)) {
 			for (const el of scope.querySelectorAll(c.selector)) {
@@ -219,10 +253,13 @@ const report = pages.map((page) => {
 		.map((el) => ({ el, m: /(text-wrap:\s*(?:pretty|balance)|hyphens:\s*auto)/.exec(el.getAttribute('style') ?? '') }))
 		.filter(({ el, m }) => m && text(el) && !hidden(el))
 		.map(({ el, m }) => ({ element: selectorOf(el), path: pathOf(el), reason: m[1].replace(/\s+/, ' ') }));
+	for (let i = 0; i < Number(process.env.FAKE_CSSDIFF_NOISE ?? 0); i++) {
+		findings.push({ ...finding('orphan', doc.body, `a last line holding one short word, note ${i}`), severity: 'warning' });
+	}
 	return { page, findings, skipped, coverage };
 });
 
-process.stdout.write(JSON.stringify({ viewports: phone ? ['390x844', '844x390'] : ['1440x900'], pages: report, errors: [] }));
+await new Promise((done) => process.stdout.write(JSON.stringify({ viewports: phone ? ['390x844', '844x390'] : ['1440x900'], pages: report, errors: [] }), done));
 const blocking = report.some((p) => p.findings.some((f) => f.severity === 'error' && (!failOn.length || failOn.includes(f.rule))));
 const short = requireCoverage !== undefined && report.some((p) => p.coverage.some((c) => c.checked && (c.verified / c.checked) * 100 + 0.001 < Number(requireCoverage)));
 if (short) process.stderr.write(`contrast coverage under ${requireCoverage}%\n`);

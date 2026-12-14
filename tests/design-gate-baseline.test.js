@@ -109,6 +109,13 @@ describe('baseline: no laundering', () => {
 		]);
 		for (const [over, re] of cases) assert.match(drops(over).join('\n'), re, JSON.stringify(over));
 	});
+	test('skipped text: a new page is judged on its own findings; a recorded page skipping more checks less', () => {
+		const old = scope({ skipped: { 'phone/a.dark.html': 2 } });
+		const added = scope({ pages: [...scope().pages, 'phone/b.dark.html'], skipped: { 'phone/a.dark.html': 2, 'phone/b.dark.html': 7 } });
+		assert.deepEqual(scopeDrops(old, added), []);
+		const more = scope({ skipped: { 'phone/a.dark.html': 3, 'phone/a.light.html': 1 } });
+		assert.match(scopeDrops(old, more).join('\n'), /more text blocks skipped by cssdiff \(not checked\) on 2 pages: phone\/a\.dark\.html 2 → 3, phone\/a\.light\.html 0 → 1/);
+	});
 	test('a newer baseline file may not add, grow or check less', () => {
 		const old = { version: 1, scope: scope(), findings: aggregate([rows('phone/a.dark.html', 5), raw('src/A.svelte', 1)]) };
 		assert.deepEqual(growth(old, { ...old, findings: aggregate([rows('phone/a.dark.html', 5)]) }), []);
@@ -263,7 +270,7 @@ describe('tsumikit-check: a baseline that only shrinks', () => {
 		writeFileSync(join(c.dir, 'lint/Bad.svelte'), '<p>fine</p>\n');
 		const d = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith() });
 		assert.notEqual(d.inputs.digest, a.inputs.digest);
-		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.15.1' }) });
+		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.17.1' }) });
 		assert.notEqual(other.inputs.digest, d.inputs.digest, 'the cssdiff version is part of the inputs');
 	});
 });
