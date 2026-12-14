@@ -144,7 +144,7 @@ test('hover is wired on both trigger and panel so the pointer can cross the gap'
 	assert.match(popover, /hover\.enter\(hoverDelay\)/);
 	assert.match(
 		popover,
-		/\$effect\(\(\) => \(\) => \{\s*hover\.cancel\(\);\s*removeEventListener\('scroll', reposition, true\);\s*removeEventListener\('resize', reposition\);\s*\}\);/
+		/\$effect\(\(\) => \(\) => \{\s*hover\.cancel\(\);\s*follow\(false\);\s*\}\);/
 	);
 });
 
