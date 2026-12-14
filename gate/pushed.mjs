@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { isAbsolute, join, relative, sep } from 'node:path';
-import { growth, parseBaseline } from './baseline.mjs';
+import { growth, parseBaseline, scopeAllowances } from './baseline.mjs';
 
 const ZERO = /^0+$/;
 
@@ -121,6 +121,7 @@ export function verifyPushed({ cwd, lines, inputs, before, baseline }) {
 			continue;
 		}
 		for (const g of growth(old, next)) problems.push(`${line.localRef}: baseline grows over ${base.slice(0, 12)}: ${g}`);
+		for (const a of scopeAllowances(old.scope, next.scope)) notes.push(`${line.localRef}: ${a}`);
 	}
 	return { problems, notes };
 }

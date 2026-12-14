@@ -2,7 +2,8 @@
 // Stand-in for cssdiff 0.17 following its documented contract (README, docs/config.md). Layout is not computed:
 // single-line text wraps past a fixed character budget (nothing clips it, so "truncate" does not excuse it),
 // contrast reads inline colours only, an action row is a parent whose children are all controls, four to a row,
-// insets are validated but never reported. With FAKE_CSSDIFF_INLINE_TOKENS, tokens reports inline hex colours.
+// insets are validated but never reported, the text a contrast exception selects is reported as excused.
+// With FAKE_CSSDIFF_INLINE_TOKENS, tokens reports inline hex colours.
 import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -246,7 +247,9 @@ const report = pages.map((page) => {
 			failed,
 			unverified: Number(process.env.FAKE_CSSDIFF_UNVERIFIED) ? Math.min(checked, Number(process.env.FAKE_CSSDIFF_UNVERIFIED)) : 0,
 			reasons: {},
-			exceptions: []
+			exceptions: (constraints['contrast-exceptions'] ?? []).flatMap((e) =>
+				[...doc.querySelectorAll(e.selector)].filter((el) => text(el) && !hidden(el)).map((el) => ({ path: pathOf(el), reason: e.reason }))
+			)
 		}
 	];
 	const skipped = [...(doc.body?.querySelectorAll('[style]') ?? [])]

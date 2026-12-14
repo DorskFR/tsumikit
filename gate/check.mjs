@@ -589,6 +589,37 @@ export function mergeConstraints(file, defaults = true, allowShowcase = false) {
 }
 
 /**
+ * The contrast exceptions that excused text on each page, as `scope.exceptionPages`. cssdiff names an excused text by
+ * its exception's reason, so exceptions sharing a reason each count on every page one of them matched; none when no
+ * stage reported contrast coverage, which leaves any added exception judged as checking less.
+ * @param {Pick<StageResult, 'coverage'>[]} stages
+ * @param {Record<string, unknown>[]} exceptions
+ * @returns {{ exceptionPages?: Record<string, string[]> }}
+ */
+export function withExceptionPages(stages, exceptions) {
+	const selectors = exceptions.map((e) => String(e.selector));
+	/** @type {Map<string, string[]>} */
+	const byReason = new Map();
+	for (const e of exceptions) byReason.set(String(e.reason), [...(byReason.get(String(e.reason)) ?? []), String(e.selector)]);
+	/** @type {[string, string[]][]} */
+	const out = [];
+	let reported = false;
+	for (const r of stages) {
+		if (!r.coverage || typeof r.coverage !== 'object') continue;
+		reported = true;
+		for (const [page, list] of Object.entries(r.coverage)) {
+			/** @type {Set<string>} */
+			const matched = new Set();
+			for (const c of Array.isArray(list) ? list : []) {
+				for (const x of c?.exceptions ?? []) for (const s of byReason.get(String(x?.reason)) ?? selectors) matched.add(s);
+			}
+			if (matched.size) out.push([page, [...matched].sort()]);
+		}
+	}
+	return reported ? { exceptionPages: Object.fromEntries(out.sort(([a], [b]) => (a < b ? -1 : 1))) } : {};
+}
+
+/**
  * @param {Record<string, Record<string, unknown>[]>} merged
  * @param {boolean} defaults whether the kit's defaults are in `merged`
  */
@@ -909,6 +940,7 @@ async function runUnlocked(config, options) {
 		failOn: [...failOn].sort(),
 		constraints: constraintRecords(constraints, cd.defaults !== false),
 		contrastExceptions: (constraints['contrast-exceptions'] ?? []).map((e) => String(e.selector)).sort(),
+		...withExceptionPages(results, constraints['contrast-exceptions'] ?? []),
 		requireContrastCoverage: cd.requireContrastCoverage ?? null,
 		skipped: Object.fromEntries(
 			results
@@ -946,6 +978,7 @@ async function runUnlocked(config, options) {
 				comparison.fixed.length ? `${comparison.fixed.length} fixed` : '',
 				comparison.improved.length ? `${comparison.improved.length} improved` : '',
 				comparison.dropped.length ? `checks less than recorded (${comparison.dropped.length})` : '',
+				...comparison.allowances,
 				comparison.legacy ? `read a version ${baseline.version} file by its old keys: --update-baseline rewrites it as version ${BASELINE_VERSION}` : ''
 			].filter(Boolean);
 			const stale = comparison.fixed.length + comparison.improved.length;
@@ -1109,6 +1142,6 @@ export function updateBaseline(result) {
 	if (!comparison) return { ok: true, message: `wrote ${relative(process.cwd(), file)}: ${current.length} finding${current.length === 1 ? '' : 's'} recorded` };
 	return {
 		ok: true,
-		message: `wrote ${relative(process.cwd(), file)}: ${comparison.fixed.length} fixed removed, ${comparison.improved.length} improved lowered, ${current.length} left`
+		message: `wrote ${relative(process.cwd(), file)}: ${comparison.fixed.length} fixed removed, ${comparison.improved.length} improved lowered, ${current.length} left${comparison.allowances.map((a) => `; recorded ${a}`).join('')}`
 	};
 }
