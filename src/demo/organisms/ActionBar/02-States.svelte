@@ -14,7 +14,7 @@
 	const secondary: PageAction[] = [
 		{ id: 'monitor', label: 'Unmonitored' },
 		{ id: 'download', label: 'Download', icon: 'download', disabled: true },
-		{ id: 'open', label: 'Open in browser', icon: 'external', href: '#open' },
+		{ id: 'open', label: 'Open in browser', icon: 'external', href: '#action-bar' },
 		{ id: 'delete', label: 'Delete', icon: 'trash', danger: true }
 	];
 </script>

@@ -16,7 +16,7 @@
 		{ id: 'download', label: 'Download', icon: 'download' },
 		{ id: 'share', label: 'Share', icon: 'share' },
 		{ id: 'monitor', label: 'Unmonitored' },
-		{ id: 'open', label: 'Open in browser', icon: 'external', href: '#open' },
+		{ id: 'open', label: 'Open in browser', icon: 'external', href: '#detail-header' },
 		{ id: 'edit', label: 'Edit metadata', icon: 'edit' },
 		{ id: 'delete', label: 'Delete', icon: 'trash', danger: true }
 	];
