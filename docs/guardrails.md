@@ -28,7 +28,7 @@ Output is `file:line:col  rule  message` plus a per-rule summary; exit code is 1
 | `img-alt` | `<img>` without `alt` |
 | `raw-action-row` | a kit button, raw `<button>`, or a row holding a button or two links, rendered right before or after a managed header, or buttons written inside a header's children/snippets. Fix: pass them as `secondary` actions (`{ id, label, onselect | href }`) so the header moves them into More |
 | `duplicate-action-id` | two static actions with the same `id` + `target` in one managed header (`primary` and `secondary` together). Same id on another `target`, and the branches of a `cond ? [...] : [...]`, are allowed |
-| `page-inset` | horizontal padding/margin (`padding`, `margin`, `*-inline*`, `*-left/right`, any non-zero value, tokens included), or gutter utilities (`px-*`, `mx-*`, `.container`…) on a page section inside a managed shell. Vertical spacing and negative bleeds (`calc(-1 * var(--page-gutter))`) pass; a nested `Container` is left alone because `PageShell` renders it flush |
+| `page-inset` | horizontal padding/margin (`padding`, `margin`, `*-inline*`, `*-left/right`, any non-zero value, tokens included), or gutter utilities (`px-*`, `mx-*`, `.container`…) on a page section inside a managed shell. Vertical spacing and negative bleeds (`calc(-1 * var(--sp-4))`) pass; a nested `Container` is left alone because `PageShell` renders it flush |
 | `fixed-content-width` | `width` / `min-width` / `inline-size` in px, rem or em on anything inside a managed shell. `max-width`, `%`, `min()` / `clamp()` and `var(--*)` sizes (e.g. `var(--icon-lg)`) pass; icon-sized values name their token |
 
 Suppress a single line with a comment on the line above (or at the end of the line):

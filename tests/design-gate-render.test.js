@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -148,6 +149,24 @@ describe('render harness: cache', () => {
 		const fourth = await renderSite({ manifest, out: join(app, 'out') });
 		assert.deepEqual([fourth.rendered, fourth.cached], [2, 0]);
 		assert.ok(relative(app, fourth.out) === 'out');
+	});
+});
+
+describe('render harness: vite cache', () => {
+	test('a run leaves the project vite cache alone, so a parallel dev server cannot invalidate its pre-bundles', async () => {
+		const app = mkdtempSync(join(tmpdir(), 'tsu-render-cache-'));
+		try {
+			cpSync(FIX, app, { recursive: true });
+			writeFileSync(join(app, 'app.css'), ':root { color: #111; }\n[data-theme="dark"] { color: #eee; }\n');
+			writeFileSync(join(app, 'package.json'), '{ "name": "app", "private": true, "type": "module" }\n');
+			mkdirSync(join(app, 'node_modules/@sveltejs'), { recursive: true });
+			for (const pkg of ['svelte', 'vite', '@sveltejs/vite-plugin-svelte']) symlinkSync(join(REPO, 'node_modules', pkg), join(app, 'node_modules', pkg));
+			const r = await renderSite({ manifest: join(app, 'manifest-good.mjs'), out: join(app, 'out'), cache: false });
+			assert.deepEqual(r.errors, []);
+			assert.equal(existsSync(join(app, 'node_modules/.vite')), false);
+		} finally {
+			rmSync(app, { recursive: true, force: true });
+		}
 	});
 });
 

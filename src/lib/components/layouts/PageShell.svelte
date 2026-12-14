@@ -31,30 +31,25 @@
 </svelte:element>
 
 <style>
-	.page-shell {
-		--page-gutter: var(--sp-4);
-		--page-section-gap: var(--sp-8);
-	}
 	.ps-column {
 		display: flex;
 		flex-direction: column;
-		gap: var(--page-section-gap);
+		gap: var(--sp-8);
 		max-width: var(--content-max);
 		margin-inline: auto;
-		padding: var(--sp-6) max(var(--page-gutter), var(--safe-right)) var(--sp-12)
-			max(var(--page-gutter), var(--safe-left));
+		padding: var(--sp-6) max(var(--sp-4), var(--safe-right)) var(--sp-12) max(var(--sp-4), var(--safe-left));
 	}
 	.ps-column > :global(*) {
 		min-width: 0;
 	}
 	@media (min-width: 40rem) {
 		.ps-column {
-			--page-gutter: var(--sp-6);
+			padding-inline: max(var(--sp-6), var(--safe-left)) max(var(--sp-6), var(--safe-right));
 		}
 	}
 	@media (min-width: 64rem) {
 		.ps-column {
-			--page-gutter: var(--sp-8);
+			padding-inline: max(var(--sp-8), var(--safe-left)) max(var(--sp-8), var(--safe-right));
 		}
 	}
 	.nested > .ps-column {

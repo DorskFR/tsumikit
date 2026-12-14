@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, elements, parse, querySelectorAll, textContent } from './html.mjs';
@@ -544,14 +545,19 @@ export async function renderSite(options) {
 		const prevEnv = process.env.NODE_ENV;
 		process.env.NODE_ENV ??= 'production';
 		const { createServer } = await import(pathToFileURL(createRequire(join(root, 'package.json')).resolve('vite')).href);
+		const cacheDir = mkdtempSync(join(tmpdir(), 'tsumikit-render-vite-'));
 		const server = await createServer({
 			root,
 			configFile: viteConfig,
+			cacheDir,
 			mode: 'production',
 			logLevel: 'error',
 			clearScreen: false,
 			appType: 'custom',
 			server: { middlewareMode: true, hmr: false, ws: false, watch: null }
+		}).catch((/** @type {unknown} */ e) => {
+			rmSync(cacheDir, { recursive: true, force: true });
+			throw e;
 		});
 		try {
 			const env = server.environments.ssr;
@@ -572,7 +578,7 @@ export async function renderSite(options) {
 				const visit = (node) => {
 					if (!node || seen.has(node)) return;
 					seen.add(node);
-					if (node.file && !node.file.includes(`${sep}.vite${sep}`) && existsSync(node.file)) deps.add(node.file);
+					if (node.file && !node.file.startsWith(cacheDir + sep) && existsSync(node.file)) deps.add(node.file);
 					for (const dep of node.importedModules) {
 						if (css && CSS_MODULE.test(dep.url) && !NOT_STYLE.test(dep.url) && !css.includes(dep)) css.push(dep);
 						visit(dep);
@@ -728,6 +734,7 @@ export async function renderSite(options) {
 			}
 		} finally {
 			await server.close();
+			rmSync(cacheDir, { recursive: true, force: true });
 			if (prevEnv === undefined) delete process.env.NODE_ENV;
 			else process.env.NODE_ENV = prevEnv;
 		}
