@@ -130,7 +130,11 @@ test('selectRules supports --rule / --disable and rejects unknown ids', () => {
 		'no-raw-font',
 		'breakpoints',
 		'motion',
-		'img-alt'
+		'img-alt',
+		'raw-action-row',
+		'duplicate-action-id',
+		'page-inset',
+		'fixed-content-width'
 	]);
 	assert.deepEqual(selectRules({ only: ['motion'] }).map((r) => r.id), ['motion']);
 	assert.ok(!selectRules({ disable: ['motion'] }).some((r) => r.id === 'motion'));

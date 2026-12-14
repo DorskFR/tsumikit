@@ -33,7 +33,7 @@ test('cli --json emits findings and errorCount', async () => {
 	const report = JSON.parse(stdout);
 	assert.equal(report.files, 1);
 	assert.equal(report.errorCount, 5);
-	assert.deepEqual(Object.keys(report.findings[0]), ['file', 'line', 'column', 'rule', 'message']);
+	assert.deepEqual(Object.keys(report.findings[0]), ['file', 'line', 'column', 'rule', 'severity', 'message']);
 	assert.ok(report.findings.every((f) => f.rule === 'motion'));
 });
 
@@ -52,7 +52,7 @@ test('cli exits 2 on unknown rules, options and paths', async () => {
 test('cli --list-rules and --help', async () => {
 	const list = await cliRun(['--list-rules']);
 	assert.equal(list.code, 0);
-	assert.equal(list.stdout.trim().split('\n').length, 8);
+	assert.equal(list.stdout.trim().split('\n').length, 12);
 	const help = await cliRun(['--help']);
 	assert.match(help.stdout, /tsumikit-lint-ignore/);
 });

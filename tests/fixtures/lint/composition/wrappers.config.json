@@ -1,0 +1,6 @@
+{
+	"composition": {
+		"headers": ["./DetailHeader.svelte#default"],
+		"shells": ["./PageShell.svelte#default"]
+	}
+}

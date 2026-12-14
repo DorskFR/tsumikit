@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { existsSync } from 'node:fs';
-import { RULES, lintPaths, selectRules } from './index.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { RULES, lintPaths, resolveComposition, selectRules } from './index.mjs';
 
 const HELP = `tsumikit-lint [options] [paths...]
 
@@ -10,20 +10,24 @@ Defaults to ./src when no path is given.
 Options:
   --json             machine-readable output
   --rule <id>        run only this rule (repeatable, comma-separated)
-  --disable <id>     skip this rule (repeatable, comma-separated)
+  --disable <id>     skip this rule (repeatable, comma-separated);
+                     composition rules cannot be disabled
+  --config <file>    JSON config (default ./tsumikit-lint.config.json when present)
   --list-rules       print the rule ids and exit
   -h, --help         show this help
 
 Suppress a line with a comment on the line above:
   /* tsumikit-lint-ignore spacing-scale */   (css)
   <!-- tsumikit-lint-ignore no-raw-control -->   (markup)
+Composition rules need the rule id and a reason:
+  <!-- tsumikit-lint-ignore page-inset -- full-bleed hero art -->
 
 Rules:
-${RULES.map((r) => `  ${r.id.padEnd(16)} ${r.description}`).join('\n')}
+${RULES.map((r) => `  ${r.id.padEnd(20)} ${r.description}`).join('\n')}
 `;
 
 function parseArgs(argv) {
-	const opts = { json: false, only: [], disable: [], paths: [] };
+	const opts = { json: false, only: [], disable: [], paths: [], config: '' };
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
 		const next = () => {
@@ -35,6 +39,8 @@ function parseArgs(argv) {
 		else if (arg.startsWith('--rule=')) opts.only.push(...arg.slice(7).split(','));
 		else if (arg === '--disable') opts.disable.push(...next());
 		else if (arg.startsWith('--disable=')) opts.disable.push(...arg.slice(10).split(','));
+		else if (arg === '--config') opts.config = next().join(',');
+		else if (arg.startsWith('--config=')) opts.config = arg.slice(9);
 		else if (arg === '--list-rules') opts.list = true;
 		else if (arg === '-h' || arg === '--help') opts.help = true;
 		else if (arg.startsWith('-')) throw new Error(`unknown option ${arg}`);
@@ -45,7 +51,7 @@ function parseArgs(argv) {
 
 function formatText({ files, findings }) {
 	const lines = findings.map(
-		(f) => `${f.file}:${f.line}:${f.column}  ${f.rule.padEnd(16)} ${f.message}`
+		(f) => `${f.file}:${f.line}:${f.column}  ${f.rule.padEnd(20)} ${f.message}`
 	);
 	const byRule = new Map();
 	for (const f of findings) byRule.set(f.rule, (byRule.get(f.rule) ?? 0) + 1);
@@ -53,6 +59,21 @@ function formatText({ files, findings }) {
 		? `${findings.length} problem${findings.length === 1 ? '' : 's'} in ${files} file${files === 1 ? '' : 's'} (${[...byRule].map(([r, n]) => `${r}: ${n}`).join(', ')})`
 		: `no problems in ${files} file${files === 1 ? '' : 's'}`;
 	return [...lines, '', summary].join('\n');
+}
+
+/** @param {string} path */
+function loadComposition(path) {
+	const file = path || 'tsumikit-lint.config.json';
+	if (!path && !existsSync(file)) return resolveComposition();
+	let config;
+	try {
+		config = JSON.parse(readFileSync(file, 'utf8'));
+	} catch (e) {
+		throw new Error(`cannot read config ${file}: ${/** @type {Error} */ (e).message}`);
+	}
+	const unknown = Object.keys(config ?? {}).filter((k) => k !== 'composition');
+	if (unknown.length) throw new Error(`unknown config key(s) in ${file}: ${unknown.join(', ')}`);
+	return resolveComposition(config.composition);
 }
 
 async function main() {
@@ -78,6 +99,13 @@ async function main() {
 		process.stderr.write(`tsumikit-lint: ${e.message}\n`);
 		return 2;
 	}
+	let composition;
+	try {
+		composition = loadComposition(opts.config);
+	} catch (e) {
+		process.stderr.write(`tsumikit-lint: ${e.message}\n`);
+		return 2;
+	}
 	const paths = opts.paths.length ? opts.paths : existsSync('src') ? ['src'] : ['.'];
 	for (const p of paths) {
 		if (!existsSync(p)) {
@@ -85,10 +113,19 @@ async function main() {
 			return 2;
 		}
 	}
-	const result = await lintPaths(paths, { rules });
+	const result = await lintPaths(paths, { rules, composition });
 	if (opts.json) {
 		process.stdout.write(
-			`${JSON.stringify({ files: result.files, errorCount: result.findings.length, findings: result.findings }, null, 2)}\n`
+			`${JSON.stringify(
+				{
+					files: result.files,
+					rules: rules.map((r) => r.id),
+					errorCount: result.findings.length,
+					findings: result.findings
+				},
+				null,
+				2
+			)}\n`
 		);
 	} else {
 		process.stdout.write(`${formatText(result)}\n`);
