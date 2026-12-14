@@ -1,13 +1,19 @@
 import { spawn } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { COMPOSITION_RULES } from '../lint/context.mjs';
+import { collectFiles } from '../lint/index.mjs';
+import { aggregate, BASELINE_VERSION, compare, fingerprint, judge, readBaseline, writeBaseline } from './baseline.mjs';
 import { renderSite } from './render.mjs';
 
 export const MIN_CSSDIFF = '0.14.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
-
+export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
+const CONSTRAINT_KINDS = ['action-rows', 'repeated-actions', 'insets', 'single-line', 'unique-text', 'contrast-exceptions'];
+const BASELINED = new Set(['lint', 'layout:phone', 'layout:desktop', 'tokens']);
 
 /**
  * @typedef {{
@@ -17,10 +23,11 @@ const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
  *   themes?: string[],
  *   widths?: string,
  *   timeout?: number,
- *   lint?: false | { paths?: string[], disable?: string[] },
+ *   baseline?: string,
+ *   lint?: false | { paths?: string[], rules?: string[], disable?: string[] },
  *   cssdiff?: {
  *     config?: string,
- *     baseline?: { phone?: string, desktop?: string, tokens?: string },
+ *     defaults?: boolean,
  *     requireContrastCoverage?: number,
  *     stress?: string[],
  *     failOn?: string[],
@@ -29,9 +36,29 @@ const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
  *     tokens?: boolean,
  *   },
  * }} CheckConfig
- * @typedef {{ stage: string, rule: string, severity: string, message: string, file?: string, line?: number, page?: string, entry?: string, theme?: string, viewport?: string, element?: string, widths?: string }} Finding
- * @typedef {{ stage: string, status: 'pass' | 'fail' | 'error' | 'blocked' | 'skipped', summary: string, findings: Finding[], ms: number, coverage?: unknown }} StageResult
+ * @typedef {{
+ *   stage: string, rule: string, severity: string, message: string, file?: string, line?: number, page?: string, entry?: string,
+ *   theme?: string, viewport?: string, element?: string, path?: string, widths?: string, condition?: string, role?: string,
+ *   selector?: string, measured?: number, allowed?: number, margin?: number, measure?: number, value?: string,
+ *   baseline?: 'new' | 'worse' | 'known'
+ * }} Finding
+ * @typedef {{ stage: string, status: 'pass' | 'fail' | 'error' | 'blocked' | 'skipped', summary: string, findings: Finding[], ms: number, coverage?: unknown, rules?: string[] }} StageResult
  */
+
+/** @param {string | Buffer} data */
+const sha = (data) => createHash('sha256').update(data).digest('hex');
+
+/** @param {unknown} value @returns {string} */
+function stable(value) {
+	if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
+	if (value && typeof value === 'object') {
+		return `{${Object.keys(value)
+			.sort()
+			.map((k) => `${JSON.stringify(k)}:${stable(/** @type {Record<string, unknown>} */ (value)[k])}`)
+			.join(',')}}`;
+	}
+	return JSON.stringify(value) ?? 'undefined';
+}
 
 /** @param {string} file */
 export async function loadCheckConfig(file) {
@@ -39,7 +66,10 @@ export async function loadCheckConfig(file) {
 	if (!existsSync(path)) throw new Error(`no config at ${file}`);
 	const config = /** @type {CheckConfig} */ ((await import(pathToFileURL(path).href)).default);
 	if (!config || typeof config.manifest !== 'string') throw new Error(`${file} needs a default export with "manifest"`);
-	return { config, dir: dirname(path) };
+	if (/** @type {any} */ (config.cssdiff)?.baseline) {
+		throw new Error(`${file}: "cssdiff.baseline" is replaced by one top-level "baseline" file that tsumikit-check keeps for every stage`);
+	}
+	return { config, dir: dirname(path), file: path };
 }
 
 /** @param {string} a @param {string} b */
@@ -149,9 +179,10 @@ function formatWidths(widths) {
  * @param {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} r
  * @param {number} expectedPages
  * @param {number} timeout
+ * @param {number} [requireCoverage]
  * @returns {Omit<StageResult, 'ms'>}
  */
-export function readLayout(stage, viewport, r, expectedPages, timeout) {
+export function readLayout(stage, viewport, r, expectedPages, timeout, requireCoverage) {
 	const tail = r.stderr.trim().split('\n').slice(-3).join(' / ');
 	if (r.timedOut) return { stage, status: 'error', summary: `cssdiff timed out after ${timeout / 1000}s`, findings: [] };
 	if (r.spawnError) return { stage, status: 'error', summary: `cssdiff did not start: ${r.spawnError.message}`, findings: [] };
@@ -179,7 +210,33 @@ export function readLayout(stage, viewport, r, expectedPages, timeout) {
 				theme: parts.theme,
 				viewport: f.condition ? `${viewport} ${f.condition}` : viewport,
 				element: f.element,
-				widths: formatWidths(f.widths)
+				path: f.path,
+				widths: formatWidths(f.widths),
+				...(f.condition ? { condition: f.condition } : {}),
+				...(f.role ? { role: f.role } : {}),
+				...(f.selector ? { selector: f.selector } : {}),
+				...(typeof f.measured === 'number' ? { measured: f.measured } : {}),
+				...(typeof f.allowed === 'number' ? { allowed: f.allowed } : {}),
+				...(typeof f.margin === 'number' ? { margin: f.margin } : {})
+			});
+		}
+		if (requireCoverage === undefined) continue;
+		if (!Array.isArray(p.coverage)) {
+			findings.push({ stage, rule: 'contrast-coverage', severity: 'error', message: 'cssdiff reported no contrast coverage for this page', page, ...parts });
+			continue;
+		}
+		for (const c of /** @type {{ theme: string | null, viewport_class: string, checked: number, verified: number }[]} */ (p.coverage)) {
+			const pct = c.checked ? (c.verified / c.checked) * 100 : 100;
+			if (pct + 0.001 >= requireCoverage) continue;
+			findings.push({
+				stage,
+				rule: 'contrast-coverage',
+				severity: 'error',
+				message: `${c.viewport_class}${c.theme ? ` [${c.theme}]` : ''}: ${c.verified} of ${c.checked} texts verified (${pct.toFixed(1)}%), needs ${requireCoverage}%`,
+				page,
+				...parts,
+				path: `${c.theme ?? ''}:${c.viewport_class}`,
+				measure: Math.round((requireCoverage - pct) * 10) / 10
 			});
 		}
 	}
@@ -194,6 +251,9 @@ export function readLayout(stage, viewport, r, expectedPages, timeout) {
 	}
 	const blocking = findings.filter((f) => f.severity === 'error');
 	const warnings = findings.filter((f) => f.severity === 'warning').length;
+	if (r.code === 0 && findings.some((f) => f.rule === 'contrast-coverage')) {
+		return { stage, status: 'error', summary: 'cssdiff exited 0 with contrast coverage under the requirement', findings, coverage };
+	}
 	if (r.code === 1) {
 		return {
 			stage,
@@ -230,6 +290,8 @@ export function readTokens(r, expectedPages, timeout) {
 		rule: `${f.category}:${f.kind}`,
 		severity: f.severity ?? (f.kind === 'off-scale' ? 'error' : 'warning'),
 		message: `${f.value} (${f.elements} element${f.elements === 1 ? '' : 's'})`,
+		value: f.value,
+		measure: f.elements,
 		page: f.page,
 		...pageParts(f.page ?? ''),
 		element: f.element
@@ -252,6 +314,22 @@ export function readTokens(r, expectedPages, timeout) {
  * @returns {Omit<StageResult, 'ms'>}
  */
 function readLint(r, timeout, cwd) {
+	const result = readLintOutput(r, timeout, cwd);
+	if (result.status === 'error') return result;
+	const missing = [...COMPOSITION_RULES].filter((id) => !result.rules?.includes(id));
+	if (missing.length) {
+		return { ...result, status: 'error', summary: `tsumikit-lint ran without the composition rule${missing.length > 1 ? 's' : ''} ${missing.join(', ')}; they always run` };
+	}
+	return result;
+}
+
+/**
+ * @param {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} r
+ * @param {number} timeout
+ * @param {string} cwd
+ * @returns {Omit<StageResult, 'ms'>}
+ */
+function readLintOutput(r, timeout, cwd) {
 	const stage = 'lint';
 	if (r.timedOut) return { stage, status: 'error', summary: `tsumikit-lint timed out after ${timeout / 1000}s`, findings: [] };
 	if (r.spawnError) return { stage, status: 'error', summary: `tsumikit-lint did not start: ${r.spawnError.message}`, findings: [] };
@@ -267,17 +345,86 @@ function readLint(r, timeout, cwd) {
 		rule: f.rule,
 		severity: 'error',
 		message: f.message,
-		file: relative(process.cwd(), resolve(cwd, f.file)),
+		file: relative(cwd, resolve(cwd, f.file)),
 		line: f.line
 	}));
-	if (r.code === 0 && findings.length === 0) return { stage, status: 'pass', summary: `no problems in ${json.files} files`, findings };
-	if (r.code === 1) return { stage, status: 'fail', summary: `${findings.length} problem${findings.length === 1 ? '' : 's'} in ${json.files} files`, findings };
-	return { stage, status: 'error', summary: `tsumikit-lint exited ${r.code}`, findings };
+	const rules = Array.isArray(json.rules) ? /** @type {string[]} */ (json.rules) : undefined;
+	if (!rules) return { stage, status: 'error', summary: 'tsumikit-lint --json listed no rules', findings };
+	if (r.code === 0 && findings.length === 0) return { stage, status: 'pass', summary: `no problems in ${json.files} files`, findings, rules };
+	if (r.code === 1) return { stage, status: 'fail', summary: `${findings.length} problem${findings.length === 1 ? '' : 's'} in ${json.files} files`, findings, rules };
+	return { stage, status: 'error', summary: `tsumikit-lint exited ${r.code}`, findings, rules };
 }
 
 /**
+ * The kit's default constraints with the consumer's file over them: an entry with the same `name` replaces the default.
+ * @param {string | undefined} file
+ * @param {boolean} defaults
+ * @returns {Record<string, Record<string, unknown>[]>}
+ */
+export function mergeConstraints(file, defaults = true) {
+	/** @param {string} f */
+	const read = (f) => {
+		let json;
+		try {
+			json = JSON.parse(readFileSync(f, 'utf8'));
+		} catch (e) {
+			throw new Error(`cannot read constraints ${f}: ${/** @type {Error} */ (e).message}`);
+		}
+		const extra = Object.keys(json ?? {}).filter((k) => k !== 'constraints');
+		if (extra.length) throw new Error(`${f}: unknown key${extra.length > 1 ? 's' : ''} ${extra.join(', ')} (expected "constraints")`);
+		const c = json.constraints ?? {};
+		for (const [k, v] of Object.entries(c)) {
+			if (!CONSTRAINT_KINDS.includes(k)) throw new Error(`${f}: unknown constraint "${k}" (expected one of: ${CONSTRAINT_KINDS.join(', ')})`);
+			if (!Array.isArray(v)) throw new Error(`${f}: constraints.${k} must be a list`);
+		}
+		return /** @type {Record<string, Record<string, unknown>[]>} */ (c);
+	};
+	const base = defaults ? read(DEFAULT_CONSTRAINTS) : {};
+	const own = file ? read(file) : {};
+	/** @type {Record<string, Record<string, unknown>[]>} */
+	const merged = {};
+	for (const kind of CONSTRAINT_KINDS) {
+		const mine = own[kind] ?? [];
+		const names = new Set(mine.map((e) => e.name).filter(Boolean));
+		const list = [...(base[kind] ?? []).filter((e) => !names.has(e.name)), ...mine];
+		if (list.length) merged[kind] = list;
+	}
+	return merged;
+}
+
+/** @param {Record<string, Record<string, unknown>[]>} merged */
+function constraintRecords(merged) {
+	return Object.entries(merged)
+		.filter(([kind]) => kind !== 'contrast-exceptions')
+		.flatMap(([kind, list]) =>
+			list.map((e) => {
+				const { max, min, ...rest } = e;
+				const m = kind === 'repeated-actions' ? (max ?? 1) : max;
+				return {
+					kind,
+					id: stable(rest),
+					...(typeof m === 'number' ? { max: m } : {}),
+					...(typeof min === 'number' ? { min } : {})
+				};
+			})
+		);
+}
+
+const KIT_CODE = (() => {
+	const files = [
+		...readdirSync(HERE).map((f) => join(HERE, f)),
+		...readdirSync(join(HERE, '..', 'lint'), { recursive: true, withFileTypes: true })
+			.filter((d) => d.isFile() && d.name.endsWith('.mjs'))
+			.map((d) => join(d.parentPath, d.name))
+	]
+		.filter((f) => /\.(mjs|json)$/.test(f))
+		.sort();
+	return sha(files.map((f) => sha(readFileSync(f))).join(''));
+})();
+
+/**
  * @param {CheckConfig} config
- * @param {{ dir: string, env?: NodeJS.ProcessEnv, onStage?: (result: StageResult) => void }} options
+ * @param {{ dir: string, file?: string, env?: NodeJS.ProcessEnv, onStage?: (result: StageResult) => void }} options
  */
 export async function runCheck(config, options) {
 	const { dir } = options;
@@ -287,21 +434,73 @@ export async function runCheck(config, options) {
 	const out = at(config.out ?? '.tsumikit/render');
 	const widths = config.widths ?? '320..1440:8';
 	const cd = config.cssdiff ?? {};
+	const failOn = cd.failOn ?? [];
+	const baselineFile = config.baseline ? at(config.baseline) : null;
 	/** @type {StageResult[]} */
 	const results = [];
+
+	/** @type {import('./baseline.mjs').Baseline | null} */
+	let baseline = null;
+	let baselineError = '';
+	if (baselineFile) {
+		try {
+			baseline = readBaseline(baselineFile);
+		} catch (e) {
+			baselineError = /** @type {Error} */ (e).message;
+		}
+	}
+	/** @param {Finding} f */
+	const blocking = (f) =>
+		f.severity === 'error' && (!f.stage.startsWith('layout:') || !failOn.length || failOn.includes(f.rule) || f.rule === 'contrast-coverage');
+
+	/** @param {Omit<StageResult, 'ms'>} r */
+	const judgeStage = (r) => {
+		if (!baseline || !BASELINED.has(r.stage)) return r;
+		const recorded = new Map(baseline.findings.filter((e) => e.stage === r.stage).map((e) => [e.key, e]));
+		const blockers = r.findings.filter(blocking);
+		const verdict = new Map(aggregate(blockers).map((e) => [e.key, judge(recorded.get(e.key), e)]));
+		for (const f of blockers) {
+			const v = verdict.get(fingerprint(f).key);
+			f.baseline = v === 'worse' ? 'worse' : v === 'new' ? 'new' : 'known';
+		}
+		const known = blockers.filter((f) => f.baseline === 'known').length;
+		if (!known) return r;
+		const open = blockers.length - known;
+		if (r.status === 'fail' && open === 0) return { ...r, status: /** @type {const} */ ('pass'), summary: `${r.summary}; all ${known} in the baseline` };
+		return { ...r, summary: `${r.summary}; ${known} in the baseline` };
+	};
 	/** @param {Omit<StageResult, 'ms'>} r @param {number} start */
 	const emit = (r, start) => {
-		const full = { ...r, ms: Math.round(performance.now() - start) };
+		const full = { ...judgeStage(r), ms: Math.round(performance.now() - start) };
 		results.push(full);
 		options.onStage?.(full);
 		return full;
 	};
 
+	/** @type {Record<string, Record<string, unknown>[]>} */
+	let constraints = {};
+	let constraintsError = '';
+	const constraintsFile = join(out, 'constraints.json');
+	try {
+		constraints = mergeConstraints(cd.config ? at(cd.config) : undefined, cd.defaults !== false);
+		mkdirSync(out, { recursive: true });
+		writeFileSync(constraintsFile, `${JSON.stringify({ constraints }, null, '\t')}\n`);
+	} catch (e) {
+		constraintsError = /** @type {Error} */ (e).message;
+		emit({ stage: 'constraints', status: 'error', summary: constraintsError, findings: [] }, performance.now());
+	}
+
+	const lintPaths = config.lint === false ? [] : (config.lint?.paths ?? ['src']);
 	const lintStage = (async () => {
 		const start = performance.now();
 		if (config.lint === false) return emit({ stage: 'lint', status: 'skipped', summary: 'disabled in the config', findings: [] }, start);
-		const paths = config.lint?.paths ?? ['src'];
-		const args = [LINT_CLI, '--json', ...(config.lint?.disable?.length ? ['--disable', config.lint.disable.join(',')] : []), ...paths];
+		const args = [
+			LINT_CLI,
+			'--json',
+			...(config.lint?.rules?.length ? ['--rule', config.lint.rules.join(',')] : []),
+			...(config.lint?.disable?.length ? ['--disable', config.lint.disable.join(',')] : []),
+			...lintPaths
+		];
 		const r = await run(process.execPath, args, { cwd: dir, timeout, env });
 		return emit(readLint(r, timeout, dir), start);
 	})();
@@ -353,10 +552,11 @@ export async function runCheck(config, options) {
 	/** @param {string} stage @param {string} why */
 	const blocked = (stage, why) => emit({ stage, status: 'blocked', summary: why, findings: [] }, performance.now());
 	const common = [
-		...(cd.config ? ['--config', at(cd.config)] : []),
+		'--config',
+		constraintsFile,
 		...(cd.requireContrastCoverage !== undefined ? ['--require-contrast-coverage', String(cd.requireContrastCoverage)] : []),
 		...(cd.stress?.length ? ['--stress', cd.stress.join(',')] : []),
-		...(cd.failOn?.length ? ['--fail-on', cd.failOn.join(',')] : []),
+		...(failOn.length ? ['--fail-on', failOn.join(',')] : []),
 		...(cd.fontDirs ?? []).flatMap((d) => ['--font-dir', at(d)])
 	];
 	/** @type {Promise<unknown>[]} */
@@ -364,8 +564,8 @@ export async function runCheck(config, options) {
 	const why = !tool.ok ? 'cssdiff is unavailable' : !report ? 'the render did not finish' : null;
 	for (const vp of /** @type {const} */ (['phone', 'desktop'])) {
 		const stage = `layout:${vp}`;
-		if (why) {
-			blocked(stage, why);
+		if (why || constraintsError) {
+			blocked(stage, why ?? 'the constraints file is invalid');
 			continue;
 		}
 		const pages = /** @type {import('./render.mjs').RenderReport} */ (report).pages[vp].length;
@@ -374,20 +574,15 @@ export async function runCheck(config, options) {
 			else emit({ stage, status: 'skipped', summary: `no ${vp} entries in the manifest`, findings: [] }, performance.now());
 			continue;
 		}
-		const baseline = cd.baseline?.[vp];
-		const args = [
-			'layout',
-			'--json',
-			...(vp === 'phone' ? ['--device', 'mobile'] : ['--widths', widths]),
-			...common,
-			...(baseline ? ['--baseline', at(baseline)] : []),
-			join(out, vp)
-		];
+		const args = ['layout', '--json', ...(vp === 'phone' ? ['--device', 'mobile'] : ['--widths', widths]), ...common, join(out, vp)];
 		const start = performance.now();
 		cssdiffStages.push(
-			run(/** @type {{ path: string }} */ (tool).path, args, { cwd: dir, timeout, env }).then((r) => emit(readLayout(stage, vp, r, pages, timeout), start))
+			run(/** @type {{ path: string }} */ (tool).path, args, { cwd: dir, timeout, env }).then((r) =>
+				emit(readLayout(stage, vp, r, pages, timeout, cd.requireContrastCoverage), start)
+			)
 		);
 	}
+	const scale = cd.scale === undefined ? 'site' : cd.scale;
 	if (cd.tokens === false) emit({ stage: 'tokens', status: 'skipped', summary: 'disabled in the config', findings: [] }, performance.now());
 	else if (why) blocked('tokens', why);
 	else if (/** @type {import('./render.mjs').RenderReport} */ (report).pages.phone.length + /** @type {import('./render.mjs').RenderReport} */ (report).pages.desktop.length === 0) {
@@ -395,34 +590,107 @@ export async function runCheck(config, options) {
 	} else {
 		const r = /** @type {import('./render.mjs').RenderReport} */ (report);
 		const pages = r.pages.phone.length + r.pages.desktop.length;
-		const scale = cd.scale === undefined ? 'site' : cd.scale;
-		const args = [
-			'tokens',
-			'--json',
-			...(scale ? ['--scale', scale === 'site' ? 'site' : at(scale)] : []),
-			...(cd.baseline?.tokens ? ['--baseline', at(cd.baseline.tokens)] : []),
-			out
-		];
+		const args = ['tokens', '--json', ...(scale ? ['--scale', scale === 'site' ? 'site' : at(scale)] : []), out];
 		const start = performance.now();
 		cssdiffStages.push(
 			run(/** @type {{ path: string }} */ (tool).path, args, { cwd: dir, timeout, env }).then((r2) => emit(readTokens(r2, pages, timeout), start))
 		);
 	}
-	await Promise.all([lintStage, ...cssdiffStages]);
-	const order = ['lint', 'cssdiff', 'render', 'layout:phone', 'layout:desktop', 'tokens'];
+	const lint = await lintStage;
+	await Promise.all(cssdiffStages);
+
+	/** @type {import('./baseline.mjs').Scope} */
+	const scope = {
+		lintRules: lint.rules ? [...lint.rules].sort() : null,
+		lintPaths: [...lintPaths].sort(),
+		pages: report ? [...report.pages.phone, ...report.pages.desktop].sort() : [],
+		widths,
+		stress: [...(cd.stress ?? [])].sort(),
+		failOn: [...failOn].sort(),
+		constraints: constraintRecords(constraints),
+		contrastExceptions: (constraints['contrast-exceptions'] ?? []).map((e) => String(e.selector)).sort(),
+		requireContrastCoverage: cd.requireContrastCoverage ?? null,
+		tokens: cd.tokens === false || !scale ? false : scale === 'site' ? 'site' : relative(dir, at(scale))
+	};
+	const current = aggregate(results.filter((r) => BASELINED.has(r.stage)).flatMap((r) => r.findings.filter(blocking)));
+	/** @type {ReturnType<typeof compare> | null} */
+	let comparison = null;
+	if (baselineFile) {
+		const start = performance.now();
+		const unfinished = results.filter((r) => r.status === 'error' || r.status === 'blocked').map((r) => r.stage);
+		if (baselineError) emit({ stage: 'baseline', status: 'error', summary: baselineError, findings: [] }, start);
+		else if (!baseline) {
+			emit({ stage: 'baseline', status: 'skipped', summary: `no ${config.baseline} yet: every finding fails (--update-baseline records them)`, findings: [] }, start);
+		} else if (unfinished.length) {
+			emit({ stage: 'baseline', status: 'blocked', summary: `cannot compare: ${unfinished.join(', ')} did not finish`, findings: [] }, start);
+		} else {
+			comparison = compare(baseline, current, scope);
+			/** @type {Finding[]} */
+			const findings = [
+				...comparison.dropped.map((d) => ({ stage: 'baseline', rule: 'checks-less', severity: 'error', message: d })),
+				...comparison.fixed.map((e) => ({ stage: 'baseline', rule: 'fixed', severity: 'error', message: `${e.rule} ${e.where}: gone, prune it`, file: undefined })),
+				...comparison.improved.map((c) => ({ stage: 'baseline', rule: 'improved', severity: 'error', message: `${c.rule} ${c.where}: ${c.was} → ${c.now}, record it` }))
+			];
+			const bits = [
+				`${baseline.findings.length} recorded`,
+				comparison.new.length ? `${comparison.new.length} new` : '',
+				comparison.worse.length ? `${comparison.worse.length} worse` : '',
+				comparison.fixed.length ? `${comparison.fixed.length} fixed` : '',
+				comparison.improved.length ? `${comparison.improved.length} improved` : '',
+				comparison.dropped.length ? `checks less than recorded (${comparison.dropped.length})` : ''
+			].filter(Boolean);
+			const stale = comparison.fixed.length + comparison.improved.length;
+			emit(
+				{
+					stage: 'baseline',
+					status: comparison.dropped.length || stale ? 'fail' : 'pass',
+					summary: `${bits.join(', ')}${stale && !comparison.dropped.length ? '; run tsumikit-check --update-baseline to shrink it' : ''}`,
+					findings
+				},
+				start
+			);
+		}
+	}
+
+	const order = ['lint', 'cssdiff', 'render', 'constraints', 'layout:phone', 'layout:desktop', 'tokens', 'baseline'];
 	results.sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage));
 	const ok = results.every((r) => r.status === 'pass' || r.status === 'skipped');
+
+	const effective = {
+		manifest: config.manifest,
+		out: relative(dir, out) || '.',
+		themes: config.themes ?? null,
+		widths,
+		baseline: config.baseline ?? null,
+		lint:
+			config.lint === false
+				? false
+				: { paths: lintPaths, rules: config.lint?.rules ?? [], disable: config.lint?.disable ?? [], ran: lint.rules ?? null },
+		cssdiff: { ...cd, min: MIN_CSSDIFF, constraints: constraints }
+	};
+	/** @type {Map<string, string>} */
+	const files = new Map();
+	const hashOf = (/** @type {string} */ f) => (existsSync(f) ? sha(readFileSync(f)) : 'missing');
+	if (options.file) files.set(options.file, hashOf(options.file));
+	for (const [f, h] of Object.entries(report?.inputs.files ?? {})) files.set(f, h);
+	if (lintPaths.length) {
+		for (const f of await collectFiles(lintPaths.map(at).filter((p) => existsSync(p)))) files.set(resolve(f), hashOf(f));
+		files.set(at('tsumikit-lint.config.json'), hashOf(at('tsumikit-lint.config.json')));
+	}
+	if (cd.config) files.set(at(cd.config), hashOf(at(cd.config)));
+	if (scale && scale !== 'site') files.set(at(scale), hashOf(at(scale)));
+	if (baselineFile) files.set(baselineFile, hashOf(baselineFile));
+	const tools = { node: process.version, kit: KIT_CODE, cssdiff: tool.ok ? tool.version : null, render: report?.inputs.tool ?? null };
+	const sortedFiles = Object.fromEntries([...files].map(([f, h]) => [relative(dir, f), h]).sort(([a], [b]) => (a < b ? -1 : 1)));
+	const digest = sha(stable({ files: sortedFiles, tools, config: effective }));
+
 	return {
 		ok,
-		config: {
-			manifest: config.manifest,
-			out: relative(dir, out) || '.',
-			themes: config.themes ?? null,
-			widths,
-			lint: config.lint === false ? false : { paths: config.lint?.paths ?? ['src'], disable: config.lint?.disable ?? [] },
-			cssdiff: { ...cd, min: MIN_CSSDIFF }
-		},
-		stages: results
+		config: effective,
+		stages: results,
+		inputs: { digest, tools, files: sortedFiles },
+		inputFiles: [...files.keys()],
+		baseline: { file: baselineFile, scope, current, comparison }
 	};
 }
 
@@ -433,16 +701,53 @@ export function formatStage(r) {
 	const mark = { pass: 'ok', fail: 'FAIL', error: 'ERROR', blocked: 'BLOCKED', skipped: 'skip' }[r.status];
 	const head = `${mark.padEnd(7)} ${r.stage.padEnd(14)} ${r.summary.split('\n')[0]}  (${(r.ms / 1000).toFixed(1)}s)`;
 	const lines = [head, ...r.summary.split('\n').slice(1).map((l) => `        ${l}`)];
-	const shown = r.findings.filter((f) => f.severity === 'error');
+	const shown = r.findings.filter((f) => f.severity === 'error' && f.baseline !== 'known');
 	for (const f of shown.slice(0, SHOWN)) {
 		const where = f.file
 			? `${f.file}:${f.line}`
 			: f.page
 				? `${f.page}${f.element ? ` ${f.element}` : ''}`
 				: (f.entry ?? '');
-		const extra = [f.viewport && f.page && !f.page.startsWith(`${f.viewport}/`) ? f.viewport : '', f.widths ?? ''].filter(Boolean).join(' ');
+		const extra = [f.viewport && f.page && !f.page.startsWith(`${f.viewport}/`) ? f.viewport : '', f.widths ?? '', f.baseline === 'worse' ? '(worse than the baseline)' : '']
+			.filter(Boolean)
+			.join(' ');
 		lines.push(`        ${f.rule.padEnd(16)} ${where}  ${f.message}${extra ? `  ${extra}` : ''}`);
 	}
 	if (shown.length > SHOWN) lines.push(`        … ${shown.length - SHOWN} more (--json lists all)`);
 	return lines.join('\n');
+}
+
+/**
+ * Shrinks the baseline to the run's findings, or writes the first one. Refused when the run has a new or worse
+ * finding, checks less than the file records, or a stage did not finish.
+ * @param {Awaited<ReturnType<typeof runCheck>>} result
+ * @returns {{ ok: boolean, message: string }}
+ */
+export function updateBaseline(result) {
+	const { file, scope, current, comparison } = result.baseline;
+	if (!file) return { ok: false, message: 'the config names no "baseline" file' };
+	const unfinished = result.stages.filter((r) => r.stage !== 'baseline' && (r.status === 'error' || r.status === 'blocked'));
+	if (unfinished.length) return { ok: false, message: `not written: ${unfinished.map((r) => `${r.stage} ${r.status}`).join(', ')}` };
+	const render = result.stages.find((r) => r.stage === 'render');
+	if (render?.status === 'fail') return { ok: false, message: 'not written: the render failed; a failed render is fixed, never recorded' };
+	const baselineStage = result.stages.find((r) => r.stage === 'baseline');
+	if (baselineStage?.status === 'error') return { ok: false, message: `not written: ${baselineStage.summary}` };
+	const existed = existsSync(file);
+	if (existed && !comparison) return { ok: false, message: 'not written: the run was not compared with the baseline' };
+	if (comparison) {
+		const refusals = [
+			...comparison.new.map((e) => `new: ${e.rule} ${e.where}`),
+			...comparison.worse.map((c) => `worse: ${c.rule} ${c.where} (${c.was} → ${c.now})`),
+			...comparison.dropped.map((d) => `checks less: ${d}`)
+		];
+		if (refusals.length) {
+			return { ok: false, message: `not written: a baseline only shrinks.\n${refusals.slice(0, 20).map((r) => `  ${r}`).join('\n')}${refusals.length > 20 ? `\n  … ${refusals.length - 20} more` : ''}` };
+		}
+	}
+	writeBaseline(file, { version: BASELINE_VERSION, scope, findings: current });
+	if (!comparison) return { ok: true, message: `wrote ${relative(process.cwd(), file)}: ${current.length} finding${current.length === 1 ? '' : 's'} recorded` };
+	return {
+		ok: true,
+		message: `wrote ${relative(process.cwd(), file)}: ${comparison.fixed.length} fixed removed, ${comparison.improved.length} improved lowered, ${current.length} left`
+	};
 }

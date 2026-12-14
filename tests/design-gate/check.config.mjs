@@ -1,8 +1,8 @@
 export default {
 	manifest: './manifest.mjs',
 	out: '../../tmp/design-gate',
-	themes: ['light', 'dark'],
+	themes: ['dark', 'light', 'highcontrast', 'sepia'],
 	widths: '320..1440:8',
-	lint: { paths: ['./views'] },
+	lint: { paths: ['../../src', './views'] },
 	cssdiff: { scale: 'site' }
 };

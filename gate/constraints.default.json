@@ -1,0 +1,26 @@
+{
+	"constraints": {
+		"action-rows": [{ "name": "page actions", "scope": "main, [data-tsu=PageShell], dialog", "max": 2 }],
+		"repeated-actions": [
+			{
+				"name": "page actions",
+				"scope": "main, [data-tsu=PageShell], dialog",
+				"max": 1,
+				"item": "li, tr, [role=row], [role=listitem], [role=option], [role=menuitem]"
+			}
+		],
+		"insets": [
+			{
+				"name": "page content",
+				"scope": "[data-tsu=PageShell]",
+				"selector": "[data-tsu=PageShell] > .ps-column > *",
+				"max": 48
+			}
+		],
+		"single-line": [
+			{ "name": "nav label", "scope": "nav", "selector": "a, button" },
+			{ "name": "button label", "selector": "button, [role=button]" }
+		],
+		"unique-text": [{ "name": "page title", "selector": "h1, header .title" }]
+	}
+}

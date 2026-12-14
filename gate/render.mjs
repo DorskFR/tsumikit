@@ -69,7 +69,10 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   id: string, status: 'rendered' | 'cached' | 'skipped' | 'failed', state: string, themes: string[],
  *   viewports: string[], pages: string[], reason?: string
  * }} EntryReport
- * @typedef {{ out: string, pages: { phone: string[], desktop: string[] }, entries: EntryReport[], errors: RenderError[], rendered: number, cached: number, skipped: number }} RenderReport
+ * @typedef {{
+ *   out: string, pages: { phone: string[], desktop: string[] }, entries: EntryReport[], errors: RenderError[],
+ *   rendered: number, cached: number, skipped: number, inputs: { tool: string | null, files: Record<string, string> }
+ * }} RenderReport
  */
 
 /** @param {string | Buffer} data */
@@ -459,7 +462,16 @@ export async function renderSite(options) {
 	const busy = [...BUSY, ...(manifest.busy ?? [])];
 	const log = options.log ?? (() => {});
 	/** @type {RenderReport} */
-	const report = { out, pages: { phone: [], desktop: [] }, entries: [], errors: [], rendered: 0, cached: 0, skipped: 0 };
+	const report = {
+		out,
+		pages: { phone: [], desktop: [] },
+		entries: [],
+		errors: [],
+		rendered: 0,
+		cached: 0,
+		skipped: 0,
+		inputs: { tool: null, files: { [manifestFile]: sha(readFileSync(manifestFile)) } }
+	};
 
 	const invalid = validate(manifest, dir, options.themes);
 	if (invalid.length) {
@@ -496,6 +508,8 @@ export async function renderSite(options) {
 		})
 	);
 
+	report.inputs.tool = toolKey;
+	if (viteConfig) report.inputs.files[viteConfig] = hashFile(viteConfig, memo);
 	const cacheFile = join(out, 'cache.json');
 	/** @type {{ tool: string, entries: Record<string, { key: string, deps: Record<string, string>, files: Record<string, string>, assets: string[] }> }} */
 	let cache = { tool: toolKey, entries: {} };
@@ -750,6 +764,7 @@ export async function renderSite(options) {
 		const ok = o.status === 'rendered' || o.status === 'cached';
 		if (ok) {
 			kept[plan.entry.id] = nextCache[plan.entry.id];
+			for (const [f, h] of Object.entries(nextCache[plan.entry.id].deps)) report.inputs.files[resolve(root, f)] = h;
 			for (const p of plan.pages) {
 				keep.add(p);
 				report.pages[/** @type {'phone' | 'desktop'} */ (p.split('/')[0])].push(p);

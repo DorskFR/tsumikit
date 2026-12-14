@@ -16,7 +16,7 @@ after(() => rmSync(TMP, { recursive: true, force: true }));
 /** @param {Record<string, string>} extra */
 const envWith = (extra) => {
 	const env = { ...process.env };
-	for (const k of ['CSSDIFF_BIN', 'FAKE_CSSDIFF_FINDINGS', 'FAKE_CSSDIFF_VERSION']) delete env[k];
+	for (const k of Object.keys(env)) if (k === 'CSSDIFF_BIN' || k.startsWith('FAKE_CSSDIFF')) delete env[k];
 	return { ...env, ...extra };
 };
 
@@ -113,18 +113,13 @@ describe('tsumikit-check: one run reports every stage', () => {
 		assert.ok(all.some((f) => f.stage === 'tokens' && f.rule === 'spacing:off-scale'));
 	});
 
-	test('passes the configured flags to cssdiff', async () => {
+	test('passes the configured flags to cssdiff, with the kit constraints merged with the consumer file', async () => {
 		const log = join(TMP, 'args.log');
 		writeFileSync(log, '');
 		const r = await runCheck(
 			config({
 				widths: '360..1280:40',
-				cssdiff: {
-					config: './cssdiff.json',
-					baseline: { phone: './phone.baseline.json', desktop: './desktop.baseline.json', tokens: './tokens.baseline.json' },
-					requireContrastCoverage: 90,
-					scale: './scale.json'
-				}
+				cssdiff: { config: './constraints.json', requireContrastCoverage: 90, stress: ['long'], scale: './scale.json' }
 			}),
 			{ dir: FIX, env: envWith({ CSSDIFF_BIN: FAKE, FAKE_CSSDIFF_LOG: log }) }
 		);
@@ -133,10 +128,39 @@ describe('tsumikit-check: one run reports every stage', () => {
 		const phone = calls.find((a) => a.includes('--device'));
 		const desktop = calls.find((a) => a.includes('--widths'));
 		const tokens = calls.find((a) => a[0] === 'tokens');
-		const p = (/** @type {string} */ f) => join(FIX, f);
-		assert.deepEqual(phone, ['layout', '--json', '--device', 'mobile', '--config', p('cssdiff.json'), '--require-contrast-coverage', '90', '--baseline', p('phone.baseline.json'), join(TMP, 'out/phone')]);
-		assert.deepEqual(desktop, ['layout', '--json', '--widths', '360..1280:40', '--config', p('cssdiff.json'), '--require-contrast-coverage', '90', '--baseline', p('desktop.baseline.json'), join(TMP, 'out/desktop')]);
-		assert.deepEqual(tokens, ['tokens', '--json', '--scale', p('scale.json'), '--baseline', p('tokens.baseline.json'), join(TMP, 'out')]);
+		const merged = join(TMP, 'out/constraints.json');
+		assert.deepEqual(phone, ['layout', '--json', '--device', 'mobile', '--config', merged, '--require-contrast-coverage', '90', '--stress', 'long', join(TMP, 'out/phone')]);
+		assert.deepEqual(desktop, ['layout', '--json', '--widths', '360..1280:40', '--config', merged, '--require-contrast-coverage', '90', '--stress', 'long', join(TMP, 'out/desktop')]);
+		assert.deepEqual(tokens, ['tokens', '--json', '--scale', join(FIX, 'scale.json'), join(TMP, 'out')]);
+		const constraints = JSON.parse(readFileSync(merged, 'utf8')).constraints;
+		assert.deepEqual(constraints['action-rows'], [{ name: 'page actions', scope: 'main', max: 1 }]);
+		assert.ok(constraints['repeated-actions'].some((/** @type {{ name: string }} */ c) => c.name === 'page actions'));
+	});
+
+	test('a constraints file cssdiff would reject blocks the layout stages', async () => {
+		const bad = join(TMP, 'bad-constraints.json');
+		writeFileSync(bad, JSON.stringify({ constraints: { 'action-rows': [{ name: 'x', scope: 'main', max: 1 }] }, extra: true }));
+		const r = await runCheck(config({ cssdiff: { config: bad } }), { dir: FIX, env: envWith({ CSSDIFF_BIN: FAKE }) });
+		assert.equal(statuses(r).constraints, 'error');
+		assert.match(String(r.stages.find((s) => s.stage === 'constraints')?.summary), /unknown key extra/);
+		assert.deepEqual([statuses(r)['layout:phone'], statuses(r)['layout:desktop']], ['blocked', 'blocked']);
+	});
+
+	test('contrast coverage under the requirement fails, and a cssdiff that reports none is a finding', async () => {
+		const r = await runCheck(config({ cssdiff: { requireContrastCoverage: 100 } }), { dir: FIX, env: envWith({ CSSDIFF_BIN: FAKE, FAKE_CSSDIFF_UNVERIFIED: '1' }) });
+		assert.equal(statuses(r)['layout:phone'], 'fail');
+		const f = r.stages.find((s) => s.stage === 'layout:phone')?.findings.find((x) => x.rule === 'contrast-coverage');
+		assert.match(String(f?.message), /^compact: \d+ of \d+ texts verified \([\d.]+%\), needs 100%$/);
+		const recorded = readFileSync(join(FIX, 'cssdiff-layout.json'), 'utf8');
+		const real = readLayout('layout:phone', 'phone', { code: 1, stdout: recorded, stderr: '', timedOut: false }, 4, 1000, 100);
+		assert.equal(real.status, 'fail');
+		assert.ok(real.findings.some((x) => x.rule === 'contrast-coverage' && x.message === 'compact: 2 of 5 texts verified (40.0%), needs 100%' && x.measure === 60));
+		const exit0 = readLayout('layout:phone', 'phone', { code: 0, stdout: recorded, stderr: '', timedOut: false }, 4, 1000, 100);
+		assert.equal(exit0.status, 'error', 'cssdiff passing a run under the coverage requirement is not trusted');
+		const json = JSON.parse(recorded);
+		for (const page of json.pages) delete page.coverage;
+		const none = readLayout('layout:phone', 'phone', { code: 0, stdout: JSON.stringify(json), stderr: '', timedOut: false }, 4, 1000, 100);
+		assert.ok(none.findings.some((x) => x.rule === 'contrast-coverage' && /reported no contrast coverage/.test(x.message)));
 	});
 
 	test('the CLI exits 1 when a stage fails and 0 when every stage passes', () => {
