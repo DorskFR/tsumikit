@@ -1,0 +1,309 @@
+{
+  "viewports": [
+    "390x844",
+    "844x390"
+  ],
+  "pages": [
+    {
+      "page": "album.dark.html",
+      "findings": [
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[1]",
+          "subject": "#eeeeee text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        },
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li[2]",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[2]",
+          "subject": "#eeeeee text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        },
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li[3]",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[3]",
+          "subject": "#eeeeee text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        }
+      ],
+      "skipped": [],
+      "warnings": [],
+      "coverage": [
+        {
+          "theme": null,
+          "viewport_class": "compact",
+          "checked": 5,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 3,
+          "reasons": {
+            "background-image": 3,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        },
+        {
+          "theme": null,
+          "viewport_class": "expanded",
+          "checked": 5,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 3,
+          "reasons": {
+            "background-image": 3,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        }
+      ]
+    },
+    {
+      "page": "album.light.html",
+      "findings": [
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[1]",
+          "subject": "#111111 text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        },
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li[2]",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[2]",
+          "subject": "#111111 text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        },
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li[3]",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[3]",
+          "subject": "#111111 text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        }
+      ],
+      "skipped": [],
+      "warnings": [],
+      "coverage": [
+        {
+          "theme": null,
+          "viewport_class": "compact",
+          "checked": 5,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 3,
+          "reasons": {
+            "background-image": 3,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        },
+        {
+          "theme": null,
+          "viewport_class": "expanded",
+          "checked": 5,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 3,
+          "reasons": {
+            "background-image": 3,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        }
+      ]
+    },
+    {
+      "page": "single.dark.html",
+      "findings": [
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[1]",
+          "subject": "#eeeeee text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        }
+      ],
+      "skipped": [],
+      "warnings": [],
+      "coverage": [
+        {
+          "theme": null,
+          "viewport_class": "compact",
+          "checked": 3,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 1,
+          "reasons": {
+            "background-image": 1,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        },
+        {
+          "theme": null,
+          "viewport_class": "expanded",
+          "checked": 3,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 1,
+          "reasons": {
+            "background-image": 1,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        }
+      ]
+    },
+    {
+      "page": "single.light.html",
+      "findings": [
+        {
+          "rule": "contrast",
+          "severity": "unverified",
+          "element": "html > body > main > ul.svelte-1322se8 > li",
+          "path": "/html[1]/body[1]/main[1]/ul[1]/li[1]",
+          "subject": "#111111 text over an image or other content, needs 4.5:1",
+          "widths": [
+            [
+              390,
+              844
+            ]
+          ],
+          "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+          "reason": "background-image"
+        }
+      ],
+      "skipped": [],
+      "warnings": [],
+      "coverage": [
+        {
+          "theme": null,
+          "viewport_class": "compact",
+          "checked": 3,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 1,
+          "reasons": {
+            "background-image": 1,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        },
+        {
+          "theme": null,
+          "viewport_class": "expanded",
+          "checked": 3,
+          "verified": 2,
+          "passed": 2,
+          "failed": 0,
+          "unverified": 1,
+          "reasons": {
+            "background-image": 1,
+            "blend": 0,
+            "gradient": 0,
+            "positioned-overlap": 0,
+            "text-shadow": 0,
+            "unresolved": 0
+          },
+          "exceptions": []
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

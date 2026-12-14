@@ -75,6 +75,71 @@ stack above it.
 </DataTable>
 ```
 
+## Detail pages
+
+An album, series or book page is `PageShell` + `DetailHeader` + sections. The composition makes
+the usual failures impossible: the title is shown once, there is one primary action, secondaries
+collapse into a More menu instead of stacking into more rows, and the shell owns the spacing.
+
+```svelte
+<script lang="ts">
+	import { DetailHeader, PageShell, SectionHeader, type PageAction } from '@dorsk/tsumikit';
+
+	const secondary: PageAction[] = [
+		{ id: 'like', label: 'Like', icon: 'heart', onselect: like },
+		{ id: 'queue', label: 'Add to queue', icon: 'list', onselect: queue },
+		{ id: 'download', label: 'Download', icon: 'download', disabled: !canDownload },
+		{ id: 'open', label: 'Open on MusicBrainz', icon: 'external', href: mbUrl },
+		{ id: 'delete', label: 'Delete', icon: 'trash', danger: true, onselect: remove }
+	];
+</script>
+
+<PageShell>
+	<DetailHeader
+		title={album.title}
+		eyebrow="Album"
+		subtitle={album.artist}
+		meta={[album.year, `${album.tracks.length} songs`]}
+		artwork={{ src: album.cover, alt: '', seed: album.title }}
+		primary={{ id: 'play', label: 'Play', icon: 'play', onselect: play }}
+		{secondary}
+		bind:titleVisible
+	/>
+	<section>
+		<SectionHeader title="Tracks" />
+		<TrackList tracks={album.tracks} />
+	</section>
+</PageShell>
+```
+
+| Do | Don't |
+|---|---|
+| Pass actions as data (`primary`, `secondary`), highest priority first | Hand-build a row of `Button`s next to the title |
+| Let the app bar show the title only when `titleVisible` is false | Repeat the title in the app bar, a breadcrumb and the h1 |
+| One `primary`; everything else a secondary | Fill two buttons, or give the primary slot to Back |
+| Give icon actions an `icon` so they sit inline as icon buttons | Add a second or third action row for "more room" |
+| Let `PageShell` own the gutter; sections start at its edge | Wrap a section in `Container` or pad it to inset it again |
+| Reuse an `id` on different `target`s (Play on each track) | Declare the same `id` + `target` twice in one bar |
+
+**`PageAction`**: `{ id, target?, label, icon?, disabled?, danger?, onselect?, href? }`. `id` is
+stable; `(id, target)` must be unique within one bar: a duplicate throws in dev and is logged in
+production (`checkActions`, `duplicateActions`). Every action is rendered exactly once, inline or in
+More, keeping its callback, disabled state, accessible name (`label`) and keyboard access.
+Rendered actions carry `data-action` / `data-action-target` for tooling.
+
+**`DetailHeader`**: `title` (the only `h1`), `eyebrow`, `subtitle` (string or snippet), `meta`
+(joined with ·), `artwork` (`{ src, alt, seed, aspect, fallback, icon }`; `src: null` keeps the
+seeded placeholder, no `artwork` gives a text-only header), `primary`, `secondary`, `maxInline`,
+`actionsLabel`, `moreLabel`, `bind:titleVisible`, `assumeWidth`, `children` (description under the
+actions). Below 36rem of its own width it stacks; above, the artwork sits beside the text.
+
+**`ActionBar`**: the action row on its own (`primary`, `secondary`, `label`, `moreLabel`,
+`maxInline` (default 4), `assumeWidth`), for section headers and list rows. It is a roving
+`Toolbar`: one tab stop, ←/→ across the visible actions and More, ↑/↓ inside More. Size it with
+a definite width (a grid track, `width`), never an `auto` column: it is a size container.
+
+**`PageShell`**: see [layout.md](layout.md#page-shell).
+
 ## One control per kind of choice
 
 | Choice | Component |

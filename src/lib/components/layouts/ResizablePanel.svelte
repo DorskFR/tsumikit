@@ -555,11 +555,9 @@
 	}
 
 	/* In a narrow host, the expanded panel overlays the main area instead of
-	   squeezing it. */
+	   squeezing it. A container query cannot restyle its own container, so the
+	   grid stays and `.main` spans both of its tracks. */
 	@container resizable-panel (max-width: 40rem) {
-		.panel-layout {
-			display: block;
-		}
 		.panel {
 			position: absolute;
 			inset-block: 0;
@@ -569,6 +567,7 @@
 			box-shadow: var(--raised-shadow);
 		}
 		.right .panel {
+			grid-column: auto;
 			right: 0;
 			left: auto;
 		}
@@ -585,7 +584,10 @@
 			right: auto;
 			left: -6px;
 		}
-		.main {
+		.main,
+		.right .main {
+			grid-column: 1 / -1;
+			grid-row: 1;
 			height: 100%;
 		}
 	}

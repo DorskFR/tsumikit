@@ -10,12 +10,20 @@ import { parse } from 'svelte/compiler';
  * @typedef {import('svelte/compiler').AST.CSS.Atrule} Atrule
  * @typedef {import('svelte/compiler').AST.CSS.Rule} CssRule
  * @typedef {{ property: string, value: string, start: number }} DeclarationLike
- * @typedef {{ file: string, line: number, column: number, rule: string, message: string }} Finding
+ * @typedef {{ file: string, line: number, column: number, rule: string, severity: 'error', message: string }} Finding
  * @typedef {ReturnType<typeof createContext>} Context
  * @typedef {{ id: string, description: string, check: (ctx: Context) => void }} LintRule
  */
 
-const IGNORE_RE = /tsumikit-lint-ignore(?:\s+([\w-]+(?:[\s,]+[\w-]+)*))?/g;
+const IGNORE_RE = /tsumikit-lint-ignore\b([^\n]*?)(?=-->|\*\/|\n|$)/g;
+
+/** Rules that only yield to a per-line ignore naming them with a reason; `--disable` refuses them. */
+export const COMPOSITION_RULES = new Set([
+	'raw-action-row',
+	'duplicate-action-id',
+	'page-inset',
+	'fixed-content-width'
+]);
 
 /** @param {string} source */
 function lineStarts(source) {
@@ -39,31 +47,35 @@ function positionOf(starts, offset) {
 }
 
 /**
- * Collects `tsumikit-lint-ignore [rule ...]` comments. A comment suppresses the
- * named rules (all rules when none is given) on the following line, and on its
- * own line when code precedes it.
+ * Collects `tsumikit-lint-ignore [rule ...] [-- reason]` comments. A comment
+ * suppresses the named rules (all rules when none is given) on the following
+ * line, and on its own line when code precedes it.
  * @param {string} source
  * @param {number[]} starts
  */
 function collectIgnores(source, starts) {
-	/** @type {Map<number, 'all' | Set<string>>} */
+	/** @type {Map<number, { all: boolean, rules: Map<string, string> }>} */
 	const ignores = new Map();
-	/** @param {number} line @param {'all' | string[]} rules */
-	const add = (line, rules) => {
-		const existing = ignores.get(line);
-		if (existing === 'all') return;
-		if (rules === 'all') ignores.set(line, 'all');
-		else ignores.set(line, new Set([...(existing ?? []), ...rules]));
+	/** @param {number} line @param {string[]} rules @param {string} reason */
+	const add = (line, rules, reason) => {
+		const entry = ignores.get(line) ?? { all: false, rules: new Map() };
+		if (!rules.length) entry.all = true;
+		for (const rule of rules) entry.rules.set(rule, entry.rules.get(rule) || reason);
+		ignores.set(line, entry);
 	};
 	for (const m of source.matchAll(IGNORE_RE)) {
 		const { line } = positionOf(starts, m.index);
-		const rules = m[1] ? m[1].split(/[\s,]+/).filter(Boolean) : 'all';
+		const [head, ...rest] = m[1].split(/\s--(?=\s|$)/);
+		const rules = head.split(/[\s,]+/).filter((r) => /^[\w-]+$/.test(r));
+		const reason = rest.join(' -- ').trim();
 		const lineText = source.slice(starts[line - 1], m.index);
-		if (/\S/.test(lineText.replace(/(\/\*|<!--|\/\/)\s*$/, ''))) add(line, rules);
-		add(line + 1, rules);
+		if (/\S/.test(lineText.replace(/(\/\*|<!--|\/\/)\s*$/, ''))) add(line, rules, reason);
+		add(line + 1, rules, reason);
 	}
 	return ignores;
 }
+
+/** @typedef {{ composition?: import('./rules/composition.mjs').Composition }} LintOptions */
 
 /**
  * Parses a .svelte or .css source into a lint context. CSS is wrapped in a
@@ -71,8 +83,9 @@ function collectIgnores(source, starts) {
  * back when reporting.
  * @param {string} file
  * @param {string} source
+ * @param {LintOptions} [options]
  */
-export function createContext(file, source) {
+export function createContext(file, source, options = {}) {
 	const isCss = /\.css$/i.test(file);
 	const shift = isCss ? '<style>'.length : 0;
 	const parsed = parse(isCss ? `<style>${source}</style>` : source, { modern: true });
@@ -88,6 +101,9 @@ export function createContext(file, source) {
 		isCss,
 		css: parsed.css,
 		fragment: isCss ? null : parsed.fragment,
+		instance: isCss ? null : parsed.instance,
+		module: isCss ? null : parsed.module,
+		options,
 		/** @param {{ start: number, end: number }} node */
 		text(node) {
 			return parseSource.slice(node.start, node.end);
@@ -100,8 +116,13 @@ export function createContext(file, source) {
 		report(rule, offset, message) {
 			const { line, column } = this.loc(offset);
 			const ignored = ignores.get(line);
-			if (ignored === 'all' || ignored?.has(rule)) return;
-			findings.push({ file, line, column, rule, message });
+			let text = message;
+			if (COMPOSITION_RULES.has(rule)) {
+				if (ignored?.rules.get(rule)) return;
+				if (ignored?.rules.has(rule)) text += `; an ignore needs a reason: tsumikit-lint-ignore ${rule} -- <why>`;
+				else if (ignored?.all) text += `; a blanket ignore does not cover ${rule}, name it with a reason`;
+			} else if (ignored?.all || ignored?.rules.has(rule)) return;
+			findings.push({ file, line, column, rule, severity: 'error', message: text });
 		},
 		findings
 	};

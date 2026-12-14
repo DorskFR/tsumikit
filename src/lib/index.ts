@@ -57,6 +57,7 @@ export { default as MasterDetail } from './components/layouts/MasterDetail.svelt
 export { default as NavBar, type NavBarItem } from './components/layouts/NavBar.svelte';
 export { default as NavItem } from './components/layouts/NavItem.svelte';
 export { default as NavSection } from './components/layouts/NavSection.svelte';
+export { default as PageShell } from './components/layouts/PageShell.svelte';
 export { default as ResizablePanel } from './components/layouts/ResizablePanel.svelte';
 export {
 	type ResizeHandleParams,
@@ -194,11 +195,24 @@ export { default as ThemePicker } from './components/molecules/ThemePicker.svelt
 export { default as Timestamp } from './components/molecules/Timestamp.svelte';
 export { default as Toaster } from './components/molecules/Toaster.svelte';
 export { default as Toggle } from './components/molecules/Toggle.svelte';
+export {
+	default as ToggleGroup,
+	type ToggleGroupItem,
+} from './components/molecules/ToggleGroup.svelte';
 export { default as Tooltip } from './components/molecules/Tooltip.svelte';
 export { default as Truncate } from './components/molecules/Truncate.svelte';
 export { default as VolumeSlider } from './components/molecules/VolumeSlider.svelte';
 export { default as WorkingDir } from './components/molecules/WorkingDir.svelte';
 // ---- organisms ----
+export { default as ActionBar } from './components/organisms/ActionBar.svelte';
+export {
+	ACTION_TIERS,
+	type ActionPlan,
+	checkActions,
+	duplicateActions,
+	type PageAction,
+	planActions,
+} from './components/organisms/action-plan';
 export { default as ConversationFeed } from './components/organisms/ConversationFeed.svelte';
 export { default as ConversationPanel } from './components/organisms/ConversationPanel.svelte';
 export {
@@ -207,6 +221,7 @@ export {
 	type RowAction,
 	type RowTone,
 } from './components/organisms/DataTable.svelte';
+export { default as DetailHeader } from './components/organisms/DetailHeader.svelte';
 export { default as FilterSearchBar } from './components/organisms/FilterSearchBar.svelte';
 export { default as NotificationCenter } from './components/organisms/NotificationCenter.svelte';
 export {

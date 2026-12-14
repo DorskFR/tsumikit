@@ -5,11 +5,15 @@
 	let {
 		value = $bindable(),
 		links = false,
+		mixed = false,
+		expanded = false,
 		placement = 'bar',
 		selected = [] as string[]
 	}: {
 		value?: string;
 		links?: boolean;
+		mixed?: boolean;
+		expanded?: boolean;
 		placement?: 'bar' | 'inline';
 		selected?: string[];
 	} = $props();
@@ -19,7 +23,11 @@
 			id,
 			label: id.toUpperCase(),
 			icon: 'home',
-			...(links ? { href: `#${id}` } : { controls: `panel-${id}` }),
+			...(mixed && id === 'more'
+				? { haspopup: 'dialog' as const, expanded, controls: 'more-sheet' }
+				: links || mixed
+					? { href: `#${id}` }
+					: { controls: `panel-${id}` }),
 			badge: id === 'activity' ? 120 : id === 'wanted' ? 'new' : id === 'more' ? 0 : undefined
 		}))
 	);

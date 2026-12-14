@@ -198,8 +198,7 @@
 	});
 	$effect(() => () => {
 		hover.cancel();
-		removeEventListener('scroll', reposition, true);
-		removeEventListener('resize', reposition);
+		follow(false);
 	});
 
 	function onPointerEnter(e: PointerEvent) {
@@ -269,8 +268,29 @@
 			: { type: 'button' as const, popovertarget: id, disabled }
 	);
 
+	// A fixed panel already shifted right shrinks to the room left of it, so it
+	// is measured from the viewport's left edge before being placed again.
 	function reposition() {
-		if (triggerEl && panelEl) place(triggerEl, panelEl, placement, gap);
+		if (!triggerEl || !panelEl) return;
+		panelEl.style.left = '0px';
+		place(triggerEl, panelEl, placement, gap);
+	}
+
+	let sizeObserver: ResizeObserver | undefined;
+
+	function follow(on: boolean) {
+		if (on) {
+			addEventListener('scroll', reposition, true);
+			addEventListener('resize', reposition);
+			if (panelEl && typeof ResizeObserver !== 'undefined') {
+				sizeObserver ??= new ResizeObserver(() => reposition());
+				sizeObserver.observe(panelEl);
+			}
+			return;
+		}
+		removeEventListener('scroll', reposition, true);
+		removeEventListener('resize', reposition);
+		sizeObserver?.disconnect();
 	}
 
 	async function onToggle(e: ToggleEvent) {
@@ -291,14 +311,12 @@
 			// panel only once it has, so placement accounts for its real size.
 			if (firstOpen) await tick();
 			reposition();
-			addEventListener('scroll', reposition, true);
-			addEventListener('resize', reposition);
+			follow(true);
 			onopen?.();
 		} else {
 			open = false;
 			instant = false;
-			removeEventListener('scroll', reposition, true);
-			removeEventListener('resize', reposition);
+			follow(false);
 			playSound('close', sound);
 			onclose?.();
 		}

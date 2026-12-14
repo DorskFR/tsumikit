@@ -139,6 +139,39 @@ test('with href the bar is a nav of links with aria-current, arrows move focus w
 	assert.deepEqual([...r.props.selected], ['activity']);
 });
 
+test('links plus a button: a nav with no tab roles, the button is a plain button in the Tab order', () => {
+	const r = render({ mixed: true, value: 'home' });
+	assert.equal(r.nav.tagName, 'NAV');
+	assert.equal(r.nav.querySelector('[role="tablist"], [role="tab"], [aria-selected]'), null);
+	assert.deepEqual(
+		r.items().map((el) => el.tagName),
+		['A', 'A', 'A', 'BUTTON']
+	);
+	assert.equal(r.item('home').getAttribute('aria-current'), 'page');
+
+	const more = r.item('more');
+	assert.equal(more.getAttribute('type'), 'button');
+	assert.equal(more.getAttribute('role'), null);
+	assert.equal(more.getAttribute('tabindex'), null);
+	assert.equal(more.tabIndex, 0);
+	assert.equal(more.getAttribute('aria-haspopup'), 'dialog');
+	assert.equal(more.getAttribute('aria-expanded'), 'false');
+	assert.equal(more.getAttribute('aria-controls'), 'more-sheet');
+	assert.equal(more.getAttribute('aria-current'), null);
+
+	r.click(more);
+	assert.deepEqual([...r.props.selected], ['more'], 'onselect reports the button');
+	assert.equal(r.props.value, 'home', 'the current page stays current');
+	assert.equal(r.item('home').getAttribute('aria-current'), 'page');
+	r.click(more);
+	assert.deepEqual([...r.props.selected], ['more', 'more'], 'every press is reported');
+
+	r.props.expanded = true;
+	r.flush();
+	assert.equal(more.getAttribute('aria-expanded'), 'true');
+	assert.ok(more.classList.contains('current'), 'an open sheet lights its button');
+});
+
 test('badges render through Badge: counts cap at 99+, strings verbatim, 0 renders nothing', () => {
 	const r = render();
 	const badge = (/** @type {string} */ id) => r.item(id).querySelector('[data-tsu="Badge"]');

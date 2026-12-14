@@ -36,10 +36,12 @@ any custom SVG).
 ## Molecules
 
 Field (`grow`), IconButton (`filled` forwards to `Icon`, for a
-filled pin/star toggle), SelectButton, Toggle, OptionButton (`value` +
+filled pin/star toggle), SelectButton, Toggle, ToggleGroup (a labelled row of
+independent pressed `Toggle`s, see [below](#togglegroup)), OptionButton (`value` +
 `description` secondary text wired via `aria-describedby`, `onfocuschange(value)` on
 focus/hover to drive a preview pane), Modal,
-Popover, RadialMenu (a FAB that fans `Menu` items out as petals on an arc, see below), Menu (items take a free-form trailing `tag` + `tagTone`, or a `tag` snippet,
+Popover (the panel is placed again whenever its size changes, so content that loads
+after opening stays on screen), RadialMenu (a FAB that fans `Menu` items out as petals on an arc, see below), Menu (items take a free-form trailing `tag` + `tagTone`, or a `tag` snippet,
 and an `attrs` object for `data-*`/test ids on the row; a checkable `pressed` item keeps
 its icon leading and shows its check trailing, or uses the leading check slot when it has
 no icon; selecting closes the menu unless `closeOnSelect={false}` or the item sets `keepOpen`;
@@ -241,7 +243,8 @@ gutter (`--sp-4`, or the `gutter` you passed).
 Inline by default: `panel` shares the row with `children` on its `side`, drag the
 edge or use the arrow keys/Home/End on the separator, collapse it with the edge
 chevron; `width`/`minWidth`/`maxWidth` (px numbers or CSS lengths such as
-`'12rem'`) and `widthKey` persist the width. `mode="overlay"` turns it into a
+`'12rem'`) and `widthKey` persist the width. In a host narrower than 40rem the
+expanded panel overlays `children`, which keep the full width, collapsed or not. `mode="overlay"` turns it into a
 fixed non-modal drawer (`role="dialog"`) on the viewport edge: `bind:open`,
 `onclose` fires on Escape, scrim click or the edge control, `scrim={false}` drops
 the dim backdrop, `fullWidthBelow="960px"` makes the drawer span the viewport (no
@@ -707,6 +710,27 @@ text rather than push the group past its container.
 </ButtonGroup>
 ```
 
+### ToggleGroup
+
+`ToggleGroup` is a `role="group"` named by `label` holding one `Toggle` per item:
+`items: { value, label, icon?, tone?, disabled? }[]`, `bind:value` (the pressed
+values, in `items` order), `onchange(value, item)`. Each option switches on its own
+with `aria-pressed` and its own `tone`, for quick actions or filters; one choice out
+of many is `SegmentedControl`, and a checkable list in a popover is `Menu` with
+`pressed` items. Options share the width equally (`equal={false}` keeps intrinsic
+widths and wraps); `size` (`sm` | `md`), `pill`, `disabled` apply to every chip.
+The chips set their own padding and the group restates it one class higher, so an
+app reset such as `.panel .row button { padding: 0 }` cannot leave labels flush
+against the border. Still, prefer not zeroing `button` padding globally: raw buttons
+and `bare` triggers have nothing to put it back.
+
+```svelte
+<ToggleGroup label="Quick actions" bind:value items={[
+  { value: 'merge', label: 'Ready to merge', icon: 'git-merge', tone: 'ok' },
+  { value: 'hold', label: 'Hold', icon: 'pause', tone: 'warn' }
+]} />
+```
+
 ### SplitButton
 
 `SplitButton` fuses a primary action with a narrow caret that opens a `Menu`:
@@ -769,10 +793,23 @@ step; override any string through `messages` (defaults in
 
 ### Mobile: TabBar, SwipeRow, PullToRefresh
 
-`TabBar` is a phone bottom tab bar: `items: { id, label, icon?, href?, badge? }[]`,
-`bind:value` (the selected `id`), `onselect(id, item)`. Items without `href` are a
-`tablist` with roving focus (←/→/Home/End); items with `href` are links with
-`aria-current="page"`. It is fixed to the bottom with `env(safe-area-inset-bottom)`
+`TabBar` is a phone bottom tab bar: `items: { id, label, icon?, href?, badge?,
+controls?, haspopup?, expanded? }[]`, `bind:value` (the selected `id`),
+`onselect(id, item)`. When no item has an `href` the bar is a `tablist` with roving
+focus (←/→/Home/End). Otherwise it is a `<nav>` of links with `aria-current="page"`,
+and an item without `href` is a plain `<button>` in the Tab order, for a "More"
+sheet: it never becomes current, every press calls `onselect`, `haspopup`,
+`expanded` and `controls` become its `aria-*`, and it takes the current colour
+while `expanded`. No tab roles are emitted in that mode.
+
+```svelte
+<TabBar value={page} items={[
+  { id: 'home', label: 'Home', icon: 'home', href: '/' },
+  { id: 'more', label: 'More', icon: 'menu', haspopup: 'dialog', expanded: sheetOpen }
+]} onselect={(id) => id === 'more' && (sheetOpen = true)} />
+```
+
+The bar is fixed to the bottom with `env(safe-area-inset-bottom)`
 (`placement="inline"` flows with the page) and, while mounted as a bar, publishes its
 height as `--tabbar-h` on `<html>`, so content clears it with
 `padding-bottom: var(--tabbar-h)`. A CSS default computed from `--nav-h` and the

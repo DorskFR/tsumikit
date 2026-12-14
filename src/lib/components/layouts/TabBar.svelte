@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Phone bottom tab bar: fixed to the bottom edge with safe-area padding.
-	// Items without `href` form a `tablist` of `tab`s with roving focus; with
-	// `href` the bar is a `<nav>` of `<a aria-current="page">`. While mounted as
+	// When no item has an `href` the items form a `tablist` of `tab`s with roving
+	// focus; otherwise the bar is a `<nav>` of `<a aria-current="page">` links,
+	// where an item without `href` is a plain button (a "More" sheet). While mounted as
 	// a bar it publishes its height as `--tabbar-h` on `<html>` so content can
 	// clear it (`padding-bottom: var(--tabbar-h)`): the token estimate on mount,
 	// then the measured height. Set it in app CSS to clear the bar before hydration.
@@ -15,12 +16,17 @@
 		id: string;
 		label: string;
 		icon?: IconName;
-		/** Renders an `<a>`; without it the item is a `<button role="tab">`. */
+		/** Renders an `<a>`. Without it the item is a `<button role="tab">` when no
+		 *  item has an `href`, else a plain `<button>` that never becomes current. */
 		href?: string;
 		/** Count (capped at `99+`) or short text pinned to the glyph. 0 / '' render nothing. */
 		badge?: number | string;
-		/** Id of the panel a tab shows (`aria-controls`). */
+		/** Id of the panel a tab shows, or of what a button opens (`aria-controls`). */
 		controls?: string;
+		/** Button items beside links: `aria-haspopup` for the sheet or menu it opens. */
+		haspopup?: 'dialog' | 'menu' | 'listbox' | true;
+		/** Button items beside links: `aria-expanded` while what it opens is shown. */
+		expanded?: boolean;
 	}
 
 	let {
@@ -64,6 +70,11 @@
 	});
 
 	function select(item: TabBarItem) {
+		if (links && !item.href) {
+			playSound('click', sound);
+			onselect?.(item.id, item);
+			return;
+		}
 		if (item.id === value) return;
 		value = item.id;
 		playSound('click', sound);
@@ -126,6 +137,18 @@
 				>
 					{@render glyph(item)}
 				</a>
+			{:else if links}
+				<button
+					type="button"
+					class="tabbar-item"
+					class:current={item.expanded}
+					aria-haspopup={item.haspopup}
+					aria-expanded={item.expanded}
+					aria-controls={item.controls}
+					onclick={() => select(item)}
+				>
+					{@render glyph(item)}
+				</button>
 			{:else}
 				<button
 					type="button"

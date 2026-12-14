@@ -1,21 +1,28 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { createContext } from './context.mjs';
+import { COMPOSITION_RULES, createContext } from './context.mjs';
 import breakpoints from './rules/breakpoints.mjs';
+import duplicateActionId from './rules/duplicate-action-id.mjs';
+import fixedContentWidth from './rules/fixed-content-width.mjs';
 import imgAlt from './rules/img-alt.mjs';
 import motion from './rules/motion.mjs';
 import noRawColor from './rules/no-raw-color.mjs';
 import noRawControl from './rules/no-raw-control.mjs';
 import noRawFont from './rules/no-raw-font.mjs';
 import onePrimary from './rules/one-primary.mjs';
+import pageInset from './rules/page-inset.mjs';
+import rawActionRow from './rules/raw-action-row.mjs';
 import spacingScale from './rules/spacing-scale.mjs';
 
 /**
  * @typedef {import('./context.mjs').Finding} Finding
  * @typedef {import('./context.mjs').LintRule} LintRule
+ * @typedef {import('./context.mjs').LintOptions} LintOptions
  */
 
 export { BREAKPOINTS, isAllowedBreakpointWidth } from './breakpoints.mjs';
+export { COMPOSITION_RULES } from './context.mjs';
+export { DEFAULT_COMPOSITION, resolveComposition } from './rules/composition.mjs';
 
 /** @type {LintRule[]} */
 export const RULES = [
@@ -26,7 +33,11 @@ export const RULES = [
 	noRawFont,
 	breakpoints,
 	motion,
-	imgAlt
+	imgAlt,
+	rawActionRow,
+	duplicateActionId,
+	pageInset,
+	fixedContentWidth
 ];
 
 export const RULE_IDS = RULES.map((r) => r.id);
@@ -37,6 +48,12 @@ const SKIP_DIRS = new Set(['node_modules', '.svelte-kit', 'dist', 'build', '.git
 export function selectRules({ only = [], disable = [] } = {}) {
 	const unknown = [...only, ...disable].filter((id) => !RULE_IDS.includes(id));
 	if (unknown.length) throw new Error(`unknown rule(s): ${unknown.join(', ')}`);
+	const locked = disable.filter((id) => COMPOSITION_RULES.has(id));
+	if (locked.length) {
+		throw new Error(
+			`composition rules cannot be disabled (${locked.join(', ')}); except one line with tsumikit-lint-ignore <rule> -- <reason>`
+		);
+	}
 	return RULES.filter((r) => (only.length ? only.includes(r.id) : true) && !disable.includes(r.id));
 }
 
@@ -45,15 +62,16 @@ export function selectRules({ only = [], disable = [] } = {}) {
  * @param {string} file
  * @param {string} source
  * @param {LintRule[]} [rules]
+ * @param {LintOptions} [options]
  */
-export function lintSource(file, source, rules = RULES) {
+export function lintSource(file, source, rules = RULES, options = {}) {
 	let ctx;
 	try {
-		ctx = createContext(file, source);
+		ctx = createContext(file, source, options);
 	} catch (err) {
 		const e = /** @type {import('svelte/compiler').CompileError} */ (err);
 		return {
-			findings: [{ file, line: e.start?.line ?? 1, column: e.start?.column ?? 1, rule: 'parse-error', message: e.message }],
+			findings: [{ file, line: e.start?.line ?? 1, column: e.start?.column ?? 1, rule: 'parse-error', severity: /** @type {const} */ ('error'), message: e.message }],
 			error: e
 		};
 	}
@@ -82,15 +100,15 @@ export async function collectFiles(paths) {
 
 /**
  * @param {string[]} paths
- * @param {{ rules?: LintRule[], cwd?: string }} [options]
+ * @param {{ rules?: LintRule[], cwd?: string } & LintOptions} [options]
  */
-export async function lintPaths(paths, { rules = RULES, cwd = process.cwd() } = {}) {
+export async function lintPaths(paths, { rules = RULES, cwd = process.cwd(), ...options } = {}) {
 	const files = await collectFiles(paths);
 	/** @type {Finding[]} */
 	const findings = [];
 	for (const file of files) {
 		const source = await readFile(file, 'utf8');
-		const result = lintSource(relative(cwd, file) || file, source, rules);
+		const result = lintSource(relative(cwd, file) || file, source, rules, options);
 		findings.push(...result.findings);
 	}
 	return { files: files.length, findings };

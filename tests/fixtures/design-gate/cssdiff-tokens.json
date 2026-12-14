@@ -1,0 +1,180 @@
+{
+  "viewports": [
+    "375x812",
+    "768x1024",
+    "1440x900"
+  ],
+  "pages": 6,
+  "categories": [
+    {
+      "category": "spacing",
+      "values": [
+        {
+          "value": "16px",
+          "elements": 12,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > p"
+        },
+        {
+          "value": "21.44px",
+          "elements": 6,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "font-size",
+      "values": [
+        {
+          "value": "16px",
+          "elements": 20,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > p"
+        },
+        {
+          "value": "32px",
+          "elements": 6,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "line-height",
+      "values": [
+        {
+          "value": "normal",
+          "elements": 26,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "font-weight",
+      "values": [
+        {
+          "value": "400",
+          "elements": 20,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > p"
+        },
+        {
+          "value": "700",
+          "elements": 6,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "font-family",
+      "values": [
+        {
+          "value": "Inter, sans-serif",
+          "elements": 26,
+          "pages": 6,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "color",
+      "values": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "elements": 13,
+          "pages": 3,
+          "page": "desktop/album.light.html",
+          "element": "html > body > main > h1#album-enie28"
+        },
+        {
+          "value": "rgb(238, 238, 238)",
+          "elements": 13,
+          "pages": 3,
+          "page": "desktop/album.dark.html",
+          "element": "html > body > main > h1#album-enie28"
+        }
+      ]
+    },
+    {
+      "category": "background",
+      "values": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "elements": 3,
+          "pages": 3,
+          "page": "desktop/album.dark.html",
+          "element": "html > body"
+        },
+        {
+          "value": "rgb(255, 255, 255)",
+          "elements": 3,
+          "pages": 3,
+          "page": "desktop/album.light.html",
+          "element": "html > body"
+        }
+      ]
+    },
+    {
+      "category": "border-color",
+      "values": []
+    },
+    {
+      "category": "border-width",
+      "values": []
+    },
+    {
+      "category": "radius",
+      "values": []
+    },
+    {
+      "category": "shadow",
+      "values": []
+    }
+  ],
+  "findings": [
+    {
+      "kind": "off-scale",
+      "category": "spacing",
+      "value": "16px",
+      "elements": 12,
+      "page": "desktop/album.dark.html",
+      "element": "html > body > main > p"
+    },
+    {
+      "kind": "off-scale",
+      "category": "spacing",
+      "value": "21.44px",
+      "elements": 6,
+      "page": "desktop/album.dark.html",
+      "element": "html > body > main > h1#album-enie28"
+    },
+    {
+      "kind": "off-scale",
+      "category": "font-size",
+      "value": "16px",
+      "elements": 20,
+      "page": "desktop/album.dark.html",
+      "element": "html > body > main > p"
+    },
+    {
+      "kind": "off-scale",
+      "category": "font-size",
+      "value": "32px",
+      "elements": 6,
+      "page": "desktop/album.dark.html",
+      "element": "html > body > main > h1#album-enie28"
+    }
+  ],
+  "errors": []
+}

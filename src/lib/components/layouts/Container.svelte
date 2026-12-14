@@ -4,6 +4,7 @@
 	// bleeds to the column edge with a negative `margin-inline` of the gutter.
 	import type { Snippet } from 'svelte';
 	import { browser } from '#lib/env.js';
+	import { inPageShell } from '#lib/page-shell-context.js';
 
 	let {
 		as = 'div',
@@ -36,6 +37,8 @@
 		[key: string]: unknown;
 	} = $props();
 
+	const flush = inPageShell();
+
 	// `100vw` includes the reserved scrollbar gutter (`scrollbar-gutter: stable`).
 	let scrollbarW = $state(0);
 	$effect(() => {
@@ -54,6 +57,7 @@
 	});
 
 	const style = $derived.by(() => {
+		if (flush && !fullWidth) return undefined;
 		const decls: string[] = [];
 		if (!fullWidth && size && size !== 'none') decls.push(`max-width: ${size}`);
 		if (gutter) {
@@ -79,6 +83,7 @@
 	class:none={size === 'none'}
 	class:start={align === 'start'}
 	class:full={fullWidth}
+	class:flush={flush && !fullWidth}
 	{style}
 	{...rest}
 >
@@ -104,6 +109,12 @@
 	.ct.pad {
 		padding-top: var(--sp-6);
 		padding-bottom: var(--sp-12);
+	}
+
+	.ct.flush {
+		max-width: none;
+		margin-inline: 0;
+		padding-inline: 0;
 	}
 
 	/* Break out of any centered ancestor to span the viewport (minus `inset`).

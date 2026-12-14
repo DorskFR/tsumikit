@@ -14,7 +14,7 @@ npx tsumikit-lint --rule spacing-scale,breakpoints src
 npx tsumikit-lint --disable no-raw-control src
 ```
 
-Output is `file:line:col  rule  message` plus a per-rule summary; exit code is 1 when anything is reported, 2 on usage errors.
+Output is `file:line:col  rule  message` plus a per-rule summary; exit code is 1 when anything is reported, 2 on usage errors. `--json` prints `{ files, rules, errorCount, findings }`; each finding has `file`, `line`, `column`, `rule`, `severity` (`"error"`) and `message`, and `rules` lists the rules that ran.
 
 | Rule | Flags |
 | --- | --- |
@@ -26,6 +26,10 @@ Output is `file:line:col  rule  message` plus a per-rule summary; exit code is 1
 | `breakpoints` | media-query widths other than 40rem/640px, 48rem/768px, 64rem/1024px (and their max-width complements like 39.999rem / 639.98px) |
 | `motion` | `transition` / `@keyframes` on properties other than transform, opacity, color, background-color, box-shadow, filter (and other paint-only properties); `transition: all` |
 | `img-alt` | `<img>` without `alt` |
+| `raw-action-row` | a kit button, raw `<button>`, or a row holding a button or two links, rendered right before or after a managed header, or buttons written inside a header's children/snippets. Fix: pass them as `secondary` actions (`{ id, label, onselect | href }`) so the header moves them into More |
+| `duplicate-action-id` | two static actions with the same `id` + `target` in one managed header (`primary` and `secondary` together). Same id on another `target`, and the branches of a `cond ? [...] : [...]`, are allowed |
+| `page-inset` | horizontal padding/margin (`padding`, `margin`, `*-inline*`, `*-left/right`, any non-zero value, tokens included), or gutter utilities (`px-*`, `mx-*`, `.container`…) on a page section inside a managed shell. Vertical spacing and negative bleeds (`calc(-1 * var(--sp-4))`) pass; a nested `Container` is left alone because `PageShell` renders it flush |
+| `fixed-content-width` | `width` / `min-width` / `inline-size` in px, rem or em on anything inside a managed shell. `max-width`, `%`, `min()` / `clamp()` and `var(--*)` sizes (e.g. `var(--icon-lg)`) pass; icon-sized values name their token |
 
 Suppress a single line with a comment on the line above (or at the end of the line):
 
@@ -38,7 +42,44 @@ padding: 3px;
 <button type="button" class="chip">…</button>
 ```
 
-Omit the rule id to ignore every rule on that line. In app code, read the breakpoint list from `breakpoints` in the main entry.
+Omit the rule id to ignore every rule on that line (composition rules excepted, see below). In app code, read the breakpoint list from `breakpoints` in the main entry.
+
+### Composition rules
+
+The last four rules stop source from going around the kit's page composition: the header owns the title, one primary and the ordered secondaries (with overflow to More), the shell owns gutters and column width.
+
+**Managed components** are recognised by import from `@dorsk/tsumikit` (or a subpath), including renamed imports (`import { DetailHeader as Header }`), namespaces (`<K.DetailHeader>`), `const H = DetailHeader` aliases and `<svelte:component this={H}>`. Defaults:
+
+| Role | Components | Governs |
+| --- | --- | --- |
+| header | `DetailHeader`, `ActionBar` | `raw-action-row` (its rendered neighbours, and buttons in its children or snippets), `duplicate-action-id` (its `primary` / `secondary` props) |
+| shell | `PageShell` | `page-inset` (its direct children and the `<section>` / `<article>` right under them), `fixed-content-width` (everything inside it) |
+
+Extend the lists (never replace them) in `tsumikit-lint.config.json` at the project root, or pass `--config <file>`. A plain name is a kit export; `module#export` names your own wrapper:
+
+```json
+{
+  "composition": {
+    "headers": ["$lib/AlbumHeader.svelte#default"],
+    "shells": ["$lib/MediaShell.svelte#default"],
+    "actionProps": ["actions"],
+    "sources": ["$lib/kit"]
+  }
+}
+```
+
+What the lint follows: `{#if}` / `{:else}` branches (exclusive, so a header in one branch and a row in the other pass), `{#key}` / `{#await}`, snippets defined in the same file and rendered with `{@render}` or passed as props, scoped `<style>` rules whose selector it can prove (tags, classes, ids, `>` and descendant combinators, simple pseudo-classes), inline `style="…"` and `style:` directives, static `class` tokens and `class:` directives, and top-level `const` / `{@const}` action arrays including spreads of literal arrays.
+
+**Left to the rendered check** (`tsumikit-check` on the static render): the lint emits nothing when proof needs runtime values. That covers `{#each}` loops (a row of buttons built by a loop, buttons inside a header via a loop), action arrays built with `.map()`, function calls, `$state` or props, spreads of unknown arrays (known items are still checked), dynamic `class={…}` / `style="…{x}"` values, `:global`, sibling (`+`, `~`), attribute and `:is()` / `:has()` selectors, nested CSS rules, styles in other components, and snippets or children that cross a component boundary.
+
+**Exceptions** are per line and need the rule id and a reason after `--`:
+
+```svelte
+<!-- tsumikit-lint-ignore page-inset -- hero artwork bleeds to the viewport edge -->
+<section class="hero">…</section>
+```
+
+A blanket `tsumikit-lint-ignore` or one without a reason does not cover a composition rule (the finding says why), there is no file- or project-wide form, and `--disable` refuses these rules (exit 2). `--rule` can still narrow a run; the `rules` array in `--json` shows which ran.
 
 As a git pre-commit hook:
 
@@ -123,3 +164,7 @@ while read -r _ sha _ _; do
 	[ "$sha" = 0000000000000000000000000000000000000000 ] || npx tsumikit-floor verify --rev "$sha" || exit 1
 done
 ```
+
+## Design gate without a browser (`tsumikit-check`)
+
+`tsumikit-check` is one command for `npm run lint` and the pre-push hook: `tsumikit-lint`, then your views rendered to static pages through your own Vite config (`tsumikit-render`, which works with `ssr = false`), then `cssdiff layout` (phone and desktop, every theme) and `cssdiff tokens` on them. Every stage reports, a stage that cannot run is blocked, and a missing or outdated cssdiff fails the run. Manifest, fixtures, config and hook: [Design gate](design-gate.md).

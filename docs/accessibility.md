@@ -7,7 +7,9 @@
 - Every interactive atom spreads `...rest`, so `id`, `aria-*`, `title`,
   `disabled` and native events pass through.
 - Visible `:focus-visible` rings; ARIA patterns implemented for switch, menu
-  (`role=menu` + roving focus), tabs (`tablist` + arrow keys), radiogroup,
+  (`role=menu` + roving focus), tabs (`tablist` + arrow keys; a TabBar that
+  holds any link is a `nav` of links and plain buttons with no tab roles),
+  pressed-toggle groups (`role=group` of `aria-pressed` buttons), radiogroup,
   toolbar (`role=toolbar` + roving tabindex), clickable DataTable rows (plain
   table, roving tabindex + ↑/↓/Home/End), dialog; busy controls use
   `aria-disabled` + `aria-busy` so focus is never dropped; polite live region for
