@@ -16,8 +16,8 @@
 <Card padding="sm" {@attach visibleInterval(() => (elapsed += 0.1), 100)}>
 	<Stack gap="var(--sp-1)">
 		<Text variant="caption" tone="muted">Build time</Text>
-		<Text size="xl" weight="semibold" numeric>{shown}s</Text>
-		<Text size="xl" weight="semibold" tone="muted">{shown}s</Text>
+		<Text size="xl" weight="semibold" numeric>{shown}s numeric</Text>
+		<Text size="xl" weight="semibold" tone="muted">{shown}s proportional</Text>
 	</Stack>
 </Card>
 <Card padding="sm">

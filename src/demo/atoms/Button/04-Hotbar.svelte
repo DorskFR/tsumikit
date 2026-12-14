@@ -15,9 +15,12 @@
 	<Button layout="stacked" size="sm" glyph="⇢" shortcut="2">Go zone</Button>
 	<Button layout="stacked" size="sm" glyph="$" shortcut="3" disabled>Sell all</Button>
 	<Button layout="stacked" size="sm" glyph="☰" shortcut="G" pressed count={2}>Group</Button>
-	<Button layout="stacked" glyph="search" shortcut="F">Find</Button>
-	<Button layout="stacked" size="lg" glyph="star" shortcut="S">Star</Button>
 </Cluster>
+<Cluster>
+	<Button layout="stacked" glyph="search" shortcut="F">Find</Button>
+	<Button layout="stacked" glyph="star" shortcut="S">Star</Button>
+</Cluster>
+<Button layout="stacked" size="lg" glyph="star" shortcut="L">Large slot</Button>
 <Cluster>
 	<Button href="https://github.com/DorskFR/tsumikit" target="_blank">Open repository</Button>
 	<Button as="a" href="#button" variant="ghost">Back to top of section</Button>

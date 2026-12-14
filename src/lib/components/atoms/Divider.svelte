@@ -101,7 +101,7 @@
 	.tone-faint:not(.labelled),
 	.tone-faint.labelled::before,
 	.tone-faint.labelled::after {
-		background: color-mix(in srgb, var(--border) 45%, transparent);
+		background: var(--border-faint);
 	}
 	.divider-label {
 		min-width: 0;

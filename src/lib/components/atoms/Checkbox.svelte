@@ -100,6 +100,9 @@
 		height: 1px;
 		opacity: 0;
 		margin: 0;
+		appearance: none;
+		border: 0;
+		background: none;
 	}
 	.checkbox-sm {
 		font-size: var(--fs-xs);
@@ -354,8 +357,11 @@
 	input:is([aria-invalid='true'], :user-invalid):not(:checked):not(:indeterminate) + .box {
 		border-color: var(--danger);
 	}
-	input:disabled ~ * {
+	input:disabled ~ .box {
 		opacity: var(--disabled-opacity);
+	}
+	input:disabled ~ .label-text {
+		color: var(--text-faint);
 	}
 	.checkbox:has(input:disabled) {
 		cursor: not-allowed;
@@ -366,8 +372,8 @@
 	.checkbox::before {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 	}
 	@media (pointer: coarse) {
@@ -377,8 +383,8 @@
 		.checkbox::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 		}
 	}

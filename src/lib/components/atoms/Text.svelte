@@ -97,6 +97,7 @@
 		margin: 0;
 		color: inherit;
 		font-size: inherit;
+		text-wrap: pretty;
 	}
 	/* Variants (presets) — listed before tone/weight/size so those override. */
 	.v-body {

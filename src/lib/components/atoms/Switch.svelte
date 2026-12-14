@@ -282,8 +282,8 @@
 	.switch::before {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 	}
 	@media (pointer: coarse) {
@@ -293,8 +293,8 @@
 		.switch::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 		}
 	}

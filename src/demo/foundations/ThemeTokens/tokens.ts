@@ -7,7 +7,7 @@ export const colorTokens = [
 	['--border-strong', 'Emphasised border'],
 	['--text', 'Body text'],
 	['--text-muted', 'Secondary text'],
-	['--text-faint', 'Placeholder, disabled'],
+	['--text-faint', 'Placeholders, hints, separators'],
 	['--accent', 'Brand accent'],
 	['--text-on-accent', 'Text on accent'],
 	['--link', 'Links'],

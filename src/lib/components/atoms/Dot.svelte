@@ -82,43 +82,18 @@
 		box-shadow: 0 0 6px currentColor;
 	}
 	.dot-active.glow {
-		box-shadow: 0 0 6px var(--dot-active);
+		box-shadow: var(--glow-active);
 	}
 	.dot-stale.glow {
-		box-shadow: 0 0 6px var(--dot-stale);
+		box-shadow: var(--glow-stale);
 	}
 	.dot-dead.glow {
-		box-shadow: 0 0 6px var(--dot-dead);
+		box-shadow: var(--glow-dead);
 	}
 	.dot-hibernated.glow {
-		box-shadow: 0 0 6px var(--dot-hibernated);
+		box-shadow: var(--glow-hibernated);
 	}
 	.dot.ring {
-		box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35);
-	}
-	.dot-colored.ring.glow {
-		box-shadow:
-			0 0 0 3px rgb(0 0 0 / 0.35),
-			0 0 6px currentColor;
-	}
-	.dot-active.ring.glow {
-		box-shadow:
-			0 0 0 3px rgb(0 0 0 / 0.35),
-			0 0 6px var(--dot-active);
-	}
-	.dot-stale.ring.glow {
-		box-shadow:
-			0 0 0 3px rgb(0 0 0 / 0.35),
-			0 0 6px var(--dot-stale);
-	}
-	.dot-dead.ring.glow {
-		box-shadow:
-			0 0 0 3px rgb(0 0 0 / 0.35),
-			0 0 6px var(--dot-dead);
-	}
-	.dot-hibernated.ring.glow {
-		box-shadow:
-			0 0 0 3px rgb(0 0 0 / 0.35),
-			0 0 6px var(--dot-hibernated);
+		outline: 3px solid var(--dot-ring);
 	}
 </style>

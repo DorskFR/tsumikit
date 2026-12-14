@@ -20,7 +20,7 @@
 {#each sizes as size (size)}
 	<div class="row">
 		<Text size="xs" tone="faint" mono>--fs-{size}</Text>
-		<Text {size}>The quick brown fox jumps over the lazy dog</Text>
+		<Text {size}>{size}: the quick brown fox jumps over the lazy dog</Text>
 	</div>
 {/each}
 

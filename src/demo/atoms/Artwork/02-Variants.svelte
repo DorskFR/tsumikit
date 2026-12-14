@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+	import cover from '../../fixtures/images/cover.svg';
 	import { Artwork, Cluster } from '@dorsk/tsumikit';
 </script>
 
@@ -19,7 +20,7 @@
 	<Artwork alt="" size="3rem" fallback="none" />
 </Cluster>
 <Cluster align="flex-end">
-	<Artwork src="https://picsum.photos/seed/tsumikit/240" alt="Loaded cover" size="6rem" />
-	<Artwork src="https://picsum.photos/seed/tsumikit/240" alt="Contained" size="6rem" aspect="16/9" fit="contain" />
-	<Artwork src="https://picsum.photos/seed/tsumikit/240" alt="Pill photo" size="4rem" radius="pill" />
+	<Artwork src={cover} alt="Loaded cover" size="6rem" />
+	<Artwork src={cover} alt="Contained" size="6rem" aspect="16/9" fit="contain" />
+	<Artwork src={cover} alt="Pill photo" size="4rem" radius="pill" />
 </Cluster>

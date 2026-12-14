@@ -44,7 +44,7 @@
 	const h = $derived(aspect ? undefined : control ? 'var(--control-height-default)' : (height ?? '1em'));
 	const w = $derived(circle ? h : width);
 	const shapeRadius = $derived(aspect ? 'var(--r-md)' : control ? 'var(--r-md)' : 'var(--r-sm)');
-	const r = $derived(circle ? '50%' : radius ?? shapeRadius);
+	const r = $derived(circle ? 'var(--r-pill)' : radius ?? shapeRadius);
 	const count = $derived(Math.max(1, Math.floor(lines)));
 </script>
 
@@ -94,8 +94,8 @@
 	.skeleton-bar {
 		display: block;
 		width: 100%;
-		background: linear-gradient(100deg, color-mix(in srgb, var(--text) 7%, transparent) 42%, color-mix(in srgb, var(--text) 13%, transparent) 50%, color-mix(in srgb, var(--text) 7%, transparent) 58%)
-			color-mix(in srgb, var(--text) 7%, transparent);
+		background: linear-gradient(100deg, var(--skeleton) 42%, var(--skeleton-highlight) 50%, var(--skeleton) 58%)
+			var(--skeleton);
 		background-size: 200vw 100%;
 		background-attachment: fixed;
 		animation: tsu-shimmer 1.8s linear infinite;
@@ -112,12 +112,12 @@
 	@media (prefers-reduced-motion: reduce) {
 		.skeleton-bar {
 			animation: none;
-			background: color-mix(in srgb, var(--text) 7%, transparent);
+			background: var(--skeleton);
 		}
 	}
 	.v-sheen .skeleton-bar,
 	.v-pulse .skeleton-bar {
-		background: color-mix(in srgb, var(--text) 7%, transparent);
+		background: var(--skeleton);
 	}
 	.v-sheen .skeleton-bar {
 		position: relative;
@@ -129,7 +129,7 @@
 		position: absolute;
 		inset: 0;
 		width: 45%;
-		background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text) 13%, transparent) 50%, transparent 80%);
+		background: linear-gradient(100deg, transparent 20%, var(--skeleton-highlight) 50%, transparent 80%);
 		transform: translateX(-100%);
 		animation: tsu-skeleton-sheen 2s var(--ease-in-out) infinite;
 	}

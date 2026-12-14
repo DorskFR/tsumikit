@@ -7,19 +7,21 @@
 </script>
 
 <script lang="ts">
-	import { Progress } from '@dorsk/tsumikit';
+	import { Progress, Text } from '@dorsk/tsumikit';
 
 	const tones = ['accent', 'success', 'info', 'warn', 'danger', 'neutral'] as const;
 	const sizes = ['sm', 'md', 'lg'] as const;
 </script>
 
 {#each sizes as size (size)}
+	<Text size="xs" tone="muted">size {size}</Text>
 	<div class="grid">
 		{#each tones as tone (tone)}
 			<Progress value={60} {tone} {size} label="{tone} {size}" />
 		{/each}
 	</div>
 {/each}
+<Text size="xs" tone="muted">gradient, striped</Text>
 <div class="grid">
 	{#each tones as tone (tone)}
 		<Progress value={60} {tone} gradient striped label="{tone} gradient striped" />

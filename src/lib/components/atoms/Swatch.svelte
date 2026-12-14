@@ -49,6 +49,7 @@
 	class:selected
 	class:interactive
 	style:background={color}
+	style:color={color}
 	role={!interactive && label ? 'img' : undefined}
 	aria-label={interactive ? (label ?? color) : label}
 	aria-hidden={!interactive && !label ? 'true' : undefined}
@@ -56,7 +57,7 @@
 	onclick={interactive ? onclick : undefined}
 	{...rest}
 >
-	{@render children?.()}
+	{#if children}<span class="swatch-ink">{@render children()}</span>{/if}
 </svelte:element>
 
 <style>
@@ -71,9 +72,8 @@
 		margin: 0;
 		border: var(--edge-width) solid var(--border);
 		border-radius: var(--r-pill);
-		color: var(--text);
 		font: inherit;
-		font-size: 0.6rem;
+		font-size: var(--fs-xs);
 		line-height: var(--lh-none);
 		vertical-align: middle;
 		box-sizing: border-box;
@@ -86,7 +86,11 @@
 	.lg {
 		width: 1.5rem;
 		height: 1.5rem;
-		font-size: 0.9rem;
+		font-size: var(--icon-sm);
+	}
+	.swatch-ink {
+		color: var(--text);
+		color: color(from currentColor srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1) clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1));
 	}
 	.square {
 		border-radius: var(--r-sm);
@@ -96,9 +100,7 @@
 	}
 	.selected {
 		border-color: var(--text);
-		box-shadow:
-			0 0 0 2px var(--bg),
-			0 0 0 3px var(--text);
+		box-shadow: var(--ring-selected);
 	}
 	.interactive {
 		cursor: pointer;
@@ -126,16 +128,12 @@
 			scale: calc(1.15 * var(--press-scale-sm));
 		}
 	}
-	@media (pointer: coarse) {
-		.interactive {
-			position: relative;
-		}
-		.interactive::before {
-			content: '';
-			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
-			inset-inline-end: 0;
-		}
+	.interactive {
+		position: relative;
+	}
+	.interactive::before {
+		content: '';
+		position: absolute;
+		inset: min(0px, calc((100% - var(--box-xs)) / 2));
 	}
 </style>

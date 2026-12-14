@@ -419,7 +419,7 @@
 	}
 	.mirror .masked {
 		color: transparent;
-		background: color-mix(in srgb, var(--text) 18%, transparent);
+		background: var(--redact);
 		border-radius: var(--r-sm);
 		box-decoration-break: clone;
 	}
@@ -570,10 +570,10 @@
 		transition: background-color var(--dur-fast) ease;
 	}
 	.resize-bottom::after {
-		bottom: 3px;
+		bottom: var(--sp-0-5);
 	}
 	.resize-top::after {
-		top: 3px;
+		top: var(--sp-0-5);
 	}
 	.dragging .resize-handle::after {
 		background: var(--accent);

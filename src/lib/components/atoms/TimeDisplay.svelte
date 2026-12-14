@@ -43,6 +43,7 @@
 </script>
 
 {#if interactive}
+	<!-- tsumikit-lint-ignore no-raw-control -- the inline time toggle that keeps text metrics; Button chrome would change them -->
 	<button
 		data-tsu="TimeDisplay"
 		type="button"
@@ -63,8 +64,7 @@
 
 <style>
 	.td {
-		display: inline-flex;
-		align-items: baseline;
+		display: inline-block;
 		font-size: var(--fs-sm);
 		font-variant-numeric: tabular-nums;
 		color: var(--text-muted);
@@ -78,8 +78,9 @@
 		background: none;
 		padding: 0;
 		margin: 0;
-		font: inherit;
-		font-variant-numeric: tabular-nums;
+		font-family: inherit;
+		font-weight: inherit;
+		line-height: inherit;
 		color: inherit;
 		cursor: pointer;
 		border-radius: var(--r-sm);

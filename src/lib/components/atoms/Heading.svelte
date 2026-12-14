@@ -72,6 +72,7 @@
 		font-weight: var(--fw-semibold);
 		line-height: var(--lh-tight);
 		color: var(--text);
+		text-wrap: balance;
 	}
 	.tone-muted {
 		color: var(--text-muted);

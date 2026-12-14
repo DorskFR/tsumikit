@@ -8,10 +8,11 @@
 
 <script lang="ts">
 	import { Artwork, Badge, Button, Cluster, Dot, Text } from '@dorsk/tsumikit';
+	import slowCover from '../../fixtures/images/cover-alt.svg';
 
 	let failed = $state(false);
 	let slowSrc = $state<string | null>(null);
-	const slowCover = `https://picsum.photos/seed/tsumikit-slow/240?t=${Date.now()}`;
+	const broken = 'data:image/png;base64,AAAA';
 </script>
 
 <Cluster align="flex-end">
@@ -19,7 +20,7 @@
 	<Button size="sm" variant="ghost" onclick={() => (slowSrc = slowSrc ? null : slowCover)}>
 		{slowSrc ? 'Reset slow cover' : 'Load slow cover'}
 	</Button>
-	<Artwork src="https://example.invalid/missing.jpg" alt="Broken source" size="6rem" onerror={() => (failed = true)}>
+	<Artwork src={broken} alt="Broken source" size="6rem" onerror={() => (failed = true)}>
 		{#snippet status()}<Dot status="dead" ring />{/snippet}
 	</Artwork>
 	<Artwork alt="Live stream" size="6rem">

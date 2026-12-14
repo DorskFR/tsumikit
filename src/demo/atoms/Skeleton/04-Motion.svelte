@@ -7,12 +7,13 @@
 </script>
 
 <script lang="ts">
-	import { Card, Cluster, Skeleton, Stack } from '@dorsk/tsumikit';
+	import { Card, Cluster, Skeleton, Stack, Text } from '@dorsk/tsumikit';
 
 	const variants = ['sheen', 'pulse'] as const;
 </script>
 
 {#each variants as variant (variant)}
+	<Text size="xs" tone="muted">variant="{variant}"</Text>
 	<Card padding="sm" maxWidth="18rem" aria-busy="true">
 		<Stack gap="var(--sp-3)">
 			<Cluster gap="var(--sp-3)" align="center" wrap={false}>

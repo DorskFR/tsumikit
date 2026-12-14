@@ -132,6 +132,7 @@
 {/snippet}
 
 {#snippet action()}
+	<!-- tsumikit-lint-ignore no-raw-control -- the remove/action button inside a chip; Button chrome does not fit a badge -->
 	<button
 		type="button"
 		class="action"
@@ -250,39 +251,39 @@
 		line-height: var(--lh-none);
 	}
 	.badge-ok {
-		color: color-mix(in oklab, var(--ok) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--ok) 40%, transparent);
-		background: color-mix(in srgb, var(--ok) 12%, transparent);
+		color: var(--ok-text);
+		border-color: var(--ok-line);
+		background: var(--ok-tint);
 	}
 	.badge-warn {
-		color: color-mix(in oklab, var(--warn) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--warn) 40%, transparent);
-		background: color-mix(in srgb, var(--warn) 12%, transparent);
+		color: var(--warn-text);
+		border-color: var(--warn-line);
+		background: var(--warn-tint);
 	}
 	.badge-danger {
-		color: color-mix(in oklab, var(--danger) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-		background: color-mix(in srgb, var(--danger) 12%, transparent);
+		color: var(--danger-text);
+		border-color: var(--danger-line);
+		background: var(--danger-tint);
 	}
 	.badge-info {
-		color: color-mix(in oklab, var(--info) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--info) 40%, transparent);
-		background: color-mix(in srgb, var(--info) 12%, transparent);
+		color: var(--info-text);
+		border-color: var(--info-line);
+		background: var(--info-tint);
 	}
 	.badge-accent {
-		color: color-mix(in oklab, var(--accent) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		color: var(--accent-text);
+		border-color: var(--accent-line);
+		background: var(--accent-tint);
 	}
 	.badge-muted {
-		color: color-mix(in oklab, var(--text-muted) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--text-muted) 40%, transparent);
-		background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+		color: var(--neutral-text);
+		border-color: var(--neutral-line);
+		background: var(--neutral-tint);
 	}
 	.badge-violet {
-		color: color-mix(in oklab, var(--c-violet) 75%, var(--text));
-		border-color: color-mix(in srgb, var(--c-violet) 40%, transparent);
-		background: color-mix(in srgb, var(--c-violet) 12%, transparent);
+		color: var(--violet-text);
+		border-color: var(--violet-line);
+		background: var(--violet-tint);
 	}
 	.badge-custom {
 		border-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -290,7 +291,7 @@
 	}
 	.badge-ink {
 		display: contents;
-		color: color-mix(in oklab, currentColor 75%, var(--text));
+		color: var(--text);
 	}
 	.text {
 		min-height: 0;
@@ -522,11 +523,15 @@
 	.split:active:is(:has(.action:active), :has(.main:is(:disabled, [aria-disabled='true']))) {
 		scale: none;
 	}
+	.removed > .badge-ink {
+		color: var(--text-faint);
+	}
 	.removed {
-		opacity: 0.55;
+		background: transparent;
+		color: var(--text-faint);
 		text-decoration: line-through;
 		transition:
-			opacity var(--dur-fast) var(--ease),
+			background-color var(--dur-fast) var(--ease),
 			color var(--dur-fast) var(--ease),
 			text-decoration-color var(--dur-fast) var(--ease);
 	}
@@ -574,19 +579,21 @@
 	.action::before {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 	}
 	@media (pointer: coarse) {
 		.action {
 			position: relative;
+			align-self: stretch;
+			min-width: var(--box-xs);
 		}
 		.action::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 		}
 	}

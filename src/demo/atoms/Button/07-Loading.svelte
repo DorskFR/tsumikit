@@ -40,9 +40,9 @@
 </script>
 
 <Cluster {@attach visibleInterval(step, 260, () => uploading)}>
-	<Button variant="primary" loading>Deploying</Button>
+	<Button loading>Deploying</Button>
 	<Button loading="done">Deployed</Button>
-	<Button variant="primary" loadingStyle="morph" loading={save} doneLabel="Saved" onclick={startSave}>Save changes</Button>
+	<Button loadingStyle="morph" loading={save} doneLabel="Saved" onclick={startSave}>Save changes</Button>
 	<Button loadingStyle="fill" loading={uploading} progress={upload} onclick={startUpload} style="min-width: 11em">
 		{uploading ? `Uploading ${Math.round(upload * 100)}%` : 'Upload 3 files'}
 	</Button>

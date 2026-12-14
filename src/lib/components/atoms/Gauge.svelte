@@ -119,6 +119,11 @@
 	.interactive {
 		cursor: pointer;
 	}
+	.interactive::before {
+		content: '';
+		position: absolute;
+		inset: min(0px, calc((100% - var(--box-xs)) / 2));
+	}
 	@media (hover: hover) and (pointer: fine) {
 		.interactive.tone-ok:hover {
 			border-color: var(--ok);
@@ -137,7 +142,7 @@
 	.fill {
 		position: absolute;
 		inset: 0;
-		border-radius: calc(var(--r-sm) - var(--sp-px));
+		border-radius: inherit;
 		transform-origin: bottom;
 		scale: 1 0;
 		transition:

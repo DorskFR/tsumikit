@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'Tappable, interactive, link and empty slot',
 		caption: 'tap on a native button or anchor adds the press affordance; interactive makes a div keyboard-operable while nested buttons stay independent; a dashed card marks an empty drop slot.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

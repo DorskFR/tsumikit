@@ -67,6 +67,7 @@
 </script>
 
 {#if !hidden}
+	<!-- tsumikit-lint-ignore no-raw-control -- the full-bleed dismiss surface behind an overlay, no button chrome -->
 	<button
 		type="button"
 		class="scrim {klass}"

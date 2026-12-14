@@ -7,11 +7,12 @@
 </script>
 
 <script lang="ts">
-	import { Card, Cluster, Skeleton, Stack } from '@dorsk/tsumikit';
+	import { Card, Cluster, Skeleton, Stack, Text } from '@dorsk/tsumikit';
 
 	const widths = ['70%', '55%', '80%', '45%', '65%'];
 </script>
 
+<Text size="xs" tone="muted">Loading a member list</Text>
 <Card padding="sm" aria-busy="true">
 	<Stack gap="var(--sp-3)">
 		{#each widths as w (w)}
@@ -25,6 +26,7 @@
 		{/each}
 	</Stack>
 </Card>
+<Text size="xs" tone="muted">Loading a table</Text>
 <Card padding="sm" aria-busy="true">
 	<Stack gap="var(--sp-2)">
 		<Cluster gap="var(--sp-2)">
