@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'States',
 		caption: 'disabled, multiple={false} keeping only the first file, custom children inside the box, and a narrow zone whose label wraps.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

@@ -266,7 +266,7 @@
 		inset-inline: 0;
 		top: 50%;
 		height: 3px;
-		margin-top: -1.5px;
+		translate: 0 -50%;
 		border-radius: var(--r-pill);
 		background: var(--track-fill);
 		overflow: hidden;
@@ -275,7 +275,6 @@
 	}
 	.seek--md .seek-track {
 		height: 4px;
-		margin-top: -2px;
 	}
 	.seek:focus-visible .seek-track,
 	.seek--dragging .seek-track {
@@ -337,7 +336,7 @@
 		.seek:not(.seek--inert):hover .seek-thumb {
 			opacity: 1;
 			scale: 1;
-			box-shadow: var(--thumb-shadow), 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+			box-shadow: var(--thumb-shadow), 0 0 0 4px var(--accent-tint-strong);
 		}
 		.seek--dragging .seek-thumb {
 			scale: 1.15;
@@ -353,7 +352,7 @@
 	.seek-tip {
 		position: absolute;
 		left: 0;
-		bottom: calc(6px + var(--sp-2));
+		bottom: calc(var(--sp-1-5) + var(--sp-2));
 		transform: translateX(-50%);
 		display: flex;
 		flex-direction: column;
@@ -370,6 +369,6 @@
 		white-space: nowrap;
 	}
 	.seek--md .seek-tip {
-		bottom: calc(7px + var(--sp-2));
+		bottom: calc(var(--sp-2) + var(--sp-2));
 	}
 </style>

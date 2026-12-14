@@ -45,8 +45,8 @@ for (const [name, src, sel] of /** @type {const} */ ([
 		assert.equal(before.position, 'absolute');
 		assert.equal(before.inset, undefined, 'a shorthand inset grows the slab past the inline end');
 		assert.equal(before['inset-inline'], undefined);
-		assert.equal(before['inset-block'], 'var(--touch-slab)');
-		assert.equal(before['inset-inline-start'], 'var(--touch-slab)');
+		assert.equal(before['inset-block'], 'var(--touch-slab-block)');
+		assert.equal(before['inset-inline-start'], 'var(--touch-slab-inline)');
 		assert.equal(before['inset-inline-end'], '0');
 		assert.equal(before['min-height'], undefined, 'the slab never grows the control');
 	});
@@ -58,8 +58,8 @@ test('fine pointers keep the dense rendering: only the 24px --hit-slab, no min-h
 		[button, '.btn-link:not(.hit-compact)']
 	])) {
 		const slab = rule(fine(src), `${sel}::before`);
-		assert.equal(slab['inset-block'], 'var(--hit-slab)', sel);
-		assert.equal(slab['inset-inline-start'], 'var(--hit-slab)', sel);
+		assert.equal(slab['inset-block'], 'var(--hit-slab-block)', sel);
+		assert.equal(slab['inset-inline-start'], 'var(--hit-slab-inline)', sel);
 		assert.equal(slab['inset-inline-end'], '0', sel);
 	}
 	assert.ok(!fine(table).includes('.dt-sort::before'), '.dt-sort::before only exists under (pointer: coarse)');

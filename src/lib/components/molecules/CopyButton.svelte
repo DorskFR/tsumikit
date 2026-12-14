@@ -124,11 +124,19 @@
 	}
 	.words {
 		display: inline-grid;
+		grid-template-columns: minmax(0, auto);
+		min-width: 0;
 		overflow: hidden;
+		line-height: var(--lh-normal);
 		text-align: start;
 	}
+	/* A label wider than the button ends in an ellipsis; the button keeps the
+	   full label as its accessible name. */
 	.word {
 		grid-area: 1 / 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.done,
 	.copied .idle {
@@ -157,7 +165,7 @@
 		}
 		& .sparks {
 			position: absolute;
-			inset: -9px;
+			inset: calc(-1 * var(--sp-2));
 			display: block;
 			pointer-events: none;
 			background:
@@ -211,10 +219,12 @@
 		& .tick path {
 			stroke-dasharray: 1;
 			stroke-dashoffset: 1;
+			/* tsumikit-lint-ignore motion -- stroke-dashoffset repaints an svg path, it never moves layout */
 			transition: stroke-dashoffset var(--dur-instant) ease var(--dur-exit-fast);
 		}
 		&.copied .tick path {
 			stroke-dashoffset: 0;
+			/* tsumikit-lint-ignore motion -- stroke-dashoffset repaints an svg path, it never moves layout */
 			transition: stroke-dashoffset var(--dur-slow) var(--ease-out) calc(var(--dur-fast) / 2);
 		}
 		& .copy {

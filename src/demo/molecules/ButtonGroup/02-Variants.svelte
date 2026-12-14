@@ -18,7 +18,7 @@
 	</ButtonGroup>
 	<ButtonGroup label="Deploy">
 		<Button variant="primary">Deploy</Button>
-		<Button variant="primary">Promote</Button>
+		<Button>Promote</Button>
 	</ButtonGroup>
 	<ButtonGroup label="Review">
 		<Button tone="ok"><Icon name="check" />Approve</Button>
@@ -28,7 +28,7 @@
 </Cluster>
 {#each ['sm', 'md', 'lg'] as const as size (size)}
 	<ButtonGroup label="Draft actions, {size}" {size}>
-		<Button variant="primary"><Icon name="play" />Launch</Button>
+		<Button><Icon name="play" />Launch</Button>
 		<Button><Icon name="edit" />Edit</Button>
 		<Button variant="danger"><Icon name="trash" />Discard</Button>
 		<Button square aria-label="More"><Icon name="more" /></Button>

@@ -19,9 +19,9 @@
 	</Tooltip>
 	<Tooltip placement="bottom" closeDelay={400}>
 		{#snippet trigger()}
-			<button type="button" class="status" aria-label="{gateway.name} status">
+			<Button size="sm" pill aria-label="{gateway.name} status">
 				<Dot status="active" /><Text size="sm">{gateway.name}</Text>
-			</button>
+			</Button>
 		{/snippet}
 		{#snippet content()}
 			<dl class="kv">
@@ -35,23 +35,12 @@
 <Text size="sm">
 	Retries use
 	<Tooltip text="Each retry waits twice as long as the previous one, starting at 200 ms." inline cursor>
-		{#snippet trigger()}<button type="button" class="term">exponential backoff</button>{/snippet}
+		{#snippet trigger()}<Button variant="link">exponential backoff</Button>{/snippet}
 	</Tooltip>
 	with a cap of five attempts.
 </Text>
 
 <style>
-	.status {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-2);
-		padding: var(--sp-1) var(--sp-2);
-		border: 1px solid var(--border);
-		border-radius: var(--r-pill);
-		background: var(--surface);
-		color: inherit;
-		font: inherit;
-	}
 	.kv {
 		display: grid;
 		grid-template-columns: auto 1fr;
@@ -66,14 +55,6 @@
 		align-items: center;
 		gap: var(--sp-1);
 		margin: 0;
-		font-family: var(--font-mono);
-	}
-	.term {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		text-decoration: underline dotted;
+		font-family: var(--font-numeric);
 	}
 </style>

@@ -16,7 +16,7 @@
 {#snippet stage({ open, item }: AccordionHeaderContext)}
 	<Dot status={open ? 'active' : 'hibernated'} />
 	<span>{item.title}</span>
-	<Badge size="xs" tone={item.disabled ? 'neutral' : open ? 'ok' : 'info'}>{item.disabled ? 'skipped' : open ? 'running' : 'queued'}</Badge>
+	<Badge size="xs" truncate tone={item.disabled ? 'neutral' : open ? 'ok' : 'info'}>{item.disabled ? 'skipped' : open ? 'running' : 'queued'}</Badge>
 {/snippet}
 {#snippet short()}<Text size="sm" tone="muted">Nothing to show yet.</Text>{/snippet}
 {#snippet long()}

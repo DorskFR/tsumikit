@@ -75,6 +75,10 @@
 	} = $props();
 </script>
 
+{#snippet number()}
+	<span class="metric-num">{#each String(value).split(/(?<=[,.\u2009\u202f' ])/) as part, i (i)}{#if i}<wbr />{/if}{part}{/each}</span>
+{/snippet}
+
 {#snippet segment(seg: MetricSegment)}
 	{@const c = canonicalTone(seg.tone ?? 'neutral')}
 	<span class="metric-seg metric-seg-{c}">
@@ -113,7 +117,7 @@
 	>
 		<span class="metric-label">{label}{#if href && external}<Icon name="external" />{/if}</span>
 		<span class="metric-value">
-			<span class="metric-num">{value}</span>
+			{@render number()}
 			{#if unit}<span class="metric-unit">{unit}</span>{/if}
 		</span>
 		{@render segmentRow()}
@@ -146,7 +150,7 @@
 		{/if}
 	</div>
 	<div class="metric-value">
-		<span class="metric-num">{value}</span>
+		{@render number()}
 		{#if unit}<span class="metric-unit">{unit}</span>{/if}
 	</div>
 	{@render segmentRow()}
@@ -162,11 +166,13 @@
 	}
 	.metric-head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--sp-2);
 	}
 	.metric-label {
+		flex: 1 1 auto;
 		font-size: var(--fs-xs);
 		font-weight: var(--fw-semibold);
 		text-transform: uppercase;
@@ -184,32 +190,33 @@
 		height: 1.75rem;
 		border-radius: var(--r-md);
 		font-size: var(--fs-base);
-		color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+		color: var(--accent-text);
+		background: var(--accent-tint);
+		border: 1px solid var(--accent-tint-strong);
 	}
 	:global(.metric-ok) .metric-chip {
-		color: var(--ok);
-		background: color-mix(in srgb, var(--ok) 14%, transparent);
-		border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+		color: var(--ok-text);
+		background: var(--ok-tint);
+		border-color: var(--ok-tint-strong);
 	}
 	:global(.metric-warn) .metric-chip {
-		color: var(--warn);
-		background: color-mix(in srgb, var(--warn) 14%, transparent);
-		border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+		color: var(--warn-text);
+		background: var(--warn-tint);
+		border-color: var(--warn-tint-strong);
 	}
 	:global(.metric-danger) .metric-chip {
-		color: var(--danger);
-		background: color-mix(in srgb, var(--danger) 14%, transparent);
-		border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+		color: var(--danger-text);
+		background: var(--danger-tint);
+		border-color: var(--danger-tint-strong);
 	}
 	:global(.metric-info) .metric-chip {
-		color: var(--info);
-		background: color-mix(in srgb, var(--info) 14%, transparent);
-		border-color: color-mix(in srgb, var(--info) 30%, transparent);
+		color: var(--info-text);
+		background: var(--info-tint);
+		border-color: var(--info-tint-strong);
 	}
 	.metric-value {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: baseline;
 		gap: var(--sp-1);
 		font-family: var(--font-numeric);
@@ -225,19 +232,19 @@
 		font-variant-numeric: tabular-nums;
 	}
 	:global(.metric-tint) .metric-num {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	:global(.metric-ok.metric-tint) .metric-num {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	:global(.metric-warn.metric-tint) .metric-num {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	:global(.metric-danger.metric-tint) .metric-num {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	:global(.metric-info.metric-tint) .metric-num {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	.metric-unit {
 		font-size: var(--fs-sm);
@@ -305,18 +312,18 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.metric-seg-ok {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.metric-seg-warn {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.metric-seg-danger {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.metric-seg-info {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	.metric-seg-accent {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 </style>

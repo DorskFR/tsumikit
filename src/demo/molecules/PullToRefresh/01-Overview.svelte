@@ -20,11 +20,11 @@
 </script>
 
 <div class="frame">
-	<PullToRefresh style="height: 100%" onrefresh={refresh} label="Fetching activity…">
+	<PullToRefresh style="height: 100%; border-radius: inherit" onrefresh={refresh} label="Fetching activity…">
 		{#each events as e (e.id)}
 			<div class="event">
 				<Text size="sm" truncate grow><Text weight="semibold">{e.who}</Text> {e.what}</Text>
-				<Text size="xs" tone="muted" nowrap>{e.when}</Text>
+				<Text size="xs" tone="muted" truncate>{e.when}</Text>
 			</div>
 		{/each}
 	</PullToRefresh>
@@ -36,7 +36,7 @@
 		height: 16rem;
 		border: 1px solid var(--border);
 		border-radius: var(--r-md);
-		overflow: hidden;
+		min-width: 0;
 	}
 	.event {
 		display: flex;

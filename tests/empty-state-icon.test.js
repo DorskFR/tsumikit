@@ -19,12 +19,12 @@ test('EmptyState chip takes its colour from the tone class, accent by default', 
 	const src = emptyState;
 	assert.match(src, /tone = 'accent',/);
 	assert.match(src, /class="empty empty-{canonicalTone\(tone\)} /);
-	assert.match(src, /\.empty-chip\s*{[^}]*color: var\(--accent\);[^}]*color-mix\(in srgb, currentColor 14%, transparent\)/);
+	assert.match(src, /\.empty-chip\s*{[^}]*color: var\(--accent-text\);[^}]*background: var\(--accent-tint\);[^}]*border: var\(--edge-width\) solid var\(--accent-line\);/);
 	for (const [tone, token] of [
-		['ok', '--ok'],
-		['warn', '--warn'],
-		['danger', '--danger'],
-		['info', '--info'],
+		['ok', '--ok-text'],
+		['warn', '--warn-text'],
+		['danger', '--danger-text'],
+		['info', '--info-text'],
 		['neutral', '--text-muted']
 	])
 		assert.match(src, new RegExp(`\\.empty-${tone} \\.empty-chip\\s*{\\s*color: var\\(${token}\\);`));

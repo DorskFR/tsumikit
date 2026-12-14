@@ -87,7 +87,7 @@
 	});
 
 	const TONES: Tone[] = ['neutral', 'accent', 'ok', 'warn', 'danger', 'info'];
-	const VARIANTS = ['default', 'primary', 'ghost', 'danger', 'link'] as const;
+	const VARIANTS = ['default', 'primary', 'ghost', 'danger'] as const;
 	const SIZES = ['sm', 'md', 'lg'] as const;
 
 	let workspace = $state('Platform team');
@@ -261,13 +261,13 @@
 							getKey={(p) => p.id}
 							getLabel={(p) => p.name}
 						>
-							{#snippet option({ option })}
+							{#snippet option({ option, inTrigger })}
 								<span class="plan">
 									<span class="plan-text">
 										<Text size="sm" weight="medium">{option.name}</Text>
-										<Text size="xs" tone="muted" truncate>{option.blurb}</Text>
+										{#if !inTrigger}<Text size="xs" tone="muted" truncate>{option.blurb}</Text>{/if}
 									</span>
-									<Badge tone={option.tone} size="sm">{option.id}</Badge>
+									{#if !inTrigger}<Badge tone={option.tone} size="sm">{option.id}</Badge>{/if}
 								</span>
 							{/snippet}
 						</RichSelect>
@@ -295,7 +295,7 @@
 							{ value: 'public', label: 'Public', description: 'Anyone with the link', disabled: true },
 						]}
 					/>
-					<Field label="Density">
+					<Field label="Density" layout="inline">
 						<SegmentedControl
 							label="Density"
 							bind:value={density}
@@ -317,42 +317,68 @@
 
 			<section data-section="actions">
 				<Card title="Actions" subtitle="Every variant and size" gap="var(--sp-4)">
-					{#each SIZES as size (size)}
-						<Cluster gap="var(--sp-2)">
-							{#each VARIANTS as variant (variant)}
-								<Button {variant} {size}>{variant}</Button>
-							{/each}
-						</Cluster>
-					{/each}
-					<Cluster gap="var(--sp-2)">
-						<Button disabled>Disabled</Button>
-						<Button variant="primary" disabled>Disabled</Button>
-						<Button loading>Loading</Button>
-						<Button variant="primary" loading>Saving</Button>
-						<Button pill>Pill</Button>
-						<Button shortcut="mod+k">Search</Button>
-					</Cluster>
-					<Cluster gap="var(--sp-2)">
-						{#each TONES as tone (tone)}
-							<Button {tone} size="sm">{tone}</Button>
+					<ul class="specimens">
+						{#each SIZES as size (size)}
+							<li>
+								<Text size="xs" tone="muted" mono class="specimen-label">{size}</Text>
+								<Cluster gap="var(--sp-2)">
+									{#each VARIANTS as variant (variant)}
+										<Button {variant} {size}>{variant}</Button>
+									{/each}
+								</Cluster>
+							</li>
 						{/each}
-					</Cluster>
-					<Cluster gap="var(--sp-1)">
-						<IconButton icon="edit" label="Edit" />
-						<IconButton icon="copy" label="Copy" />
-						<IconButton icon="star" label="Star" pressed filled />
-						<IconButton icon="settings" label="Settings" box="md" />
-						<IconButton icon="trash" label="Delete" hoverDanger />
-						<Menu label="More actions" items={rowMenu} placement="bottom-end" box="sm">
-							{#snippet trigger()}<Icon name="more" size={16} />{/snippet}
-						</Menu>
-					</Cluster>
-					<Cluster gap="var(--sp-2)">
-						<SplitButton variant="primary" label="More deploy options" items={exportMenu} onclick={() => toasts.show('Deploying')}>
-							Deploy
-						</SplitButton>
-						<SplitButton label="More save options" items={exportMenu}>Save draft</SplitButton>
-					</Cluster>
+						<li>
+							<Text size="xs" tone="muted" mono class="specimen-label">link</Text>
+							<Cluster gap="var(--sp-2)">
+								<Button variant="link">Read the changelog</Button>
+							</Cluster>
+						</li>
+						<li>
+							<Text size="xs" tone="muted" mono class="specimen-label">state</Text>
+							<Cluster gap="var(--sp-2)">
+								<Button disabled>Disabled</Button>
+								<!-- tsumikit-lint-ignore one-primary -- a look specimen: the primary fill in its disabled state -->
+								<Button variant="primary" disabled>Disabled primary</Button>
+								<Button loading>Loading</Button>
+								<!-- tsumikit-lint-ignore one-primary -- a look specimen: the primary fill in its loading state -->
+								<Button variant="primary" loading>Saving</Button>
+								<Button pill>Pill</Button>
+								<Button shortcut="mod+k">Search</Button>
+							</Cluster>
+						</li>
+						<li>
+							<Text size="xs" tone="muted" mono class="specimen-label">tone</Text>
+							<Cluster gap="var(--sp-2)">
+								{#each TONES as tone (tone)}
+									<Button {tone} size="sm">{tone}</Button>
+								{/each}
+							</Cluster>
+						</li>
+						<li>
+							<Text size="xs" tone="muted" mono class="specimen-label">icon</Text>
+							<Cluster gap="var(--sp-1)">
+								<IconButton icon="edit" label="Edit" />
+								<IconButton icon="copy" label="Copy" />
+								<IconButton icon="star" label="Star" pressed filled />
+								<IconButton icon="settings" label="Settings" box="md" />
+								<IconButton icon="trash" label="Delete" hoverDanger />
+								<Menu label="More actions" items={rowMenu} placement="bottom-end">
+									{#snippet trigger()}<Icon name="more" size={16} />{/snippet}
+								</Menu>
+							</Cluster>
+						</li>
+						<li>
+							<Text size="xs" tone="muted" mono class="specimen-label">split</Text>
+							<Cluster gap="var(--sp-2)">
+								<!-- tsumikit-lint-ignore one-primary -- a look specimen: the primary split button fill -->
+								<SplitButton variant="primary" label="More deploy options" items={exportMenu} onclick={() => toasts.show('Deploying')}>
+									Deploy
+								</SplitButton>
+								<SplitButton label="More save options" items={exportMenu}>Save draft</SplitButton>
+							</Cluster>
+						</li>
+					</ul>
 					<Cluster gap="var(--sp-2)">
 						<Text size="sm" tone="muted">Command palette</Text>
 						<Kbd keys={['mod', 'K']} />
@@ -360,18 +386,6 @@
 						<Kbd keys="N" />
 						<Kbd keys={['shift', '?']} size="md" />
 					</Cluster>
-					<div class="menu-preview" aria-hidden="true">
-						<Text size="xs" tone="muted" weight="semibold" uppercase>Menu (static preview)</Text>
-						<Card surface="raised" padding="sm" class="fake-menu">
-							{#each rowMenu as item (item.label)}
-								<Button variant="ghost" size="sm" block tone={item.danger ? 'danger' : 'none'} tabindex={-1}>
-									{#if item.icon}<Icon name={item.icon} size={16} />{/if}
-									<span class="fake-menu-label">{item.label}</span>
-									{#if item.tag}<Badge size="xs" tone={item.tagTone}>{item.tag}</Badge>{/if}
-								</Button>
-							{/each}
-						</Card>
-					</div>
 				</Card>
 			</section>
 		</div>
@@ -451,7 +465,7 @@
 			</Stack>
 		</section>
 
-		<section data-section="members">
+		<section id="members" data-section="members">
 			<SectionHeader title="Members" count={members.length} divider>
 				{#snippet actions()}<Button size="sm" variant="primary">Invite</Button>{/snippet}
 			</SectionHeader>
@@ -477,7 +491,7 @@
 				<Card title="Plain card" subtitle="surface base">
 					<Text size="sm" tone="muted">A default card with a title and body copy.</Text>
 				</Card>
-				<Card interactive onclick={() => toasts.show('Card clicked')}>
+				<Card as="a" href="#members" interactive>
 					<Stack gap="var(--sp-1)">
 						<Text weight="semibold">Interactive card</Text>
 						<Text size="sm" tone="muted">Hover and press me.</Text>
@@ -572,14 +586,24 @@
 
 		<section data-section="overlays">
 			<SectionHeader title="Overlays" subtitle="Toasts and dialogs" divider />
-			<Cluster gap="var(--sp-2)">
-				<Button onclick={() => toasts.show('Workspace renamed')}>Toast</Button>
-				<Button onclick={() => toasts.ok('Deploy succeeded')}>Success toast</Button>
-				<Button onclick={() => toasts.error('Deploy failed')}>Error toast</Button>
-				<Button onclick={() => toasts.info('New version available')}>Info toast</Button>
-				<Button variant="primary" onclick={() => (modalOpen = true)}>Open modal</Button>
-				<Button variant="danger" onclick={() => (confirmOpen = true)}>Delete workspace</Button>
-			</Cluster>
+			<ul class="specimens">
+				<li>
+					<Text size="xs" tone="muted" mono class="specimen-label">toast</Text>
+					<Cluster gap="var(--sp-2)">
+						<Button onclick={() => toasts.show('Workspace renamed')}>Neutral</Button>
+						<Button onclick={() => toasts.ok('Deploy succeeded')}>Success</Button>
+						<Button onclick={() => toasts.error('Deploy failed')}>Error</Button>
+						<Button onclick={() => toasts.info('New version available')}>Info</Button>
+					</Cluster>
+				</li>
+				<li>
+					<Text size="xs" tone="muted" mono class="specimen-label">dialog</Text>
+					<Cluster gap="var(--sp-2)">
+						<Button onclick={() => (modalOpen = true)}>Modal</Button>
+						<Button variant="danger" onclick={() => (confirmOpen = true)}>Confirm</Button>
+					</Cluster>
+				</li>
+			</ul>
 		</section>
 	</main>
 </div>
@@ -611,6 +635,9 @@
 />
 
 <style>
+	:global(html:has(.looks)) {
+		scroll-padding-block-start: calc(var(--sp-12) + var(--sp-2));
+	}
 	.looks {
 		min-height: 100dvh;
 		background: var(--bg);
@@ -625,8 +652,7 @@
 		align-items: center;
 		gap: var(--sp-2) var(--sp-6);
 		padding: var(--sp-2) var(--sp-4);
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
-		backdrop-filter: blur(8px);
+		background: var(--bg);
 		border-bottom: 1px solid var(--border);
 	}
 	.switcher-group {
@@ -712,17 +738,23 @@
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		gap: var(--sp-2);
 	}
-	.menu-preview {
+	.specimens {
 		display: grid;
-		gap: var(--sp-1);
-		max-width: 16rem;
+		gap: var(--sp-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
-	.menu-preview :global(.fake-menu) {
-		box-shadow: var(--shadow-md);
+	.specimens > li {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--sp-2);
 	}
-	.fake-menu-label {
-		flex: 1 1 auto;
-		text-align: start;
+	.specimens :global(.specimen-label) {
+		align-self: stretch;
+		display: flex;
+		align-items: center;
 	}
 	.pop {
 		display: grid;
@@ -735,13 +767,20 @@
 		align-items: center;
 		gap: var(--sp-1);
 	}
-	@media (max-width: 52rem) {
-		.two,
+	@media (max-width: 63.999rem) {
 		.pair {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	@media (max-width: 30rem) {
+	@media (max-width: 47.999rem) {
+		.two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 39.999rem) {
+		:global(html:has(.looks)) {
+			scroll-padding-block-start: calc(2 * var(--sp-12));
+		}
 		.page {
 			gap: var(--sp-6);
 			padding-inline: var(--sp-3);

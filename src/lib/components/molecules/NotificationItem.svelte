@@ -233,6 +233,7 @@
 		{#if text}
 			<p bind:this={textEl} class="notif-text" class:expanded>{text}</p>
 			{#if clamped || expanded}
+				<!-- tsumikit-lint-ignore no-raw-control -- an inline show-more text toggle under the body -->
 				<button type="button" class="notif-more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
 					{expanded ? 'Show less' : 'Show more'}
 				</button>
@@ -278,7 +279,7 @@
 	</div>
 	{#if ondismiss}
 		<span class="notif-dismiss">
-			<IconButton icon="x" label={dismissLabel} inline hitArea="compact" onclick={() => ondismiss?.()} />
+			<IconButton icon="x" label={dismissLabel} inline onclick={() => ondismiss?.()} />
 		</span>
 	{/if}
 </svelte:element>
@@ -312,31 +313,31 @@
 		width: var(--box-md);
 		height: var(--box-md);
 		border-radius: var(--r-md);
-		background: color-mix(in srgb, var(--text-muted) 14%, transparent);
+		background: var(--surface-fill-2);
 		color: var(--text-muted);
 	}
 	.notif-icon :global(.icon) {
 		font-size: var(--icon-md);
 	}
 	.notif[data-tone='info'] .notif-icon {
-		background: color-mix(in srgb, var(--info) 14%, transparent);
-		color: var(--info);
+		background: var(--info-tint);
+		color: var(--info-text);
 	}
 	.notif[data-tone='accent'] .notif-icon {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		color: var(--accent);
+		background: var(--accent-tint);
+		color: var(--accent-text);
 	}
 	.notif[data-tone='ok'] .notif-icon {
-		background: color-mix(in srgb, var(--ok) 14%, transparent);
-		color: var(--ok);
+		background: var(--ok-tint);
+		color: var(--ok-text);
 	}
 	.notif[data-tone='warn'] .notif-icon {
-		background: color-mix(in srgb, var(--warn) 14%, transparent);
-		color: var(--warn);
+		background: var(--warn-tint);
+		color: var(--warn-text);
 	}
 	.notif[data-tone='danger'] .notif-icon {
-		background: color-mix(in srgb, var(--danger) 14%, transparent);
-		color: var(--danger);
+		background: var(--danger-tint);
+		color: var(--danger-text);
 	}
 	.notif-main {
 		display: flex;
@@ -364,9 +365,18 @@
 	a.notif-title:hover {
 		text-decoration: underline;
 	}
+	@media (pointer: coarse) {
+		a.notif-title {
+			line-height: var(--touch-target);
+		}
+	}
 	.notif-time {
-		flex: none;
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 	.notif-dot {
 		flex: none;
@@ -413,13 +423,11 @@
 		display: flex;
 		margin-top: var(--sp-1);
 	}
-	.notif[data-resolved] .notif-icon,
-	.notif[data-resolved] .notif-head,
-	.notif[data-resolved] .notif-text {
-		opacity: 0.7;
+	.notif[data-resolved] .notif-head {
+		color: var(--text-muted);
 	}
 	.notif[data-resolved] .notif-icon {
-		background: color-mix(in srgb, var(--text-muted) 14%, transparent);
+		background: var(--surface-fill-2);
 		color: var(--text-muted);
 	}
 	.notif-dismiss {

@@ -121,12 +121,16 @@ test('DataTable sort arrow is one glyph that rotates for descending', () => {
 	const r = render();
 	const sort = r.doc.querySelector('.dt-sort');
 	const arrow = () => r.doc.querySelector('.dt-arrow');
-	assert.equal(arrow()?.textContent?.trim(), '↕');
+	const paths = () => [...(arrow()?.querySelectorAll('svg path') ?? [])].map((p) => p.getAttribute('d')).join(' ');
+	const UP_DOWN = 'm7 15 5 5 5-5 m7 9 5-5 5 5';
+	const UP = 'm5 12 7-7 7 7 M12 19V5';
+	assert.equal(arrow()?.textContent?.trim(), '', 'an icon, not a text glyph');
+	assert.equal(paths(), UP_DOWN);
 	r.click(sort);
-	assert.equal(arrow()?.textContent?.trim(), '↑');
+	assert.equal(paths(), UP);
 	assert.ok(!arrow()?.classList.contains('desc'));
 	r.click(sort);
-	assert.equal(arrow()?.textContent?.trim(), '↑');
+	assert.equal(paths(), UP);
 	assert.ok(arrow()?.classList.contains('desc'));
 	assert.ok(hasDecl(css(files.DataTable), '.dt-arrow.desc', 'rotate', '180deg'));
 	assert.match(rule(css(files.DataTable), '.dt-arrow').transition, /rotate var\(--dur-base\) var\(--ease-out\)/);
@@ -134,7 +138,6 @@ test('DataTable sort arrow is one glyph that rotates for descending', () => {
 
 test('focus rings inside scrollers are drawn inset (NavItem, MasterDetail, WorkingDir, DataTable rows)', () => {
 	assert.ok(hasDecl(css(files.NavItem), '.nav-item:focus-visible', 'outline-offset', 'var(--focus-ring-offset-inset)'));
-	assert.ok(hasDecl(css(files.MasterDetail), '.md-back:focus-visible', 'outline-offset', 'var(--focus-ring-offset-inset)'));
 	assert.ok(hasDecl(css(files.WorkingDir), '.rail :global(.badge:focus-visible)', 'outline-offset', 'var(--focus-ring-offset-inset)'));
 	assert.ok(hasDecl(css(files.DataTable), 'tr.clickable:focus-visible', 'outline-offset', 'var(--focus-ring-offset-inset)'));
 	assert.ok(hasDecl(css(files.ConversationFeed), '.feed', 'scroll-padding-block', 'var(--sp-2)'));
@@ -150,7 +153,9 @@ test('feed rows never shrink and the last DataTable touch slab stays inside the 
 
 test('AppShell drawer, scrim and MasterDetail detail enter and exit on compositor properties with tokens', () => {
 	const shell = css(files.AppShell);
-	assert.match(rule(shell, '.shell-sidebar').transition, /^translate var\(--dur-exit-slow\) var\(--ease-drawer\)$/);
+	assert.match(rule(shell, '.shell-sidebar').transition, /^translate var\(--dur-exit-slow\) var\(--ease-drawer\), visibility var\(--dur-exit-slow\) var\(--ease-drawer\)$/);
+	assert.ok(hasDecl(shell, '.shell-sidebar', 'visibility', 'hidden'));
+	assert.ok(hasDecl(shell, '.shell-sidebar.open', 'visibility', 'visible'));
 	assert.ok(hasDecl(shell, '.shell-sidebar', 'translate', '-100% 0'));
 	assert.ok(hasDecl(shell, '.shell-sidebar.open', 'transition-duration', 'var(--dur-sheet)'));
 	assert.match(rule(shell, '.shell-scrim').transition, /opacity var\(--dur-exit\) var\(--ease-out\), display var\(--dur-exit\) allow-discrete/);

@@ -17,6 +17,6 @@
 </Cluster>
 <Cluster gap="var(--sp-3)">
 	{#each theme.all as t (t.id)}
-		<Swatch color={t.themeColor ?? 'var(--bg)'} label={t.label} interactive selected={theme.current === t.id} onclick={() => theme.set(t.id)}>{t.icon ?? theme.fallbackIcon}</Swatch>
+		<Swatch size="lg" color={t.themeColor ?? 'var(--bg)'} label={t.label} interactive selected={theme.current === t.id} onclick={() => theme.set(t.id)}>{t.icon ?? theme.fallbackIcon}</Swatch>
 	{/each}
 </Cluster>

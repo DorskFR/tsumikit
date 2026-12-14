@@ -21,23 +21,23 @@ test('Button and Popover expose the same success tone and semantic color', () =>
 test('neutral success controls share tinted border and hover treatments', () => {
 	assert.match(
 		button,
-		/\n\t\.btn-tone-success\s*{\s*color: var\(--ok\);\s*border-color: color-mix\(in srgb, var\(--ok\) 50%, var\(--border\)\);/
+		/\n\t\.btn-tone-success\s*{\s*color: var\(--ok\);\s*border-color: var\(--ok-edge\);/
 	);
 	assert.match(
 		button,
-		/\n\t\t\.btn-tone-success:hover:not\(:disabled, \[aria-disabled='true'\]\)\s*{\s*background: color-mix\(in srgb, var\(--ok\) 14%, transparent\);\s*border-color: var\(--ok\);/
+		/\n\t\t\.btn-tone-success:hover:not\(:disabled, \[aria-disabled='true'\]\)\s*{\s*background: var\(--ok-tint\);\s*color: var\(--ok-text\);\s*border-color: var\(--ok\);/
 	);
 	assert.match(
 		popover,
-		/\.pop-trigger\.trigger-tone-success\s*{\s*color: var\(--ok\);\s*border-color: color-mix\(in srgb, var\(--ok\) 50%, var\(--border\)\);/
+		/\.pop-trigger\.trigger-tone-success\s*{\s*color: var\(--ok\);\s*border-color: var\(--ok-edge\);/
 	);
 	assert.match(
 		popover,
-		/\.pop-trigger\.trigger-tone-success:hover:not\(:disabled\)\s*{\s*background: color-mix\(in srgb, var\(--ok\) 14%, transparent\);\s*border-color: var\(--ok\);/
+		/\.pop-trigger\.trigger-tone-success:hover:not\(:disabled\)\s*{\s*background: var\(--ok-tint\);\s*color: var\(--ok-text\);\s*border-color: var\(--ok\);/
 	);
 	assert.match(
 		button,
-		/\.btn-control\.btn-tone-success\s*{\s*color: var\(--ok\);\s*border-color: color-mix\(in srgb, var\(--ok\) 50%, var\(--border\)\);/
+		/\.btn-control\.btn-tone-success\s*{\s*color: var\(--ok\);\s*border-color: var\(--ok-edge\);/
 	);
 });
 

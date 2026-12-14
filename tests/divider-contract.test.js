@@ -52,7 +52,7 @@ test('tones map to the border tokens', () => {
 	);
 	assert.match(
 		source,
-		/\.tone-faint:not\(\.labelled\),\s*\.tone-faint\.labelled::before,\s*\.tone-faint\.labelled::after \{\s*background: color-mix\(in srgb, var\(--border\) 45%, transparent\);/
+		/\.tone-faint:not\(\.labelled\),\s*\.tone-faint\.labelled::before,\s*\.tone-faint\.labelled::after \{\s*background: var\(--border-faint\);/
 	);
 	assert.doesNotMatch(source, /#[0-9a-fA-F]{3,6}/);
 });

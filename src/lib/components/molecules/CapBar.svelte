@@ -267,7 +267,7 @@
 		position: relative;
 		height: 6px;
 		border-radius: var(--r-pill);
-		background: color-mix(in oklab, var(--ok) 26%, var(--bg));
+		background: var(--ok-tint-strong);
 		cursor: ew-resize;
 		touch-action: none;
 		user-select: none;
@@ -276,18 +276,19 @@
 		height: 10px;
 	}
 	.tone-warn .track {
-		background: color-mix(in oklab, var(--warn) 26%, var(--bg));
+		background: var(--warn-tint-strong);
 	}
 	.tone-danger .track {
-		background: color-mix(in oklab, var(--danger) 26%, var(--bg));
+		background: var(--danger-tint-strong);
 	}
 	.track::after {
 		content: '';
 		position: absolute;
 		inset: 0 0 0 var(--cap);
 		border-radius: 0 var(--r-pill) var(--r-pill) 0;
+		box-sizing: border-box;
 		background: var(--bg);
-		box-shadow: inset 0 0 0 var(--edge-width) var(--track-edge);
+		border: var(--edge-width) solid var(--track-edge);
 		pointer-events: none;
 	}
 	.fill-clip {
@@ -350,14 +351,20 @@
 	.handle {
 		position: absolute;
 		top: 50%;
+		box-sizing: content-box;
 		width: 3px;
 		height: 16px;
 		transform: translate(-50%, -50%);
-		border-radius: var(--r-xs);
-		background: var(--text);
-		box-shadow: 0 0 0 2px var(--surface);
+		border: 2px solid var(--surface);
+		border-radius: var(--r-sm);
+		background: var(--text) padding-box;
 		cursor: ew-resize;
 		z-index: 2;
+	}
+	.handle::before {
+		content: '';
+		position: absolute;
+		inset: min(0px, calc((100% - var(--hit-target)) / 2));
 	}
 	.uncapped .handle {
 		opacity: 0.4;

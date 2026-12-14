@@ -141,6 +141,7 @@
 			{#if !searching}
 				<div class="tabs" role="tablist" tabindex={-1} aria-label={label} onkeydown={onTabsKeydown}>
 					{#each groups as g (g.id)}
+						<!-- tsumikit-lint-ignore no-raw-control -- a role=tab category glyph inside the picker tablist -->
 						<button
 							type="button"
 							role="tab"

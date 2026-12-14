@@ -116,7 +116,7 @@ test('header height adds the top safe-area inset instead of eating into 52px', (
 });
 
 test('drawer slide reads motion tokens and the resize handle draws the kit focus ring inset', () => {
-	assert.match(css, /\.shell-sidebar\.svelte-[\w-]+ \{[^}]*transition: translate var\(--dur-exit-slow\) var\(--ease-drawer\);/);
+	assert.match(css, /\.shell-sidebar\.svelte-[\w-]+ \{[^}]*transition: translate var\(--dur-exit-slow\) var\(--ease-drawer\),\s*visibility var\(--dur-exit-slow\) var\(--ease-drawer\);/);
 	assert.match(css, /\.shell-sidebar\.open\.svelte-[\w-]+ \{[^}]*transition-duration: var\(--dur-sheet\);/);
 	assert.doesNotMatch(css, /prefers-reduced-motion/);
 	assert.match(

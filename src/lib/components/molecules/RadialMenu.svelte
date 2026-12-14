@@ -351,6 +351,7 @@
 	{/if}
 {/snippet}
 
+<!-- tsumikit-lint-ignore no-raw-control -- the radial trigger owns its round geometry -->
 <button
 	type="button"
 	{...rest}
@@ -404,6 +405,7 @@
 				{@const p = points[i]}
 				{#if p}
 					{@const glyphs = menuItemGlyphs(item)}
+					<!-- tsumikit-lint-ignore no-raw-control -- a role=menuitem petal -->
 					<button
 						type="button"
 						{...item.attrs}
@@ -459,7 +461,7 @@
 		min-height: var(--touch-target);
 		padding: 0;
 		border: 2px solid var(--accent);
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: var(--bg-elevated-2);
 		color: var(--text);
 		box-shadow: var(--shadow-lg);
@@ -490,7 +492,7 @@
 	}
 	.radial-caption {
 		font-size: var(--fs-xs);
-		line-height: var(--lh-none);
+		line-height: var(--lh-tight);
 		color: var(--text-muted);
 		white-space: nowrap;
 	}
@@ -543,7 +545,7 @@
 		height: max(3.5rem, var(--touch-target));
 		padding: 0 var(--sp-0-5);
 		border: var(--edge-width) solid var(--raised-edge);
-		border-radius: 50%;
+		border-radius: var(--r-pill);
 		background: var(--raised-fill);
 		color: var(--text);
 		box-shadow: var(--raised-shadow);

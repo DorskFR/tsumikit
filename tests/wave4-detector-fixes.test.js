@@ -32,16 +32,17 @@ test('RadioGroup label line wraps the note under a long label instead of squeezi
 	assert.doesNotMatch(rule(sheet, '.note'), /white-space:\s*nowrap/);
 });
 
-test('Toggle grow truncates its label with an ellipsis and keeps the plain layout otherwise', async () => {
+test('Toggle truncates a long label with an ellipsis; grow shares the row', async () => {
 	const src = await read('molecules/Toggle.svelte');
-	assert.match(src, /<span class="label">\{@render children\?\.\(\)\}<\/span>/);
+	assert.match(src, /<span class="label" \{@attach cutTitle\}>\{@render children\?\.\(\)\}<\/span>/);
 	const sheet = css(src);
-	assert.match(rule(sheet, '.label'), /display:\s*contents/);
-	const grow = rule(sheet, '.toggle.grow .label');
-	assert.match(grow, /display:\s*block/);
-	assert.match(grow, /overflow:\s*hidden/);
-	assert.match(grow, /text-overflow:\s*ellipsis/);
-	assert.match(grow, /min-width:\s*0/);
+	assert.match(rule(sheet, '.toggle'), /min-width:\s*0/);
+	assert.match(rule(sheet, '.toggle'), /max-width:\s*100%/);
+	const label = rule(sheet, '.label');
+	assert.match(label, /display:\s*block/);
+	assert.match(label, /overflow:\s*hidden/);
+	assert.match(label, /text-overflow:\s*ellipsis/);
+	assert.match(label, /min-width:\s*0/);
 	assert.match(rule(sheet, '.toggle.grow'), /flex:\s*1 1 0/);
 });
 

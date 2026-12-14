@@ -28,7 +28,9 @@ them in JS — less code, better a11y, fewer edge cases:
   background, focus restore and `::backdrop`, all from the browser.
 - **Popover API** (`popover` / `popovertarget`) for Popover & Menu — top layer
   (no z-index races), light-dismiss and Escape handled natively; we add only
-  smart placement (anchors to the trigger, flips into the viewport).
+  smart placement (anchors to the trigger, flips into the viewport, and caps a
+  panel taller than the room on either side so it scrolls inside with focus
+  kept in it).
 - **Native form controls** under Checkbox / RadioGroup / Select / Switch — real
   keyboard, form participation and a11y; only the visuals are tokenised.
 - **`color-scheme`** per theme so native widgets/scrollbars match; **`@media

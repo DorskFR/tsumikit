@@ -1,3 +1,5 @@
+import screenshot from './images/screenshot.svg';
+
 export type Person = {
 	handle: string;
 	name: string;
@@ -102,7 +104,7 @@ export const files: FileItem[] = [
 		name: 'screenshot-2026-09-25-at-14.02.11.png',
 		size: 1_284_311,
 		type: 'image/png',
-		url: 'https://picsum.photos/seed/tsu-152/96',
+		url: screenshot,
 	},
 	{ name: 'quarterly-report.pdf', size: 88_120, type: 'application/pdf' },
 	{ name: 'meeting-notes.md', size: 2_048, type: 'text/markdown' },

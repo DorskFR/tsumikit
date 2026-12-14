@@ -82,23 +82,30 @@ test('Avatar uses theme tokens only, no colour literals', () => {
 	assert.ok(hasDecl(css, '.avatar', 'font-weight', 'var(--fw-semibold)'));
 	assert.ok(hasDecl(css, '.avatar', 'flex', 'none'));
 	assert.ok(hasDecl(css, '.avatar', 'width', '2rem'));
-	assert.ok(hasDecl(css, '.avatar', 'font-size', 'calc(2rem * 0.46)'));
+	assert.ok(hasDecl(css, '.avatar', 'font-size', 'var(--fs-base)'));
 	assert.ok(hasDecl(css, '.square', 'border-radius', 'calc(2rem / 4)'));
-	for (const [size, box] of [['xs', '1.25rem'], ['sm', '1.5rem'], ['lg', '2.5rem']]) {
+	for (const [size, box, initial, glyph] of [
+		['xs', '1.25rem', 'var(--fs-xs)', 'var(--icon-sm)'],
+		['sm', '1.5rem', 'var(--fs-xs)', 'var(--fs-lg)'],
+		['lg', '2.5rem', 'var(--fs-lg)', 'var(--fs-2xl)']
+	]) {
 		assert.ok(hasDecl(css, `.size-${size}`, 'width', box));
 		assert.ok(hasDecl(css, `.size-${size}`, 'height', box));
-		assert.ok(hasDecl(css, `.size-${size}`, 'font-size', `calc(${box} * 0.46)`));
+		assert.ok(hasDecl(css, `.size-${size}`, 'font-size', initial), 'initials sit on the type scale');
 		assert.ok(hasDecl(css, `.square.size-${size}`, 'border-radius', `calc(${box} / 4)`));
-		assert.ok(hasDecl(css, `.glyph.size-${size}`, 'font-size', `calc(${box} * 0.72)`));
+		assert.ok(hasDecl(css, `.glyph.size-${size}`, 'font-size', glyph));
 	}
-	assert.ok(hasDecl(css, '.status', 'box-shadow', '0 0 0 2px var(--bg-elevated)'));
+	assert.ok(hasDecl(css, '.glyph', 'font-size', 'var(--icon-xl)'));
+	assert.ok(hasDecl(css, '.status', 'box-shadow', 'var(--ring-status)'));
 });
 
-const HUED_BG = /background: color-mix\(in srgb, hsl\(\$\{resolvedHue\} var\(--mach-bg-sl\)\) (\d+)%, var\(--bg\)\)/;
-const HUED_FG = /color: color-mix\(in srgb, hsl\(\$\{resolvedHue\} var\(--mach-fg-sl\)\) (\d+)%, var\(--text\)\)/;
+const ID = /--id-(\d+)-fill: color-mix\(in srgb, hsl\((\d+) var\(--mach-bg-sl\)\) (\d+)%, var\(--bg\)\);\s*--id-\1-text: color-mix\(in srgb, hsl\(\2 var\(--mach-fg-sl\)\) (\d+)%, var\(--text\)\);/g;
+const ids = [...tokens.matchAll(ID)].map((m) => ({ slot: Number(m[1]), hue: Number(m[2]), bgPct: Number(m[3]), fgPct: Number(m[4]) }));
+/** @param {number} hue */
+const slotOf = (hue) => Math.round((((hue % 360) + 360) % 360) / 30) % 12;
 
-/** Hue of the inline hashed fill. @param {Element} el */
-const hueOf = (el) => el.getAttribute('style')?.match(/background: color-mix\(in srgb, hsl\((\d+) /)?.[1] ?? '';
+/** Identity slot of the inline hashed fill. @param {Element} el */
+const hueOf = (el) => el.getAttribute('style')?.match(/background: var\(--id-(\d+)-fill\)/)?.[1] ?? '';
 
 /** @param {number} h @param {number} s @param {number} l */
 function hslToRgb(h, s, l) {
@@ -128,10 +135,11 @@ function contrast(a, b) {
 /** sRGB `color-mix(in srgb, a p%, b)`. @param {number[]} a @param {number[]} b @param {number} p */
 const mix = (a, b, p) => a.map((v, i) => v * p + b[i] * (1 - p));
 
-test('hashed avatars clear AA (4.5:1) at every hue on every bundled theme', () => {
-	const bgPct = Number(source.match(HUED_BG)?.[1]);
-	const fgPct = Number(source.match(HUED_FG)?.[1]);
-	assert.ok(bgPct > 0 && fgPct > 0, 'hued fill and ink derive from the --mach-*-sl pairs');
+test('the twelve identity hues are theme tokens that clear AA (4.5:1) on every bundled theme', () => {
+	assert.deepEqual(
+		ids.map((i) => [i.slot, i.hue]),
+		Array.from({ length: 12 }, (_, i) => [i, i * 30])
+	);
 	const blocks = [...`${tokens}${themes}`.matchAll(/(\[data-theme=[^\]]*\]|:root)[^{]*\{([^}]*)\}/g)];
 	let checked = 0;
 	for (const [, name, body] of blocks) {
@@ -141,11 +149,11 @@ test('hashed avatars clear AA (4.5:1) at every hue on every bundled theme', () =
 		const surface = body.match(/--c-bg:\s*(#[0-9a-fA-F]{3,6})/);
 		if (!bg || !fg || !text || !surface) continue;
 		checked++;
-		for (let h = 0; h < 360; h++) {
-			const fill = mix(hslToRgb(h, Number(bg[1]), Number(bg[2])), hexToRgb(surface[1]), bgPct / 100);
-			const ink = mix(hslToRgb(h, Number(fg[1]), Number(fg[2])), hexToRgb(text[1]), fgPct / 100);
+		for (const { hue, bgPct, fgPct } of ids) {
+			const fill = mix(hslToRgb(hue, Number(bg[1]), Number(bg[2])), hexToRgb(surface[1]), bgPct / 100);
+			const ink = mix(hslToRgb(hue, Number(fg[1]), Number(fg[2])), hexToRgb(text[1]), fgPct / 100);
 			const c = contrast(fill, ink);
-			assert.ok(c >= 4.5, `${name} hue ${h}: ${c.toFixed(2)}`);
+			assert.ok(c >= 4.5, `${name} hue ${hue}: ${c.toFixed(2)}`);
 		}
 	}
 	assert.ok(checked >= 20, `themes checked: ${checked}`);
@@ -155,11 +163,12 @@ test('same seed yields the same hue; seed and hue override name', () => {
 	const a = render({ name: 'nanachi' });
 	const b = render({ name: 'nanachi' });
 	assert.equal(hueOf(a.el), hueOf(b.el));
-	assert.equal(hueOf(a.el), String(avatarHue('nanachi')));
+	assert.equal(hueOf(a.el), String(slotOf(avatarHue('nanachi'))));
 	const seeded = render({ name: 'Display Name', seed: 'user-42' });
-	assert.equal(hueOf(seeded.el), String(avatarHue('user-42')));
-	assert.equal(hueOf(render({ name: 'x', hue: 210 }).el), '210');
-	assert.match(a.el.getAttribute('style') ?? '', /; color: color-mix\(in srgb, hsl\(\d+ var\(--mach-fg-sl\)\) 25%, var\(--text\)\);$/);
+	assert.equal(hueOf(seeded.el), String(slotOf(avatarHue('user-42'))));
+	assert.equal(hueOf(render({ name: 'x', hue: 210 }).el), '7');
+	assert.equal(hueOf(render({ name: 'x', hue: 359 }).el), '0', 'hues wrap round to the nearest step');
+	assert.match(a.el.getAttribute('style') ?? '', /; color: var\(--id-\d+-text\);$/);
 	assert.ok(a.el.classList.contains('hued'));
 });
 

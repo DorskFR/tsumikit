@@ -142,6 +142,7 @@
 	{/if}
 	{#if collapsible}
 		<Heading {level} {size} class="sh-title">
+			<!-- tsumikit-lint-ignore no-raw-control -- the heading text itself is the collapse toggle -->
 			<button
 				type="button"
 				class="sh-toggle"
@@ -153,7 +154,7 @@
 				{#if icon}
 					<span class="sh-icon" aria-hidden="true"><Icon name={icon} /></span>
 				{/if}
-				{text}
+				<span class="sh-label" title={text}>{text}</span>
 			</button>
 		</Heading>
 	{:else}
@@ -210,21 +211,28 @@
 		color: var(--text);
 		min-width: 0;
 		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.sh-group :global(.sh-title) {
+		overflow: hidden;
+		overflow-wrap: normal;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.sh-ok :global(.sh-title) {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.sh-warn :global(.sh-title) {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.sh-danger :global(.sh-title) {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.sh-info :global(.sh-title) {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	.sh-accent :global(.sh-title) {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.sh-uppercase :global(.sh-title) {
 		text-transform: uppercase;
@@ -233,16 +241,16 @@
 		color: var(--text-muted);
 	}
 	.sh-ok.sh-uppercase :global(.sh-title) {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.sh-warn.sh-uppercase :global(.sh-title) {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.sh-danger.sh-uppercase :global(.sh-title) {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.sh-info.sh-uppercase :global(.sh-title) {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	.sh-icon {
 		display: inline-flex;
@@ -251,26 +259,27 @@
 		line-height: var(--lh-none);
 	}
 	.sh-ok .sh-icon {
-		color: var(--ok);
+		color: var(--ok-text);
 	}
 	.sh-warn .sh-icon {
-		color: var(--warn);
+		color: var(--warn-text);
 	}
 	.sh-danger .sh-icon {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.sh-info .sh-icon {
-		color: var(--info);
+		color: var(--info-text);
 	}
 	.sh-accent .sh-icon {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.sh-swatch {
 		flex: none;
 		width: 0.625rem;
 		height: 0.625rem;
+		box-sizing: border-box;
+		border: var(--edge-width) solid var(--border-strong);
 		border-radius: var(--r-sm);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
 	}
 	.section-header :global(.sh-subtitle) {
 		flex: 1 1 auto;
@@ -288,6 +297,16 @@
 		align-items: center;
 		gap: var(--sp-2);
 		min-width: 0;
+		max-width: 100%;
+	}
+	.sh-head :global(.sh-count) {
+		flex: none;
+	}
+	.sh-label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.sh-toggle {
 		display: inline-flex;
@@ -301,9 +320,17 @@
 		text-transform: inherit;
 		letter-spacing: inherit;
 		color: inherit;
+		max-width: 100%;
+		overflow: hidden;
 		text-align: start;
+		text-overflow: ellipsis;
 		cursor: pointer;
 		border-radius: var(--r-sm);
+	}
+	@media (pointer: coarse) {
+		.sh-toggle {
+			min-height: var(--touch-target);
+		}
 	}
 	.sh-toggle:focus-visible {
 		outline: var(--focus-ring);

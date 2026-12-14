@@ -36,7 +36,7 @@ test('props: title with label alias, level 1-4 (default 2), size, subtitle, icon
 
 test('title is a Heading at the given level; count is muted, normal-weight tabular Text', () => {
 	assert.match(component, /<Heading {level} {size} class="sh-title">{text}<\/Heading>/);
-	assert.match(component, /<Heading {level} {size} class="sh-title">\s*<button\s+type="button"\s+class="sh-toggle"/);
+	assert.match(component, /<Heading {level} {size} class="sh-title">\s*(?:<!--[^>]*-->\s*)?<button\s+type="button"\s+class="sh-toggle"/);
 	assert.match(component, /<Text tone="muted" weight="normal" numeric class="sh-count">{count}<\/Text>/);
 	assert.match(component, /<Text variant="caption" class="sh-subtitle">{subtitle}<\/Text>/);
 });
@@ -72,11 +72,11 @@ test('collapsible turns the title into a disclosure button controlling the child
 
 test('each tone tints the title and icon from its semantic token', () => {
 	for (const t of ['ok', 'warn', 'danger', 'info', 'accent']) {
-		assert.match(component, new RegExp(`\\.sh-${t} :global\\(\\.sh-title\\)\\s*{\\s*color: var\\(--${t}\\);`));
-		assert.match(component, new RegExp(`\\.sh-${t} \\.sh-icon\\s*{\\s*color: var\\(--${t}\\);`));
+		assert.match(component, new RegExp(`\\.sh-${t} :global\\(\\.sh-title\\)\\s*{\\s*color: var\\(--${t}-text\\);`));
+		assert.match(component, new RegExp(`\\.sh-${t} \\.sh-icon\\s*{\\s*color: var\\(--${t}-text\\);`));
 	}
 	for (const t of ['ok', 'warn', 'danger', 'info']) {
-		assert.match(component, new RegExp(`\\.sh-${t}\\.sh-uppercase :global\\(\\.sh-title\\)\\s*{\\s*color: var\\(--${t}\\);`));
+		assert.match(component, new RegExp(`\\.sh-${t}\\.sh-uppercase :global\\(\\.sh-title\\)\\s*{\\s*color: var\\(--${t}-text\\);`));
 	}
 	assert.doesNotMatch(component, /\.sh-accent\.sh-uppercase/);
 	assert.match(component, /\.section-header :global\(\.sh-title\)\s*{[^}]*color: var\(--text\);/s);

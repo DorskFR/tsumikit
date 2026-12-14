@@ -23,7 +23,7 @@ test('toned cards tint border and background from the semantic token', () => {
 		assert.match(
 			card,
 			new RegExp(
-				`\\.card-${t}\\s*{\\s*border-color: color-mix\\(in srgb, var\\(--${t}\\) \\d+%, var\\(--surface-edge\\)\\);\\s*background: color-mix\\(in srgb, var\\(--${t}\\) \\d+%, var\\(--surface-fill\\)\\);`
+				`\\.card-${t}\\s*{\\s*border-color: var\\(--${t}-edge\\);\\s*background: var\\(--${t}-wash\\);`
 			)
 		);
 	}

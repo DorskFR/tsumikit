@@ -9,6 +9,7 @@
 	import { type AnchorRect, placeAt } from '#lib/floating.js';
 	import { playSound } from '#lib/sound.js';
 	import { caretRect, comboboxAction } from './combobox-keyboard.js';
+	import { cutTitle } from './cut-title.js';
 
 	type FieldEl = HTMLInputElement | HTMLTextAreaElement;
 	type Placement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
@@ -248,6 +249,7 @@
 					aria-selected={i === active}
 					class="cb-option"
 					class:active={i === active}
+					{@attach cutTitle}
 					onpointerdown={(e) => e.preventDefault()}
 					onpointerenter={() => (index = i)}
 					onclick={() => select(i)}

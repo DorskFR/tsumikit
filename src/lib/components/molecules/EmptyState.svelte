@@ -123,24 +123,34 @@
 		height: 3rem;
 		border-radius: var(--r-lg);
 		font-size: var(--fs-xl);
-		color: var(--accent);
-		background: color-mix(in srgb, currentColor 14%, transparent);
-		border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+		color: var(--accent-text);
+		background: var(--accent-tint);
+		border: var(--edge-width) solid var(--accent-line);
 	}
 	.empty-ok .empty-chip {
-		color: var(--ok);
+		color: var(--ok-text);
+		background: var(--ok-tint);
+		border-color: var(--ok-line);
 	}
 	.empty-warn .empty-chip {
-		color: var(--warn);
+		color: var(--warn-text);
+		background: var(--warn-tint);
+		border-color: var(--warn-line);
 	}
 	.empty-danger .empty-chip {
-		color: var(--danger);
+		color: var(--danger-text);
+		background: var(--danger-tint);
+		border-color: var(--danger-line);
 	}
 	.empty-info .empty-chip {
-		color: var(--info);
+		color: var(--info-text);
+		background: var(--info-tint);
+		border-color: var(--info-line);
 	}
 	.empty-neutral .empty-chip {
 		color: var(--text-muted);
+		background: var(--surface-fill-2);
+		border-color: var(--surface-edge);
 	}
 	.empty-compact .empty-chip {
 		width: 2.25rem;
@@ -177,6 +187,7 @@
 		font-weight: var(--fw-semibold);
 		color: var(--text);
 		line-height: var(--lh-snug);
+		text-wrap: balance;
 	}
 	.empty-desc {
 		margin: 0;
@@ -184,6 +195,7 @@
 		font-size: var(--fs-sm);
 		color: var(--text-muted);
 		line-height: var(--lh-normal);
+		text-wrap: pretty;
 	}
 	.empty-action {
 		margin-top: var(--sp-1);

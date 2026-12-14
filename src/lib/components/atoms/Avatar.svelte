@@ -41,14 +41,10 @@
 	const hashed = $derived(tone === undefined);
 	const hidden = $derived(decorative || !name.trim());
 	const resolvedHue = $derived(hashed ? (hue ?? avatarHue(seed ?? name)) : undefined);
-	// The fill carries the identity; the initial is theme ink with a hue tint.
-	// These ratios are the ones that clear 4.5:1 at every hue on every bundled
-	// theme (see tests/avatar-contract.test.js).
-	const hueStyle = $derived(
-		resolvedHue === undefined
-			? ''
-			: `background: color-mix(in srgb, hsl(${resolvedHue} var(--mach-bg-sl)) 70%, var(--bg)); color: color-mix(in srgb, hsl(${resolvedHue} var(--mach-fg-sl)) 25%, var(--text));`
-	);
+	// The fill carries the identity; hues snap to the twelve --id-* theme tokens,
+	// which clear 4.5:1 on every bundled theme (tests/avatar-contract.test.js).
+	const slot = $derived(resolvedHue === undefined ? undefined : Math.round((((resolvedHue % 360) + 360) % 360) / 30) % 12);
+	const hueStyle = $derived(slot === undefined ? '' : `background: var(--id-${slot}-fill); color: var(--id-${slot}-text);`);
 	const sizeStyle = $derived.by(() => {
 		if (typeof size !== 'number') return '';
 		const box = `width: ${size}px; height: ${size}px; font-size: calc(${size}px * ${glyph === undefined ? 0.46 : 0.72});`;
@@ -92,7 +88,7 @@
 		height: 2rem;
 		border-radius: var(--r-pill);
 		font-weight: var(--fw-semibold);
-		font-size: calc(2rem * 0.46);
+		font-size: var(--fs-base);
 		line-height: var(--lh-none);
 		background: var(--bg-elevated-2);
 		color: var(--text-muted);
@@ -102,17 +98,17 @@
 	.size-xs {
 		width: 1.25rem;
 		height: 1.25rem;
-		font-size: calc(1.25rem * 0.46);
+		font-size: var(--fs-xs);
 	}
 	.size-sm {
 		width: 1.5rem;
 		height: 1.5rem;
-		font-size: calc(1.5rem * 0.46);
+		font-size: var(--fs-xs);
 	}
 	.size-lg {
 		width: 2.5rem;
 		height: 2.5rem;
-		font-size: calc(2.5rem * 0.46);
+		font-size: var(--fs-lg);
 	}
 	.square {
 		border-radius: calc(2rem / 4);
@@ -127,29 +123,31 @@
 		border-radius: calc(2.5rem / 4);
 	}
 	.accent {
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
-		color: var(--accent);
+		background: var(--accent-tint);
+		color: var(--accent-text);
 	}
 	.bare {
 		background: none;
 		color: inherit;
 	}
 	.glyph {
-		font-size: calc(2rem * 0.72);
+		font-size: var(--icon-xl);
 		font-weight: var(--fw-normal);
 	}
 	.glyph.size-xs {
-		font-size: calc(1.25rem * 0.72);
+		font-size: var(--icon-sm);
 	}
 	.glyph.size-sm {
-		font-size: calc(1.5rem * 0.72);
+		font-size: var(--fs-lg);
 	}
 	.glyph.size-lg {
-		font-size: calc(2.5rem * 0.72);
+		font-size: var(--fs-2xl);
 	}
 	.text {
 		display: block;
-		overflow: hidden;
+		max-width: 100%;
+		overflow-x: clip;
+		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.status {
@@ -160,6 +158,6 @@
 		line-height: 0;
 		border-radius: var(--r-pill);
 		transform: translate(25%, -25%);
-		box-shadow: 0 0 0 2px var(--bg-elevated);
+		box-shadow: var(--ring-status);
 	}
 </style>

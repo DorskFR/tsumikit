@@ -30,5 +30,5 @@
 	<FileButton label="Attach (xs)" box="xs" variant="ghost" onfiles={log} />
 	<FileButton label="Attach (sm)" box="sm" variant="ghost" onfiles={log} />
 	<FileButton label="Attach (md)" box="md" onfiles={log} />
-	<FileButton label="Attach (lg)" box="lg" icon="image" variant="primary" onfiles={log} />
+	<FileButton label="Attach (lg)" box="lg" icon="image" onfiles={log} />
 </Cluster>

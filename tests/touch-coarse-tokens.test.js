@@ -15,7 +15,7 @@ test('coarse pointers: md controls and md/lg boxes are 44px targets', () => {
 	const block = coarseRoot();
 	assert.match(block, /--control-height-default: var\(--touch-target\);/);
 	assert.match(block, /--box-md: var\(--touch-target\);/);
-	assert.match(tokens, /--box-lg: var\(--control-height-default\);/);
+	assert.match(tokens, /--box-lg: var\(--control-height-large\);/, 'lg boxes line up with lg controls');
 });
 
 test('coarse pointers: compact slabs reach the full touch target', () => {

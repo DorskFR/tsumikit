@@ -22,5 +22,5 @@
 </Cluster>
 <Cluster wrap={false}>
 	<Input grow placeholder="Invite by email" aria-label="Invite by email" />
-	<Button variant="primary" control>Invite</Button>
+	<Button variant="primary">Invite</Button>
 </Cluster>

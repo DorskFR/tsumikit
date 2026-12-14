@@ -15,7 +15,7 @@
 
 <div class="list">
 	<SwipeRow disabled trailingAction={del}>
-		<div class="body split"><Text size="sm">Billing receipt</Text><Badge size="xs">locked</Badge></div>
+		<div class="body split"><Text size="sm">Billing receipt</Text><Badge size="xs" truncate>locked</Badge></div>
 	</SwipeRow>
 	<SwipeRow threshold={0.15} trailingAction={del}>
 		<div class="body"><Text size="sm">threshold 0.15: a short flick deletes</Text></div>
@@ -47,6 +47,7 @@
 	}
 	.split {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: var(--sp-2);
 	}

@@ -46,15 +46,17 @@ test('track base up to the cap, subdued bg + border region past it', () => {
 	assert.match(component, /\.size-lg \.track\s*{\s*height: 10px;/);
 	assert.match(component, /\.marker\s*{[^}]*height: 12px;/);
 	assert.match(component, /\.size-lg \.marker\s*{\s*height: 16px;/);
-	assert.match(component, /\.track\s*{[^}]*background: color-mix\(in oklab, var\(--ok\) 26%, var\(--bg\)\);/);
+	assert.match(component, /\.track\s*{[^}]*background: var\(--ok-tint-strong\);/);
 	assert.match(component, /bind:this={trackEl}\s*style:--cap="{capPct}%"/);
 	assert.equal(component.match(/--cap\b/g)?.length, 2);
-	assert.match(component, /\.track::after\s*{[^}]*inset: 0 0 0 var\(--cap\);[^}]*background: var\(--bg\);[^}]*box-shadow: inset 0 0 0 var\(--edge-width\) var\(--track-edge\);/);
+	assert.match(component, /\.track::after\s*{[^}]*inset: 0 0 0 var\(--cap\);[^}]*background: var\(--bg\);[^}]*border: var\(--edge-width\) solid var\(--track-edge\);/);
 	assert.match(component, /\.track\s*{[^}]*cursor: ew-resize;/);
 });
 
 test('handle: 3x16 bar in --text with a 2px surface ring, role=slider with aria values', () => {
-	assert.match(component, /\.handle\s*{[^}]*width: 3px;[^}]*height: 16px;[^}]*background: var\(--text\);[^}]*box-shadow: 0 0 0 2px var\(--surface\);[^}]*cursor: ew-resize;/);
+	assert.match(component, /\.handle\s*{[^}]*box-sizing: content-box;[^}]*width: 3px;[^}]*height: 16px;[^}]*border: 2px solid var\(--surface\);[^}]*background: var\(--text\) padding-box;[^}]*cursor: ew-resize;/);
+	assert.doesNotMatch(component, /\.handle\s*{[^}]*box-shadow/);
+	assert.match(component, /\.handle::before\s*{\s*content: '';\s*position: absolute;\s*inset: min\(0px, calc\(\(100% - var\(--hit-target\)\) \/ 2\)\);/);
 	assert.match(component, /role="slider"/);
 	assert.match(component, /aria-valuemin={min}/);
 	assert.match(component, /aria-valuemax={max}/);
@@ -216,9 +218,9 @@ test('capTone thresholds', () => {
 });
 
 test('track base tint follows the current tone, not the accent', () => {
-	assert.match(component, /\.tone-warn \.track\s*{\s*background: color-mix\(in oklab, var\(--warn\) 26%, var\(--bg\)\);/);
-	assert.match(component, /\.tone-danger \.track\s*{\s*background: color-mix\(in oklab, var\(--danger\) 26%, var\(--bg\)\);/);
-	assert.doesNotMatch(component, /var\(--accent\) 26%/);
+	assert.match(component, /\.tone-warn \.track\s*{\s*background: var\(--warn-tint-strong\);/);
+	assert.match(component, /\.tone-danger \.track\s*{\s*background: var\(--danger-tint-strong\);/);
+	assert.doesNotMatch(component, /--accent-tint/);
 });
 
 test('readout clips at readoutWidth with an ellipsis and exposes the full text as a title', () => {

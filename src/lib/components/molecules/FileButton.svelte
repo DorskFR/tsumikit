@@ -87,8 +87,10 @@
 	class:box-lg={box === 'lg'}
 	class:hit-compact={hitArea === 'compact'}
 	class:disabled
+	aria-disabled={disabled ? 'true' : undefined}
 	aria-label={onlyIcon ? label : undefined}
 >
+	<!-- tsumikit-lint-ignore no-raw-control -- the native file picker input, visually hidden -->
 	<input
 		class="sr-only"
 		type="file"
@@ -231,8 +233,8 @@
 		.file-btn.icon-only:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
-			inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
-			inset-inline-start: min(0px, calc((100% - var(--touch-target)) / 2));
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)));
+			inset-inline-start: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)));
 			inset-inline-end: 0;
 		}
 	}

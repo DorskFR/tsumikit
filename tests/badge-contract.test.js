@@ -47,9 +47,11 @@ test('Badge tints from root tokens per tone class; color tints inline', () => {
 	for (const [tone, token] of Object.entries(TONES)) {
 		assert.match(badge, new RegExp(`class:badge-${tone}=\\{t === '${tone}'\\}`));
 		const tint = rule(`.badge-${tone}`);
-		assert.ok(tint.includes(`color: color-mix(in oklab, var(${token}) 75%, var(--text));`), tone);
-		assert.ok(tint.includes(`border-color: color-mix(in srgb, var(${token}) 40%, transparent);`), tone);
-		assert.ok(tint.includes(`background: color-mix(in srgb, var(${token}) 12%, transparent);`), tone);
+		const name = { '--text-muted': '--neutral', '--c-violet': '--violet' }[token] ?? token;
+		const [text, line, fill] = [`var(${name}-text)`, `var(${name}-line)`, `var(${name}-tint)`];
+		assert.ok(tint.includes(`color: ${text};`), tone);
+		assert.ok(tint.includes(`border-color: ${line};`), tone);
+		assert.ok(tint.includes(`background: ${fill};`), tone);
 	}
 	assert.match(badge, /const inline = \$derived\(\(color \? `color: \$\{color\};` : ''\) \+/);
 	assert.doesNotMatch(badge, /(background|border-color|outline-color): \$\{/);
@@ -60,7 +62,7 @@ test('Badge tints from root tokens per tone class; color tints inline', () => {
 	assert.ok(custom.includes('background: color-mix(in srgb, currentColor 12%, transparent);'));
 	const ink = rule('.badge-ink');
 	assert.ok(ink.includes('display: contents;'));
-	assert.ok(ink.includes('color: color-mix(in oklab, currentColor 75%, var(--text));'));
+	assert.ok(ink.includes('color: var(--text);'), 'an arbitrary colour cannot guarantee 4.5:1 as text, so the label stays --text');
 	assert.match(css, /\.active\.badge-custom,\s*\.solid\.badge-custom \{\s*background: currentColor;\s*border-color: currentColor;/);
 	assert.match(css, /\.active > \.badge-ink,\s*\.solid > \.badge-ink \{\s*color: var\(--text-on-accent\);/);
 	assert.match(css, /\.interactive:hover > \.badge-ink \{\s*color: var\(--text\);/);

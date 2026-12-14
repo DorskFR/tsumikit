@@ -43,6 +43,7 @@ async function bundle(generate, entry) {
 		conditions: generate === 'server' ? ['svelte', 'node', 'import'] : ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
 		alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+		loader: { '.svg': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.jpeg': 'dataurl', '.webp': 'dataurl' },
 		plugins: [sveltePlugin({ compilerOptions: { css: 'injected', generate } })]
 	});
 	return out.outputFiles[0].text;

@@ -1,0 +1,5 @@
+{
+	"constraints": {
+		"action-rows": [{ "name": "page actions", "scope": "main", "max": 1 }]
+	}
+}

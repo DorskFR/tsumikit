@@ -182,6 +182,7 @@
 			{#if dots}
 				<div class="dots" role="group" aria-label="Choose slide">
 					{#each slides as _, i (i)}
+						<!-- tsumikit-lint-ignore no-raw-control -- a slide dot is a compact pager mark, not a labelled button -->
 						<button
 							type="button"
 							class="dot"
@@ -251,45 +252,56 @@
 	.dots {
 		display: flex;
 		align-items: center;
-		gap: var(--sp-2);
 	}
 	.dot {
 		position: relative;
-		width: var(--sp-2);
-		height: var(--sp-2);
+		display: grid;
+		place-items: center;
+		width: var(--box-xs);
+		height: var(--box-sm);
 		padding: 0;
 		border: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+	.dot::after {
+		content: '';
+		width: var(--sp-2);
+		height: var(--sp-2);
 		border-radius: var(--r-pill);
 		background: var(--border);
-		cursor: pointer;
 		transition:
 			background var(--dur-fast) var(--ease),
 			scale var(--dur-fast) var(--ease);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.dot:hover {
+		.dot:hover::after {
 			background: var(--text-faint);
 		}
 	}
-	.dot:active {
+	.dot:active::after {
 		scale: var(--press-scale-sm);
 	}
-	.dot.active {
+	.dot.active::after {
 		background: var(--accent);
 		scale: 1.25;
 	}
 	.dot:focus-visible {
+		outline: none;
+	}
+	.dot:focus-visible::after {
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset);
 	}
 	@media (pointer: coarse) {
-		.dots {
-			gap: var(--sp-4);
+		.dot {
+			width: var(--touch-target);
 		}
 		.dot::before {
 			content: '';
 			position: absolute;
-			inset: calc((100% - var(--sp-6)) / 2);
+			inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
+			inset-inline: 0;
 		}
 	}
 	.counter {

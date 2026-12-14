@@ -365,7 +365,7 @@
 	.card-fx {
 		position: absolute;
 		inset: calc(-1 * var(--edge-width));
-		padding: 1.5px;
+		padding: var(--focus-ring-width);
 		border-radius: inherit;
 		pointer-events: none;
 		opacity: 0;
@@ -485,32 +485,32 @@
 	}
 
 	.card-ok {
-		border-color: color-mix(in srgb, var(--ok) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--ok) 8%, var(--surface-fill));
+		border-color: var(--ok-edge);
+		background: var(--ok-wash);
 	}
 	.card-warn {
-		border-color: color-mix(in srgb, var(--warn) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--warn) 8%, var(--surface-fill));
+		border-color: var(--warn-edge);
+		background: var(--warn-wash);
 	}
 	.card-danger {
-		border-color: color-mix(in srgb, var(--danger) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--danger) 8%, var(--surface-fill));
+		border-color: var(--danger-edge);
+		background: var(--danger-wash);
 	}
 	.card-info {
-		border-color: color-mix(in srgb, var(--info) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--info) 8%, var(--surface-fill));
+		border-color: var(--info-edge);
+		background: var(--info-wash);
 	}
 	.card-accent {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--accent) 8%, var(--surface-fill));
+		border-color: var(--accent-edge);
+		background: var(--accent-wash);
 	}
 	.card-attention {
-		border-color: color-mix(in srgb, var(--attention-bar) 55%, var(--surface-edge));
-		background: color-mix(in srgb, var(--attention-bar) 8%, var(--surface-fill));
+		border-color: var(--warn-edge);
+		background: var(--warn-wash);
 	}
 	.card.card-attention {
 		background: var(--attention-bg);
-		box-shadow: inset 3px 0 0 var(--attention-bar);
+		box-shadow: var(--attention-shadow);
 	}
 
 	/* Stacked effect — two back layers peeking out bottom-right. The front
@@ -560,22 +560,22 @@
 
 	.stack-ok::before,
 	.stack-ok::after {
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-		background: color-mix(in srgb, var(--ok) 12%, var(--bg-elevated));
+		border-color: var(--ok-line);
+		background: var(--ok-wash);
 	}
 	.stack-warn::before,
 	.stack-warn::after {
-		border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-		background: color-mix(in srgb, var(--warn) 12%, var(--bg-elevated));
+		border-color: var(--warn-line);
+		background: var(--warn-wash);
 	}
 	.stack-danger::before,
 	.stack-danger::after {
-		border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-		background: color-mix(in srgb, var(--danger) 12%, var(--bg-elevated));
+		border-color: var(--danger-line);
+		background: var(--danger-wash);
 	}
 	.stack-info::before,
 	.stack-info::after {
-		border-color: color-mix(in srgb, var(--info) 45%, transparent);
-		background: color-mix(in srgb, var(--info) 12%, var(--bg-elevated));
+		border-color: var(--info-line);
+		background: var(--info-wash);
 	}
 </style>

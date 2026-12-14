@@ -1,0 +1,35 @@
+{
+	"constraints": {
+		"action-rows": [{ "name": "page actions", "scope": "main, [data-tsu=PageShell], dialog", "max": 2 }],
+		"repeated-actions": [
+			{
+				"name": "page actions",
+				"scope": "main, [data-tsu=PageShell], dialog",
+				"max": 1,
+				"item": "li, tr, [role=row], [role=listitem], [role=option], [role=menuitem]"
+			}
+		],
+		"insets": [
+			{
+				"name": "page content",
+				"scope": "[data-tsu=PageShell]",
+				"selector": "[data-tsu=PageShell] > .ps-column > *",
+				"max": 48
+			}
+		],
+		"single-line": [
+			{
+				"name": "nav label",
+				"scope": "nav",
+				"selector": "a, button:not([data-tsu=Card]):not(.btn-stacked)",
+				"truncate": true
+			},
+			{
+				"name": "button label",
+				"selector": ".btn-label, .btn-stack-label, .btn-layer-label, .opt-label, [data-tsu=Button]:not(:has(.btn-label, .btn-stack-label, .btn-layer-label)), button:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card], [data-tsu=Link], [data-tsu=Gauge]), [role=button]:not([data-tsu=Button], [data-tsu=OptionButton], [data-tsu=Card])",
+				"truncate": true
+			}
+		],
+		"unique-text": [{ "name": "page title", "selector": "h1, header .title" }]
+	}
+}

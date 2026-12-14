@@ -36,7 +36,7 @@ test('block items shrink and truncate their label instead of pushing the pill wi
 	const item = rule(css, '.seg-block .seg-item');
 	assert.equal(item.flex, '1 1 0');
 	assert.equal(item['min-width'], '0');
-	const label = rule(css, '.seg-block .seg-label');
+	const label = rule(css, '.seg-label');
 	assert.equal(label['min-width'], '0');
 	assert.equal(label.overflow, 'hidden');
 	assert.equal(label['text-overflow'], 'ellipsis');
@@ -44,7 +44,7 @@ test('block items shrink and truncate their label instead of pushing the pill wi
 });
 
 test('the coarse-pointer slab and the keyboard contract are untouched', () => {
-	assert.match(css, /\.seg-item::before\s*{[^}]*inset-block: var\(--touch-slab\)/);
+	assert.match(css, /\.seg-item::before\s*{[^}]*inset-block: var\(--touch-slab-block\)/);
 	assert.equal(rule(css, '.seg').padding, 'var(--sp-0-5)');
 	assert.match(seg, /tabindex=\{stop\?\.value === o\.value \? 0 : -1\}/);
 });

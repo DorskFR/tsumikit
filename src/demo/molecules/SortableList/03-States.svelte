@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'States',
 		caption: 'An empty list renders nothing (pair it with an EmptyState); one row has disabled arrows; locked rows keep a spacer instead of a grip; long names truncate inside the row.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

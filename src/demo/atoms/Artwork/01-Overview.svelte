@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Artwork, Cluster, Stack, Text } from '@dorsk/tsumikit';
+	import { Artwork, Card, Cluster, Stack, Text } from '@dorsk/tsumikit';
 	import { tracks } from '../../fixtures';
 
 	let playing = $state(tracks[0].id);
@@ -23,24 +23,9 @@
 </Cluster>
 <Cluster gap="var(--sp-3)">
 	{#each tracks as t (t.id)}
-		<button type="button" class="tile" onclick={() => (playing = t.id)} aria-pressed={playing === t.id}>
+		<Card as="button" interactive padding="none" border="none" maxWidth="5.5rem" onclick={() => (playing = t.id)} aria-pressed={playing === t.id}>
 			<Artwork alt="" seed={t.album} size="5.5rem" hover />
 			<Text size="xs" truncate block>{t.title}</Text>
-		</button>
+		</Card>
 	{/each}
 </Cluster>
-
-<style>
-	.tile {
-		all: unset;
-		display: grid;
-		gap: var(--sp-1);
-		width: 5.5rem;
-		cursor: pointer;
-		border-radius: var(--r-md);
-	}
-	.tile:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-</style>

@@ -23,7 +23,7 @@
 <style>
 	.fx {
 		display: grid;
-		gap: var(--sp-2);
+		gap: var(--sp-3);
 		justify-items: start;
 	}
 	code {

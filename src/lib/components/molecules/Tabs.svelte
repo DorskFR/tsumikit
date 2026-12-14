@@ -40,6 +40,7 @@
 	import IconButton from '#lib/components/molecules/IconButton.svelte';
 	import { playSound } from '#lib/sound.js';
 	import { isModifiedClick } from '#lib/url-state.svelte.js';
+	import { cutTitle } from '#lib/components/molecules/cut-title.js';
 
 	let {
 		tabs,
@@ -75,7 +76,7 @@
 		onclose?: (id: string) => void;
 		/** Accessible name of each close control. */
 		closeLabel?: string;
-		/** Widest a tab may grow before its label truncates (any CSS length). */
+		/** Widest a tab may grow before its label truncates (any CSS length); 20rem by default. */
 		tabMaxWidth?: string;
 		/** Rendered before the icon and label of every tab (a status dot, a number). */
 		leading?: Snippet<[TabItem]>;
@@ -256,7 +257,7 @@
 {#snippet body(t: TabItem)}
 	{#if leading}{@render leading(t)}{/if}
 	{#if t.icon}<Icon name={t.icon} />{/if}
-	<span class="label">{t.label}</span>
+	<span class="label" {@attach t.title ? undefined : cutTitle}>{t.label}</span>
 	{#if t.count !== undefined}<Badge size="sm" tone={value === t.id ? 'accent' : 'neutral'}>{t.count}</Badge>{/if}
 {/snippet}
 
@@ -325,6 +326,7 @@
 						{@render body(t)}
 					</a>
 				{:else}
+					<!-- tsumikit-lint-ignore no-raw-control -- a role=tab, this component is the tablist -->
 					<button
 						type="button"
 						{...t.attrs}
@@ -391,6 +393,7 @@
 	.tab {
 		display: inline-flex;
 		flex: 0 0 auto;
+		max-width: 20rem;
 		white-space: nowrap;
 		align-items: center;
 		gap: var(--sp-2);
@@ -413,7 +416,6 @@
 	}
 	.tab.closable {
 		cursor: pointer;
-		padding-inline-end: var(--sp-2);
 		user-select: none;
 	}
 	@media (hover: hover) and (pointer: fine) {
@@ -471,17 +473,18 @@
 		& .tablist {
 			isolation: isolate;
 			flex: 0 1 auto;
-			padding: 3px;
+			padding: var(--sp-1);
 			border-bottom: 0;
 			border-radius: var(--r-pill);
 			background: var(--surface-fill-2);
-			box-shadow: inset 0 0 0 var(--edge-width) var(--surface-edge);
+			outline: var(--edge-width) solid var(--surface-edge);
+			outline-offset: calc(-1 * var(--edge-width));
 		}
 		& .actions {
 			border-bottom: 0;
 		}
 		& .tab {
-			min-height: calc(var(--control-md) - 6px);
+			min-height: calc(var(--control-md) - 2 * var(--sp-1));
 			margin-bottom: 0;
 			border-bottom: 0;
 			border-radius: var(--r-pill);
@@ -497,25 +500,16 @@
 		& .tablist:not(.placed) .tab.selected {
 			background: var(--surface);
 		}
-		& .tab.selected:focus-visible {
-			outline: none;
-		}
 		& .indicator {
-			top: 3px;
-			bottom: 3px;
+			top: var(--sp-1);
+			bottom: var(--sp-1);
 			z-index: -1;
 			height: auto;
 			border-radius: var(--r-pill);
 			background: var(--surface);
-			box-shadow:
-				0 0 0 var(--edge-width) color-mix(in srgb, var(--accent) 35%, var(--surface-edge)),
-				0 1px 3px color-mix(in srgb, var(--text) 14%, transparent);
+			outline: var(--edge-width) solid var(--accent-line);
+			box-shadow: var(--shadow-sm);
 			transition-timing-function: var(--ease-spring-bounce);
-		}
-		& .tablist:has(.tab.selected:focus-visible) .indicator {
-			box-shadow:
-				0 0 0 2px var(--accent),
-				0 1px 3px color-mix(in srgb, var(--text) 14%, transparent);
 		}
 	}
 	/* Ink blot: a tint spreads from the click point and a short mark springs in under the label. */
@@ -545,8 +539,8 @@
 			border-radius: var(--r-pill);
 			background: radial-gradient(
 				circle closest-side,
-				color-mix(in srgb, var(--accent) 22%, transparent) 0 55%,
-				color-mix(in srgb, var(--accent) 14%, transparent) 80%,
+				var(--accent-tint-strong) 0 55%,
+				var(--accent-tint) 80%,
 				transparent
 			);
 			scale: 0;
@@ -564,7 +558,7 @@
 			transition-timing-function: ease, var(--ease-out);
 		}
 		& .tab::after {
-			inset: auto 30% 4px;
+			inset: auto 30% var(--sp-1);
 			height: 2px;
 			border-radius: var(--r-xs);
 			background: var(--accent);

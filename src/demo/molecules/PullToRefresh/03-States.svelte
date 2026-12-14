@@ -17,19 +17,19 @@
 </script>
 
 <div class="frame">
-	<PullToRefresh style="height: 100%" disabled>
+	<PullToRefresh style="height: 100%; border-radius: inherit" disabled>
 		<div class="pane"><Text size="sm">Disabled while offline sync runs.</Text></div>
 	</PullToRefresh>
 </div>
 <div class="frame">
-	<PullToRefresh style="height: 100%" onrefresh={failing}>
+	<PullToRefresh style="height: 100%; border-radius: inherit" onrefresh={failing}>
 		<div class="pane">
 			{#if error}<Callout tone="danger">{error}</Callout>{:else}<Text size="sm">Pull to trigger a failing fetch.</Text>{/if}
 		</div>
 	</PullToRefresh>
 </div>
 <div class="frame">
-	<PullToRefresh style="height: 100%" onrefresh={() => new Promise((r) => setTimeout(r, 600))}>
+	<PullToRefresh style="height: 100%; border-radius: inherit" onrefresh={() => new Promise((r) => setTimeout(r, 600))}>
 		<EmptyState size="inline" title="No new orders" description="Pull down to check again." />
 	</PullToRefresh>
 </div>
@@ -40,7 +40,7 @@
 		height: 9rem;
 		border: 1px solid var(--border);
 		border-radius: var(--r-md);
-		overflow: hidden;
+		min-width: 0;
 	}
 	.pane {
 		padding: var(--sp-3);

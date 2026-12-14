@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from 'node:fs';
-import { RULES, lintPaths, resolveComposition, selectRules } from './index.mjs';
+import { dirname, resolve } from 'node:path';
+import { RULES, lintPaths, resolveComposition, resolveOverrides, selectRules } from './index.mjs';
 
 const HELP = `tsumikit-lint [options] [paths...]
 
@@ -21,6 +22,9 @@ Suppress a line with a comment on the line above:
   <!-- tsumikit-lint-ignore no-raw-control -->   (markup)
 Composition rules need the rule id and a reason:
   <!-- tsumikit-lint-ignore page-inset -- full-bleed hero art -->
+
+Skip rules for whole files in the config (paths or globs relative to it; never composition rules):
+  { "overrides": [{ "files": ["src/lib/ui/Button.svelte"], "disable": ["no-raw-control"], "reason": "is the control" }] }
 
 Rules:
 ${RULES.map((r) => `  ${r.id.padEnd(20)} ${r.description}`).join('\n')}
@@ -62,18 +66,18 @@ function formatText({ files, findings }) {
 }
 
 /** @param {string} path */
-function loadComposition(path) {
+function loadConfig(path) {
 	const file = path || 'tsumikit-lint.config.json';
-	if (!path && !existsSync(file)) return resolveComposition();
+	if (!path && !existsSync(file)) return { composition: resolveComposition(), overrides: [], base: process.cwd() };
 	let config;
 	try {
 		config = JSON.parse(readFileSync(file, 'utf8'));
 	} catch (e) {
 		throw new Error(`cannot read config ${file}: ${/** @type {Error} */ (e).message}`);
 	}
-	const unknown = Object.keys(config ?? {}).filter((k) => k !== 'composition');
+	const unknown = Object.keys(config ?? {}).filter((k) => k !== 'composition' && k !== 'overrides');
 	if (unknown.length) throw new Error(`unknown config key(s) in ${file}: ${unknown.join(', ')}`);
-	return resolveComposition(config.composition);
+	return { composition: resolveComposition(config.composition), overrides: resolveOverrides(config.overrides, file), base: dirname(resolve(file)) };
 }
 
 async function main() {
@@ -99,9 +103,9 @@ async function main() {
 		process.stderr.write(`tsumikit-lint: ${e.message}\n`);
 		return 2;
 	}
-	let composition;
+	let config;
 	try {
-		composition = loadComposition(opts.config);
+		config = loadConfig(opts.config);
 	} catch (e) {
 		process.stderr.write(`tsumikit-lint: ${e.message}\n`);
 		return 2;
@@ -113,7 +117,7 @@ async function main() {
 			return 2;
 		}
 	}
-	const result = await lintPaths(paths, { rules, composition });
+	const result = await lintPaths(paths, { rules, ...config });
 	if (opts.json) {
 		process.stdout.write(
 			`${JSON.stringify(
@@ -121,7 +125,8 @@ async function main() {
 					files: result.files,
 					rules: rules.map((r) => r.id),
 					errorCount: result.findings.length,
-					findings: result.findings
+					findings: result.findings,
+					exempt: result.exempt
 				},
 				null,
 				2

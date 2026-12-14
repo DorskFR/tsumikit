@@ -84,7 +84,8 @@ test('the caret is the kit chevron, sized to the control height, with square inn
 	assert.ok(hasDecl(style, '.split .split-caret :global(.pop-trigger)', 'border-radius', '0 var(--r-md) var(--r-md) 0'));
 	assert.ok(hasDecl(style, '.split .split-caret :global(.pop-trigger)', 'padding', '0'));
 	assert.ok(hasDecl(style, '.split .split-main :global(.btn)', 'border-radius', 'var(--r-md) 0 0 var(--r-md)'));
-	assert.ok(hasDecl(style, '.split-caret', 'margin-inline-start', 'calc(-1 * var(--edge-width))'));
+	assert.ok(hasDecl(style, '.split .split-caret :global(.pop-trigger)', 'border-inline-start-width', '0'));
+	assert.ok(!hasDecl(style, '.split-caret', 'margin-inline-start', 'calc(-1 * var(--edge-width))'));
 });
 
 test('caret="half" halves the caret width and keeps its chevron size', () => {

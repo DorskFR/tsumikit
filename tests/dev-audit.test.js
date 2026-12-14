@@ -206,7 +206,8 @@ test('with DEV false the audit body is dead code and AppShell bundles without it
 	assert.ok(!appShell.includes('reportDesignIssues'));
 });
 
-test('the shell demo file rows meet --touch-target on coarse pointers', async () => {
+test('the shell demo file list is a plain list, not a column of inert buttons', async () => {
 	const page = await readFile(new URL('../src/routes/shell/+page.svelte', import.meta.url), 'utf8');
-	assert.match(page, /@media \(pointer: coarse\) \{\s*\.file-row \{\s*min-height: var\(--touch-target\);/);
+	assert.match(page, /<ul class="file-list">/);
+	assert.doesNotMatch(page, /<button/);
 });

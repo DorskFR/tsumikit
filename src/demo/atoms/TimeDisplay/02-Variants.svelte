@@ -19,11 +19,11 @@
 
 <Cluster gap="var(--sp-4)">
 	<span class="cell"><TimeDisplay current={62} duration={1425} size="sm" /><Text size="xs" tone="muted">sm</Text></span>
-	<span class="cell"><TimeDisplay current={62} duration={1425} size="md" /><Text size="xs" tone="muted">md</Text></span>
 	<span class="cell"><TimeDisplay current={62} duration={1425} remaining /><Text size="xs" tone="muted">remaining</Text></span>
 	<span class="cell"><TimeDisplay current={62} duration={1425} toggle={false} /><Text size="xs" tone="muted">static</Text></span>
 	<span class="cell"><TimeDisplay current={5025} duration={7384} formatTime={hhmmss} /><Text size="xs" tone="muted">custom format</Text></span>
 </Cluster>
+<span class="cell"><TimeDisplay current={62} duration={1425} size="md" /><Text size="xs" tone="muted">md</Text></span>
 
 <style>
 	.cell {

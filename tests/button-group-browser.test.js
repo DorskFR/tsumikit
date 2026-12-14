@@ -21,7 +21,7 @@ const skip = browser ? false : 'playwright chromium cannot launch';
 
 /**
  * @typedef {{ left: number, right: number, height: number }} Box
- * @typedef {{ rect: Box, radii: string[], labels: string[] }} Segment
+ * @typedef {{ rect: Box, startEdge: number, spill: number, radii: string[], labels: string[] }} Segment
  * @typedef {{ box: Box, group: Box, scroll: number, edge: number, segs: Segment[] }} Measured
  */
 
@@ -58,21 +58,27 @@ test('segments join on one divider, round only the outer corners, never overflow
 						const cs = getComputedStyle(s);
 						return {
 							rect: s.getBoundingClientRect().toJSON(),
+						startEdge: Number.parseFloat(cs.borderLeftWidth),
+						spill: Math.max(
+							0,
+							...Array.from(s.querySelectorAll('[data-label]'), (l) => l.getBoundingClientRect().right - s.getBoundingClientRect().right)
+						),
 							radii: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius],
 							labels: Array.from(s.querySelectorAll('[data-label]'), (l) => getComputedStyle(l).display)
 						};
 					})
 				};
 			};
-			return { plain: measure('plain'), narrow: measure('narrow'), cq: measure('cq') };
+			return { plain: measure('plain'), row: measure('row'), narrow: measure('narrow'), cq: measure('cq') };
 		});
 
-		/** @type {{ plain: Measured, narrow: Measured, cq: Measured }} */
-		const { plain, narrow, cq } = got;
+		/** @type {{ plain: Measured, row: Measured, narrow: Measured, cq: Measured }} */
+		const { plain, row, narrow, cq } = got;
 		assert.ok(plain.edge > 0);
 		for (let i = 1; i < plain.segs.length; i++) {
 			const overlap = plain.segs[i - 1].rect.right - plain.segs[i].rect.left;
-			assert.ok(Math.abs(overlap - plain.edge) < 0.01, `segment ${i} overlaps its neighbour by one edge (${overlap})`);
+			assert.ok(Math.abs(overlap) < 0.01, `segment ${i} abuts its neighbour without overlap (${overlap})`);
+			assert.equal(plain.segs[i].startEdge, 0, `segment ${i} drops its inline-start edge so one divider shows`);
 			assert.equal(plain.segs[i].rect.height, plain.segs[0].rect.height);
 		}
 		const [first, mid, last] = plain.segs;
@@ -86,6 +92,10 @@ test('segments join on one divider, round only the outer corners, never overflow
 		assert.notEqual(last.radii[2], '0px');
 		assert.equal(last.radii[3], '0px');
 		assert.ok(plain.segs.every((s) => s.labels.every((d) => d !== 'none')), 'labels shown by default');
+
+		const natural = plain.group.right - plain.group.left;
+		assert.ok(Math.abs(row.group.right - row.group.left - natural) < 0.5, `beside a long title the group keeps its natural width (${row.group.right - row.group.left} vs ${natural})`);
+		assert.ok(row.segs.every((s) => s.spill <= 0), `no segment label spills beside a long title ${JSON.stringify(row.segs.map((s) => s.spill))}`);
 
 		assert.ok(narrow.group.right <= narrow.box.right + 0.5, 'group stays inside a 14rem box');
 		assert.ok(narrow.segs.every((s) => s.rect.right <= narrow.box.right + 0.5), 'no segment escapes the box');

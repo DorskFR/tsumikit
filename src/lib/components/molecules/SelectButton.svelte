@@ -173,10 +173,20 @@
 		}
 	}
 	.select-button.row :global(.btn) {
+		min-width: 0;
 		justify-content: flex-start;
 		gap: var(--sp-2);
 		width: 100%;
 		font-weight: var(--fw-semibold);
+	}
+	/* A row label wider than the row ends in an ellipsis; the select keeps
+	   the full label as its accessible name. */
+	.sb-label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		line-height: var(--lh-normal);
 	}
 	.sb-glyph {
 		display: inline-flex;

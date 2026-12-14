@@ -40,8 +40,8 @@ test('clicks and keys from nested interactive elements are ignored', () => {
 test('attention tone adds a class, a left bar and the attention background', () => {
 	assert.match(card, /type Tone = SharedTone \| 'attention'/);
 	assert.match(card, /class:card-attention={t === 'attention'}/);
-	assert.match(card, /\.card-attention\s*{\s*border-color: color-mix\(in srgb, var\(--attention-bar\) \d+%, var\(--surface-edge\)\);/);
-	assert.match(card, /\.card\.card-attention\s*{\s*background: var\(--attention-bg\);\s*box-shadow: inset 3px 0 0 var\(--attention-bar\);/);
+	assert.match(card, /\.card-attention\s*{\s*border-color: var\(--warn-edge\);/);
+	assert.match(card, /\.card\.card-attention\s*{\s*background: var\(--attention-bg\);\s*box-shadow: var\(--attention-shadow\);/);
 });
 
 test('maxWidth sets an inline max-width and stretches the card', () => {

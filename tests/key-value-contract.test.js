@@ -36,9 +36,10 @@ test('renders a semantic <dl> grid with dt/dd pairs grouped by display: contents
 	assert.match(component, /<dl\s+data-tsu="KeyValue"/);
 	assert.match(component, /<dt class="kv-label">{row\.label}<\/dt>/);
 	assert.match(component, /<dd class="kv-value">/);
-	assert.match(component, /\.kv\s*{[^}]*display: grid;[^}]*grid-template-columns: max-content minmax\(0, 1fr\);/s);
-	assert.match(component, /\.kv-cols-2\s*{\s*grid-template-columns: repeat\(2, max-content minmax\(0, 1fr\)\);/);
+	assert.match(component, /\.kv\s*{[^}]*display: grid;[^}]*grid-template-columns: fit-content\(40%\) minmax\(0, 1fr\);/s);
+	assert.match(component, /\.kv-cols-2\s*{\s*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, max\(12em, calc\(\(100% - var\(--sp-4\)\) \/ 2\)\)\), 1fr\)\);/);
 	assert.match(component, /\.kv-row\s*{\s*display: contents;/);
+	assert.match(component, /\.kv-cols-2 \.kv-row\s*{\s*display: grid;\s*grid-template-columns: minmax\(min-content, 2fr\) minmax\(0, 3fr\);/);
 	assert.match(component, /\.kv-align-end \.kv-value\s*{\s*text-align: end;/);
 });
 

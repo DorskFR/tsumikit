@@ -150,6 +150,7 @@
 			}
 		}}
 	>
+		<!-- tsumikit-lint-ignore no-raw-control -- the native file picker input, visually hidden -->
 		<input
 			bind:this={input}
 			class="sr-only"
@@ -211,7 +212,7 @@
 	}
 	.dz.over {
 		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+		background: var(--accent-wash);
 		color: var(--text);
 	}
 	.dz.disabled {
@@ -242,7 +243,7 @@
 		gap: var(--sp-2);
 		text-align: center;
 		color: var(--text);
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		background: var(--accent-tint);
 		border: 2px dashed var(--accent);
 		border-radius: var(--r-lg);
 		pointer-events: none;
@@ -258,9 +259,11 @@
 	.dz-label {
 		font-weight: var(--fw-semibold);
 		font-size: var(--fs-sm);
+		text-wrap: balance;
 	}
 	.dz-hint {
 		font-size: var(--fs-xs);
 		color: var(--text-muted);
+		text-wrap: balance;
 	}
 </style>

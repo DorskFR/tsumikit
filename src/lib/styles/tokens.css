@@ -21,8 +21,8 @@
   --c-border: #2c323d;
   --c-border-strong: #757d8b;
   --c-text: #e6e9ef;
-  --c-text-muted: #939caa;
-  --c-text-faint: #747e8e;
+  --c-text-muted: #a2abba;
+  --c-text-faint: #919cac;
 
   --c-accent: #4cc3f0;
   --c-accent-ink: #04130c;
@@ -45,6 +45,21 @@
   --role-mcp: var(--c-teal);
   /* compact/clear boundary — neutral "paper white" so it reads as structure */
   --role-boundary: var(--c-text-muted);
+  --role-user-wash: color-mix(in srgb, var(--role-user) 8%, var(--surface-fill));
+  --role-user-edge: color-mix(in srgb, var(--role-user) 50%, var(--border));
+  --role-user-line: color-mix(in srgb, var(--role-user) 40%, transparent);
+  --role-assistant-wash: color-mix(in srgb, var(--role-assistant) 8%, var(--surface-fill));
+  --role-assistant-edge: color-mix(in srgb, var(--role-assistant) 50%, var(--border));
+  --role-assistant-line: color-mix(in srgb, var(--role-assistant) 40%, transparent);
+  --role-system-wash: color-mix(in srgb, var(--role-system) 8%, var(--surface-fill));
+  --role-system-edge: color-mix(in srgb, var(--role-system) 50%, var(--border));
+  --role-system-line: color-mix(in srgb, var(--role-system) 40%, transparent);
+  --role-tool-wash: color-mix(in srgb, var(--role-tool) 8%, var(--surface-fill));
+  --role-tool-edge: color-mix(in srgb, var(--role-tool) 50%, var(--border));
+  --role-tool-line: color-mix(in srgb, var(--role-tool) 40%, transparent);
+  --role-mcp-wash: color-mix(in srgb, var(--role-mcp) 8%, var(--surface-fill));
+  --role-mcp-edge: color-mix(in srgb, var(--role-mcp) 50%, var(--border));
+  --role-mcp-line: color-mix(in srgb, var(--role-mcp) 40%, transparent);
 
   /* ---- Markdown / syntax-highlight tokens (CCT-161) — themeable ---- */
   --md-text: var(--c-text-muted); /* base prose: grayish */
@@ -96,6 +111,56 @@
   --attention-bg: color-mix(in srgb, var(--c-amber) 12%, transparent);
   --attention-bar: var(--c-amber);
 
+  /* Tone tints: tint/tint-strong/line are translucent fills and rings, wash an opaque card tint, edge a toned border, text the tone's text colour on its own tints. */
+  --accent-tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-tint-strong: color-mix(in srgb, var(--accent) 20%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+  --accent-wash: color-mix(in srgb, var(--accent) 8%, var(--surface-fill));
+  --accent-edge: color-mix(in srgb, var(--accent) 50%, var(--border));
+  --accent-text: color-mix(in oklab, var(--accent) 75%, var(--text));
+  --info-tint: color-mix(in srgb, var(--info) 12%, transparent);
+  --info-tint-strong: color-mix(in srgb, var(--info) 20%, transparent);
+  --info-line: color-mix(in srgb, var(--info) 40%, transparent);
+  --info-wash: color-mix(in srgb, var(--info) 8%, var(--surface-fill));
+  --info-edge: color-mix(in srgb, var(--info) 50%, var(--border));
+  --info-text: color-mix(in oklab, var(--info) 75%, var(--text));
+  --ok-tint: color-mix(in srgb, var(--ok) 12%, transparent);
+  --ok-tint-strong: color-mix(in srgb, var(--ok) 20%, transparent);
+  --ok-line: color-mix(in srgb, var(--ok) 40%, transparent);
+  --ok-wash: color-mix(in srgb, var(--ok) 8%, var(--surface-fill));
+  --ok-edge: color-mix(in srgb, var(--ok) 50%, var(--border));
+  --ok-text: color-mix(in oklab, var(--ok) 75%, var(--text));
+  --warn-tint: color-mix(in srgb, var(--warn) 12%, transparent);
+  --warn-tint-strong: color-mix(in srgb, var(--warn) 20%, transparent);
+  --warn-line: color-mix(in srgb, var(--warn) 40%, transparent);
+  --warn-wash: color-mix(in srgb, var(--warn) 8%, var(--surface-fill));
+  --warn-edge: color-mix(in srgb, var(--warn) 50%, var(--border));
+  --warn-text: color-mix(in oklab, var(--warn) 75%, var(--text));
+  --danger-tint: color-mix(in srgb, var(--danger) 12%, transparent);
+  --danger-tint-strong: color-mix(in srgb, var(--danger) 20%, transparent);
+  --danger-line: color-mix(in srgb, var(--danger) 40%, transparent);
+  --danger-wash: color-mix(in srgb, var(--danger) 8%, var(--surface-fill));
+  --danger-edge: color-mix(in srgb, var(--danger) 50%, var(--border));
+  --danger-text: color-mix(in oklab, var(--danger) 75%, var(--text));
+  --neutral-tint: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  --neutral-line: color-mix(in srgb, var(--text-muted) 40%, transparent);
+  --neutral-text: color-mix(in oklab, var(--text-muted) 75%, var(--text));
+  --violet-tint: color-mix(in srgb, var(--c-violet) 12%, transparent);
+  --violet-line: color-mix(in srgb, var(--c-violet) 40%, transparent);
+  --violet-text: color-mix(in oklab, var(--c-violet) 75%, var(--text));
+  --skeleton: color-mix(in srgb, var(--text) 7%, transparent);
+  --skeleton-highlight: color-mix(in srgb, var(--text) 13%, transparent);
+  --redact: color-mix(in srgb, var(--text) 18%, transparent);
+  --border-faint: color-mix(in srgb, var(--border) 45%, transparent);
+  --ring-selected: 0 0 0 2px var(--bg), 0 0 0 3px var(--text);
+  --ring-status: 0 0 0 2px var(--bg-elevated);
+  --ring-inset-accent: inset 0 0 0 1px var(--accent);
+  --attention-shadow: inset 3px 0 0 var(--attention-bar);
+  --glow-active: 0 0 6px var(--dot-active);
+  --glow-stale: 0 0 6px var(--dot-stale);
+  --glow-dead: 0 0 6px var(--dot-dead);
+  --glow-hibernated: 0 0 6px var(--dot-hibernated);
+
   /* machine-badge tinting (CCT-271, fixed CCT-272) — the hue is per-machine
 	   (name hash or operator override, --mh, set on the badge element), but the
 	   saturation/lightness come from the theme as `<sat%> <light%>` PAIRS. The
@@ -107,6 +172,31 @@
   --mach-bg-sl: 45% 22%;
   --mach-fg-sl: 70% 80%;
   --mach-border-sl: 45% 35%;
+  /* Identity hues for hashed avatars: twelve 30° steps, fill and initial ink per theme. */
+  --id-0-fill: color-mix(in srgb, hsl(0 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-0-text: color-mix(in srgb, hsl(0 var(--mach-fg-sl)) 25%, var(--text));
+  --id-1-fill: color-mix(in srgb, hsl(30 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-1-text: color-mix(in srgb, hsl(30 var(--mach-fg-sl)) 25%, var(--text));
+  --id-2-fill: color-mix(in srgb, hsl(60 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-2-text: color-mix(in srgb, hsl(60 var(--mach-fg-sl)) 25%, var(--text));
+  --id-3-fill: color-mix(in srgb, hsl(90 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-3-text: color-mix(in srgb, hsl(90 var(--mach-fg-sl)) 25%, var(--text));
+  --id-4-fill: color-mix(in srgb, hsl(120 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-4-text: color-mix(in srgb, hsl(120 var(--mach-fg-sl)) 25%, var(--text));
+  --id-5-fill: color-mix(in srgb, hsl(150 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-5-text: color-mix(in srgb, hsl(150 var(--mach-fg-sl)) 25%, var(--text));
+  --id-6-fill: color-mix(in srgb, hsl(180 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-6-text: color-mix(in srgb, hsl(180 var(--mach-fg-sl)) 25%, var(--text));
+  --id-7-fill: color-mix(in srgb, hsl(210 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-7-text: color-mix(in srgb, hsl(210 var(--mach-fg-sl)) 25%, var(--text));
+  --id-8-fill: color-mix(in srgb, hsl(240 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-8-text: color-mix(in srgb, hsl(240 var(--mach-fg-sl)) 25%, var(--text));
+  --id-9-fill: color-mix(in srgb, hsl(270 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-9-text: color-mix(in srgb, hsl(270 var(--mach-fg-sl)) 25%, var(--text));
+  --id-10-fill: color-mix(in srgb, hsl(300 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-10-text: color-mix(in srgb, hsl(300 var(--mach-fg-sl)) 25%, var(--text));
+  --id-11-fill: color-mix(in srgb, hsl(330 var(--mach-bg-sl)) 70%, var(--bg));
+  --id-11-text: color-mix(in srgb, hsl(330 var(--mach-fg-sl)) 25%, var(--text));
 
   /* ---- Typography ---- */
   /* "Inter" resolves only when font.css (bundled, app.css imports it) is loaded;
@@ -196,6 +286,9 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --dot-ring: rgb(0 0 0 / 0.35);
+  --stripe: rgb(255 255 255 / 0.18);
 
   /* ---- Controls ----
 	   `size="sm"` is the compact toolbar contract shared by Button, Popover and
@@ -245,7 +338,7 @@
   --box-xs: 1.5rem;
   --box-sm: var(--control-height-compact);
   --box-md: 2.5rem;
-  --box-lg: var(--control-height-default);
+  --box-lg: var(--control-height-large);
   /* Minimum hit area on coarse pointers (WCAG 2.5.8); px so it never shrinks
 	   under a small root font-size. */
   --touch-target: 44px;
@@ -261,6 +354,14 @@
 	   min-height to --touch-target-compact instead. */
   --touch-target-compact: 40px;
   --touch-slab: min(-8px, calc((100% - var(--touch-target-compact)) / 2));
+  /* Slabs never reach a neighbour: inline-start growth stops at the tightest gap (--sp-1), block growth at half a
+     coarse row gap (--sp-3). A slab insets from the padding box, so a bordered owner takes the -bordered cap and a
+     32px control reaches 44px in rows 12px apart. */
+  --hit-slab-inline: max(var(--hit-slab), calc(-1 * var(--sp-1)));
+  --touch-slab-inline: max(var(--touch-slab), calc(-1 * var(--sp-1)));
+  --hit-slab-block: max(var(--hit-slab), calc(var(--sp-3) / -2));
+  --touch-slab-block: max(var(--touch-slab), calc(var(--sp-3) / -2));
+  --touch-slab-block-bordered: max(var(--touch-slab), calc(var(--sp-3) / -2 - var(--edge-width)));
 
   /* ---- Layout ---- */
   /* Fixed (px, not rem): the header is chrome that must NOT scale with the

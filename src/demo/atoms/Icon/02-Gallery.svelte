@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { Icon, Input, Text, toasts } from '@dorsk/tsumikit';
+	import { Card, Icon, Input, Text, toasts } from '@dorsk/tsumikit';
 	import { ICON_NAMES } from './data';
 
 	let query = $state('');
@@ -25,10 +25,10 @@
 {/if}
 <div class="gallery">
 	{#each shown as name (name)}
-		<button type="button" class="cell" onclick={() => copy(name)} title="Copy {name}">
+		<Card as="button" interactive padding="sm" border="none" class="cell" onclick={() => copy(name)} title="Copy {name}">
 			<Icon {name} size={22} />
 			<Text size="xs" tone="muted" truncate block>{name}</Text>
-		</button>
+		</Card>
 	{/each}
 </div>
 
@@ -38,23 +38,13 @@
 		grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
 		gap: var(--sp-1);
 	}
-	.cell {
-		all: unset;
+	.gallery :global(.cell) {
 		display: grid;
-		justify-items: center;
 		gap: var(--sp-1);
-		padding: var(--sp-2) var(--sp-1);
-		border-radius: var(--r-md);
-		cursor: pointer;
 		min-width: 0;
 		text-align: center;
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.cell:hover {
-			background: var(--bg-elevated);
-		}
-	}
-	.cell:focus-visible {
-		outline: 2px solid var(--accent);
+	.gallery :global(.cell > .icon) {
+		justify-self: center;
 	}
 </style>

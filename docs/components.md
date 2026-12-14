@@ -14,7 +14,7 @@ Text, Heading, Button, Input (`icon` inset leading glyph,
 is used), Textarea, Select (`options` array with per-option `icon`/`emoji`/`hint`/`disabled`;
 the trigger overlays the selected option's glyph + muted hint on the native control), Switch, Checkbox (`size`
 sm/md/lg as on `Switch`),
-Slider (`ticks` draws a dot per step for a segmented slider), Progress, Gauge (vertical consumption cell, `variant` continuous/segments,
+Slider (`ticks` draws a dot per step for a segmented slider; the track and thumb are the 44px touch target, the clickable tick labels under it are 24px targets (WCAG 2.5.8), because a taller hit area would cover the track or the next label), Progress, Gauge (vertical consumption cell, `variant` continuous/segments,
 threshold tones via `warnAt`/`dangerAt`, `corner` snippet), Artwork (lazy cover image with seeded gradient + initials
 fallback, `aspect`, `status` overlay, `srcset`/`sizes` passed to the `<img>`), Avatar (grapheme-safe initial or `glyph`, hue hashed from
 `seed`/`name` or a fixed `tone`, `size` xs–lg or px, `shape` circle/square, `decorative`, corner `status`), Card (`tone` tints the surface for inline banners; `interactive` is a `role=button` only
@@ -23,17 +23,27 @@ when it holds no nested controls, and a consumer `onkeydown` runs first), Badge
 `icon`, `numeric`, `truncate`, `variant="text"` (no chip) or `"solid"` (filled with the tone),
 `removable`/`onremove` or any
 trailing action via `actionIcon`/`actionLabel`/`onaction` (on a clickable badge the action
-sits beside the link/button, never inside it), `removed` mutes and
+sits beside the link/button, never inside it; on touch it is 44px tall but only 24px wide,
+since a wider hit area would cover the badge label), `removed` mutes and
 strikes the pill for a restorable entry), Dot (`ring` dark halo over artwork), Swatch (colour chip:
 `color` any CSS colour, `size` sm/md/lg, `shape` circle/square, `label` → role=img
 else aria-hidden, `interactive` renders a button with `onclick` + `aria-pressed`
 from `selected`), Divider (standalone
 horizontal/vertical hairline, `tone`, `spacing`, optional centred label,
 `decorative` to drop the `separator` role), Link (`tone`, `underline`
-always/hover/none, default hover for navigation and titles; pass `always` inside prose, `align`), Icon (open registry — pass a `children` snippet for
+always/hover/none, default hover for navigation and titles; pass `always` inside prose, `align`, `block` for a
+standalone link in a list: its own line box and a full 44px target on touch, so stacked links never share a hit area), Icon (open registry — pass a `children` snippet for
 any custom SVG).
 
 ## Molecules
+
+Control labels stay on one line: a long label in a Toggle, SegmentedControl segment,
+FilterChips chip, Menu item, tab, Breadcrumb item, Pagination page, Disclosure / Accordion
+header or collapsible SectionHeader ends in an ellipsis, keeps its full text as the accessible
+name and shows it as `title` only while cut. Prose tables wider than their block scroll inside
+it and inline `code` breaks anywhere; ChatBubble's sending state is a dashed edge, not a fade;
+on touch screens NotificationItem titles and compact Disclosure rows are 44px tall, and hit
+slabs never reach over a neighbouring control.
 
 Field (`grow`), IconButton (`filled` forwards to `Icon`, for a
 filled pin/star toggle), SelectButton, Toggle, ToggleGroup (a labelled row of
@@ -41,7 +51,11 @@ independent pressed `Toggle`s, see [below](#togglegroup)), OptionButton (`value`
 `description` secondary text wired via `aria-describedby`, `onfocuschange(value)` on
 focus/hover to drive a preview pane), Modal,
 Popover (the panel is placed again whenever its size changes, so content that loads
-after opening stays on screen), RadialMenu (a FAB that fans `Menu` items out as petals on an arc, see below), Menu (items take a free-form trailing `tag` + `tagTone`, or a `tag` snippet,
+after opening stays on screen; a panel taller than the room above or below its trigger
+caps at the larger side and scrolls inside, so a long list on a phone never runs off the
+screen and Tab keeps focus inside it; the default trigger keeps its padding, border and
+box under a consumer reset such as `.app .row button { padding: 0 }`, while a `triggerClass`
+trigger keeps zero-specificity chrome so your class wins), RadialMenu (a FAB that fans `Menu` items out as petals on an arc, see below), Menu (items take a free-form trailing `tag` + `tagTone`, or a `tag` snippet,
 and an `attrs` object for `data-*`/test ids on the row; a checkable `pressed` item keeps
 its icon leading and shows its check trailing, or uses the leading check slot when it has
 no icon; selecting closes the menu unless `closeOnSelect={false}` or the item sets `keepOpen`;
@@ -94,7 +108,7 @@ NotificationItem (tone icon, title, two-line `text` with Show more, relative `ti
 unread Dot, `state` label for resolved items, up to two `actions` plus a "…" Menu,
 `requiresConfirm` asks inline, an `onaction` promise keeps the action pending;
 see [NotificationCenter](#notificationcenter-and-notificationitem)),
-Timestamp (`mode` date/time/datetime/relative/iso/`short-iso` for a locale-independent `YYYY-MM-DD`; `utc`; hover or click for a details popover; relative mode reads "5d ago", "2mo ago", "3y ago"), WorkingDir
+Timestamp (`mode` date/time/datetime/relative/iso/`short-iso` for a locale-independent `YYYY-MM-DD`; `utc`; hover or click for a details popover; relative mode reads "5d ago", "2mo ago", "3y ago"; the trigger stays on one line and ellipsizes in a narrow row, its accessible name keeps the full value), WorkingDir
 (fish-style path chip: ancestors abbreviate left to right as the slot narrows,
 then the leaf ellipsises down to `minLeaf`; `full` skips the fit, `copy` makes it
 a copy-on-click button; candidates via the `workingDirCandidates` helper).
@@ -111,6 +125,14 @@ are exported for trigger-char detection and token replacement).
 
 ## Organisms
 
+DetailHeader (detail page header: `title` as the page's only `h1`, `eyebrow`, `subtitle`,
+`meta` facts joined by `·`, optional `artwork`, one ActionBar from `primary` + `secondary`;
+stacks below 36rem of its own width, `bind:titleVisible` turns false once the `h1` scrolls
+away so an app bar can show the title; see [patterns.md](patterns.md#detail-pages)),
+ActionBar (one toolbar row: the primary, then secondaries in priority order, the tail moving
+into a More menu as the bar narrows, decided by container queries so a static render is right
+at any width; `maxInline`, `moreLabel`, `assumeWidth` (rem) for renderers without container
+queries; an action `id` repeated on the same `target` throws in dev),
 ConversationPanel / ConversationFeed (chat column + sticky
 feed, see below), DataTable (generic `<T>`, typed columns + cell snippets; `headerSnippets[key]`
 replaces a header cell (a select-all checkbox);
@@ -121,7 +143,7 @@ paints a left accent bar + `data-tone`, `rowClass(row)`, `rowActions` snippet
 for a hover/focus-revealed trailing cell (always visible on touch; under
 `layout="fixed"` its column is 3.5rem wide),
 `stickyOffset` for the sticky header's `top` (it sticks within the table's own
-scroller, so give the table a bounded height), `size="sm"`, `loading` (no rows:
+scroller, so give the table a bounded height), `size="sm"`, with the default `responsive="scroll"` the table scrolls sideways inside its own box (never the page) and a shadow marks the side with hidden columns (`data-overflow="start|end|both"` on the root, nothing when it fits; see [patterns.md](patterns.md#tables-on-phones)), `loading` (no rows:
 `loadingRows` skeleton rows at data-row height, default 5; with rows: one trailing
 skeleton row; `loadingLabel` is announced, not shown), `actions(row)` returning
 `RowAction[]` (`{ id, label, icon?, onselect, danger?, disabled? }`: the first
@@ -140,7 +162,7 @@ hooks on head/row/cell; `responsive="stack"` turns rows into cards below
 `stackBelow` (48rem, measured on the table's own box) using `Column.role`
 `title | detail | meta | actions | hidden` — detail cells get a `data-label`
 prefix, `Column.stackLabel: false` drops it so metas join on one `·` line
-and details share lines, meta values are set in `--font-mono`, stacked tables use `table-layout: fixed`,
+and details share lines, meta values are set in `--font-numeric` with tabular figures, stacked tables use `table-layout: fixed`,
 `stackActions="end"` closes every card with its actions, cells that render
 nothing get `data-empty` and are hidden and skipped by the `·` separators, the `<table>`
 stays a table for assistive tech), NotificationCenter (bell with unread badge,
@@ -155,6 +177,9 @@ shows while empty, and completion still runs through that field's provider).
 
 ## Layouts
 
+PageShell (the page column: owns the inline gutter, the reading width (`size`, default
+`--content-max`, `'none'` to fill) and the gap between sections; `as="main" | "article"`; a
+Container or PageShell nested inside renders flush; see [layout.md](layout.md#page-shell)),
 AppShell (responsive header/sidebar/main/footer — persistent
 sidebar on desktop, overlay drawer on mobile, optionally resizable;
 `layout="sidebar-full"` runs the sidebar the full height with the header over
@@ -165,17 +190,19 @@ mobile; the mobile drawer's state is `bind:open` with `onOpenChange(open)`, and
 `closeOnNavigate` (default `true`) closes it when a plain same-origin link inside
 it is clicked — a router can also close it, e.g. SvelteKit
 `afterNavigate(() => (navOpen = false))` with `<AppShell bind:open={navOpen}>`
-to cover `goto` and back/forward), NavBar (horizontal route bar — `<nav>` + `<a aria-current="page">`,
+to cover `goto` and back/forward; the closed mobile drawer is `visibility: hidden`, out of
+the tab order and hit testing, and the page's `scroll-padding-top` follows the header height so a
+focused control is never under it), NavBar (horizontal route bar — `<nav>` + `<a aria-current="page">`,
 icon/emoji + label + count badge; `placement="bar"` pins it to the bottom edge
 over `--z-nav` with `--safe-bottom` padding, `orientation` stacks or inlines the
-glyph, `maxWidth` centres the row; items without `href` are buttons that set a
+glyph (inline labels drop under their icon when the item is too narrow, never truncated), `maxWidth` centres the row; items without `href` are buttons that set a
 bindable `value` / `onchange`, in a `tablist` when none are links; `center`
 reserves a notch the items split around, for a raised FAB; `variant="floating"`
 insets it as an elevated rounded card), NavItem
 (collapses to an icon rail when the sidebar is narrow; `icon` from the
 registry, `iconPath` / `iconChildren` for custom glyphs, `activeStyle="bar"`
 for the inset-bar active look), MasterDetail (list + detail columns that
-become two pages — one pane at a time with a sticky 44px back header, keeping the
+become two pages — one pane at a time with a sticky 44px back header (a `Button`), keeping the
 list's scroll and focus — below
 their own `breakpoint`, so `selected` can be driven from the URL; `gap` spaces
 the columns and `divider="none"` drops the seam), Container, Stack
@@ -242,7 +269,8 @@ gutter (`--sp-4`, or the `gutter` you passed).
 
 Inline by default: `panel` shares the row with `children` on its `side`, drag the
 edge or use the arrow keys/Home/End on the separator, collapse it with the edge
-chevron; `width`/`minWidth`/`maxWidth` (px numbers or CSS lengths such as
+chevron (the panel content stops short of the collapse control, top or bottom, so rows never
+scroll under it); `width`/`minWidth`/`maxWidth` (px numbers or CSS lengths such as
 `'12rem'`) and `widthKey` persist the width. In a host narrower than 40rem the
 expanded panel overlays `children`, which keep the full width, collapsed or not. `mode="overlay"` turns it into a
 fixed non-modal drawer (`role="dialog"`) on the viewport edge: `bind:open`,
@@ -374,7 +402,9 @@ column. A Card without any of these is a plain padded box.
 
 `KeyValue` renders `rows: { label, value: string | number | Snippet, mono?,
 tone?, hint? }[]` as a semantic `<dl>` grid; `columns` 1 | 2, `dense`, `align`
-start | end. `LoadMore` is the tri-state list footer: `state` idle | loading |
+start | end. Labels wrap at 40% of the width instead of squeezing values; with
+`columns={2}` each pair flows into em-sized columns, so the list folds to one pair
+per row in a narrow box or under enlarged text. `LoadMore` is the tri-state list footer: `state` idle | loading |
 error | done, `onload`, `label`, `loadingLabel`, `errorLabel`, `retryLabel`,
 `doneLabel`, `pill` for the compact "load older" chip.
 
@@ -460,7 +490,7 @@ popover; Remove stays separate.
 
 ### NotificationCenter and NotificationItem
 
-`NotificationCenter` is a bell `IconButton` with the unread count (hidden at 0,
+`NotificationCenter` is a bell (`--box-md`, the same square in Popover and Drawer mode) with the unread count (hidden at 0,
 `99+` past the cap, the exact number in the accessible name). It opens a
 `Popover` on fine pointers and a bottom `Drawer` on coarse pointers or under 40rem
 (`sheet="auto"`; `true` / `false` force one). The panel is a dialog: header with
@@ -593,9 +623,9 @@ gives the initial (first grapheme, so emoji and flags stay whole) and the
 `aria-label`; `glyph` shows an emoji or character instead. The fill hue is
 hashed from `seed` (default `name`) — the same hash as Artwork — or set with
 `hue`; `tone` accent | neutral | none swaps the hash for a fixed palette (`none`
-is for a bare emoji). Hashed fills mix the theme's `--mach-*-sl` pairs with the
-surface and ink tokens at ratios that clear 4.5:1 at every hue on every bundled
-theme. `size` xs | sm | md | lg (1.25–2.5rem) or a pixel number, `shape` circle |
+is for a bare emoji). The hue snaps to the nearest of twelve 30° steps, each a
+theme token pair (`--id-0-fill`/`--id-0-text` … `--id-11-*`) that clears 4.5:1
+on every bundled theme. `size` xs | sm | md | lg (1.25–2.5rem) or a pixel number, `shape` circle |
 square, `decorative` drops it from the accessibility tree when the row already
 names the person (otherwise `role="img"`), `status` overlays a Dot on the
 top-right corner, ringed with `--bg-elevated`.
@@ -774,7 +804,9 @@ its edges. On the keyboard the grip is a "Reorder {name}" button: Space/Enter
 grabs, ↑/↓ moves, Home/End jumps, Space/Enter drops, Escape restores.
 Alt+↑/↓ moves the focused row in one step. A polite live region announces each
 step; override any string through `messages` (defaults in
-`SORTABLE_LIST_MESSAGES`). `size` is `sm` (1.875rem rows) or `md` (2.25rem).
+`SORTABLE_LIST_MESSAGES`). `size` is `sm` (1.875rem rows) or `md` (2.25rem); on
+touch screens rows grow to the 44px touch target and the ↑/↓ arrows space out so
+their hit areas never overlap.
 
 ```svelte
 <SortableList

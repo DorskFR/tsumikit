@@ -19,18 +19,18 @@
 			Alerts route through the <Link href="#link" underline="always">on-call schedule</Link>; edit it in the
 			<Link href="https://github.com/DorskFR/tsumikit" target="_blank" rel="noreferrer" underline="always">infra repository</Link>.
 		</Text>
-		<Stack gap="var(--sp-1)">
+		<Stack gap="var(--sp-3)">
 			{#each services.slice(0, shown) as svc (svc.id)}
 				<Cluster justify="space-between">
-					<Link href="#link">{svc.name}</Link>
+					<Link href="#link" block>{svc.name}</Link>
 					<Text size="sm" tone="muted" mono>{svc.region}</Text>
 				</Cluster>
 			{/each}
 		</Stack>
 		{#if shown < services.length}
-			<Link onclick={() => (shown = services.length)}>Show {services.length - shown} more services</Link>
+			<Link block onclick={() => (shown = services.length)}>Show {services.length - shown} more services</Link>
 		{:else}
-			<Link tone="muted" onclick={() => (shown = 3)}>Show fewer</Link>
+			<Link block tone="muted" onclick={() => (shown = 3)}>Show fewer</Link>
 		{/if}
 	</Stack>
 </Card>

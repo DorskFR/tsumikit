@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { buildFixture } from './fixtures/build.mjs';
+
+const PLAYWRIGHT = 'playwright';
+
+/** @returns {Promise<any>} */
+async function chromium() {
+	try {
+		const { chromium } = await import(PLAYWRIGHT);
+		await (await chromium.launch()).close();
+		return chromium;
+	} catch {
+		return null;
+	}
+}
+
+const browser = await chromium();
+const skip = browser ? false : 'playwright chromium cannot launch';
+
+/** @param {string} entry @param {Record<string, unknown>} [context] */
+async function open(entry, context = {}) {
+	const [bundle, styles] = await Promise.all([
+		buildFixture(entry),
+		Promise.all(
+			['tokens', 'themes', 'reset', 'utilities'].map((f) =>
+				readFile(new URL(`../src/lib/styles/${f}.css`, import.meta.url), 'utf8')
+			)
+		).then((parts) => parts.join('\n'))
+	]);
+	const instance = await browser.launch();
+	const page = await (await instance.newContext({ viewport: { width: 800, height: 900 }, ...context })).newPage();
+	await page.setContent(
+		`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles}</style></head><body></body></html>`
+	);
+	await page.addScriptTag({ content: bundle });
+	await page.evaluate(() => {
+		const { mount, flushSync, Fixture } = /** @type {any} */ (globalThis).__fixture;
+		mount(Fixture, { target: document.body });
+		flushSync();
+	});
+	return { page, close: () => instance.close() };
+}
+
+test('StatusBar labels start at the same x whether the glyph is a spinner or a dot', { skip }, async () => {
+	const { page, close } = await open('StatusBarAlignMount.js');
+	try {
+		const lefts = await page.evaluate(() =>
+			[...document.querySelectorAll('[data-tsu="StatusBar"] .status-label')].map((l) => l.getBoundingClientRect().left)
+		);
+		assert.equal(lefts.length, 2);
+		assert.ok(Math.abs(lefts[0] - lefts[1]) < 0.5, JSON.stringify(lefts));
+	} finally {
+		await close();
+	}
+});

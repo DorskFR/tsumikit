@@ -166,16 +166,16 @@
 	.split .split-main :global(.btn) {
 		border-radius: var(--r-md) 0 0 var(--r-md);
 	}
-	/* The caret is as wide as the control is tall; its border overlaps the
-	   primary's so the two 1px lines read as one divider. */
+	/* The caret is as wide as the control is tall and drops its inline-start
+	   edge: the primary's edge is the single divider. */
 	.split-caret {
 		display: flex;
 		position: relative;
 		flex: none;
-		margin-inline-start: calc(-1 * var(--edge-width));
 	}
 	.split .split-caret :global(.pop-trigger) {
 		border-radius: 0 var(--r-md) var(--r-md) 0;
+		border-inline-start-width: 0;
 		padding: 0;
 	}
 	.caret-glyph {
@@ -194,9 +194,12 @@
 		.split-half .split-caret {
 			min-width: var(--box-xs);
 		}
+		.split .split-caret :global(.pop-trigger)::after {
+			inset-inline-start: 0;
+		}
 	}
 	/* The hovered or focused segment paints above its neighbour, so its
-	   accent border and focus ring are not cut by the overlap. */
+	   focus ring is not covered by the other segment. */
 	.split-main:focus-within,
 	.split-caret:focus-within {
 		z-index: 1;
@@ -215,7 +218,8 @@
 		inset-block: 0;
 		inset-inline-start: 0;
 		width: 1px;
-		background: color-mix(in srgb, var(--text-on-accent) 35%, transparent);
+		background: var(--text-on-accent);
+		opacity: 0.35;
 		pointer-events: none;
 		z-index: 2;
 	}

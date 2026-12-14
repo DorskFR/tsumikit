@@ -204,6 +204,11 @@
 	.density-compact {
 		gap: var(--sp-1);
 	}
+	@media (pointer: coarse) {
+		.toolbar {
+			gap: var(--sp-3);
+		}
+	}
 	.sticky {
 		position: sticky;
 		top: 0;

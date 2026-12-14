@@ -27,7 +27,6 @@
 			]}
 		/>
 		<Button control>Refresh</Button>
-		<Button control variant="primary">Export</Button>
 	</Cluster>
 {/each}
 <Cluster grow>

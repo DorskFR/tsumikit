@@ -81,7 +81,7 @@
 	const toneClass = $derived(canonicalTone(autoTone) === 'ok' ? 'success' : canonicalTone(autoTone));
 	const markerPct = (at: number) => (max > 0 ? Math.max(0, Math.min(100, (at / max) * 100)) : 0);
 	const STRIPES =
-		'linear-gradient(45deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.18) 75%, transparent 75%, transparent)';
+		'linear-gradient(45deg, var(--stripe) 25%, transparent 25%, transparent 50%, var(--stripe) 50%, var(--stripe) 75%, transparent 75%, transparent)';
 	const barImage = $derived.by(() => {
 		if (!color || !gradient) return undefined;
 		const sweep = `linear-gradient(90deg, ${color}, var(--c-teal))`;
@@ -243,11 +243,11 @@
 	.progress.striped .bar {
 		background-image: linear-gradient(
 			45deg,
-			rgba(255, 255, 255, 0.18) 25%,
+			var(--stripe) 25%,
 			transparent 25%,
 			transparent 50%,
-			rgba(255, 255, 255, 0.18) 50%,
-			rgba(255, 255, 255, 0.18) 75%,
+			var(--stripe) 50%,
+			var(--stripe) 75%,
 			transparent 75%,
 			transparent
 		);
@@ -257,11 +257,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -274,11 +274,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -288,11 +288,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -302,11 +302,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -316,11 +316,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -330,11 +330,11 @@
 		background-image:
 			linear-gradient(
 				45deg,
-				rgba(255, 255, 255, 0.18) 25%,
+				var(--stripe) 25%,
 				transparent 25%,
 				transparent 50%,
-				rgba(255, 255, 255, 0.18) 50%,
-				rgba(255, 255, 255, 0.18) 75%,
+				var(--stripe) 50%,
+				var(--stripe) 75%,
 				transparent 75%,
 				transparent
 			),
@@ -440,7 +440,7 @@
 	.progress.v-stripes .bar::after {
 		content: '';
 		position: absolute;
-		inset: 0 -1.5rem 0 0;
+		inset: 0 calc(-1 * var(--sp-6)) 0 0;
 		background: repeating-linear-gradient(
 			135deg,
 			transparent 0 0.5rem,

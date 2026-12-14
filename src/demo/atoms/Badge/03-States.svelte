@@ -21,8 +21,8 @@
 
 <Cluster>
 	<Badge as="button" tone="info" active={unread} onclick={() => (unread = !unread)}>unread {unread ? 'on' : 'off'}</Badge>
-	<Badge as="button" tone="ok" active size="sm">on</Badge>
-	<Badge as="button" tone="ok" size="sm">off</Badge>
+	<Badge as="button" tone="ok" active>on</Badge>
+	<Badge as="button" tone="ok">off</Badge>
 	<Badge href="https://github.com/DorskFR/tsumikit" external tone="accent">repository</Badge>
 </Cluster>
 <Cluster>

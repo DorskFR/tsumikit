@@ -183,7 +183,8 @@
 		font-size: 28cqw;
 		font-weight: var(--fw-semibold);
 		letter-spacing: 0.04em;
-		color: color-mix(in srgb, var(--text) 55%, transparent);
+		color: var(--text);
+		opacity: 0.55;
 		user-select: none;
 	}
 	.glyph {

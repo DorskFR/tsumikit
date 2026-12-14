@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'Long labels and long groups',
 		caption: 'A long label wraps instead of overflowing; a long group scrolls with its sidebar; an empty group keeps only its heading.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

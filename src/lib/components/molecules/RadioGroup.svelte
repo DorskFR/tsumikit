@@ -76,7 +76,8 @@
 >
 	{#each options as o (o.value)}
 		{#if variant === 'swatch'}
-			<label class="swatch" class:disabled={o.disabled} title={o.label} onpointerenter={() => activate(o.value)}>
+			<label class="swatch" class:disabled={o.disabled} aria-disabled={o.disabled ? 'true' : undefined} title={o.label} onpointerenter={() => activate(o.value)}>
+				<!-- tsumikit-lint-ignore no-raw-control -- the native radio behind a swatch label -->
 				<input
 					type="radio"
 					{name}
@@ -93,8 +94,9 @@
 			</label>
 		{:else if variant === 'rows'}
 			<div class="row-wrap">
-				<div class="row" class:selected={o.value === value} class:disabled={o.disabled}>
+				<div class="row" class:selected={o.value === value} class:disabled={o.disabled} aria-disabled={o.disabled ? 'true' : undefined}>
 					<label class="radio" onpointerenter={() => activate(o.value)}>
+						<!-- tsumikit-lint-ignore no-raw-control -- the native radio behind a card label -->
 						<input
 							type="radio"
 							{name}
@@ -121,7 +123,8 @@
 				{#if below}<div class="below">{@render below(o)}</div>{/if}
 			</div>
 		{:else}
-			<label class="radio" class:disabled={o.disabled} onpointerenter={() => activate(o.value)}>
+			<label class="radio" class:disabled={o.disabled} aria-disabled={o.disabled ? 'true' : undefined} onpointerenter={() => activate(o.value)}>
+				<!-- tsumikit-lint-ignore no-raw-control -- the native radio behind a row label -->
 				<input
 					type="radio"
 					{name}

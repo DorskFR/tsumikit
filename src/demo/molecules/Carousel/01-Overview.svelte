@@ -30,11 +30,12 @@
 <style>
 	.feature {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--sp-4);
 		align-items: center;
 		padding: var(--sp-4);
 		border-radius: var(--r-lg);
-		background: color-mix(in srgb, hsl(var(--hue) 60% 50%) 14%, var(--bg-elevated));
+		background: linear-gradient(color-mix(in srgb, hsl(var(--hue) 60% 50%) 14%, transparent) 0 0) var(--bg-elevated);
 	}
 	.art {
 		flex: none;
@@ -45,8 +46,10 @@
 	}
 	.body {
 		display: grid;
+		flex: 1 1 10rem;
 		gap: var(--sp-1);
 		justify-items: start;
 		min-width: 0;
+		overflow-wrap: break-word;
 	}
 </style>

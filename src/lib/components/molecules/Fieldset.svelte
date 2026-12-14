@@ -96,6 +96,7 @@
 	class:droppable
 	class:over
 	class:disabled
+	disabled={disabled || undefined}
 	data-tsu="Fieldset"
 	{style}
 	ondragenter={onDragEnter}
@@ -148,7 +149,8 @@
 
 	.fieldset-legend {
 		position: absolute;
-		top: -13px;
+		top: 0;
+		translate: 0 -50%;
 		left: var(--sp-4);
 		display: inline-flex;
 		align-items: center;
@@ -164,10 +166,10 @@
 
 	.fieldset.over {
 		border-color: var(--accent);
-		background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+		background: var(--accent-wash);
 	}
 	.fieldset.over .fieldset-legend {
-		background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+		background: var(--accent-wash);
 	}
 	.fieldset-hint {
 		margin-top: var(--sp-3);
@@ -175,7 +177,7 @@
 		border: 1px dashed var(--accent);
 		border-radius: var(--r-md);
 		font-size: var(--fs-sm);
-		color: var(--accent);
+		color: var(--accent-text);
 		text-align: center;
 		pointer-events: none;
 	}

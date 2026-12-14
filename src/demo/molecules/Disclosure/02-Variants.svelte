@@ -2,7 +2,7 @@
 	export const meta = {
 		title: 'Chevron side and size',
 		caption: 'chevron="start" | "end" | false; size="compact" tightens the header and panel.',
-		layout: 'grid'
+		layout: 'stack'
 	};
 </script>
 

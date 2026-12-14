@@ -36,10 +36,11 @@ function render(props = {}) {
 }
 
 const scrimAlpha = () => {
-	const v = rule(css, '.content').background ?? '';
-	const m = v.match(/^color-mix\(in srgb, var\(--bg\) (\d+)%, transparent\)$/);
-	assert.ok(m, `.content background: ${v}`);
-	return Number(m[1]) / 100;
+	const scrim = rule(css, '.content::after');
+	assert.equal(scrim.background, 'var(--bg)', 'the scrim is the --bg token, faded by opacity');
+	assert.equal(scrim['z-index'], '-1');
+	assert.ok(hasDecl(css, '.content', 'isolation', 'isolate'));
+	return Number(scrim.opacity);
 };
 
 const over = (/** @type {string} */ fg, /** @type {string} */ bg, /** @type {number} */ alpha) =>
@@ -81,24 +82,35 @@ test('the fade is a bottom gradient that ends at var(--bg), on a var(--bg) box, 
 	for (const [id, p] of Object.entries(all)) assert.match(p.bg, /^#[0-9a-f]{6}$/, `${id} defines --c-bg`);
 });
 
-test('children sit on a scrim mixed from --bg that reads at >= 4.5:1 over a white picture in every theme', () => {
+test('children sit on a --bg scrim where text and muted text read at >= 4.5:1 over a white or black picture in every theme', () => {
 	assert.ok(hasDecl(css, '.content', 'position', 'relative'));
 	assert.ok(hasDecl(css, '.backdrop', 'color', 'var(--text)'));
 	const alpha = scrimAlpha();
 	for (const [id, p] of Object.entries(all)) {
-		const ratio = contrast(p.text, over(p.bg, '#ffffff', alpha));
-		assert.ok(ratio >= 4.5, `${id}: ${ratio.toFixed(2)} < 4.5`);
+		for (const tok of ['text', 'text-muted']) {
+			for (const picture of ['#ffffff', '#000000']) {
+				const ratio = contrast(p[tok], over(p.bg, picture, alpha));
+				assert.ok(ratio >= 4.5, `${id} ${tok} over ${picture}: ${ratio.toFixed(2)} < 4.5`);
+			}
+		}
 	}
 });
 
 test('reduced transparency and more contrast get an opaque scrim; reduced transparency also drops the blur', () => {
 	const reduced = css.match(/@media \(prefers-reduced-transparency: reduce\) {(.*?)} }/)?.[1] ?? '';
 	const more = css.match(/@media \(prefers-contrast: more\) {(.*?)} }/)?.[1] ?? '';
-	assert.match(reduced, /\.content { background: var\(--bg\); }/);
+	assert.match(reduced, /\.content::after { opacity: 1; }/);
 	assert.match(reduced, /filter: none;/);
-	assert.match(more, /\.content { background: var\(--bg\); }/);
+	assert.match(more, /\.content::after { opacity: 1; }/);
 	const base = scrimAlpha();
 	assert.ok(base < 1, 'the default scrim lets the picture through');
+});
+
+test('dim fades the picture toward --bg with opacity over the --bg box, no off-scale colour mix', () => {
+	assert.ok(hasDecl(css, ".dim .media > :global([data-tsu='Artwork'])", 'opacity', '0.65'));
+	const more = css.match(/@media \(prefers-contrast: more\) {(.*?)} }/)?.[1] ?? '';
+	assert.match(more, /\.dim \.media > :global\(\[data-tsu='Artwork'\]\) { opacity: 0\.4;/);
+	assert.doesNotMatch(css, /color-mix\(in srgb, var\(--bg\) \d+%, transparent\);/);
 });
 
 test('renders the Artwork under the content, and the content after it in DOM order', () => {

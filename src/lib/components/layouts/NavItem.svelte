@@ -104,6 +104,7 @@
 		align-items: center;
 		gap: var(--sp-2);
 		width: 100%;
+		min-height: var(--control-height-default);
 		text-align: left;
 		padding: var(--sp-2) var(--sp-3);
 		border: none;
@@ -132,8 +133,8 @@
 		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.nav-item.active {
-		background: color-mix(in srgb, var(--accent) 14%, transparent);
-		color: var(--accent);
+		background: var(--accent-tint);
+		color: var(--accent-text);
 	}
 	/* Active-route accent inset: a left rail marker that survives the icon-rail
 	   collapse (the tint background does too, but the marker reads at a glance). */
@@ -141,18 +142,23 @@
 		content: '';
 		position: absolute;
 		left: 0;
-		top: 50%;
-		transform: translateY(-50%);
+		inset-block: 20%;
 		width: 3px;
-		height: 60%;
 		border-radius: var(--r-pill);
 		background: var(--accent);
 	}
 	.nav-item.bar.active {
-		background: color-mix(in srgb, var(--accent) 10%, transparent);
-		box-shadow: inset 2px 0 0 var(--accent);
+		background: var(--accent-tint);
 		border-start-start-radius: 0;
 		border-end-start-radius: 0;
+	}
+	.nav-item.bar.active::before {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		width: 2px;
+		background: var(--accent);
 	}
 	.nav-label {
 		flex: 1;
@@ -161,12 +167,15 @@
 		text-overflow: ellipsis;
 	}
 	.nav-trail {
+		display: flex;
 		flex: none;
+		margin-block: calc(-1 * var(--sp-1));
 	}
 	.nav-item.vertical {
 		flex-direction: column;
 		justify-content: center;
 		gap: var(--sp-0-5);
+		min-height: 0;
 		padding: var(--sp-1) var(--sp-2);
 		font-size: var(--fs-xs);
 		text-align: center;
@@ -174,7 +183,7 @@
 	.nav-item.vertical .nav-trail {
 		position: absolute;
 		top: 0;
-		left: calc(50% + 0.4rem);
+		left: calc(50% + var(--sp-2));
 	}
 	/* Dot is the rail-width stand-in for the badge: hidden at full width. */
 	.nav-dot {
@@ -201,11 +210,11 @@
 		.nav-dot {
 			display: block;
 			position: absolute;
-			top: 0.4rem;
-			right: 0.9rem;
+			top: var(--sp-2);
+			right: var(--sp-4);
 			width: 6px;
 			height: 6px;
-			border-radius: 50%;
+			border-radius: var(--r-pill);
 			background: var(--warn);
 		}
 		.nav-dot.active {

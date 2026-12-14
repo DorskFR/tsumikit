@@ -51,9 +51,10 @@
 	triggerClass={klass}
 	style={styleProp}
 >
-	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}">A</span>{/snippet}
+	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"></span>{/snippet}
 	<div class="panel">
 		<div class="row">
+			<!-- tsumikit-lint-ignore no-raw-control -- the small-a end cap of the scale slider -->
 			<button type="button" class="end small" aria-label="Smaller text" onclick={() => set(index - 1)}>a</button>
 			<Slider
 				value={index}
@@ -65,6 +66,7 @@
 				aria-valuetext={level.label}
 				oninput={(e) => set(Number((e.currentTarget as HTMLInputElement).value))}
 			/>
+			<!-- tsumikit-lint-ignore no-raw-control -- the large-A end cap of the scale slider -->
 			<button type="button" class="end large" aria-label="Larger text" onclick={() => set(index + 1)}>A</button>
 		</div>
 		<div class="caption" aria-live="polite">{level.label} · {Math.round(level.value * 100)}%</div>
@@ -72,6 +74,9 @@
 </Popover>
 
 <style>
+	.glyph::before {
+		content: 'A';
+	}
 	.glyph {
 		font-weight: var(--fw-bold);
 		font-size: 1rem;

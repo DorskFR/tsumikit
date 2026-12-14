@@ -95,6 +95,7 @@
 	style={styleProp}
 	data-tsu="Disclosure"
 >
+	<!-- tsumikit-lint-ignore no-raw-control -- the whole header row is the disclosure control -->
 	<button
 		type="button"
 		id={buttonId}
@@ -143,7 +144,9 @@
 		font: inherit;
 		font-weight: var(--fw-semibold);
 		font-size: var(--fs-sm);
+		overflow: hidden;
 		text-align: start;
+		text-overflow: ellipsis;
 		cursor: pointer;
 		user-select: none;
 	}
@@ -166,6 +169,18 @@
 		gap: var(--sp-2);
 		min-width: 0;
 		flex: 1 1 auto;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	.disclosure__header > :global(*) {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.disclosure__header > :global(:is([data-tsu='Dot'], [data-tsu='Icon'], svg)) {
+		flex: none;
+		overflow: visible;
 	}
 	.disclosure__chevron {
 		display: inline-flex;
@@ -185,6 +200,7 @@
 	}
 	.disclosure__body {
 		padding: 0 var(--sp-4) var(--sp-4);
+		text-wrap: pretty;
 	}
 	@starting-style {
 		.disclosure__panel:not([hidden]) {
@@ -205,6 +221,11 @@
 	.disclosure--flush .disclosure__button,
 	.disclosure--flush .disclosure__body {
 		padding: 0;
+	}
+	@media (pointer: coarse) {
+		.disclosure__button {
+			min-height: var(--touch-target);
+		}
 	}
 	.disclosure__panel[hidden]:not([hidden='until-found']) {
 		display: none;

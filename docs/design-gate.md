@@ -6,12 +6,12 @@ One command for `npm run lint` that checks the source and the rendered layout, w
 
 1. `tsumikit-lint` on your source;
 2. `tsumikit-render`: your views rendered to static pages with Svelte's server renderer, through your own Vite config;
-3. `cssdiff layout` on those pages: phone pages with `--device mobile`, desktop pages across a width sweep;
+3. `cssdiff layout` on those pages: phone pages with `--device mobile`, desktop pages at every kit breakpoint and the pixel on each side;
 4. `cssdiff tokens` on all of them.
 
 Every stage reports, even when another fails. A stage that cannot run is `blocked`, never passed. Any finding, error or blocked stage exits 1.
 
-It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.14.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
+It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.15.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
 
 Static markup proves layout, contrast and tokens for the states you render. It proves nothing about runtime behaviour (playback, real loading times, transitions): keep those in browser QA (`tsumikit-floor`).
 
@@ -27,21 +27,22 @@ export default {
 	manifest: 'design/manifest.mjs',
 	out: '.tsumikit/render',            // gitignore it
 	themes: ['light', 'dark'],
-	widths: '320..1440:8',              // desktop sweep, cssdiff --widths
-	lint: { paths: ['src'] },           // or false
-	timeout: 300,                       // seconds per stage
+	widths: 'breakpoints',              // default; 'full' = 320..1440:8; or a list / range: '360,1200', '320..1440:16'
+	baseline: 'design/check-baseline.json', // optional: known findings, see Baseline
+	lint: { paths: ['src'], config: 'tsumikit-lint.config.json' }, // or false; `rules` (--rule) and `disable` (--disable) narrow it
+	timeout: 300,                       // seconds per stage; a cssdiff call gets 50 ms more per page and width
 	cssdiff: {
-		config: 'design/cssdiff.json',  // --config: layout constraints
-		baseline: {                     // --baseline: fail only on new or worse findings
-			phone: 'design/layout-phone.baseline.json',
-			desktop: 'design/layout-desktop.baseline.json',
-			tokens: 'design/tokens.baseline.json'
-		},
+		config: 'design/constraints.json', // your constraints, merged with the kit's
+		defaults: true,                 // false: only your constraints
 		requireContrastCoverage: 100,   // --require-contrast-coverage
+		maxSkippedShare: 5,             // % of a page's text blocks cssdiff may skip (default 5)
 		stress: ['text-spacing'],       // --stress, both layout runs
 		failOn: [],                     // --fail-on
 		fontDirs: [],                   // --font-dir
-		scale: 'site'                   // tokens --scale: 'site', a JSON file, or false to only list
+		scale: 'site',                  // tokens --scale: 'site', a JSON file, or false to only list
+		jobs: 1,                        // cssdiff --jobs per layout call; default: none, cssdiff uses every CPU
+		parallel: 10,                   // cssdiff layout calls at once (default: the CPU count)
+		shards: 20                      // layout calls per viewport (default: 1, or twice `parallel` with `jobs`)
 	}
 };
 ```
@@ -52,31 +53,107 @@ Paths are relative to the config file. Every `cssdiff` key is optional.
 { "scripts": { "lint": "biome check . && tsumikit-check" } }
 ```
 
-Pre-push hook:
+## Constraints
+
+`cssdiff layout` always runs with `--config`: the kit's [`gate/constraints.default.json`](../gate/constraints.default.json) merged with your `cssdiff.config` file ([cssdiff's schema](https://github.com/DorskFR/cssdiff/blob/main/docs/config.md)). An entry of yours with the same `name` replaces the kit's; other entries add to them. The merged file is written to `<out>/constraints.json` and printed in `--json` under `config.cssdiff.constraints`.
+
+| Kit default | Rule | Catches |
+| --- | --- | --- |
+| `page actions`: at most 2 rows made only of controls in `main`, a `PageShell` or a dialog | `action-rows` | stacked button rows |
+| `page actions`: each action once per `main`, `PageShell` or dialog, per-item copies (`li`, `tr`, rows, options, menu items) exempt | `repeated-action` | ten Play buttons from an `{#each}` outside a list, which `tsumikit-lint` cannot see |
+| `page content`: at most 48 px of inset from a `PageShell` to its content | `inset` | nested paddings inside the shell gutter |
+| `nav label`: links and buttons in a `nav` on one line; `button label`: the label of every button on one line: a kit `Button` or `OptionButton` through its label element (`.btn-label`, `.btn-stack-label`, `.btn-layer-label`, `.opt-label`, so a description row is not a second line), a kit `Button` without a label element (icon, box, square, chip) whole, any other button whole; tappable `Card`s, `Link`s and `Gauge`s are not labels; all may end in an ellipsis (`truncate`) | `single-line` | wrapped labels, labels cut without an ellipsis |
+| `page title`: `h1` and `header .title` texts unique | `unique-text` | a header title repeating the `h1` |
+
+```jsonc
+// design/constraints.json
+{
+	"constraints": {
+		"action-rows": [{ "name": "page actions", "scope": "main", "max": 1 }],
+		"single-line": [{ "name": "card title", "scope": ".card", "selector": "h3", "truncate": true }],
+		"contrast-exceptions": [{ "selector": ".hero h2", "reason": "white on a dark scrim, reviewed" }]
+	}
+}
+```
+
+## Baseline
+
+To adopt the gate on an app with existing findings, record them once, then fail only on new or worse ones:
+
+```sh
+npx tsumikit-check --update-baseline   # writes the config's "baseline" file
+npx tsumikit-check                     # known findings pass, new and worse ones fail
+```
+
+One file holds every stage: `tsumikit-lint` findings and cssdiff `layout` and `tokens` findings, each by a fingerprint (stage, rule, file or page, and for layout cssdiff's `anchor` and `fingerprint`: the element by its nearest id, tag, classes without framework hashes and role, the message without hashes or numbers) with how many times it occurs and its measure (rows, repeats, pixels, contrast missing, elements). A rebuilt scoped class or a sibling added above keeps a finding known; a moved element is a new one. A version 1 file (element paths) is still read by its old keys, and the `baseline` stage says to rewrite it with `--update-baseline`. It only shrinks:
+
+- **New or worse fails.** A fingerprint the file does not hold, one more copy of a known one, or a bigger measure (a 5-row stack becoming 6) fails its stage. One fixed and one new is not a wash: the new one fails.
+- **Fixed must be pruned.** A recorded finding that is gone or better fails the `baseline` stage until `--update-baseline` removes or lowers it, so it cannot come back unnoticed.
+- **Checking less fails.** The file records what the run checked: the lint rules that ran and the paths, the rules a lint config skips for whole files, every rendered page (entry × viewport × theme), the desktop widths, stresses, `--fail-on`, constraints with their bounds, contrast exceptions, the required coverage and the token scale. A run that drops any of them fails the `baseline` stage, naming it: removing a theme, skipping or dropping an entry, `lint.disable`, a narrower `lint.rules`, a new per-file lint exemption, the breakpoint widths after a baseline recorded with `--full-sweep`, a narrower `failOn`, a raised constraint `max`, a new contrast exception.
+- **`--update-baseline` never grows it.** It writes the first file, and after that only a smaller one: it is refused, leaving the file as it was, when the run has a new or worse finding, checks less, or a stage did not finish. A failed render is never recorded.
+- **A push may not grow it either.** `--pushed` compares the pushed baseline with the one the remote has (or the merge base with `origin/HEAD` for a new branch): an added entry, a grown one or a narrower scope fails, so deleting and re-recording the file does not pass. Introducing the file the first time is allowed and reported.
+
+`tsumikit-lint --json` must list every composition rule (`raw-action-row`, `duplicate-action-id`, `page-inset`, `fixed-content-width`): a lint run without one is an error, whatever the config says.
+
+## Skipped text
+
+cssdiff skips the text blocks it cannot judge (`text-wrap: balance | pretty`, `hyphens: auto`, line clamps…) and checks no rule on them. Every layout stage counts them, unique per page, and says so: `… ; 412 text blocks skipped (not checked) on 96 pages: text-wrap: pretty 380, text-wrap: balance 32`. A page whose skipped blocks exceed `maxSkippedShare` percent of its text blocks (elements with text of their own in the rendered page) is a `skipped` error. The baseline records each page's count and the share: more blocks skipped on a page, or a higher share, is checking less.
+
+## Speed
+
+| | Default | Opt-in |
+| --- | --- | --- |
+| Desktop widths | the kit breakpoints (640, 768, 1024) and the pixel on each side, plus 320, 390, 768, 1280, 1440: 13 widths | `--full-sweep` (or `widths: 'full'`): every 8 px from 320 to 1440, 141 widths, for a nightly run |
+| Pages checked | only pages whose HTML changed since the last run with the same cssdiff (version and binary), arguments and constraints; the others reuse that run's findings, which still count and still fail | `--no-cache`: render every entry, check every page |
+| Parallelism | one cssdiff call per viewport, using every CPU | `cssdiff.jobs` (e.g. 1): the pages to check split into shards run side by side, `parallel` at once |
+| Entries | all | `--entries 'atoms.Button.*,route.index'`: ids or globs, for local iteration |
+
+Asset names are content hashes, so a page's HTML changes whenever its CSS, fonts or images do. Tokens compare every page with every other (near-duplicates), so one changed page re-runs them all; an unchanged set reuses the last result.
+
+A shard fails closed: a cssdiff call that checks fewer pages than it was given, reports one it was not given, or exits with another code than its findings mean is an error, and nothing from it is reused.
+
+`--entries` is refused with `--update-baseline` and `--pushed`. With a baseline, its findings are still matched one by one (known ones pass), but the `baseline` stage is skipped: a subset cannot show what was fixed or dropped. The other entries' pages and cache are kept for the next full run.
+
+## Results are bound to their inputs
+
+`--json` reports `inputs`: a `digest` over every file the run read (the config, the manifest, every module and CSS file each view and fixture imports, every linted file, `tsumikit-lint.config.json`, the constraints, the baseline), the tool versions (Node, cssdiff, the kit's own gate and lint code, Svelte and Vite through the render key) and the effective config, with the per-file hashes under `files`. Same digest, same result.
+
+### Pre-push hook
+
+`--pushed` reads the refs git gives a pre-push hook on stdin and checks the pushed commits, not whatever happens to be in the working tree: before and after the run it lists the files that differ from each pushed commit (changes, staged or not, and untracked files) and fails when the check read any of them. Unrelated edits elsewhere do not block a push. No worktree or export is made, so the render cache stays warm.
 
 ```sh
 #!/bin/sh
-# .githooks/pre-push
-npx tsumikit-check
+# .githooks/pre-push   (git config core.hooksPath .githooks)
+exec npx tsumikit-check --pushed
 ```
+
+```console
+$ git push
+…
+pushed: FAIL refs/heads/main (3ead0d7c7c1b): the working tree differs from the pushed commit in 1 file the check read: src/routes/album/AlbumView.svelte. Commit or stash them (git stash -u) and push again.
+design gate failed: pushed content in 6.2s (inputs 1a9736ccd755)
+```
+
+Several refs pushed at once are each checked against the same run. A ref whose content the working tree does not hold (pushing a branch you have not checked out) fails the same way.
 
 ## Output
 
 ```console
 $ npx tsumikit-check
-tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths 320..1440:8
+tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths breakpoints (320,390,639,640,641,767,768,769,1023,1024,1025,1280,1440)
 ok      lint           no problems in 41 files  (0.4s)
-ok      cssdiff        0.14.0 at /home/me/.local/bin/cssdiff  (0.0s)
+ok      cssdiff        0.15.0 at /home/me/.local/bin/cssdiff  (0.0s)
 ok      render         12 rendered, 0 unchanged; 48 pages  (3.1s)
 FAIL    layout:phone   2 errors, 0 warnings on 24 pages  (1.2s)
         row-mismatch     phone/album.dark.html html > body > main > … > button.btn-box-lg[2]  height differs from …  390–844px
         clipped          phone/album.dark.html html > body > main > … > li.nowrap  cut off by …  390–844px
-ok      layout:desktop 24 pages, 3 warnings  (2.4s)
+ok      layout:desktop 24 pages, 3 warnings; 2 checked, 22 unchanged since the last run  (0.4s)
 ok      tokens         48 pages, 0 near-duplicates  (0.9s)
 design gate failed: layout:phone fail in 4.6s
 ```
 
-`--json` prints one report instead: the effective config and, per stage, `status`, `summary`, `findings` (rule, severity, file:line or page, entry, theme, viewport, element, widths) and cssdiff's per-page `coverage` when it reports one.
+`--json` prints one report instead: the effective config, `inputs`, and per stage `status`, `summary`, `findings` (rule, severity, file:line or page, entry, theme, viewport, element, widths; for constraints `role`, `selector`, `measured`, `allowed`; with a baseline, `baseline: new | worse | known`) and cssdiff's per-page `coverage`. With `requireContrastCoverage`, every page × theme × viewport class under it is a `contrast-coverage` finding, and a page cssdiff reports no coverage for is one too.
 
 ## Manifest
 
@@ -121,6 +198,7 @@ The manifest may also be a JSON file, or export a bare array of entries. Paths a
 | `state` | `loaded` (default) fails on any spinner, skeleton or `aria-busy`; any other value (`loading`, `showcase`…) allows them |
 | `expect` | selectors that must match: a string means at least one; `{ selector, count }`, `{ selector, min, max }` |
 | `openDialogs` | adds `open` to every `<dialog>`, as `showModal()` would; dialogs are closed in server output |
+| `wrapper`, `wrapperProps` | a component rendered around the view, as the page around it does; it gets `view` (the component), `exports` (the view module's exports), `props` and `wrapperProps` |
 | `now` | the clock the render sees (default `2026-01-01T00:00:00.000Z`) |
 | `skip` | a reason; the entry is reported as skipped |
 
@@ -161,11 +239,14 @@ A failed entry writes no page, so cssdiff never checks stale output.
   desktop/<id>.<theme>.html   desktop/assets/…
   report.json                 every entry: rendered, unchanged, skipped (with the reason) or failed
   cache.json
+  .cssdiff-cache/             cssdiff findings per page, reused while the page is unchanged
 ```
 
 Each page links the global CSS and the scoped CSS of every component its view imports (collected from Vite's module graph, as SvelteKit does), with fonts and images copied under content-hashed names. Same inputs give byte-identical files.
 
-An entry is rendered again only when one of its inputs changed: the entry itself, any module its view or fixture imports, the global CSS and the files it references, the Vite config, or the Svelte, Vite, Node or harness versions. When nothing changed, Vite is not started.
+An entry is rendered again only when one of its inputs changed: the entry itself, any module its view or fixture imports, the global CSS and the files it references, the Vite config, or the Svelte, Vite, Node or harness versions. When nothing changed, Vite is not started. Each input is hashed before Vite first reads it, so a file edited during a run is rendered again next time.
+
+The render's Vite server watches no file, whatever the Vite config or its plugins ask: a file saved during a run never reloads a module half-way through it.
 
 `tsumikit-render --manifest design/manifest.mjs` runs the render alone (`--out`, `--theme`, `--no-cache`, `--json`).
 
@@ -175,4 +256,4 @@ An entry is rendered again only when one of its inputs changed: the entry itself
 npm run check:design
 ```
 
-It renders `tests/design-gate/manifest.mjs` (an album page, an open dialog, and the Field, DataTable and Callout demos) into `tmp/design-gate`.
+[`tests/design-gate/manifest.mjs`](../tests/design-gate/manifest.mjs) is generated, not listed: one entry per demo example (every `src/demo/<family>/<Component>/*.svelte`, the files the demo registry loads, inside [`DemoPreview.svelte`](../tests/design-gate/views/DemoPreview.svelte), the preview container of the demo page, laid out by the example's `meta.layout`), one per route page (`/composition` included; the two that cannot be static are skipped with a reason), and two gate fixtures. A test fails when a demo family, example or route has no entry. Each renders at phone and desktop in the default dark theme, `light`, `highcontrast` and `sepia`, into `tmp/design-gate`. Lint covers `src/lib`, `src/demo` and `src/routes` with [`tsumikit-lint.config.json`](../tsumikit-lint.config.json): the atoms that are the raw controls (Button, Checkbox, Input, Select, Slider, Switch, Textarea) skip `no-raw-control`; everything else gets every rule. It is not part of `npm run lint` yet: the components do not pass it.

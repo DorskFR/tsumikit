@@ -13,8 +13,8 @@
 </script>
 
 <Stack gap="var(--sp-3)" style="max-width: 24rem">
-	<Heading level={3} truncate>{title}</Heading>
-	<Heading level={3} wrap="balance">{title}</Heading>
-	<Heading level={3} leading="tight" measure="18ch">{title}</Heading>
+	<Heading level={3} truncate>Truncated · {title}</Heading>
+	<Heading level={3} wrap="balance">Balanced · {title}</Heading>
+	<Heading level={3} leading="tight" measure="18ch">Tight, 18ch · {title}</Heading>
 	<Heading level={3} size="sm" wrap="anywhere">release/2026.10.21-hotfix-postgres-primary-connection-pool-exhaustion</Heading>
 </Stack>

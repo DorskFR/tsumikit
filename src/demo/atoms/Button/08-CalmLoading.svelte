@@ -25,6 +25,6 @@
 </script>
 
 <Button variant="primary" loading={fast} onclick={() => save(60, (v) => (fast = v))}>Save (60 ms)</Button>
-<Button variant="primary" loading={slow} onclick={() => save(1500, (v) => (slow = v))}>Save (1.5 s)</Button>
+<Button loading={slow} onclick={() => save(1500, (v) => (slow = v))}>Save (1.5 s)</Button>
 <Button loading={eager} loadingDelay={0} loadingMin={0} onclick={() => save(60, (v) => (eager = v))}>Save (60 ms, no delay)</Button>
 <Text size="sm" tone="muted">{saves} saved</Text>

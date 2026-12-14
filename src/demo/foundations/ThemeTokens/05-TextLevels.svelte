@@ -1,23 +1,23 @@
 <script module>
 	export const meta = {
 		title: 'Text levels',
-		caption: 'Three levels per theme: --text for titles and values, --text-muted for labels and secondary text (at least 4.5:1), --text-faint only for WCAG-exempt text such as placeholders, disabled controls and separator glyphs (about 3:1, visibly quieter than muted).',
+		caption: 'Three levels in the active theme, all at least 4.5:1 on every surface in every built-in theme: --text for titles and values, --text-muted for labels and secondary text, --text-faint for placeholders, shortcut hints and separators (a step quieter than muted).',
 		layout: 'row'
 	};
 </script>
 
 <script lang="ts">
-	import { THEMES } from '@dorsk/tsumikit';
+	import { THEMES, theme } from '@dorsk/tsumikit';
+
+	const current = $derived(THEMES.find((t) => t.id === theme.current) ?? THEMES[0]);
 </script>
 
-{#each THEMES as t (t.id)}
-	<div class="levels" data-theme={t.id} aria-label={t.label}>
-		<span class="name">{t.label}</span>
-		<span class="text">Value 1,284</span>
-		<span class="muted">Label · secondary</span>
-		<span class="faint">Placeholder</span>
-	</div>
-{/each}
+<div class="levels" aria-label={current.label}>
+	<span class="name">{current.label}</span>
+	<span class="text">Value 1,284</span>
+	<span class="muted">Label · secondary</span>
+	<span class="faint">Placeholder</span>
+</div>
 
 <style>
 	.levels {

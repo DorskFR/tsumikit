@@ -25,5 +25,5 @@
 <ChatBubble
 	role="tool"
 	roleLabel="Read"
-	markdown="sha256:9f12e485513e4d6eb987d81a95cead559f12e485513e4d6eb987d81a95cead55a95cead559f12e485"
+	markdown="`sha256:9f12e485513e4d6eb987d81a95cead559f12e485513e4d6eb987d81a95cead55a95cead559f12e485`"
 />

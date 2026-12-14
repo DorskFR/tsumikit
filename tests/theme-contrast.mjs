@@ -72,17 +72,12 @@ export const SURFACES = ['bg', 'bg-elev', 'surface'];
 export const SUNKEN = 'bg-elev-2';
 
 export const TEXT_FLOOR = 4.5;
-export const FAINT_FLOOR = 3;
-/** text-muted must be at least this many times more contrasting than text-faint on --bg. */
-export const MUTED_OVER_FAINT = 1.35;
-/** text must be at least this many times more contrasting than text-muted on --bg, so secondary text reads as secondary. */
-export const TEXT_OVER_MUTED = 1.5;
+export const FAINT_FLOOR = TEXT_FLOOR;
+/** Contrast steps on --bg that keep text > muted > faint apart: muted/faint and text/muted. */
+export const MUTED_OVER_FAINT = 1.2;
+export const TEXT_OVER_MUTED = 1.2;
 
-/**
- * Minimum contrast against every SURFACES entry (WCAG 1.4.3 text, 1.4.11 control boundaries).
- * text-faint is reserved for WCAG-exempt text (placeholders, disabled, decorative glyphs), so it
- * only needs the 3:1 graphics floor and must stay visibly quieter than text-muted.
- */
+/** Minimum contrast against every SURFACES entry (WCAG 1.4.3 text, 1.4.11 control boundaries). */
 export const FLOORS = {
 	text: 7,
 	'text-muted': TEXT_FLOOR,

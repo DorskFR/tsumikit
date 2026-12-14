@@ -31,7 +31,7 @@ test('the variants set only border-style so tone keeps owning the colour', () =>
 	assert.match(card, /border: var\(--edge-width\) solid var\(--surface-edge\);/);
 	assert.match(card, /\.border-dashed\s*{\s*border-style: dashed;/);
 	assert.match(card, /\.border-none\s*{\s*border-style: none;/);
-	assert.match(card, /\.card-ok\s*{\s*border-color: color-mix\(in srgb, var\(--ok\) \d+%, var\(--surface-edge\)\)/);
+	assert.match(card, /\.card-ok\s*{\s*border-color: var\(--ok-edge\);/);
 	assert.doesNotMatch(card, /--card-border-style/);
 });
 

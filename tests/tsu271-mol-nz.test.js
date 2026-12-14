@@ -83,7 +83,6 @@ const USES = {
 	'molecules/SeekSlider.svelte': ['--track-fill', '--thumb-shadow', '--raised-fill', '--surface-edge', '--raised-shadow'],
 	'molecules/SegmentedControl.svelte': ['--track-fill', '--track-edge', '--thumb-fill', '--thumb-shadow', '--edge-width'],
 	'molecules/SortableList.svelte': ['--surface-edge', '--raised-shadow'],
-	'molecules/SplitButton.svelte': ['--edge-width'],
 	'molecules/Tabs.svelte': ['--surface-edge', '--edge-width'],
 	'molecules/ThemePicker.svelte': ['--surface-edge'],
 	'molecules/Timestamp.svelte': ['--btn-edge'],

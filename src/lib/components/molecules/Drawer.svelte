@@ -200,7 +200,7 @@
 	.drawer::backdrop {
 		overflow: hidden;
 		overscroll-behavior: contain;
-		background: rgba(0, 0, 0, 0.55);
+		background: var(--scrim);
 		opacity: 0;
 		transition:
 			opacity var(--dur-exit) var(--ease-out),

@@ -128,7 +128,7 @@
 	{#if tickValues.length > 0}
 		<span class="ticks" aria-hidden="true">
 			{#each tickValues as t, i (`${i}:${t}`)}
-				<i class="tick" class:reached={t <= Number(value)} style:left="calc(0.6rem + (100% - 1.2rem) * {frac(t)})"></i>
+				<i class="tick" class:reached={t <= Number(value)} style:left="calc(var(--chip-sm) / 2 + (100% - var(--chip-sm)) * {frac(t)})"></i>
 			{/each}
 		</span>
 	{/if}
@@ -174,6 +174,13 @@
 	.mark.on {
 		color: var(--text);
 	}
+	.mark::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-block-end: min(0px, calc(100% - var(--box-xs)));
+		inset-inline: min(0px, calc((100% - var(--box-xs)) / 2));
+	}
 	.slider {
 		display: flex;
 		align-items: center;
@@ -195,13 +202,13 @@
 		min-width: 0;
 		position: relative;
 		z-index: 1;
-		height: 1.25rem;
+		height: var(--box-xs);
 		background: none;
 		cursor: pointer;
 	}
 	/* Track — WebKit/Blink. Filled up to --pct with the accent, then the rail. */
 	input[type='range']::-webkit-slider-runnable-track {
-		height: 0.35rem;
+		height: var(--sp-1);
 		border-radius: var(--r-pill);
 		background: linear-gradient(
 			to right,
@@ -210,12 +217,12 @@
 		);
 	}
 	input[type='range']::-moz-range-track {
-		height: 0.35rem;
+		height: var(--sp-1);
 		border-radius: var(--r-pill);
 		background: var(--track-fill);
 	}
 	input[type='range']::-moz-range-progress {
-		height: 0.35rem;
+		height: var(--sp-1);
 		border-radius: var(--r-pill);
 		background: var(--accent);
 	}
@@ -223,9 +230,9 @@
 	input[type='range']::-webkit-slider-thumb {
 		appearance: none;
 		-webkit-appearance: none;
-		margin-top: calc((0.35rem - 1.2rem) / 2);
-		width: 1.2rem;
-		height: 1.2rem;
+		margin-top: calc(-1 * var(--sp-2));
+		width: var(--chip-sm);
+		height: var(--chip-sm);
 		border-radius: var(--r-pill);
 		background: var(--accent);
 		border: 2px solid var(--bg);
@@ -235,8 +242,8 @@
 			box-shadow var(--dur-fast) var(--ease);
 	}
 	input[type='range']::-moz-range-thumb {
-		width: 1.2rem;
-		height: 1.2rem;
+		width: var(--chip-sm);
+		height: var(--chip-sm);
 		border-radius: var(--r-pill);
 		background: var(--accent);
 		border: 2px solid var(--bg);
@@ -290,9 +297,9 @@
 	.tick {
 		position: absolute;
 		top: 50%;
-		width: 0.35rem;
-		height: 0.35rem;
-		margin: calc(0.35rem / -2) 0 0 calc(0.35rem / -2);
+		width: var(--sp-1);
+		height: var(--sp-1);
+		translate: -50% -50%;
 		border-radius: var(--r-pill);
 		background: var(--border-strong);
 	}

@@ -8,8 +8,7 @@
 
 <script lang="ts">
 	import { Backdrop, Heading, Text } from '@dorsk/tsumikit';
-
-	const src = 'https://picsum.photos/seed/lowtide/800/500';
+	import src from './low-tide.jpg';
 </script>
 
 <Backdrop {src} alt="" height="12rem">

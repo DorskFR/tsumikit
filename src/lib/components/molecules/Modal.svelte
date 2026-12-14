@@ -277,7 +277,7 @@
 	.modal::backdrop {
 		overflow: hidden;
 		overscroll-behavior: contain;
-		background: rgba(0, 0, 0, 0.55);
+		background: var(--scrim);
 		opacity: 0;
 		transition:
 			opacity var(--dur-exit) var(--ease-out),
@@ -431,8 +431,8 @@
 			top: 0;
 			bottom: 0;
 			right: 0;
-			width: 12px;
-			margin-right: -6px;
+			width: var(--sp-3);
+			margin-right: calc(-1 * var(--sp-1-5));
 			cursor: ew-resize;
 			touch-action: none;
 			z-index: 2;
@@ -442,9 +442,9 @@
 		.sheet-resize::before {
 			content: '';
 			position: absolute;
-			top: 0;
-			bottom: 0;
-			right: 6px;
+			inset-block: 0;
+			inset-inline: 0;
+			margin-inline: auto;
 			width: 2px;
 			border-radius: var(--r-pill);
 			background: transparent;
@@ -453,9 +453,9 @@
 		.sheet-resize::after {
 			content: '';
 			position: absolute;
-			top: 50%;
-			right: 5px;
-			transform: translateY(-50%);
+			inset-block: 0;
+			inset-inline: 0;
+			margin: auto;
 			width: 4px;
 			height: 44px;
 			border-radius: var(--r-pill);
@@ -463,7 +463,7 @@
 			transition: background-color var(--dur-fast) var(--ease);
 		}
 		.modal.resizing .sheet-resize::before {
-			background: color-mix(in srgb, var(--accent) 45%, transparent);
+			background: var(--accent-line);
 		}
 		.modal.resizing .sheet-resize::after {
 			background: var(--accent);
@@ -471,7 +471,7 @@
 	}
 	@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
 		.sheet-resize:hover::before {
-			background: color-mix(in srgb, var(--accent) 45%, transparent);
+			background: var(--accent-line);
 		}
 		.sheet-resize:hover::after {
 			background: var(--accent);

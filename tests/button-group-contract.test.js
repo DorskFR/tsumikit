@@ -119,13 +119,13 @@ test('Button reads the group context, its own props first', () => {
 	assert.match(button, /const collapseLabel = \$derived\(collapseLabelProp \?\? group\?\.collapseLabel \?\? 'never'\);/);
 });
 
-test('one outer radius, square inner corners and a single overlapped divider', () => {
+test('one outer radius, square inner corners and a single divider without overlap', () => {
 	assert.ok(hasDecl(style, '.bgroup > :global(.btn)', 'border-radius', '0'));
 	assert.ok(hasDecl(style, '.bgroup > :global(.btn:first-child)', 'border-start-start-radius', 'var(--r-md)'));
 	assert.ok(hasDecl(style, '.bgroup > :global(.btn:first-child)', 'border-end-start-radius', 'var(--r-md)'));
 	assert.ok(hasDecl(style, '.bgroup > :global(.btn:last-child)', 'border-start-end-radius', 'var(--r-md)'));
 	assert.ok(hasDecl(style, '.bgroup > :global(.btn:last-child)', 'border-end-end-radius', 'var(--r-md)'));
-	assert.ok(hasDecl(style, '.bgroup > :global(.btn) + :global(.btn)', 'margin-inline-start', 'calc(-1 * var(--edge-width))'));
+	assert.ok(hasDecl(style, '.bgroup > :global(.btn) + :global(.btn)', 'border-inline-start-width', '0'));
 	assert.ok(
 		hasDecl(
 			style,

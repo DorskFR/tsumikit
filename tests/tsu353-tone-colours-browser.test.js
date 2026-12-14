@@ -35,6 +35,18 @@ const TOKEN = {
 	neutral: '--text-muted'
 };
 const FILL = { ...TOKEN, neutral: '--text-faint', muted: '--text-faint' };
+/** @param {string} t */
+const role = (t) => ({ color: `--${t}-text`, background: `--${t}-tint`, border: `--${t}-line` });
+/** EmptyState chips read the AA text, tint and line roles of their tone. */
+const CHIP = {
+	accent: role('accent'),
+	ok: role('ok'),
+	success: role('ok'),
+	warn: role('warn'),
+	danger: role('danger'),
+	info: role('info'),
+	neutral: { color: '--text-muted', background: '--surface-fill-2', border: '--surface-edge' }
+};
 const DISTINCT = ['accent', 'ok', 'warn', 'danger', 'info', 'neutral'];
 
 for (const look of ['default', 'depth', 'tactile', 'editorial'])
@@ -55,7 +67,7 @@ for (const look of ['default', 'depth', 'tactile', 'editorial'])
 				);
 				await page.addScriptTag({ content: bundle });
 				const got = await page.evaluate(
-					(/** @type {{ TOKEN: Record<string, string>, FILL: Record<string, string> }} */ { TOKEN, FILL }) => {
+					(/** @type {{ CHIP: Record<string, { color: string, background: string, border: string }>, FILL: Record<string, string> }} */ { CHIP, FILL }) => {
 						const { mount, flushSync, Fixture } = /** @type {any} */ (globalThis).__fixture;
 						mount(Fixture, { target: document.body });
 						flushSync();
@@ -74,12 +86,14 @@ for (const look of ['default', 'depth', 'tactile', 'editorial'])
 						};
 						/** @type {Record<string, any>} */
 						const out = { empty: {}, segments: {}, stacked: {}, want: {}, fill: {}, tint: {} };
-						for (const [tone, token] of Object.entries(TOKEN)) {
-							out.want[tone] = resolve(`var(${token})`);
-							out.tint[tone] = {
-								background: resolve(`color-mix(in srgb, var(${token}) 14%, transparent)`),
-								border: resolve(`color-mix(in srgb, var(${token}) 30%, transparent)`)
-							};
+						for (const [tone, roles] of Object.entries(CHIP)) {
+							out.want[tone] = resolve(`var(${roles.color})`);
+							const fill = probe.appendChild(document.createElement('b'));
+							fill.style.background = `var(${roles.background})`;
+							fill.style.border = `1px solid var(${roles.border})`;
+							const f = getComputedStyle(fill);
+							out.tint[tone] = { background: f.backgroundColor, border: f.borderTopColor };
+							fill.remove();
 							out.empty[tone] = chip(`empty-${tone}`);
 						}
 						for (const [tone, token] of Object.entries(FILL)) {
@@ -91,10 +105,10 @@ for (const look of ['default', 'depth', 'tactile', 'editorial'])
 						out.untoned = css('#untoned .segment .bar').backgroundColor;
 						return out;
 					},
-					{ TOKEN, FILL }
+					{ CHIP, FILL }
 				);
 
-				for (const tone of Object.keys(TOKEN)) {
+				for (const tone of Object.keys(CHIP)) {
 					assert.equal(got.empty[tone].color, got.want[tone], `EmptyState ${tone} glyph`);
 					assert.equal(got.empty[tone].background, got.tint[tone].background, `EmptyState ${tone} chip fill`);
 					assert.equal(got.empty[tone].border, got.tint[tone].border, `EmptyState ${tone} chip border`);

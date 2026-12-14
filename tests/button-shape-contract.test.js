@@ -73,7 +73,8 @@ test('Toggle size defaults to sm; md, grow and shrink map to classes', () => {
 		toggle,
 		/\.toggle\.md\s*{\s*height: var\(--control-md\);\s*padding: 0 var\(--control-px-md\);\s*font-size: var\(--control-fs-md\);/
 	);
-	assert.match(toggle, /\.toggle\.grow\s*{\s*flex: 1 1 0;\s*min-width: 0;\s*}/);
+	assert.match(toggle, /\.toggle\s*{\s*display: inline-flex;\s*min-width: 0;/);
+	assert.match(toggle, /\.toggle\.grow\s*{\s*flex: 1 1 0;\s*}/);
 	assert.match(toggle, /\.toggle\.no-shrink\s*{\s*flex: none;\s*}/);
 	assert.match(toggle, /\.toggle\.pill\s*{\s*border-radius: var\(--r-pill\);/);
 	assert.match(toggle, /\.toggle\.struck\s*{\s*text-decoration: line-through;/);

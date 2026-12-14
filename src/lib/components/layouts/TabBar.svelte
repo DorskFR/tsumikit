@@ -138,6 +138,7 @@
 					{@render glyph(item)}
 				</a>
 			{:else if links}
+				<!-- tsumikit-lint-ignore no-raw-control -- sheet or menu opener among the bar's links, same chrome as the links -->
 				<button
 					type="button"
 					class="tabbar-item"
@@ -150,6 +151,7 @@
 					{@render glyph(item)}
 				</button>
 			{:else}
+				<!-- tsumikit-lint-ignore no-raw-control -- tab of the bar's own tablist: stacked glyph and label styled by the bar -->
 				<button
 					type="button"
 					role="tab"
@@ -245,8 +247,8 @@
 	}
 	.tabbar :global(.tabbar-badge) {
 		position: absolute;
-		top: -0.4rem;
-		left: calc(100% - 2px);
+		top: calc(-1 * var(--sp-2));
+		left: calc(100% - var(--sp-0-5));
 		max-width: none;
 		padding-inline: var(--sp-1);
 		font-size: var(--fs-xs);

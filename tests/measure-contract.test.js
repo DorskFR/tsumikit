@@ -22,7 +22,8 @@ test('.prose caps its inline size at the token and nothing else', () => {
 	assert.ok(hasDecl(proseCss, '.prose', 'max-inline-size', 'var(--measure)'));
 	assert.doesNotMatch(proseCss, /max-width: var\(--measure\)/);
 	assert.doesNotMatch(proseCss, /max-inline-size: \d/);
-	assert.ok(hasDecl(proseCss, '.prose :global(table)', 'width', '100%'));
+	assert.ok(hasDecl(proseCss, '.prose :global(table)', 'max-width', '100%'));
+	assert.ok(hasDecl(proseCss, '.prose :global(table)', 'overflow-x', 'auto'));
 	assert.ok(hasDecl(proseCss, '.prose :global(img)', 'max-width', '100%'));
 });
 

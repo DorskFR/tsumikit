@@ -55,7 +55,7 @@
 	}
 	dd {
 		margin: 0;
-		font-family: var(--font-mono);
+		font-family: var(--font-numeric);
 	}
 	.note {
 		max-width: 16rem;

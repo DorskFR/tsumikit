@@ -15,7 +15,7 @@
 </script>
 
 <Disclosure disabled>
-	{#snippet header()}<span>Billing history</span><Badge size="xs">locked</Badge>{/snippet}
+	{#snippet header()}<span>Billing history</span><Badge size="xs" truncate>locked</Badge>{/snippet}
 	<Text size="sm">Never shown.</Text>
 </Disclosure>
 <Cluster align="center">
@@ -25,7 +25,7 @@
 <Disclosure bind:open chevron="start" onchange={() => changes++}>
 	{#snippet header({ open })}
 		<span>Execution log</span>
-		<Badge size="xs" tone={open ? 'info' : 'neutral'}>{open ? 'expanded' : `${lines.length} lines`}</Badge>
+		<Badge size="xs" truncate tone={open ? 'info' : 'neutral'}>{open ? 'expanded' : `${lines.length} lines`}</Badge>
 	{/snippet}
 	<pre class="log">{lines.join('\n')}</pre>
 </Disclosure>

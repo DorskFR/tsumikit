@@ -45,15 +45,18 @@ test('PR state maps onto the shared Tone vocabulary', () => {
 	assert.match(src, /PR_TONE: Record<PrState, Tone> = \{\s*open: 'ok',\s*merged: 'accent',\s*closed: 'danger',\s*draft: 'neutral',/);
 	assert.match(src, /const prTone = \$derived\(pr \? PR_TONE\[pr\.state \?\? 'open'\] : undefined\);/);
 	assert.match(src, /class="chip pr tone-\{prTone\}"/);
-	for (const [tone, token] of [['ok', '--ok'], ['accent', '--accent'], ['danger', '--danger'], ['neutral', '--text-muted']]) {
+	for (const tone of ['ok', 'accent', 'danger']) {
 		assert.ok(
 			css.includes(
-				`.pr.tone-${tone} {\n\t\tcolor: var(${token});\n\t\tborder-color: color-mix(in srgb, var(${token}) 40%, transparent);\n\t\tbackground: color-mix(in srgb, var(${token}) 12%, transparent);`
+				`.pr.tone-${tone} {\n\t\tcolor: var(--${tone}-text);\n\t\tborder-color: var(--${tone}-line);\n\t\tbackground: var(--${tone}-tint);`
 			),
 			tone
 		);
-		assert.ok(css.includes(`.pr.tone-${tone}:hover {\n\t\t\tborder-color: var(${token});`), tone);
+		assert.ok(css.includes(`.pr.tone-${tone}:hover {\n\t\t\tborder-color: var(--${tone});`), tone);
 	}
+	assert.ok(css.includes('.pr.tone-neutral {\n\t\tcolor: var(--text-muted);\n\t\tborder-color: var(--border);\n\t\tbackground: var(--surface-fill-2);'));
+	assert.ok(css.includes('.pr.tone-neutral:hover {\n\t\t\tborder-color: var(--text-muted);'));
+	assert.match(css, /\.pr::after \{\s*content: '';\s*position: absolute;\s*inset-block: min\(0px, calc\(\(100% - var\(--hit-target\)\) \/ 2\)\);\s*inset-inline: 0;/);
 	assert.match(css, /\.pr:focus-visible \{\s*outline: var\(--focus-ring-width\) solid currentColor;/);
 });
 
@@ -61,8 +64,8 @@ test('diff stats colour additions --ok and deletions --danger with tabular digit
 	assert.match(src, /<span class="add">\+\{diff\.additions\}<\/span>/);
 	assert.match(src, /<span class="del">−\{diff\.deletions\}<\/span>/);
 	assert.match(css, /\.diff \{[^}]*font-variant-numeric: tabular-nums;/);
-	assert.match(css, /\.add \{\s*color: var\(--ok\);/);
-	assert.match(css, /\.del \{\s*color: var\(--danger\);/);
+	assert.match(css, /\.add \{\s*color: var\(--ok-text\);/);
+	assert.match(css, /\.del \{\s*color: var\(--danger-text\);/);
 });
 
 test('collapse: glyph always hides text, auto hides it below 18rem of the container', () => {

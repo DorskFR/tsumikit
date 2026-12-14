@@ -7,9 +7,10 @@
 </script>
 
 <script lang="ts">
-	import { Checkbox, Icon, Menu, Popover, Text, toasts, type MenuItem } from '@dorsk/tsumikit';
+	import { Checkbox, Icon, Menu, Popover, Select, Text, toasts, type MenuItem } from '@dorsk/tsumikit';
 
 	let groupBy = $state('repo');
+	const groupings = ['none', 'repo', 'state'].map((v) => ({ value: v, label: v }));
 	let labels = $state({ urgent: true, review: false });
 
 	const items: MenuItem[] = [
@@ -23,11 +24,7 @@
 {#snippet groupRow(item: MenuItem)}
 	<span class="row">
 		<span>{item.label}</span>
-		<select class="ghost" aria-label={item.label} bind:value={groupBy}>
-			<option value="none">none</option>
-			<option value="repo">repo</option>
-			<option value="state">state</option>
-		</select>
+		<Select variant="ghost" size="sm" aria-label={item.label} bind:value={groupBy} options={groupings} />
 	</span>
 {/snippet}
 
@@ -53,12 +50,6 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--sp-2);
-	}
-	.ghost {
-		border: 0;
-		background: transparent;
-		color: var(--text-muted);
-		font: inherit;
 	}
 	.labels {
 		display: grid;

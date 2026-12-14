@@ -104,6 +104,10 @@
 	// timestamp inherits its surrounding run.
 	const sizeVar = $derived(size ? `var(--fs-${size})` : null);
 
+	// One line that ellipsizes when its row is too narrow; the full value stays in the trigger's name.
+	const TRIGGER_FIT =
+		'display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top';
+
 	const MODES: { id: TimestampMode; name: string }[] = [
 		{ id: 'date', name: 'Date' },
 		{ id: 'time', name: 'Time' },
@@ -130,7 +134,7 @@
 	<!-- Unparseable input: degrade to an inert dash rather than empty text. -->
 	<time class="{cls} ts-invalid" data-tsu="Timestamp" style={styleProp} style:font-size={sizeVar}>—</time>
 {:else if showPopover}
-	<Popover label="{label}, details" placement="bottom-start" openOn="hover" bare>
+	<Popover label="{label}, details" placement="bottom-start" openOn="hover" bare style={TRIGGER_FIT}>
 		{#snippet trigger()}
 			<time class="{cls} ts-trigger" data-tsu="Timestamp" style={styleProp} style:font-size={sizeVar} datetime={machine}>{label}</time>
 		{/snippet}
@@ -138,10 +142,12 @@
 			{#if selectable}
 				<div class="ts-modes" role="group" aria-label="Display mode">
 					{#each MODES as m (m.id)}
+						<!-- tsumikit-lint-ignore no-raw-control -- a mode cell of the timestamp format switcher -->
 						<button
 							type="button"
 							class="ts-mode"
 							class:active={current === m.id}
+							title={m.name}
 							aria-pressed={current === m.id}
 							onclick={() => (override = m.id)}
 						>
@@ -181,15 +187,16 @@
 		color: var(--text-faint);
 	}
 	.tone-danger {
-		color: var(--danger);
+		color: var(--danger-text);
 	}
 	.tone-accent {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.ts-invalid {
 		color: var(--text-muted);
 	}
 	.ts-trigger {
+		white-space: nowrap;
 		cursor: pointer;
 		border-radius: var(--r-sm);
 		text-decoration-line: underline;
@@ -223,6 +230,10 @@
 	}
 	.ts-mode {
 		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		padding: var(--sp-1) var(--sp-2);
 		border: var(--edge-width) solid var(--btn-edge);
 		border-radius: var(--r-sm);

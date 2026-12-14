@@ -77,7 +77,7 @@ test('Skeleton exposes variant shimmer|sheen|pulse with a staggered pulse and a 
 	assert.match(n, /\.v-pulse \.skeleton-bar { animation: tsu-skeleton-pulse 1\.6s var\(--ease-in-out\) infinite; }/);
 	assert.match(n, /@keyframes tsu-skeleton-sheen { 70%, 100% { transform: translateX\(260%\); } }/);
 	assert.match(n, /\.v-pulse \.skeleton-bar { animation: none; } \.v-sheen \.skeleton-bar::after { animation: none; transform: translateX\(60%\); }/);
-	assert.match(css.Skeleton, /\.v-sheen \.skeleton-bar,\s*\.v-pulse \.skeleton-bar \{\s*background: color-mix\(in srgb, var\(--text\) 7%, transparent\);/);
+	assert.match(css.Skeleton, /\.v-sheen \.skeleton-bar,\s*\.v-pulse \.skeleton-bar \{\s*background: var\(--skeleton\);/);
 });
 
 test('Thinking atom: dots default, sheen text with caret, role=status, exported with a demo', () => {

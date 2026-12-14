@@ -17,6 +17,7 @@
 	import { playSound } from '#lib/sound.js';
 	import Toggle from './Toggle.svelte';
 	import { HOVER_CLOSE_GRACE, HOVER_OPEN_DELAY, createHoverIntent, opensOnHover } from './popover-hover.js';
+	import { cutTitle } from './cut-title.js';
 
 	type Placement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 	type TriggerVariant = 'default' | 'primary' | 'ghost' | 'danger' | 'toggle';
@@ -273,14 +274,36 @@
 	function reposition() {
 		if (!triggerEl || !panelEl) return;
 		panelEl.style.left = '0px';
+		fit(triggerEl, panelEl);
 		place(triggerEl, panelEl, placement, gap);
+	}
+
+	// A panel taller than the room on either side of the trigger is capped at the
+	// larger side and scrolls inside; `place` then lands it on that side.
+	function fit(t: HTMLElement, p: HTMLElement) {
+		const natural = p.scrollHeight + p.offsetHeight - p.clientHeight;
+		const r = t.getBoundingClientRect();
+		const below = document.documentElement.clientHeight - r.bottom - 2 * gap;
+		const above = r.top - 2 * gap;
+		if (natural <= Math.max(below, above)) {
+			delete p.dataset.capped;
+			p.style.removeProperty('max-height');
+			return;
+		}
+		p.style.maxHeight = `${Math.floor(Math.max(below, above, 0))}px`;
+		p.dataset.capped = '';
+	}
+
+	function onScroll(e: Event) {
+		if (e.target instanceof Node && panelEl?.contains(e.target)) return;
+		reposition();
 	}
 
 	let sizeObserver: ResizeObserver | undefined;
 
 	function follow(on: boolean) {
 		if (on) {
-			addEventListener('scroll', reposition, true);
+			addEventListener('scroll', onScroll, true);
 			addEventListener('resize', reposition);
 			if (panelEl && typeof ResizeObserver !== 'undefined') {
 				sizeObserver ??= new ResizeObserver(() => reposition());
@@ -288,7 +311,7 @@
 			}
 			return;
 		}
-		removeEventListener('scroll', reposition, true);
+		removeEventListener('scroll', onScroll, true);
 		removeEventListener('resize', reposition);
 		sizeObserver?.disconnect();
 	}
@@ -358,6 +381,7 @@
 	class="pop-trigger {triggerClass} {klass}"
 	style={styleProp}
 	class:bare
+	class:kit-chrome={!bare && !canonicalChrome && !triggerClass.trim() && !klass.trim()}
 	class:canonical={canonicalChrome}
 	class:trigger-primary={variant === 'primary'}
 	class:trigger-ghost={variant === 'ghost'}
@@ -392,7 +416,11 @@
 	onclick={onTriggerClick}
 	onkeydown={onTriggerKeydown}
 >
-	{@render trigger()}
+	{#if canonicalChrome}
+		<span class="pop-label" {@attach cutTitle}>{@render trigger()}</span>
+	{:else}
+		{@render trigger()}
+	{/if}
 	{#if isCounted}<span class="pop-count" aria-hidden="true">{countText}</span>{/if}
 </svelte:element>
 {/if}
@@ -416,12 +444,9 @@
 </div>
 
 <style>
-	/* The trigger owns its look (a ghost icon-button) from tokens — it no longer
-	   borrows global .btn classes, so a consumer can restyle it via `triggerClass`
-	   (+ `bare`) from their own scoped CSS instead of fighting globals. */
-	/* Default trigger chrome. Zero specificity (`:where`) so any consumer class
-	   (triggerClass) overrides it; `:not(.bare)` keeps it off bare triggers such
-	   as the Timestamp <time>, which stay plain inline text. */
+	/* Default trigger chrome. A trigger given `class` or `triggerClass` keeps it at
+	   zero specificity so that class wins; an unclassed one restates its box in
+	   `.kit-chrome`, above a consumer reset such as `.app .row button { padding: 0 }`. */
 	:where(.pop-trigger:not(.bare)) {
 		display: inline-flex;
 		align-items: center;
@@ -442,6 +467,14 @@
 			translate var(--dur-fast) var(--ease),
 			scale var(--dur-fast) var(--ease-out);
 	}
+	.pop-trigger.kit-chrome {
+		min-height: var(--box-sm);
+		min-width: var(--box-sm);
+		padding: var(--sp-1);
+		border: var(--edge-width) solid transparent;
+		border-radius: var(--r-md);
+		background: transparent;
+	}
 	:where(.pop-trigger:not(.bare)) :global(.icon) {
 		font-size: var(--control-icon-md);
 	}
@@ -456,6 +489,9 @@
 	}
 	@media (hover: hover) and (pointer: fine) {
 		:where(.pop-trigger:not(.bare):hover:not(:disabled)) {
+			background: var(--bg-elevated-2);
+		}
+		.pop-trigger.kit-chrome:hover:not(:disabled) {
 			background: var(--bg-elevated-2);
 		}
 		.pop-trigger.canonical:hover:not(:disabled) {
@@ -475,27 +511,33 @@
 			border-color: transparent;
 		}
 		.pop-trigger.trigger-danger:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--danger) 14%, transparent);
+			background: var(--danger-tint);
+			color: var(--danger-text);
 			border-color: var(--danger);
 		}
 		.pop-trigger.trigger-tone-accent:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--accent) 14%, transparent);
+			background: var(--accent-tint);
+			color: var(--accent-text);
 			border-color: var(--accent);
 		}
 		.pop-trigger.trigger-tone-success:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--ok) 14%, transparent);
+			background: var(--ok-tint);
+			color: var(--ok-text);
 			border-color: var(--ok);
 		}
 		.pop-trigger.trigger-tone-info:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--info) 14%, transparent);
+			background: var(--info-tint);
+			color: var(--info-text);
 			border-color: var(--info);
 		}
 		.pop-trigger.trigger-tone-warn:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--warn) 14%, transparent);
+			background: var(--warn-tint);
+			color: var(--warn-text);
 			border-color: var(--warn);
 		}
 		.pop-trigger.trigger-tone-danger:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--danger) 14%, transparent);
+			background: var(--danger-tint);
+			color: var(--danger-text);
 			border-color: var(--danger);
 		}
 		.pop-trigger.trigger-primary.trigger-tone-success:hover:not(:disabled) {
@@ -508,6 +550,7 @@
 	   and state tones as Button while keeping this one native trigger element. */
 	.pop-trigger.canonical {
 		min-width: 0;
+		max-width: 100%;
 		min-height: var(--control-height-default);
 		padding: var(--sp-2) var(--btn-px-md);
 		border-color: var(--btn-edge);
@@ -518,6 +561,16 @@
 		line-height: var(--lh-none);
 		user-select: none;
 		white-space: nowrap;
+	}
+	.pop-label {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.pop-label :global(.icon) {
+		vertical-align: middle;
+		margin-block: -0.5em;
 	}
 	.pop-trigger.trigger-primary {
 		background: var(--btn-primary-fill);
@@ -532,7 +585,7 @@
 	}
 	.pop-trigger.trigger-danger {
 		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+		border-color: var(--danger-edge);
 	}
 	.pop-trigger.trigger-sm {
 		height: var(--control-height-compact);
@@ -608,13 +661,13 @@
 	.pop-trigger:not(.canonical, .hit-compact)::after {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 	}
 	/* Coarse pointers: every trigger, chrome props or not, extends its hit area towards
 	   --touch-target via an invisible slab; layout does not move. Same geometry as
-	   Button.svelte: no inline-end growth, half the deficit towards the inline start. */
+	   Button.svelte: no inline-end growth, at most the kit's tightest gap towards the inline start. */
 	@media (pointer: coarse) {
 		.pop-trigger:not(.hit-compact) {
 			position: relative;
@@ -622,30 +675,33 @@
 		.pop-trigger:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
-			inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
-			inset-inline-start: min(0px, calc((100% - var(--touch-target)) / 2));
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)));
+			inset-inline-start: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)));
 			inset-inline-end: 0;
+		}
+		.pop-trigger.bare:not(.hit-compact)::after {
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
 		}
 	}
 	.pop-trigger.trigger-tone-accent {
 		color: var(--accent);
-		border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+		border-color: var(--accent-edge);
 	}
 	.pop-trigger.trigger-tone-success {
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
+		border-color: var(--ok-edge);
 	}
 	.pop-trigger.trigger-tone-info {
 		color: var(--info);
-		border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+		border-color: var(--info-edge);
 	}
 	.pop-trigger.trigger-tone-warn {
 		color: var(--warn);
-		border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
+		border-color: var(--warn-edge);
 	}
 	.pop-trigger.trigger-tone-danger {
 		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+		border-color: var(--danger-edge);
 	}
 	.pop-trigger.trigger-primary.trigger-tone-success {
 		background: var(--ok);
@@ -718,6 +774,7 @@
 	}
 	.pop-panel {
 		position: fixed;
+		box-sizing: border-box;
 		margin: 0;
 		inset: auto; /* JS sets top/left; the popover lives in the top layer */
 		min-width: 10rem;
@@ -737,6 +794,10 @@
 			translate var(--dur-exit) var(--ease-out),
 			display var(--dur-exit) allow-discrete,
 			overlay var(--dur-exit) allow-discrete;
+	}
+	.pop-panel[data-capped] {
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.pop-panel:popover-open {
 		opacity: 1;

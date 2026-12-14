@@ -110,6 +110,7 @@
 						{#if numbered}<span class="num">{i + 1}</span>{/if}
 						{#if src}<img class="mini" {src} alt="" />{/if}
 						{#if onopen}
+							<!-- tsumikit-lint-ignore no-raw-control -- the file name itself is the open target, without button chrome -->
 							<button type="button" class="open" title={openLabel} onclick={() => onopen?.(i)}>
 								{@render label(f)}
 							</button>
@@ -157,6 +158,7 @@
 								{#if onopen}
 									{@const src = thumb(f)}
 									{#if src}
+										<!-- tsumikit-lint-ignore no-raw-control -- the thumbnail image itself is the open target -->
 										<button
 											type="button"
 											class="preview"
@@ -223,7 +225,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		border-radius: calc(var(--r-md) - var(--sp-px));
+		border-radius: var(--r-sm);
 	}
 	.detail {
 		display: flex;
@@ -247,10 +249,11 @@
 		overflow-wrap: anywhere;
 	}
 	.chip :global(.action) {
-		font-size: var(--fs-base);
+		align-self: stretch;
 	}
 	.chip :global(.clip) {
 		display: inline-flex;
+		align-self: stretch;
 		align-items: center;
 		gap: var(--sp-1);
 	}
@@ -271,6 +274,8 @@
 		flex: none;
 	}
 	.open {
+		align-self: stretch;
+		align-items: center;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -326,7 +331,7 @@
 		top: -0.35em;
 		right: -0.35em;
 		min-width: 1.4em;
-		padding: 0.1em 0.3em;
+		padding: 0 var(--sp-1);
 		border: var(--edge-width) solid var(--surface-edge-strong);
 		border-radius: var(--r-pill);
 		background: var(--bg);

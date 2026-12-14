@@ -14,11 +14,15 @@
 	const blocked = services.filter((s) => s.status !== 'ok');
 </script>
 
-<SectionHeader title="Recent sessions" subtitle="last 24h" count={services.length} divider>
-	{#snippet actions()}
-		<Button size="sm">View all</Button>
-	{/snippet}
-</SectionHeader>
+<div class="sections">
+<section>
+	<SectionHeader title="Recent sessions" subtitle="last 24h" count={services.length} divider>
+		{#snippet actions()}
+			<Button size="sm">View all</Button>
+		{/snippet}
+	</SectionHeader>
+	<Text size="sm" tone="muted">{services.length} sessions started today</Text>
+</section>
 <SectionHeader label="Blocked" count={blocked.length} uppercase hue={12} level={3} size="sm" collapsible bind:open={blockedOpen}>
 	<ul class="rows">
 		{#each blocked as s (s.id)}
@@ -30,8 +34,19 @@
 		{/each}
 	</ul>
 </SectionHeader>
+</div>
 
 <style>
+	.sections {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--sp-6);
+	}
+	section {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--sp-2);
+	}
 	.rows {
 		list-style: none;
 		margin: 0;

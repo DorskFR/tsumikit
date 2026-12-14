@@ -185,6 +185,24 @@
 	const withCount = (name: string) => (counted ? `${name}, ${count}` : name);
 
 	const stacked = $derived(layout === 'stacked');
+	const labelled = $derived(!(icon || box !== undefined || square || iconInline || chip));
+	let cutLabel = $state<string | undefined>(undefined);
+	const watchCut = (node: HTMLElement) => {
+		const sync = () => {
+			cutLabel = node.scrollWidth > node.clientWidth + 1 ? node.textContent?.trim() || undefined : undefined;
+		};
+		if (typeof ResizeObserver === 'undefined') return;
+		sync();
+		const resize = new ResizeObserver(sync);
+		resize.observe(node);
+		const mutate = new MutationObserver(sync);
+		mutate.observe(node, { childList: true, characterData: true, subtree: true });
+		return () => {
+			resize.disconnect();
+			mutate.disconnect();
+			cutLabel = undefined;
+		};
+	};
 	const keyHint = $derived(shortcut?.trim() || undefined);
 
 	let el = $state<HTMLElement | null>(null);
@@ -218,7 +236,7 @@
 	aria-busy={busy || undefined}
 	aria-pressed={pressed ?? rest['aria-pressed']}
 	aria-keyshortcuts={rest['aria-keyshortcuts'] ?? keyHint}
-	{title}
+	title={title ?? cutLabel}
 	class="btn {klass}"
 	class:btn-grow={grow}
 	class:btn-primary={variant === 'primary'}
@@ -282,6 +300,8 @@
 				<span class="btn-layer btn-layer-ink" style:clip-path="inset(0 {(1 - fillProgress) * 100}% 0 0)" aria-hidden="true">{@render children?.()}</span>
 			{/if}
 		</span>
+	{:else if labelled}
+		<span class="btn-label" {@attach watchCut}>{@render children?.()}</span>
 	{:else}
 		{@render children?.()}
 	{/if}
@@ -304,6 +324,7 @@
 		gap: var(--sp-2);
 		padding: var(--sp-2) var(--btn-px-md);
 		min-height: var(--control-height-default);
+		min-width: 0;
 		max-width: 100%;
 		border: var(--edge-width) solid var(--btn-edge);
 		border-radius: var(--r-md);
@@ -323,8 +344,22 @@
 			translate var(--dur-fast) var(--ease-out),
 			scale var(--dur-release) var(--ease-spring-bounce);
 		user-select: none;
-		white-space: normal;
-		overflow-wrap: break-word;
+		white-space: nowrap;
+	}
+	.btn-label {
+		display: block;
+		min-width: 0;
+		margin-block: calc(-1 * var(--sp-0-5));
+		padding-block: var(--sp-0-5);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.btn-label > :global(:not(:last-child)),
+	.btn-label > :global(.icon:first-child) {
+		margin-inline-end: var(--sp-2);
+	}
+	.btn-label > :global(.icon) {
+		vertical-align: -0.125em;
 	}
 	.btn:disabled {
 		opacity: var(--disabled-opacity);
@@ -385,7 +420,7 @@
 	}
 	.btn-danger {
 		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+		border-color: var(--danger-edge);
 	}
 	.btn-ghost {
 		background: transparent;
@@ -440,31 +475,31 @@
 	   the neutral/ghost variant. */
 	.btn-tone-accent {
 		color: var(--accent);
-		border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+		border-color: var(--accent-edge);
 	}
 	.btn-tone-success {
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
+		border-color: var(--ok-edge);
 	}
 	.btn-tone-info {
 		color: var(--info);
-		border-color: color-mix(in srgb, var(--info) 50%, var(--border));
+		border-color: var(--info-edge);
 	}
 	.btn-tone-warn {
 		color: var(--warn);
-		border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
+		border-color: var(--warn-edge);
 	}
 	.btn-tone-danger {
 		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+		border-color: var(--danger-edge);
 	}
 
 	/* Icon-chip: larger square outlined tap target for header/toolbar actions.
 	   Combines with a tone for tinted severity chips. */
 	.btn-chip {
-		min-height: var(--box-lg);
-		min-width: var(--box-lg);
-		height: var(--box-lg);
+		min-height: var(--control-height-default);
+		min-width: var(--control-height-default);
+		height: var(--control-height-default);
 		width: auto;
 		padding: 0 var(--sp-2);
 		gap: var(--sp-1);
@@ -472,7 +507,7 @@
 		border-radius: var(--r-md);
 	}
 	.btn-chip:has(> :global(svg):only-child) {
-		width: var(--box-lg);
+		width: var(--control-height-default);
 		padding: 0;
 	}
 
@@ -493,7 +528,7 @@
 		font-weight: var(--fw-semibold);
 		font-size: var(--control-fs-md);
 		line-height: var(--lh-none);
-		white-space: normal;
+		white-space: nowrap;
 		user-select: none;
 	}
 	.btn-control-sm {
@@ -522,12 +557,12 @@
 	}
 	.btn-control.btn-tone-success {
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
+		border-color: var(--ok-edge);
 	}
 	.btn-control.btn-danger,
 	.btn-control.btn-tone-danger {
 		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+		border-color: var(--danger-edge);
 	}
 	/* A positive primary action uses success as its fill, not merely as the
 	   neutral tint. This follows the control override so both heights match. */
@@ -536,23 +571,21 @@
 		border-color: var(--ok);
 		color: var(--text-on-success);
 	}
-	/* Other tones on a primary action tint the accent fill rather than repaint the
-	   text, so the on-accent foreground stays readable (bare tone-as-text would be
-	   accent-on-accent). success keeps its own filled guard above. */
+	/* A toned primary is filled with its tone under the canvas ink, like success and danger. */
 	.btn-primary.btn-tone-accent {
-		background: color-mix(in srgb, var(--accent) 35%, var(--accent));
-		border-color: color-mix(in srgb, var(--accent) 35%, var(--accent));
+		background: var(--accent);
+		border-color: var(--accent);
 		color: var(--text-on-accent);
 	}
 	.btn-primary.btn-tone-info {
-		background: color-mix(in srgb, var(--info) 35%, var(--accent));
-		border-color: color-mix(in srgb, var(--info) 35%, var(--accent));
-		color: var(--text-on-accent);
+		background: var(--info);
+		border-color: var(--info);
+		color: var(--bg);
 	}
 	.btn-primary.btn-tone-warn {
-		background: color-mix(in srgb, var(--warn) 35%, var(--accent));
-		border-color: color-mix(in srgb, var(--warn) 35%, var(--accent));
-		color: var(--text-on-accent);
+		background: var(--warn);
+		border-color: var(--warn);
+		color: var(--bg);
 	}
 	/* A destructive primary action is filled with danger, like success above. */
 	.btn-primary.btn-tone-danger {
@@ -712,8 +745,8 @@
 	.btn-icon-inline:not(.hit-compact)::after {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 		animation: none;
 		translate: none;
@@ -723,8 +756,8 @@
 	.btn-link:not(.hit-compact)::before {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 		animation: none;
 		translate: none;
@@ -758,13 +791,16 @@
 		.btn-stacked:not(.hit-compact)::after {
 			content: '';
 			position: absolute;
-			inset-block: min(0px, calc((100% - var(--touch-target)) / 2));
-			inset-inline-start: min(0px, calc((100% - var(--touch-target)) / 2));
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2 - var(--edge-width)));
+			inset-inline-start: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(-1 * var(--sp-1)));
 			inset-inline-end: 0;
 			animation: none;
 			translate: none;
 			rotate: none;
 			scale: none;
+		}
+		.btn-icon-inline:not(.hit-compact)::after {
+			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
 		}
 		.btn-sm:not(.btn-icon, .btn-icon-inline, .btn-box, .btn-square, .btn-chip, .btn-stacked, .hit-compact) {
 			position: relative;
@@ -772,8 +808,8 @@
 		.btn-sm:not(.btn-icon, .btn-icon-inline, .btn-box, .btn-square, .btn-chip, .btn-stacked, .hit-compact)::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block-bordered);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 			animation: none;
 			translate: none;
@@ -786,8 +822,8 @@
 		.btn-link:not(.hit-compact)::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 			animation: none;
 			translate: none;
@@ -870,7 +906,7 @@
 	}
 	.btn-stacked[aria-pressed='true'] {
 		border-color: var(--accent);
-		box-shadow: inset 0 0 0 1px var(--accent);
+		box-shadow: var(--ring-inset-accent);
 	}
 
 	/* Corner key hint: mirrors the count pill in the opposite corner, inside the box. */
@@ -896,6 +932,17 @@
 	}
 	.btn.btn-busy:is(:disabled, [aria-disabled='true']) {
 		opacity: 1;
+	}
+	.btn.loading:not(.btn-morph, .btn-fill) {
+		position: relative;
+	}
+	.btn.loading:not(.btn-morph, .btn-fill) > :not(.btn-spinner, .btn-count, .btn-count-sr) {
+		opacity: 0;
+	}
+	.btn.loading:not(.btn-morph, .btn-fill) > .btn-spinner {
+		position: absolute;
+		inset: 0;
+		margin: auto;
 	}
 	.btn-spinner {
 		width: 0.9em;
@@ -979,7 +1026,8 @@
 			filter: brightness(1.08);
 		}
 		.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--danger) 14%, transparent);
+			background: var(--danger-tint);
+			color: var(--danger-text);
 			border-color: var(--danger);
 		}
 		.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
@@ -987,23 +1035,28 @@
 			border-color: transparent;
 		}
 		.btn-tone-accent:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--accent) 14%, transparent);
+			background: var(--accent-tint);
+			color: var(--accent-text);
 			border-color: var(--accent);
 		}
 		.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--ok) 14%, transparent);
+			background: var(--ok-tint);
+			color: var(--ok-text);
 			border-color: var(--ok);
 		}
 		.btn-tone-info:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--info) 14%, transparent);
+			background: var(--info-tint);
+			color: var(--info-text);
 			border-color: var(--info);
 		}
 		.btn-tone-warn:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--warn) 14%, transparent);
+			background: var(--warn-tint);
+			color: var(--warn-text);
 			border-color: var(--warn);
 		}
 		.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--danger) 14%, transparent);
+			background: var(--danger-tint);
+			color: var(--danger-text);
 			border-color: var(--danger);
 		}
 		.btn-control:hover:not(:disabled, [aria-disabled='true']) {
@@ -1014,12 +1067,14 @@
 			filter: brightness(1.08);
 		}
 		.btn-control.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--ok) 14%, transparent);
+			background: var(--ok-tint);
+			color: var(--ok-text);
 			border-color: var(--ok);
 		}
 		.btn-control.btn-danger:hover:not(:disabled, [aria-disabled='true']),
 		.btn-control.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--danger) 14%, transparent);
+			background: var(--danger-tint);
+			color: var(--danger-text);
 			border-color: var(--danger);
 		}
 		.btn-primary.btn-tone-success:hover:not(:disabled, [aria-disabled='true']) {
@@ -1028,18 +1083,18 @@
 			filter: brightness(1.08);
 		}
 		.btn-primary.btn-tone-accent:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--accent) 35%, var(--accent));
-			border-color: color-mix(in srgb, var(--accent) 35%, var(--accent));
+			background: var(--accent);
+			border-color: var(--accent);
 			filter: brightness(1.08);
 		}
 		.btn-primary.btn-tone-info:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--info) 35%, var(--accent));
-			border-color: color-mix(in srgb, var(--info) 35%, var(--accent));
+			background: var(--info);
+			border-color: var(--info);
 			filter: brightness(1.08);
 		}
 		.btn-primary.btn-tone-warn:hover:not(:disabled, [aria-disabled='true']) {
-			background: color-mix(in srgb, var(--warn) 35%, var(--accent));
-			border-color: color-mix(in srgb, var(--warn) 35%, var(--accent));
+			background: var(--warn);
+			border-color: var(--warn);
 			filter: brightness(1.08);
 		}
 		.btn-primary.btn-tone-danger:hover:not(:disabled, [aria-disabled='true']) {
@@ -1096,7 +1151,7 @@
 		width: 1em;
 		height: 1em;
 		border-radius: var(--r-pill);
-		mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+		mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1.5px));
 		background: conic-gradient(from 0deg, transparent 0 30%, currentColor);
 		opacity: 0;
 		scale: 0.4;
@@ -1304,12 +1359,12 @@
 			inset: 0 auto 0 0;
 			width: 300%;
 			background-size: 33.3334% 100%;
-			mask-image: radial-gradient(120% 110% at 50% -10%, #000 40%, transparent 100%);
+			mask-image: radial-gradient(120% 110% at 50% -10%, black 40%, transparent 100%);
 			translate: -33.3334% 0;
 			animation: fx-aurora 7s linear infinite;
 		}
 		.btn:where(:not(.btn-link, .btn-icon-inline, .btn-counted)):where(:global([data-fx-hover='aurora']) *):where(:not(:global([data-fx-hover='aurora'] [data-fx-hover]:not([data-fx-hover='aurora'])) *))::after {
-			mask-image: radial-gradient(120% 110% at 50% 110%, #000 30%, transparent 100%);
+			mask-image: radial-gradient(120% 110% at 50% 110%, black 30%, transparent 100%);
 			translate: -66.6667% 0;
 			animation: fx-aurora-back 11s linear infinite;
 		}

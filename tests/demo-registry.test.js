@@ -176,6 +176,7 @@ globalThis.__fixture = { mount, flushSync, DemoShell, DemoSection, DemoIndex, en
 		conditions: ['svelte', 'browser', 'import'],
 		define: { 'import.meta.env.DEV': 'false' },
 		alias: { '@dorsk/tsumikit': join(ROOT, 'src/lib') },
+		loader: { '.svg': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.jpeg': 'dataurl', '.webp': 'dataurl' },
 		plugins: [
 			{
 				name: 'demo-virtuals',
@@ -243,7 +244,7 @@ test('the registry keeps meta eager and imports a section only on demand', async
 	assert.equal((await loadSection(entries[1])).examples.length, 0);
 });
 
-test('DemoSection renders the Button examples with anchors, previews and verbatim snippets', async () => {
+test('DemoSection renders the Button examples with ids, previews and verbatim snippets', async () => {
 	const d = dom();
 	const { mount, flushSync, DemoSection, entries, loadSection } = d.window.__fixture;
 	const content = await loadSection(entries[0]);
@@ -265,7 +266,7 @@ test('DemoSection renders the Button examples with anchors, previews and verbati
 	for (const [i, card] of cards.entries()) {
 		const ex = entry.examples[i];
 		assert.equal(card.id, ex.id);
-		assert.equal(card.querySelector('h3 a')?.getAttribute('href'), `#${ex.id}`);
+		assert.equal(card.querySelector('h3 a'), null, 'the title is text; Copy link shares the example');
 		assert.equal(card.querySelector('h3')?.textContent?.trim(), ex.meta.title);
 		assert.ok(card.querySelector('.example__preview [data-tsu="Button"]'), `${ex.file} renders a Button`);
 		const toggle = /** @type {HTMLButtonElement} */ (card.querySelector('[data-tsu="Disclosure"] button'));

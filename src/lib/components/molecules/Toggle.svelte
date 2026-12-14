@@ -12,6 +12,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { playSound } from '#lib/sound.js';
+	import { cutTitle } from './cut-title.js';
 
 	let {
 		pressed = false,
@@ -54,6 +55,7 @@
 	}
 </script>
 
+<!-- tsumikit-lint-ignore no-raw-control -- this component is the toggle chip control -->
 <button
 	data-tsu="Toggle"
 	{...rest}
@@ -74,7 +76,7 @@
 	class:tone-info={t === 'info'}
 	aria-pressed={'aria-pressed' in rest ? rest['aria-pressed'] : pressed}
 >
-	<span class="label">{@render children?.()}</span>
+	<span class="label" {@attach cutTitle}>{@render children?.()}</span>
 </button>
 
 <style>
@@ -82,6 +84,8 @@
 	   an emoji, a 12px Icon and plain text all leave the chip the same height. */
 	.toggle {
 		display: inline-flex;
+		min-width: 0;
+		max-width: 100%;
 		align-items: center;
 		justify-content: center;
 		gap: var(--sp-1);
@@ -122,18 +126,22 @@
 	.toggle.md :global(.icon) {
 		font-size: var(--control-icon-md);
 	}
+	/* A label wider than the room ends in an ellipsis; the full text stays
+	   in the accessible name and shows as a title while cut. */
 	.label {
-		display: contents;
-	}
-	.toggle.grow {
-		flex: 1 1 0;
-		min-width: 0;
-	}
-	.toggle.grow .label {
 		display: block;
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		line-height: var(--lh-normal);
+	}
+	.label :global(.icon:not(:last-child)) {
+		margin-inline-end: var(--sp-1);
+	}
+	.toggle.grow {
+		flex: 1 1 0;
+	}
+	.toggle.grow .label {
 		text-align: center;
 	}
 	.toggle.no-shrink {
@@ -150,34 +158,34 @@
 		transition-duration: var(--dur-press);
 	}
 	.toggle.on {
-		color: var(--accent);
-		border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-		background: color-mix(in srgb, var(--accent) 16%, transparent);
+		color: var(--accent-text);
+		border-color: var(--accent-edge);
+		background: var(--accent-tint);
 	}
 	.toggle.on.tone-neutral {
 		color: var(--text);
-		border-color: color-mix(in srgb, var(--text) 55%, transparent);
-		background: color-mix(in srgb, var(--text) 16%, transparent);
+		border-color: var(--text-muted);
+		background: var(--bg-elevated-2);
 	}
 	.toggle.on.tone-ok {
-		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 55%, transparent);
-		background: color-mix(in srgb, var(--ok) 16%, transparent);
+		color: var(--ok-text);
+		border-color: var(--ok-edge);
+		background: var(--ok-tint);
 	}
 	.toggle.on.tone-warn {
-		color: var(--warn);
-		border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-		background: color-mix(in srgb, var(--warn) 16%, transparent);
+		color: var(--warn-text);
+		border-color: var(--warn-edge);
+		background: var(--warn-tint);
 	}
 	.toggle.on.tone-danger {
-		color: var(--danger);
-		border-color: color-mix(in srgb, var(--danger) 55%, transparent);
-		background: color-mix(in srgb, var(--danger) 16%, transparent);
+		color: var(--danger-text);
+		border-color: var(--danger-edge);
+		background: var(--danger-tint);
 	}
 	.toggle.on.tone-info {
-		color: var(--info);
-		border-color: color-mix(in srgb, var(--info) 55%, transparent);
-		background: color-mix(in srgb, var(--info) 16%, transparent);
+		color: var(--info-text);
+		border-color: var(--info-edge);
+		background: var(--info-tint);
 	}
 	.toggle.struck {
 		text-decoration: line-through;
@@ -188,8 +196,8 @@
 	.toggle::before {
 		content: '';
 		position: absolute;
-		inset-block: var(--hit-slab);
-		inset-inline-start: var(--hit-slab);
+		inset-block: var(--hit-slab-block);
+		inset-inline-start: var(--hit-slab-inline);
 		inset-inline-end: 0;
 	}
 	@media (pointer: coarse) {
@@ -199,8 +207,8 @@
 		.toggle::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block-bordered);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
 		}
 	}

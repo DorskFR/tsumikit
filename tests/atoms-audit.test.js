@@ -104,10 +104,10 @@ test('Card and Badge as="button" default to type="button" and never submit their
 test('Badge action grows a coarse-pointer touch slab that never overflows inline-end', () => {
 	assert.match(badge, /@media \(pointer: coarse\)\s*{\s*\.action\s*{\s*position: relative;/);
 	const coarse = badge.slice(badge.indexOf('@media (pointer: coarse) {\n\t\t.action {'));
-	assert.ok(hasDecl(coarse, '.action::before', 'inset-block', 'var(--touch-slab)'));
-	assert.ok(hasDecl(coarse, '.action::before', 'inset-inline-start', 'var(--touch-slab)'));
+	assert.ok(hasDecl(coarse, '.action::before', 'inset-block', 'var(--touch-slab-block)'));
+	assert.ok(hasDecl(coarse, '.action::before', 'inset-inline-start', 'var(--touch-slab-inline)'));
 	assert.ok(hasDecl(coarse, '.action::before', 'inset-inline-end', '0'));
-	assert.ok(hasDecl(badge, '.action::before', 'inset-block', 'var(--hit-slab)'), 'the 24px floor applies on every pointer');
+	assert.ok(hasDecl(badge, '.action::before', 'inset-block', 'var(--hit-slab-block)'), 'the 24px floor applies on every pointer');
 });
 
 test('only the topmost Scrim closes on Escape', () => {
@@ -131,4 +131,10 @@ test('a Scrim inside its own popover still closes on Escape from within it', () 
 	const ui = render({ under: true, inPopover: true });
 	assert.equal(ui.escape(ui.$('pop-input')).defaultPrevented, true);
 	assert.deepEqual(ui.log, ['pop']);
+});
+
+test('Badge action is at least 24px wide on touch without reaching into a split badge main', () => {
+	const coarse = badge.slice(badge.lastIndexOf('@media (pointer: coarse)'));
+	assert.match(coarse, /\.action \{\s*position: relative;\s*align-self: stretch;\s*min-width: var\(--box-xs\);/);
+	assert.match(coarse, /\.action::before \{[^}]*inset-inline-start: var\(--touch-slab-inline\);\s*inset-inline-end: 0;/);
 });

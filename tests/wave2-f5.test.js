@@ -281,7 +281,7 @@ test('CapBar keeps the hidden bubble inside the track at both ends', () => {
 
 test('coarse pointers get 24px targets on carousel dots and the panel collapse control', () => {
 	const car = css(files.Carousel);
-	assert.match(car, /@media \(pointer: coarse\)\s*{\s*\.dots\s*{\s*gap: var\(--sp-4\);\s*}\s*\.dot::before\s*{\s*content: '';\s*position: absolute;\s*inset: calc\(\(100% - var\(--sp-6\)\) \/ 2\);/);
+	assert.match(car, /@media \(pointer: coarse\)\s*{\s*\.dot\s*{\s*width: var\(--touch-target\);\s*}\s*\.dot::before\s*{\s*content: '';\s*position: absolute;\s*inset-block: min\(0px, calc\(\(100% - var\(--touch-target\)\) \/ 2\)\);/);
 	assert.equal(rule(car, '.dot').position, 'relative');
 	const panel = css(files.ResizablePanel);
 	assert.match(panel, /@media \(pointer: coarse\)\s*{\s*\.collapse-control\s*{\s*min-inline-size: var\(--sp-6\);/);

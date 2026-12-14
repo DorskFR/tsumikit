@@ -22,7 +22,7 @@
 		style="height: 20rem; border: 1px solid var(--border); border-radius: var(--r-md)"
 	>
 		{#snippet list()}
-			<Stack gap="0" style="padding: var(--sp-1)">
+			<Stack as="nav" aria-label="Inbox" gap="0" style="padding: var(--sp-1)">
 				{#each inbox as mail (mail.id)}
 					<NavItem icon="mail" label={mail.subject} onclick={() => (openId = mail.id)} />
 				{/each}

@@ -13,11 +13,11 @@
 </script>
 
 <Cluster>
-	<Link href="https://svelte.dev" target="_blank" rel="noreferrer">Opens in a new tab</Link>
-	<Link href="data:text/plain,hello" download="hello.txt">Download hello.txt</Link>
-	<Link onclick={() => opened++}>Reopen panel</Link>
+	<Link block href="https://svelte.dev" target="_blank" rel="noreferrer">Opens in a new tab</Link>
+	<Link block href="data:text/plain,hello" download="hello.txt">Download hello.txt</Link>
+	<Link block onclick={() => opened++}>Reopen panel</Link>
 	<Text size="sm" tone="muted" numeric>opened {opened}×</Text>
 </Cluster>
 <div style="max-width: 18rem">
-	<Link align="start" onclick={() => opened++}>A conversation title long enough to wrap onto a second line inside a narrow sidebar</Link>
+	<Link block align="start" onclick={() => opened++}>A conversation title long enough to wrap onto a second line inside a narrow sidebar</Link>
 </div>

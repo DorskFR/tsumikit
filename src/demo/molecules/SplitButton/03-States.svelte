@@ -17,13 +17,12 @@
 </script>
 
 <Cluster align="center">
-	<SplitButton variant="primary" disabled label="Send options" {items}>Disabled</SplitButton>
-	<SplitButton variant="primary" menuDisabled label="Send options" {items} onclick={() => toasts.ok('Sent')}>
+	<SplitButton disabled label="Send options" {items}>Disabled</SplitButton>
+	<SplitButton menuDisabled label="Send options" {items} onclick={() => toasts.ok('Sent')}>
 		Menu disabled
 	</SplitButton>
 	<SplitButton variant="primary" loading label="Send options" {items}>Sending</SplitButton>
 	<SplitButton
-		variant="primary"
 		disabled
 		label="Send options"
 		{items}

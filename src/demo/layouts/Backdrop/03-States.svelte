@@ -8,6 +8,7 @@
 
 <script lang="ts">
 	import { Backdrop, Heading, Text } from '@dorsk/tsumikit';
+	import lantern from './lantern.jpg';
 </script>
 
 <Backdrop alt="Low Tide" height="11rem">
@@ -18,7 +19,7 @@
 	<Heading level={3}>Late night focus</Heading>
 	<Text size="sm" tone="muted">Playlist · 41 tracks · 2 h 58 min</Text>
 </Backdrop>
-<Backdrop src="https://picsum.photos/seed/lantern/1200/400" alt="" height="14rem">
+<Backdrop src={lantern} alt="" height="14rem">
 	<Heading level={3}>
 		A very long release title that keeps going well past the width of a phone, and then some more, to prove it wraps
 	</Heading>

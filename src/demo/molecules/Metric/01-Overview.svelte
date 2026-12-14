@@ -10,7 +10,7 @@
 	import { AutoGrid, Metric } from '@dorsk/tsumikit';
 </script>
 
-<AutoGrid min="180px">
+<AutoGrid min="11.25rem" align="stretch">
 	<Metric label="Requests" value="1.28" unit="M" sub="+4.2% vs yesterday" icon="zap" />
 	<Metric label="Error rate" value="0.31" unit="%" sub="target < 0.5%" icon="alert-circle" tone="ok" />
 	<Metric label="p95 latency" value={412} unit="ms" sub="+38 ms since deploy" icon="clock" tone="warn" tintValue />

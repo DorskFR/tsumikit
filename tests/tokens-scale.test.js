@@ -97,7 +97,7 @@ test('the pre-existing scale keeps its names and values', () => {
 		'--control-height': '2.75rem',
 		'--box-xs': '1.5rem',
 		'--box-sm': 'var(--control-height-compact)',
-		'--box-lg': 'var(--control-height-default)'
+		'--box-lg': 'var(--control-height-large)'
 	};
 	for (const [name, v] of Object.entries(kept)) assert.deepEqual(decls.get(name), [v], name);
 });

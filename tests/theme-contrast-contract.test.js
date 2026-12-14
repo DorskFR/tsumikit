@@ -42,12 +42,15 @@ test('a dim tier sits between the bright and dark extremes', () => {
 });
 
 test('the floors model the tints the components paint', () => {
-	for (const tone of ['ok', 'warn', 'danger', 'info', 'accent', 'text-muted', 'c-violet']) {
-		assert.ok(badge.includes(`color: color-mix(in oklab, var(--${tone}) ${pct(1 - BADGE_INK)}, var(--text));`), tone);
-		assert.ok(badge.includes(`background: color-mix(in srgb, var(--${tone}) ${pct(BADGE_TINT)}, transparent);`), tone);
+	for (const [name, tone] of [['ok', 'ok'], ['warn', 'warn'], ['danger', 'danger'], ['info', 'info'], ['accent', 'accent'], ['neutral', 'text-muted'], ['violet', 'c-violet']]) {
+		assert.ok(badge.includes(`color: var(--${name}-text);`), name);
+		assert.ok(badge.includes(`background: var(--${name}-tint);`), name);
+		assert.ok(tokens.includes(`--${name}-text: color-mix(in oklab, var(--${tone}) ${pct(1 - BADGE_INK)}, var(--text));`), name);
+		assert.ok(tokens.includes(`--${name}-tint: color-mix(in srgb, var(--${tone}) ${pct(BADGE_TINT)}, transparent);`), name);
 	}
-	for (const tone of ['ok', 'warn', 'danger', 'info', 'accent', 'attention-bar']) {
-		assert.ok(card.includes(`background: color-mix(in srgb, var(--${tone}) ${pct(CARD_TINT)}, var(--surface-fill));`), tone);
+	for (const tone of ['ok', 'warn', 'danger', 'info', 'accent']) {
+		assert.ok(card.includes(`background: var(--${tone}-wash);`), tone);
+		assert.ok(tokens.includes(`--${tone}-wash: color-mix(in srgb, var(--${tone}) ${pct(CARD_TINT)}, var(--surface-fill));`), tone);
 	}
 });
 

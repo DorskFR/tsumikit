@@ -294,6 +294,31 @@
 		flex: none;
 		vertical-align: middle;
 	}
+	.glyph-stack:not(.stacked) {
+		flex: 0 1 auto;
+		flex-wrap: wrap;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.glyph-stack:not(.stacked) > .cell {
+		flex-shrink: 1;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.glyph-stack:not(.stacked) > .cell > :global(*) {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.glyph-stack:not(.stacked) :global(.dot-row) {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.glyph-stack:not(.stacked) :global(.dot-row > :not(.dot)) {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.cell {
 		display: inline-flex;
 		align-items: center;
@@ -397,7 +422,7 @@
 			box-shadow var(--dur-fast) var(--ease);
 	}
 	.tile.armed {
-		background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+		background: linear-gradient(var(--accent-tint-strong) 0 0) var(--surface);
 		box-shadow: inset 0 0 0 2px var(--accent);
 		transition-duration: var(--dur-instant);
 	}

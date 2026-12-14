@@ -59,7 +59,7 @@ test('circle keeps a round bar whose width follows its height', () => {
 	assert.equal(el.style.width, '40px');
 	assert.equal(el.querySelector('.skeleton-line'), null);
 	assert.equal(bars(el)[0].style.height, '40px');
-	assert.equal(bars(el)[0].style.borderRadius, '50%');
+	assert.equal(bars(el)[0].style.borderRadius, 'var(--r-pill)');
 });
 
 test('aspect renders one block at that aspect-ratio and the given width', () => {

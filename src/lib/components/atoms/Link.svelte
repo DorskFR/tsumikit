@@ -16,6 +16,9 @@
 		underline?: 'always' | 'hover' | 'none';
 		// Text alignment of the <button> form; multi-line titles want `start`.
 		align?: 'start' | 'center';
+		// A standalone link in a list or menu: its own line box, a full 44px
+		// target on coarse pointers. Links inside running text stay inline.
+		block?: boolean;
 		class?: string;
 		children?: Snippet;
 	};
@@ -24,6 +27,7 @@
 		tone = 'accent',
 		underline = 'hover',
 		align = 'start',
+		block = false,
 		class: klass = '',
 		children,
 		...rest
@@ -34,12 +38,15 @@
 	<a
 		{href}
 		class="link tone-{tone} underline-{underline} align-{align} {klass}"
+		class:link-block={block}
 		data-tsu="Link"
 		{...rest}><span class="link-text"><span class="link-ink">{@render children?.()}</span></span></a
 	>
 {:else}
+	<!-- tsumikit-lint-ignore no-raw-control -- the link-styled button Link renders for in-page actions; Button variant link is its sibling, not a wrapper -->
 	<button
 		class="link tone-{tone} underline-{underline} align-{align} {klass}"
+		class:link-block={block}
 		data-tsu="Link"
 		{...rest}
 		type="button"><span class="link-text"><span class="link-ink">{@render children?.()}</span></span></button
@@ -59,6 +66,12 @@
 		transition:
 			color var(--dur-fast) ease,
 			text-decoration-color var(--dur-fast) ease;
+	}
+	.link-block {
+		display: flex;
+		align-items: center;
+		width: fit-content;
+		max-width: 100%;
 	}
 	.tone-info {
 		color: var(--info);
@@ -169,12 +182,18 @@
 		.link {
 			position: relative;
 		}
-		.link::before {
+		.link:not(:global(:is(p, li, [data-tsu='Text'], [data-tsu='Prose']) *))::before {
 			content: '';
 			position: absolute;
-			inset-block: var(--touch-slab);
-			inset-inline-start: var(--touch-slab);
+			inset-block: var(--touch-slab-block);
+			inset-inline-start: var(--touch-slab-inline);
 			inset-inline-end: 0;
+		}
+		.link-block {
+			min-height: var(--touch-target);
+		}
+		.link-block::before {
+			content: none;
 		}
 	}
 </style>

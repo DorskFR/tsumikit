@@ -27,9 +27,9 @@ export const hostile = `Links are scheme-checked: [docs](https://dorskfr.github.
 
 Raw HTML is escaped: <img src=x onerror=alert(1)> <script>alert(1)</script>
 
-An unbroken token wraps: sha256:9f12e485513e4d6eb987d81a95cead559f12e485513e4d6eb987d81a95cead55
+An unbroken token wraps: \`sha256:9f12e485513e4d6eb987d81a95cead559f12e485513e4d6eb987d81a95cead55\`
 
-| Six columns | that wrap | their cells | instead of | widening | the page |
+| Six columns | scroll | inside | their block | instead of | widening the page |
 |---|---|---|---|---|---|
 | api-gateway-eu-west-1 | worker-02-eu-west-1 | cache-01-us-east-1 | postgres-primary | media-transcode | search-index |
 

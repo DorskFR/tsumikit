@@ -89,7 +89,7 @@
 </script>
 
 {#snippet plain(title: string | undefined)}
-	<span class="acc-title">{title}</span>
+	<span class="acc-title" {title}>{title}</span>
 {/snippet}
 
 <div

@@ -39,12 +39,12 @@ test('collapse handle placement is selectable and sticks to the viewport via rAF
 });
 
 test('resize handle overhang clamps to the container so it stays grabbable at full width', () => {
-	const shift = 'max\\(-6px, calc\\(100% \\+ var\\(--edge-width\\) - 100cqw\\)\\)';
+	const shift = 'max\\(calc\\(-1 \\* \\(var\\(--sp-1\\) \\+ var\\(--sp-0-5\\)\\)\\), calc\\(100% \\+ var\\(--edge-width\\) - 100cqw\\)\\)';
 	assert.match(source, new RegExp(`\\.resize-handle\\s*{[^}]*right: ${shift};`, 's'));
 	assert.match(source, new RegExp(`\\.resize-handle\\s*{[^}]*width: calc\\(18px \\+ ${shift}\\);`, 's'));
 	assert.match(source, new RegExp(`\\.right \\.resize-handle\\s*{[^}]*left: ${shift};`, 's'));
-	assert.match(source, /\.overlay \.resize-handle\s*{\s*right: -6px;\s*width: 12px;/);
-	assert.match(source, /\.overlay\.right \.resize-handle\s*{\s*right: auto;\s*left: -6px;/);
+	assert.match(source, /\.overlay \.resize-handle\s*{\s*right: calc\(-1 \* \(var\(--sp-1\) \+ var\(--sp-0-5\)\)\);\s*width: 12px;/);
+	assert.match(source, /\.overlay\.right \.resize-handle\s*{\s*right: auto;\s*left: calc\(-1 \* \(var\(--sp-1\) \+ var\(--sp-0-5\)\)\);/);
 });
 
 test('resize handle spans the full panel edge and delegates drag + keys to the shared action', () => {
@@ -99,7 +99,7 @@ test('overlay mode is a fixed non-modal dialog with scrim, Escape close and focu
 test('collapseControl defaults on inline and off in overlay mode', () => {
 	assert.match(source, /collapseControl\?: boolean/);
 	assert.match(source, /const showCollapseControl = \$derived\(collapseControl \?\? !overlay\)/);
-	assert.match(source, /{#if showCollapseControl}\s*<button/);
+	assert.match(source, /{#if showCollapseControl}\s*<!-- tsumikit-lint-ignore no-raw-control -- [^>]+-->\s*<button/);
 });
 
 test('overlay panels never measure against 100vw, so a reserved scrollbar gutter cannot clip them', () => {

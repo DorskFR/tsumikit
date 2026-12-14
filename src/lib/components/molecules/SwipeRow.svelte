@@ -232,12 +232,14 @@
 	{#if leadingAction || trailingAction}
 		<div class="swiperow-actions" data-part="actions">
 			{#if leadingAction}
-				<button type="button" class="swiperow-sr" data-part="leading-button" {disabled} onclick={() => leadingAction && run(leadingAction)}>
+				<!-- tsumikit-lint-ignore no-raw-control -- the screen-reader twin of the leading swipe action -->
+				<button type="button" class="swiperow-sr" data-part="leading-button" title={leadingAction.label} {disabled} onclick={() => leadingAction && run(leadingAction)}>
 					{leadingAction.label}
 				</button>
 			{/if}
 			{#if trailingAction}
-				<button type="button" class="swiperow-sr" data-part="trailing-button" {disabled} onclick={() => trailingAction && run(trailingAction)}>
+				<!-- tsumikit-lint-ignore no-raw-control -- the screen-reader twin of the trailing swipe action -->
+				<button type="button" class="swiperow-sr" data-part="trailing-button" title={trailingAction.label} {disabled} onclick={() => trailingAction && run(trailingAction)}>
 					{trailingAction.label}
 				</button>
 			{/if}
@@ -266,6 +268,12 @@
 		font-weight: var(--fw-semibold);
 		visibility: hidden;
 		pointer-events: none;
+	}
+	.swiperow-pane-label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.swiperow-tone-accent .swiperow-pane {
 		background: var(--accent);
@@ -333,11 +341,14 @@
 		clip: rect(0, 0, 0, 0);
 		white-space: nowrap;
 		border: 0;
+		background: none;
 	}
 	.swiperow-sr:focus-visible {
 		position: static;
 		width: auto;
+		max-width: 100%;
 		height: auto;
+		text-overflow: ellipsis;
 		margin: 0;
 		padding: var(--sp-1) var(--sp-2);
 		clip: auto;

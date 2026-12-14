@@ -8,6 +8,7 @@
 		Text,
 		Badge,
 		Button,
+		IconButton,
 		Icon,
 		Link,
 		ThemePicker,
@@ -58,9 +59,10 @@
 <AppShell bind:open={navOpen} resizableSidebar minSidebar={64} maxSidebar={320} sidebarWidthKey="tsumikit-shell-sidebar">
 	{#snippet header()}
 		<Heading level={1} size="md">AppShell</Heading>
-		<Badge tone="info">demo</Badge>
+		<span class="wide-only"><Badge tone="info">demo</Badge></span>
 		<div class="spacer"></div>
-		<Link href={resolve('')} class="cq-hide">← Showcase</Link>
+		<span class="wide-only"><Link href={resolve('')}>← Showcase</Link></span>
+		<IconButton icon="eye" label="Open inspector" variant="ghost" onclick={() => (drawerOpen = true)} />
 		<ThemePicker />
 	{/snippet}
 
@@ -146,25 +148,24 @@
 					{#snippet panel()}
 						<div class="file-panel">
 							<Heading level={3} size="md">Changed files</Heading>
-							{#each files as file (file)}
-								<button type="button" class="file-row"><Icon name="file" /> {file}</button>
-							{/each}
+							<ul class="file-list">
+								{#each files as file (file)}
+									<li><Icon name="file" /> <Text size="sm" tone="muted" truncate>{file}</Text></li>
+								{/each}
+							</ul>
 						</div>
 					{/snippet}
 					<div class="preview">
 						<Text variant="caption" tone="faint">Preview</Text>
-						<Heading level={3} size="md">Select a file to inspect its changes</Heading>
+						<Heading level={3} size="md">Three files changed</Heading>
 					</div>
 				</ResizablePanel>
 			</div>
 			<Text variant="body" tone="muted">
 				The same component as a drawer: <code>mode="overlay"</code> fixes it to the viewport edge
 				with a scrim; Escape, the scrim or the edge control close it, and below 960px it spans the
-				full width.
+				full width. Open it with the eye button in the header.
 			</Text>
-			<Cluster>
-				<Button onclick={() => (drawerOpen = true)}>Open drawer</Button>
-			</Cluster>
 			<ResizablePanel
 				mode="overlay"
 				side="right"
@@ -192,7 +193,26 @@
 	.nav {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--sp-0-5);
+	}
+	@media (max-width: 39.999rem) {
+		.wide-only {
+			display: none;
+		}
+	}
+	.file-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--sp-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.file-list li {
+		display: flex;
+		align-items: center;
+		gap: var(--sp-2);
+		min-width: 0;
 	}
 	.panel-demo {
 		display: grid;
@@ -207,30 +227,5 @@
 		flex-direction: column;
 		gap: var(--sp-3);
 		padding: var(--sp-4);
-	}
-	.file-row {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-2);
-		width: 100%;
-		padding: var(--sp-2);
-		color: var(--text-muted);
-		font: inherit;
-		font-size: var(--fs-sm);
-		text-align: left;
-		background: transparent;
-		border: 0;
-		border-radius: var(--r-sm);
-		cursor: pointer;
-	}
-	.file-row:hover,
-	.file-row:focus-visible {
-		color: var(--text);
-		background: var(--surface);
-	}
-	@media (pointer: coarse) {
-		.file-row {
-			min-height: var(--touch-target);
-		}
 	}
 </style>

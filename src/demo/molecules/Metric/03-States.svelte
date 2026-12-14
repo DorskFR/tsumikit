@@ -10,7 +10,7 @@
 	import { AutoGrid, Metric, toasts } from '@dorsk/tsumikit';
 </script>
 
-<AutoGrid min="200px">
+<AutoGrid min="12.5rem" align="stretch">
 	<Metric label="Open alerts" value={7} icon="bell" tone="warn" href="#metric" sub="click to view" />
 	<Metric label="Status page" value="99.98" unit="%" icon="external" href="https://status.example.com" external />
 	<Metric label="Queued jobs" value={312} icon="loader" onclick={() => toasts.show('Queue opened')} sub="click to drain" />

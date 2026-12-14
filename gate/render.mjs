@@ -50,6 +50,8 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   now?: string,
  *   skip?: string,
  *   openDialogs?: boolean,
+ *   wrapper?: string,
+ *   wrapperProps?: Record<string, unknown>,
  * }} Entry
  * @typedef {{
  *   entries: Entry[],
@@ -69,7 +71,10 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   id: string, status: 'rendered' | 'cached' | 'skipped' | 'failed', state: string, themes: string[],
  *   viewports: string[], pages: string[], reason?: string
  * }} EntryReport
- * @typedef {{ out: string, pages: { phone: string[], desktop: string[] }, entries: EntryReport[], errors: RenderError[], rendered: number, cached: number, skipped: number }} RenderReport
+ * @typedef {{
+ *   out: string, pages: { phone: string[], desktop: string[] }, entries: EntryReport[], errors: RenderError[],
+ *   rendered: number, cached: number, skipped: number, inputs: { tool: string | null, files: Record<string, string> }
+ * }} RenderReport
  */
 
 /** @param {string | Buffer} data */
@@ -122,6 +127,7 @@ function validate(manifest, dir, themes) {
 		if (!e?.view) bad('"view" is missing');
 		else if (!existsSync(resolve(dir, e.view))) bad(`view ${e.view} does not exist`);
 		if (e?.fixture && !existsSync(resolve(dir, e.fixture))) bad(`fixture ${e.fixture} does not exist`);
+		if (e?.wrapper && !existsSync(resolve(dir, e.wrapper))) bad(`wrapper ${e.wrapper} does not exist`);
 		for (const v of e?.viewports ?? []) if (!VIEWPORTS.includes(v)) bad(`unknown viewport "${v}" (phone or desktop)`);
 		if (e?.viewports && e.viewports.length === 0) bad('"viewports" is empty');
 		const t = e?.themes ?? themes ?? manifest.themes;
@@ -189,10 +195,11 @@ const srcsetUrls = (srcset) =>
 		.filter(Boolean);
 
 class Assets {
-	/** @param {string} root @param {string | false} publicDir */
-	constructor(root, publicDir) {
+	/** @param {string} root @param {string | false} publicDir @param {Map<string, string>} memo */
+	constructor(root, publicDir, memo) {
 		this.root = root;
 		this.publicDir = publicDir;
+		this.memo = memo;
 		/** @type {Map<string, Buffer>} */
 		this.files = new Map();
 		/** @type {Map<string, string>} */
@@ -226,7 +233,9 @@ class Assets {
 		let name = this.byPath.get(file);
 		if (!name) {
 			const data = readFileSync(file);
-			name = `${sha(data).slice(0, 16)}${extname(file).toLowerCase()}`;
+			const hash = sha(data);
+			if (!this.memo.has(file)) this.memo.set(file, hash);
+			name = `${hash.slice(0, 16)}${extname(file).toLowerCase()}`;
 			this.files.set(name, data);
 			this.byPath.set(file, name);
 		}
@@ -438,12 +447,57 @@ function listFiles(dir) {
 }
 
 /**
+ * A Vite SSR server that never watches files: a change on disk during a render must not re-evaluate modules, or
+ * components loaded afterwards get another Svelte runtime than the one rendering them. `seen` gets each file's
+ * hash before Vite first reads it, so a cache entry never claims content newer than the pages were built from.
+ * @param {string} root
+ * @param {string | undefined} configFile
+ * @param {string} cacheDir
+ * @param {Map<string, string>} [seen]
+ */
+export async function createRenderServer(root, configFile, cacheDir, seen = new Map()) {
+	const { createServer } = await import(pathToFileURL(createRequire(join(root, 'package.json')).resolve('vite')).href);
+	return createServer({
+		root,
+		configFile,
+		cacheDir,
+		mode: 'production',
+		logLevel: 'error',
+		clearScreen: false,
+		appType: 'custom',
+		server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+		plugins: [
+			{
+				name: 'tsumikit-render:no-watch',
+				enforce: 'post',
+				configEnvironment(/** @type {string} */ name) {
+					if (name === 'client') return { optimizeDeps: { noDiscovery: true } };
+				},
+				configResolved(/** @type {{ server: { watch: unknown } }} */ config) {
+					config.server.watch = null;
+				}
+			},
+			{
+				name: 'tsumikit-render:inputs',
+				enforce: 'pre',
+				load(/** @type {string} */ id) {
+					const file = id.replace(/[?#].*$/, '');
+					if (isAbsolute(file) && !seen.has(file)) hashFile(file, seen);
+					return null;
+				}
+			}
+		]
+	});
+}
+
+/**
  * @param {{
  *   manifest: string,
  *   root?: string,
  *   out?: string,
  *   themes?: string[],
  *   cache?: boolean,
+ *   only?: (id: string) => boolean,
  *   log?: (line: string) => void,
  * }} options
  * @returns {Promise<RenderReport>}
@@ -459,7 +513,16 @@ export async function renderSite(options) {
 	const busy = [...BUSY, ...(manifest.busy ?? [])];
 	const log = options.log ?? (() => {});
 	/** @type {RenderReport} */
-	const report = { out, pages: { phone: [], desktop: [] }, entries: [], errors: [], rendered: 0, cached: 0, skipped: 0 };
+	const report = {
+		out,
+		pages: { phone: [], desktop: [] },
+		entries: [],
+		errors: [],
+		rendered: 0,
+		cached: 0,
+		skipped: 0,
+		inputs: { tool: null, files: { [manifestFile]: sha(readFileSync(manifestFile)) } }
+	};
 
 	const invalid = validate(manifest, dir, options.themes);
 	if (invalid.length) {
@@ -496,6 +559,8 @@ export async function renderSite(options) {
 		})
 	);
 
+	report.inputs.tool = toolKey;
+	if (viteConfig) report.inputs.files[viteConfig] = hashFile(viteConfig, memo);
 	const cacheFile = join(out, 'cache.json');
 	/** @type {{ tool: string, entries: Record<string, { key: string, deps: Record<string, string>, files: Record<string, string>, assets: string[] }> }} */
 	let cache = { tool: toolKey, entries: {} };
@@ -506,13 +571,19 @@ export async function renderSite(options) {
 		} catch {}
 	}
 
-	const plans = manifest.entries.map((entry) => {
+	const allPlans = manifest.entries.map((entry) => {
 		const entryThemes = entry.themes ?? themes;
 		const viewports = entry.viewports ?? [...VIEWPORTS];
 		const key = sha(stable({ entry, themes: entryThemes, viewports, now: entry.now ?? DEFAULT_NOW }));
 		const pages = viewports.flatMap((vp) => entryThemes.map((t) => `${vp}/${entry.id}.${t}.html`));
 		return { entry, themes: entryThemes, viewports, key, pages };
 	});
+	const only = options.only;
+	const plans = only ? allPlans.filter((p) => only(p.entry.id)) : allPlans;
+	if (only && plans.length === 0) {
+		report.errors.push({ entry: '*', message: 'no manifest entry matches the entry filter' });
+		return report;
+	}
 
 	/** @param {typeof plans[number]} plan */
 	const fresh = (plan) => {
@@ -544,28 +615,17 @@ export async function renderSite(options) {
 	if (todo.length) {
 		const prevEnv = process.env.NODE_ENV;
 		process.env.NODE_ENV ??= 'production';
-		const { createServer } = await import(pathToFileURL(createRequire(join(root, 'package.json')).resolve('vite')).href);
 		const cacheDir = mkdtempSync(join(tmpdir(), 'tsumikit-render-vite-'));
-		const server = await createServer({
-			root,
-			configFile: viteConfig,
-			cacheDir,
-			mode: 'production',
-			logLevel: 'error',
-			clearScreen: false,
-			appType: 'custom',
-			server: { middlewareMode: true, hmr: false, ws: false, watch: null }
-		}).catch((/** @type {unknown} */ e) => {
+		const server = await createRenderServer(root, viteConfig, cacheDir, memo).catch((/** @type {unknown} */ e) => {
 			rmSync(cacheDir, { recursive: true, force: true });
 			throw e;
 		});
 		try {
 			const env = server.environments.ssr;
 			const publicDir = server.config.publicDir || false;
-			const assets = new Assets(root, publicDir);
+			const assets = new Assets(root, publicDir, memo);
 			/** @param {string} file */
 			const load = (file) => server.ssrLoadModule(file);
-			const { render } = await server.ssrLoadModule('svelte/server');
 
 			/**
 			 * @param {Iterable<any>} starts
@@ -606,6 +666,7 @@ export async function renderSite(options) {
 				}
 			}
 			for (const m of globalErrors) report.errors.push({ entry: '*', message: m });
+			for (const d of globalDeps) hashFile(d, memo);
 
 			/** @type {Map<string, string>} */
 			const cssCache = new Map();
@@ -618,6 +679,7 @@ export async function renderSite(options) {
 				const deps = new Set(globalDeps);
 				const viewFile = resolve(dir, entry.view);
 				const fixtureFile = entry.fixture ? resolve(dir, entry.fixture) : null;
+				const wrapperFile = entry.wrapper ? resolve(dir, entry.wrapper) : null;
 				let body = '';
 				let head = '';
 				const restore = freeze(entry.id, entry.now ?? DEFAULT_NOW);
@@ -635,7 +697,12 @@ export async function renderSite(options) {
 					if (entry.context) for (const [k, v] of Object.entries(entry.context)) context.set(k, v);
 					const view = await load(viewFile);
 					if (!view?.default) throw new Error(`${entry.view} has no default export`);
-					const result = render(view.default, { props, context });
+					const wrapper = wrapperFile ? await load(wrapperFile) : null;
+					if (wrapper && !wrapper.default) throw new Error(`${entry.wrapper} has no default export`);
+					const { render } = await load('svelte/server');
+					const result = wrapper
+						? render(wrapper.default, { props: { ...(entry.wrapperProps ?? {}), view: view.default, exports: view, props }, context })
+						: render(view.default, { props, context });
 					body = stripMarkers(result.body);
 					if (entry.openDialogs) body = openDialogs(body);
 					head = stripScripts(stripMarkers(result.head));
@@ -646,7 +713,7 @@ export async function renderSite(options) {
 				}
 				/** @type {any[]} */
 				const cssNodes = [];
-				walk([...nodes(viewFile), ...(fixtureFile ? nodes(fixtureFile) : [])], deps, cssNodes);
+				walk([...(wrapperFile ? nodes(wrapperFile) : []), ...nodes(viewFile), ...(fixtureFile ? nodes(fixtureFile) : [])], deps, cssNodes);
 				const parts = [];
 				for (const node of cssNodes) {
 					let text = cssCache.get(node.url);
@@ -723,7 +790,7 @@ export async function renderSite(options) {
 					key: plan.key,
 					deps: Object.fromEntries(
 						[...deps]
-							.map((d) => [rel(root, d), hashFile(d, new Map())])
+							.map((d) => [rel(root, d), hashFile(d, memo)])
 							.sort(([a], [b]) => (a < b ? -1 : 1))
 					),
 					files,
@@ -743,6 +810,13 @@ export async function renderSite(options) {
 	const keep = new Set();
 	/** @type {typeof cache.entries} */
 	const kept = {};
+	for (const plan of allPlans) {
+		const hit = cache.entries[plan.entry.id];
+		if (plans.includes(plan) || !hit) continue;
+		kept[plan.entry.id] = hit;
+		for (const p of Object.keys(hit.files)) keep.add(p);
+		for (const a of hit.assets) for (const vp of plan.viewports) keep.add(`${vp}/assets/${a}`);
+	}
 	for (const plan of plans) {
 		const o = plan.entry.skip
 			? { status: /** @type {const} */ ('skipped'), reason: plan.entry.skip }
@@ -750,6 +824,7 @@ export async function renderSite(options) {
 		const ok = o.status === 'rendered' || o.status === 'cached';
 		if (ok) {
 			kept[plan.entry.id] = nextCache[plan.entry.id];
+			for (const [f, h] of Object.entries(nextCache[plan.entry.id].deps)) report.inputs.files[resolve(root, f)] = h;
 			for (const p of plan.pages) {
 				keep.add(p);
 				report.pages[/** @type {'phone' | 'desktop'} */ (p.split('/')[0])].push(p);

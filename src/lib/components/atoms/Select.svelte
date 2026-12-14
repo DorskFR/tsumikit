@@ -394,6 +394,9 @@
 		.select-face.compact {
 			font-size: max(16px, var(--control-fs-sm));
 		}
+		.select.select-sm {
+			min-height: max(var(--touch-target-compact), var(--control-height-compact));
+		}
 	}
 	.select-emoji {
 		line-height: var(--lh-none);

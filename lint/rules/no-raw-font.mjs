@@ -54,7 +54,9 @@ export default /** @type {import('../context.mjs').LintRule} */ ({
 	id: 'no-raw-font',
 	description: 'font-family other than the --font-* tokens; --font-mono only on code-ish elements',
 	check(ctx) {
-		walkDeclarations(ctx, (d, { selectors }) => check(ctx, d, selectors));
+		walkDeclarations(ctx, (d, { selectors, atrules }) => {
+			if (!atrules.some((a) => a.name === 'font-face')) check(ctx, d, selectors);
+		});
 		walkMarkup(ctx, (node) => {
 			if (node.type !== 'RegularElement' && node.type !== 'Component') return;
 			const selectors = node.type === 'RegularElement' ? [node.name] : [];

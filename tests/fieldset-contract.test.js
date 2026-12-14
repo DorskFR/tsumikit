@@ -36,7 +36,7 @@ test('real fieldset/legend semantics; legend rides the top border', () => {
 	assert.match(component, /\.fieldset\s*{[^}]*position: relative;/);
 	assert.match(
 		component,
-		/\.fieldset-legend\s*{[^}]*position: absolute;[^}]*top: -13px;[^}]*left: var\(--sp-4\);[^}]*padding: 0 var\(--sp-2\);[^}]*background: var\(--bg\);/
+		/\.fieldset-legend\s*{[^}]*position: absolute;[^}]*top: 0;[^}]*translate: 0 -50%;[^}]*left: var\(--sp-4\);[^}]*padding: 0 var\(--sp-2\);[^}]*background: var\(--bg\);/
 	);
 });
 
@@ -58,9 +58,9 @@ test('drop target: dragenter sets highlight, drop calls ondrop with payload, acc
 	assert.match(component, /e\.dataTransfer\?\.getData\(mime\)/);
 });
 
-test('highlight style: accent dashed border with 6% fill and a drop hint row', () => {
+test('highlight style: accent dashed border with the accent wash and a drop hint row', () => {
 	assert.match(component, /class:over/);
-	assert.match(component, /\.fieldset\.over\s*{[^}]*border-color: var\(--accent\);[^}]*color-mix\(in srgb, var\(--accent\) 6%, var\(--bg\)\);/);
+	assert.match(component, /\.fieldset\.over\s*{[^}]*border-color: var\(--accent\);[^}]*background: var\(--accent-wash\);/);
 	assert.match(component, /{#if droppable && over && dropHint}\s*<div class="fieldset-hint" aria-live="polite">/);
 });
 

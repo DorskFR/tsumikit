@@ -58,7 +58,7 @@ test('Button size="xl" is one step above lg, from existing tokens', () => {
 test('tones and the box scale write real properties per class', () => {
 	for (const [cls, token] of [['accent', 'accent'], ['success', 'ok'], ['info', 'info'], ['warn', 'warn'], ['danger', 'danger']]) {
 		assert.ok(hasDecl(button, `.btn-tone-${cls}`, 'color', `var(--${token})`));
-		assert.ok(hasDecl(button, `.btn-tone-${cls}`, 'border-color', `color-mix(in srgb, var(--${token}) 50%, var(--border))`));
+		assert.ok(hasDecl(button, `.btn-tone-${cls}`, 'border-color', `var(--${token}-edge)`));
 	}
 	for (const box of ['xs', 'sm', 'md', 'lg']) {
 		assert.match(button, new RegExp(`class:btn-box-${box}={box === '${box}'}`));

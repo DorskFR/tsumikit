@@ -125,12 +125,12 @@
 		-webkit-mask: radial-gradient(
 			farthest-side,
 			transparent calc(100% - max(1.5px, 0.11em)),
-			#000 calc(100% - max(1.5px, 0.11em) + 0.5px)
+			black calc(100% - max(1.5px, 0.11em) + 0.5px)
 		);
 		mask: radial-gradient(
 			farthest-side,
 			transparent calc(100% - max(1.5px, 0.11em)),
-			#000 calc(100% - max(1.5px, 0.11em) + 0.5px)
+			black calc(100% - max(1.5px, 0.11em) + 0.5px)
 		);
 	}
 	.v-arc::before {
@@ -139,13 +139,13 @@
 	.v-arc::after {
 		--tsu-spin-arc: 100deg;
 		-webkit-mask:
-			radial-gradient(farthest-side, transparent calc(100% - max(1.5px, 0.11em)), #000 calc(100% - max(1.5px, 0.11em) + 0.5px)),
-			conic-gradient(#000 var(--tsu-spin-arc), transparent 0);
+			radial-gradient(farthest-side, transparent calc(100% - max(1.5px, 0.11em)), black calc(100% - max(1.5px, 0.11em) + 0.5px)),
+			conic-gradient(black var(--tsu-spin-arc), transparent 0);
 		-webkit-mask-composite: source-in;
 		mask:
-			radial-gradient(farthest-side, transparent calc(100% - max(1.5px, 0.11em)), #000 calc(100% - max(1.5px, 0.11em) + 0.5px))
+			radial-gradient(farthest-side, transparent calc(100% - max(1.5px, 0.11em)), black calc(100% - max(1.5px, 0.11em) + 0.5px))
 				intersect,
-			conic-gradient(#000 var(--tsu-spin-arc), transparent 0);
+			conic-gradient(black var(--tsu-spin-arc), transparent 0);
 		mask-composite: intersect;
 		animation:
 			tsu-spin-arc 1.4s cubic-bezier(0.5, 0, 0.5, 1) infinite,
@@ -398,11 +398,10 @@
 		left: 50%;
 		bottom: 50%;
 		width: max(1.5px, 0.11em);
-		margin-left: calc(max(1.5px, 0.11em) / -2);
 		border-radius: max(1.5px, 0.11em);
 		background: currentColor;
 		transform-origin: 50% 100%;
-		translate: 0 calc(max(1.5px, 0.11em) / 2);
+		translate: -50% calc(max(1.5px, 0.11em) / 2);
 	}
 	.v-clock::before {
 		height: 0.32em;
@@ -494,12 +493,12 @@
 		-webkit-mask: radial-gradient(
 			farthest-side,
 			transparent calc(100% - max(1.5px, 0.11em)),
-			#000 calc(100% - max(1.5px, 0.11em) + 0.5px)
+			black calc(100% - max(1.5px, 0.11em) + 0.5px)
 		);
 		mask: radial-gradient(
 			farthest-side,
 			transparent calc(100% - max(1.5px, 0.11em)),
-			#000 calc(100% - max(1.5px, 0.11em) + 0.5px)
+			black calc(100% - max(1.5px, 0.11em) + 0.5px)
 		);
 	}
 	.v-comet::before {

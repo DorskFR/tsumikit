@@ -22,7 +22,7 @@
 	{/snippet}
 	{#snippet sidebar()}
 		<Stack gap="var(--sp-3)">
-			<Text weight="bold" style="padding: var(--sp-2) var(--sp-3)">♫ Kusari</Text>
+			<Text weight="bold" style="padding: var(--sp-2) var(--sp-3)"><span aria-hidden="true">♫</span> <span class="brand-name">Kusari</span></Text>
 			<NavSection label="Listen">
 				<NavItem icon="home" label="Home" active={current === 'home'} onclick={() => (current = 'home')} />
 				<NavItem icon="disc" label="Library" active={current === 'library'} onclick={() => (current = 'library')} />
@@ -38,3 +38,11 @@
 		</Stack>
 	</Container>
 </AppShell>
+
+<style>
+	@container sidebar (max-width: 8rem) {
+		.brand-name {
+			display: none;
+		}
+	}
+</style>

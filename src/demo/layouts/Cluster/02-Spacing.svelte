@@ -33,7 +33,7 @@
 	:global(.cluster-gap) {
 		background: repeating-linear-gradient(
 			-45deg,
-			color-mix(in srgb, var(--accent) 30%, transparent) 0 4px,
+			var(--accent-tint-strong) 0 4px,
 			transparent 4px 8px
 		);
 	}

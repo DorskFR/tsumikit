@@ -5,7 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parse, querySelectorAll } from '../gate/html.mjs';
-import { checkMarkup, renderSite, themeStyled } from '../gate/render.mjs';
+import { checkMarkup, createRenderServer, renderSite, themeStyled } from '../gate/render.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
@@ -149,6 +149,91 @@ describe('render harness: cache', () => {
 		const fourth = await renderSite({ manifest, out: join(app, 'out') });
 		assert.deepEqual([fourth.rendered, fourth.cached], [2, 0]);
 		assert.ok(relative(app, fourth.out) === 'out');
+	});
+});
+
+describe('render harness: isolation from the working tree', () => {
+	test('the render server watches no file, even under a config whose plugins turn watching on', async () => {
+		const cacheDir = mkdtempSync(join(tmpdir(), 'tsu-render-watch-'));
+		const server = await createRenderServer(REPO, join(REPO, 'vite.config.ts'), cacheDir);
+		try {
+			assert.equal(server.config.server.watch, null);
+		} finally {
+			await server.close();
+			rmSync(cacheDir, { recursive: true, force: true });
+		}
+	});
+
+	test('a file changed during a run is recorded with the content the pages were built from, so the next run re-renders', async () => {
+		const app = join(TMP, 'app-midrun');
+		cpSync(FIX, app, { recursive: true });
+		writeFileSync(join(app, 'app.css'), ':root { color: #111; }\n[data-theme="dark"] { color: #eee; }\n');
+		writeFileSync(join(app, 'shared.css'), '.styled { color: #123456; }\n');
+		writeFileSync(join(app, 'views/Styled.svelte'), "<script>\n\timport '../shared.css';\n</script>\n\n<p class=\"styled\">Styled</p>\n");
+		writeFileSync(join(app, 'touch.js'), `import { writeFileSync } from 'node:fs';\nexport default () => {\n\twriteFileSync(${JSON.stringify(join(app, 'shared.css'))}, '.styled { color: #654321; }\\n');\n\treturn {};\n};\n`);
+		writeFileSync(
+			join(app, 'manifest-midrun.mjs'),
+			`export default { vite: './vite.config.mjs', baseTheme: 'light', css: ['./app.css'], themes: ['light'], entries: [{ id: 'a', view: './views/Styled.svelte', viewports: ['phone'] }, { id: 'b', view: './views/Styled.svelte', fixture: './touch.js', viewports: ['phone'] }] };\n`
+		);
+		const manifest = join(app, 'manifest-midrun.mjs');
+		const first = await renderSite({ manifest, out: join(app, 'out') });
+		assert.deepEqual(first.errors, []);
+		assert.equal(first.rendered, 2);
+		const second = await renderSite({ manifest, out: join(app, 'out') });
+		assert.deepEqual(
+			second.entries.map((e) => [e.id, e.status]),
+			[
+				['a', 'rendered'],
+				['b', 'rendered']
+			],
+			'both pages were built from the old shared.css'
+		);
+	});
+});
+
+describe('render harness: entry filter and wrapper', () => {
+	test('"only" renders the selected entries and keeps the other entries\' pages and cache', async () => {
+		const app = join(TMP, 'app-only');
+		cpSync(FIX, app, { recursive: true });
+		writeFileSync(join(app, 'app.css'), ':root { color: #111; }\n[data-theme="dark"] { color: #eee; }\n');
+		const manifest = join(app, 'manifest-good.mjs');
+		await renderSite({ manifest, out: join(app, 'out') });
+		const pages = tree(join(app, 'out')).filter((f) => f.endsWith('.html'));
+		const subset = await renderSite({ manifest, out: join(app, 'out'), only: (id) => id === 'single' });
+		assert.deepEqual(
+			subset.entries.map((e) => [e.id, e.status]),
+			[['single', 'cached']]
+		);
+		assert.deepEqual([...subset.pages.phone, ...subset.pages.desktop].sort(), ['phone/single.dark.html', 'phone/single.light.html']);
+		assert.deepEqual(tree(join(app, 'out')).filter((f) => f.endsWith('.html')), pages, 'album pages kept');
+		const full = await renderSite({ manifest, out: join(app, 'out') });
+		assert.deepEqual([full.rendered, full.cached], [0, 2], 'the album cache entry survived the filtered run');
+		const none = await renderSite({ manifest, out: join(app, 'out'), only: () => false });
+		assert.match(none.errors.map((e) => e.message).join(), /no manifest entry matches/);
+	});
+
+	test('a wrapper renders the view inside it, with the view module exports and the entry props', async () => {
+		const app = join(TMP, 'app-wrapper');
+		cpSync(FIX, app, { recursive: true });
+		writeFileSync(join(app, 'app.css'), ':root { color: #111; }\n[data-theme="dark"] { color: #eee; }\n');
+		writeFileSync(join(app, 'views/Meta.svelte'), "<script module>\n\texport const meta = { layout: 'stack' };\n</script>\n\n<script>\n\tlet { word } = $props();\n</script>\n\n<p>{word}</p>\n");
+		writeFileSync(
+			join(app, 'views/Frame.svelte'),
+			'<script>\n\tlet { view: View, exports, props } = $props();\n</script>\n\n<div class="frame frame--{exports.meta.layout}"><View {...props} /></div>\n\n<style>\n\t.frame {\n\t\tdisplay: grid;\n\t}\n</style>\n'
+		);
+		writeFileSync(
+			join(app, 'manifest-wrapper.mjs'),
+			"export default { vite: './vite.config.mjs', baseTheme: 'light', css: ['./app.css'], themes: ['light'], entries: [{ id: 'w', view: './views/Meta.svelte', wrapper: './views/Frame.svelte', props: { word: 'Hello' }, viewports: ['phone'] }, { id: 'missing', view: './views/Meta.svelte', wrapper: './views/Nope.svelte' }] };\n"
+		);
+		const bad = await renderSite({ manifest: join(app, 'manifest-wrapper.mjs'), out: join(app, 'out'), cache: false });
+		assert.match(errorsOf(bad, 'missing').join(), /wrapper \.\/views\/Nope\.svelte does not exist/);
+		writeFileSync(join(app, 'manifest-wrapper.mjs'), readFileSync(join(app, 'manifest-wrapper.mjs'), 'utf8').replace(/, \{ id: 'missing'[^}]*\}/, ''));
+		const r = await renderSite({ manifest: join(app, 'manifest-wrapper.mjs'), out: join(app, 'out'), cache: false });
+		assert.deepEqual(r.errors, []);
+		const html = readFileSync(join(app, 'out/phone/w.light.html'), 'utf8');
+		assert.match(html, /<div class="frame frame--stack[^"]*"><p>Hello<\/p><\/div>/);
+		const css = (html.match(/assets\/[0-9a-f]{16}\.css/g) ?? []).map((a) => readFileSync(join(app, 'out/phone', a), 'utf8')).join('\n');
+		assert.match(css, /\.frame\.svelte-[a-z0-9]+\s*\{\s*display: grid/);
 	});
 });
 

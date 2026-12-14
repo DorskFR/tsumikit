@@ -51,6 +51,7 @@
 	import Icon from '#lib/components/atoms/Icon.svelte';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import { menuItemCloses, menuItemGlyphs } from '#lib/components/molecules/menu-item.js';
+	import { cutTitle } from '#lib/components/molecules/cut-title.js';
 	import { playSound } from '#lib/sound.js';
 
 	type PopoverProps = ComponentProps<typeof Popover>;
@@ -227,6 +228,7 @@
 				{@render item.control(item, { close })}
 			</div>
 			{:else}
+			<!-- tsumikit-lint-ignore no-raw-control -- a role=menuitem row -->
 			<button
 				type="button"
 				{...item.attrs}
@@ -245,7 +247,7 @@
 				{:else}
 				{@const glyphs = menuItemGlyphs(item)}
 				{#if glyphs.leading === 'check'}<span class="menu-check"><Icon name="check" /></span>{:else if glyphs.leading === 'icon' && item.icon}<Icon name={item.icon} />{/if}
-				<span>{item.label}</span>
+				<span class="menu-label" {@attach cutTitle}>{item.label}</span>
 				{#if item.tag !== undefined}
 					{#if tag}
 						{@render tag(item)}
@@ -288,6 +290,12 @@
 	.menu-row {
 		position: relative;
 	}
+	.menu-label {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 	/* Highlight lands instantly and fades out: rows change at pointer speed. */
 	.menu-item:focus-visible,
 	.menu-row:focus-within,
@@ -297,7 +305,7 @@
 		transition-duration: var(--dur-instant);
 	}
 	.menu-item[data-flash] {
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
+		background: var(--accent-tint-strong);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.menu-item:hover:not(:disabled) {

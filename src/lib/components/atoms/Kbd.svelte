@@ -88,17 +88,14 @@
 	.no-shrink {
 		flex: none;
 	}
-	.block {
+	.kbd-group {
+		display: inline;
+		font-size: var(--fs-xs);
+		white-space: nowrap;
+	}
+	.kbd-group.block {
 		display: flex;
 		width: 100%;
-	}
-	.kbd-group {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--sp-0-5);
-		font-size: var(--fs-xs);
-		color: var(--text-muted);
-		vertical-align: baseline;
 	}
 	.kbd-md {
 		font-size: var(--fs-sm);
@@ -112,7 +109,7 @@
 		border-bottom-width: 2px;
 		border-radius: var(--r-sm);
 		background: var(--bg-elevated-2);
-		color: inherit;
+		color: var(--text-muted);
 	}
 	.kbd-name {
 		position: absolute;
@@ -124,7 +121,7 @@
 		white-space: nowrap;
 	}
 	.kbd-sep {
+		margin-inline: var(--sp-0-5);
 		font-size: var(--fs-xs);
-		color: var(--text-faint);
 	}
 </style>

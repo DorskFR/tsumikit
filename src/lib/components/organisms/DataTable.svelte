@@ -197,6 +197,8 @@
 
 	let wrapEl = $state<HTMLDivElement | null>(null);
 	let stacked = $state(false);
+	let overflow = $state<'start' | 'end' | 'both' | undefined>(undefined);
+	let edgeH = $state(0);
 	let actionsW = $state(0);
 	const actionsWidth = $derived(
 		layout === 'fixed' && actionsW ? `calc(${actionsW}px + 2 * var(--sp-3))` : undefined
@@ -242,6 +244,31 @@
 		});
 		observer.observe(el);
 		return () => observer.disconnect();
+	});
+
+	$effect(() => {
+		const el = wrapEl;
+		if (!el || stacked) {
+			overflow = undefined;
+			return;
+		}
+		const table = el.querySelector('table');
+		const update = () => {
+			const range = el.scrollWidth - el.clientWidth;
+			const at = Math.abs(el.scrollLeft);
+			const start = range > 1 && at > 1;
+			const end = range > 1 && at < range - 1;
+			overflow = start && end ? 'both' : start ? 'start' : end ? 'end' : undefined;
+			edgeH = el.clientHeight;
+		};
+		const observer = new ResizeObserver(update);
+		observer.observe(el);
+		if (table) observer.observe(table);
+		el.addEventListener('scroll', update, { passive: true });
+		return () => {
+			observer.disconnect();
+			el.removeEventListener('scroll', update);
+		};
 	});
 
 	let sortKey = $state<string | null>(null);
@@ -448,8 +475,11 @@
 	data-size={size}
 	data-stacked={stacked || undefined}
 	data-stack-actions={responsive === 'stack' && stackActions === 'end' ? 'end' : undefined}
+	data-overflow={overflow}
 	aria-busy={loading || undefined}
 >
+	{#if !stacked}<div class="dt-edges" aria-hidden="true" style:height={edgeH ? `${edgeH}px` : undefined}
+			style:margin-block-end={edgeH ? `${-edgeH}px` : undefined}></div>{/if}
 	<span class="sr-only" role="status">{loading ? loadingLabel : ''}</span>
 	<table
 		class="dt {tableClass}"
@@ -492,6 +522,7 @@
 						{#if headerSnippets[col.key]}
 							{@render headerSnippets[col.key](col)}
 						{:else if col.sortable}
+							<!-- tsumikit-lint-ignore no-raw-control -- the column header text itself: inherits the th type, the whole cell is its hit area -->
 							<button type="button" class="dt-sort" onclick={() => toggleSort(col)}>
 								<span>{col.label}</span>
 								<span
@@ -500,7 +531,11 @@
 									class:active={sortKey === col.key}
 									class:desc={sortKey === col.key && sortDir === 'desc'}
 								>
-									{sortKey === col.key ? '↑' : '↕'}
+									{#if sortKey === col.key}
+										<Icon name="arrow-up" />
+									{:else}
+										<Icon><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></Icon>
+									{/if}
 								</span>
 							</button>
 						{:else}
@@ -652,7 +687,7 @@
 			<tfoot>
 				<tr>
 					<td class="dt-more" colspan={colCount}>
-						<button type="button" class="dt-more-btn" onclick={onloadmore}>{loadMoreLabel}</button>
+						<Button class="dt-more-btn" size="sm" variant="ghost" tone="accent" onclick={onloadmore}>{loadMoreLabel}</Button>
 					</td>
 				</tr>
 			</tfoot>
@@ -708,6 +743,46 @@
 		border: var(--edge-width) solid var(--surface-edge);
 		border-radius: var(--r-lg);
 		container-type: inline-size;
+	}
+	/* Edge shadows on a side with hidden columns: a zero-height layer pinned to
+	   the scrollport, so the shadows stay put while the table scrolls under them. */
+	.dt-edges {
+		position: sticky;
+		inset-inline-start: 0;
+		top: 0;
+		z-index: 2;
+		height: 0;
+		pointer-events: none;
+	}
+	.dt-edges::before,
+	.dt-edges::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		width: var(--sp-4);
+		height: 100%;
+		opacity: 0;
+		transition: opacity var(--dur-fast) var(--ease);
+	}
+	.dt-edges::before {
+		inset-inline-start: 0;
+		background: linear-gradient(to right, color-mix(in srgb, var(--scrim) 70%, transparent), transparent);
+	}
+	.dt-edges::after {
+		inset-inline-end: 0;
+		background: linear-gradient(to left, color-mix(in srgb, var(--scrim) 70%, transparent), transparent);
+	}
+	.dt-edges:dir(rtl)::before {
+		background: linear-gradient(to left, color-mix(in srgb, var(--scrim) 70%, transparent), transparent);
+	}
+	.dt-edges:dir(rtl)::after {
+		background: linear-gradient(to right, color-mix(in srgb, var(--scrim) 70%, transparent), transparent);
+	}
+	[data-overflow='start'] > .dt-edges::before,
+	[data-overflow='end'] > .dt-edges::after,
+	[data-overflow='both'] > .dt-edges::before,
+	[data-overflow='both'] > .dt-edges::after {
+		opacity: 1;
 	}
 	.dt {
 		width: 100%;
@@ -770,6 +845,7 @@
 		letter-spacing: inherit;
 		text-transform: inherit;
 		color: inherit;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	th.dt-sortable {
@@ -782,15 +858,13 @@
 		inset: 0;
 	}
 	.dt-arrow {
-		display: inline-block;
-		opacity: 0.4;
-		font-size: 0.9em;
+		display: inline-flex;
+		color: var(--text-faint);
 		transition:
 			rotate var(--dur-base) var(--ease-out),
-			opacity var(--dur-fast) var(--ease);
+			color var(--dur-fast) var(--ease);
 	}
 	.dt-arrow.active {
-		opacity: 1;
 		color: var(--accent);
 	}
 	.dt-arrow.desc {
@@ -801,10 +875,10 @@
 	}
 	tr.clickable {
 		cursor: pointer;
-		transition: background var(--dur-fast) var(--ease);
+		transition: background-color var(--dur-fast) var(--ease);
 	}
 	tr.clickable:focus-visible {
-		background: var(--bg-elevated-2);
+		background-color: var(--bg-elevated-2);
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset-inset);
 	}
@@ -813,14 +887,11 @@
 			color: var(--text);
 		}
 		tr.clickable:hover {
-			background: var(--bg-elevated-2);
+			background-color: var(--bg-elevated-2);
 			transition-duration: var(--dur-instant);
 		}
 		tr:hover .dt-actions {
 			opacity: 1;
-		}
-		.dt-more-btn:hover {
-			background: var(--bg-elevated-2);
 		}
 	}
 	td.truncate {
@@ -833,19 +904,30 @@
 		white-space: nowrap;
 	}
 	tr[data-tone='ok'] td:first-child {
-		box-shadow: inset 3px 0 0 var(--ok);
+		background-image: linear-gradient(var(--ok), var(--ok));
 	}
 	tr[data-tone='warn'] td:first-child {
-		box-shadow: inset 3px 0 0 var(--warn);
+		background-image: linear-gradient(var(--warn), var(--warn));
 	}
 	tr[data-tone='danger'] td:first-child {
-		box-shadow: inset 3px 0 0 var(--danger);
+		background-image: linear-gradient(var(--danger), var(--danger));
 	}
 	tr[data-tone='info'] td:first-child {
-		box-shadow: inset 3px 0 0 var(--info);
+		background-image: linear-gradient(var(--info), var(--info));
+	}
+	/* Tone bar: a 3px stripe at the row's start edge. */
+	tr.toned td:first-child,
+	[data-stacked] tr.toned {
+		background-size: 3px 100%;
+		background-position: left;
+		background-repeat: no-repeat;
+	}
+	tr.toned td:first-child:dir(rtl),
+	[data-stacked] tr.toned:dir(rtl) {
+		background-position: right;
 	}
 	tr[data-selected] {
-		background: color-mix(in srgb, var(--accent) 12%, transparent);
+		background-color: var(--accent-tint);
 	}
 	.dt-select {
 		width: 1%;
@@ -965,19 +1047,19 @@
 		max-width: none;
 	}
 	[data-stacked] tr.toned td:first-child {
-		box-shadow: none;
+		background-image: none;
 	}
 	[data-stacked] tr[data-tone='ok'] {
-		box-shadow: inset 3px 0 0 var(--ok);
+		background-image: linear-gradient(var(--ok), var(--ok));
 	}
 	[data-stacked] tr[data-tone='warn'] {
-		box-shadow: inset 3px 0 0 var(--warn);
+		background-image: linear-gradient(var(--warn), var(--warn));
 	}
 	[data-stacked] tr[data-tone='danger'] {
-		box-shadow: inset 3px 0 0 var(--danger);
+		background-image: linear-gradient(var(--danger), var(--danger));
 	}
 	[data-stacked] tr[data-tone='info'] {
-		box-shadow: inset 3px 0 0 var(--info);
+		background-image: linear-gradient(var(--info), var(--info));
 	}
 	[data-stacked] td[data-role='title'] {
 		flex: 1 1 auto;
@@ -994,7 +1076,8 @@
 	[data-stacked] td[data-role='meta'] {
 		flex: none;
 		order: 1;
-		font-family: var(--font-mono);
+		font-family: var(--font-numeric);
+		font-variant-numeric: tabular-nums;
 		font-size: var(--fs-xs);
 		color: var(--text-muted);
 	}
@@ -1060,18 +1143,6 @@
 		text-align: center;
 		padding: var(--sp-2);
 		border-top: var(--edge-width) solid var(--surface-edge);
-	}
-	.dt-more-btn {
-		border: 0;
-		background: none;
-		padding: var(--sp-1) var(--sp-3);
-		font: inherit;
-		color: var(--accent);
-		cursor: pointer;
-		border-radius: var(--r-md);
-	}
-	.dt-more-btn:focus-visible {
-		background: var(--bg-elevated-2);
 	}
 	/* Top layer (popover) so no ancestor transform or containment can re-anchor it. */
 	.dt-selbar {

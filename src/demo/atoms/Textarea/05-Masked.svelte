@@ -10,7 +10,7 @@
 	import { Textarea, Text } from '@dorsk/tsumikit';
 
 	let value = $state(
-		'Rotate the registry token tonight.\nNew value: <redacted>ghp_7Qx2mN9vLp4Rt8Wz1Kd3Yb6Hs0Fj5Ac</redacted> (expires in 90 days).'
+		'Rotate the registry token tonight.\nNew value: <redacted>sk-live-4f9c-a21e-9b77-c3d0</redacted> (expires in 90 days).'
 	);
 
 	const TAG = /(<redacted>)([\s\S]*?)(<\/redacted>)/g;

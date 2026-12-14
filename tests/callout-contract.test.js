@@ -44,7 +44,7 @@ test('busy swaps the glyph for a Spinner', () => {
 
 test('dismiss is a labelled inline IconButton firing ondismiss', () => {
 	assert.match(component, /{#if dismissible}/);
-	assert.match(component, /<IconButton icon="x" inline label={dismissLabel} onclick={\(\) => ondismiss\?\.\(\)} \/>/);
+	assert.match(component, /<IconButton icon="x" inline={!actions} box={actions \? 'sm' : undefined} label={dismissLabel} onclick={\(\) => ondismiss\?\.\(\)} \/>/);
 	assert.match(component, /dismissLabel = 'Dismiss'/);
 });
 
@@ -57,7 +57,7 @@ test('layout: flex row that wraps, actions pushed right', () => {
 test('each tone colours the icon from its semantic token, outranking the muted base', () => {
 	assert.match(component, /\.callout-icon\s*{[^}]*color: var\(--text-muted\);/s);
 	for (const t of ['ok', 'warn', 'danger', 'info', 'accent']) {
-		assert.match(component, new RegExp(`:global\\(\\.card\\.callout-${t}\\) \\.callout-icon \\{\\s*color: var\\(--${t}\\);`));
+		assert.match(component, new RegExp(`:global\\(\\.card\\.callout-${t}\\) \\.callout-icon \\{\\s*color: var\\(--${t}-text\\);`));
 	}
 	assert.doesNotMatch(component, /--callout-tone/);
 });

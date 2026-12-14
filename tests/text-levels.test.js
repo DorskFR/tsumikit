@@ -18,7 +18,7 @@ const [tokens, themes, field, keyValue, metric, demo, demoTokens] = await Promis
 const { palettes: all } = palettes(tokens, themes);
 
 for (const [id, p] of Object.entries(all)) {
-	test(`${id}: muted reads as text, faint is quieter but still 3:1`, () => {
+	test(`${id}: muted and faint both read as text, faint quieter than muted`, () => {
 		const muted = contrast(p['text-muted'], p.bg);
 		const faint = contrast(p['text-faint'], p.bg);
 		assert.ok(muted >= TEXT_FLOOR, `muted/bg ${muted.toFixed(2)}`);
@@ -48,21 +48,26 @@ test('essential labels never use --text-faint', () => {
 	assert.doesNotMatch(metric, /--text-faint/);
 });
 
-test('faint is reserved for exempt text: placeholders, shortcut hints, separators, comments stay off muted', async () => {
-	const [input, textarea, kbd, timeDisplay] = await Promise.all(
-		['atoms/Input', 'atoms/Textarea', 'atoms/Kbd', 'atoms/TimeDisplay'].map((n) => read(`src/lib/components/${n}.svelte`))
+test('faint is the quiet text tier: placeholders, separators and disabled labels', async () => {
+	const [input, textarea, kbd, timeDisplay, checkbox] = await Promise.all(
+		['atoms/Input', 'atoms/Textarea', 'atoms/Kbd', 'atoms/TimeDisplay', 'atoms/Checkbox'].map((n) => read(`src/lib/components/${n}.svelte`))
 	);
 	assert.match(input, /::placeholder \{\s*color: var\(--text-faint\);/);
 	assert.match(textarea, /::placeholder \{\s*color: var\(--text-faint\);/);
-	assert.equal(rule(kbd, '.kbd-sep').color, 'var(--text-faint)');
+	assert.equal(rule(kbd, '.kbd-sep').color, undefined, 'the separator takes the colour of the text around it, so it reads on any fill');
+	assert.equal(rule(kbd, '.kbd-group').color, undefined);
+	assert.equal(rule(kbd, '.kbd').color, 'var(--text-muted)', 'a key cap owns its ink on its own fill');
+	assert.equal(rule(kbd, '.kbd').background, 'var(--bg-elevated-2)');
+	assert.equal(rule(checkbox, 'input:disabled ~ .label-text').color, 'var(--text-faint)');
+	assert.equal(rule(checkbox, 'input:disabled ~ .label-text').opacity, undefined);
 	assert.equal(rule(timeDisplay, '.td-sep').color, 'var(--text-faint)');
 	assert.match(tokens, /--syn-comment: var\(--c-text-muted\);/);
 	assert.match(tokens, /--dot-dead: var\(--c-text-faint\);/);
 });
 
-test('the demo shows a text-levels swatch per theme', () => {
-	assert.match(demo, /\{#each THEMES as t \(t\.id\)\}/);
-	assert.match(demo, /data-theme=\{t\.id\}/);
+test('the demo shows the text levels of the active theme', () => {
+	assert.match(demo, /THEMES\.find\(\(t\) => t\.id === theme\.current\)/);
+	assert.doesNotMatch(demo, /data-theme=/, 'a nested theme paints colours off the page scale');
 	for (const level of ['--text', '--text-muted', '--text-faint']) assert.ok(demo.includes(`color: var(${level});`), level);
-	assert.match(demoTokens, /\['--text-faint', 'Placeholder, disabled'\]/);
+	assert.match(demoTokens, /\['--text-faint', 'Placeholders, hints, separators'\]/);
 });

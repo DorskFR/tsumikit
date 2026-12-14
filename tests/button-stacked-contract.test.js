@@ -61,14 +61,15 @@ test('pressed sets aria-pressed and keeps the accent ring on stacked slots', () 
 	const el = render();
 	assert.equal(el('snippet').getAttribute('aria-pressed'), 'true');
 	assert.equal(el('plain').getAttribute('aria-pressed'), null);
-	assert.ok(hasDecl(button, ".btn-stacked[aria-pressed='true']", 'box-shadow', 'inset 0 0 0 1px var(--accent)'));
+	assert.ok(hasDecl(button, ".btn-stacked[aria-pressed='true']", 'box-shadow', 'var(--ring-inset-accent)'));
 });
 
 test('inline layout is unchanged', () => {
 	const inline = render()('inline');
 	assert.equal(inline.classList.contains('btn-stacked'), false);
 	assert.equal(inline.querySelector('.btn-glyph, .btn-stack-label, .btn-shortcut'), null);
-	assert.equal(inline.innerHTML.replace(/<!---->/g, '').trim(), 'Save');
+	assert.equal(inline.querySelector('.btn-label')?.textContent, 'Save');
+	assert.equal(inline.children.length, 1);
 });
 
 test('stacked heights follow size from tokens; danger paints border and ink', () => {

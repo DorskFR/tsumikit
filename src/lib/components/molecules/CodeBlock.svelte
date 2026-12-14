@@ -69,6 +69,7 @@
 			<span class="cb-name">{filename ?? lang ?? ''}</span>
 			<div class="spacer"></div>
 			{#if collapsible && maxHeight}
+				<!-- tsumikit-lint-ignore no-raw-control -- a header text toggle sized to the caption line -->
 				<button type="button" class="cb-toggle" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
 					{expanded ? collapseLabel : expandLabel}
 				</button>
@@ -107,6 +108,7 @@
 		background: var(--surface-fill-2);
 		border-bottom: var(--edge-width) solid var(--surface-edge);
 		font-size: var(--fs-xs);
+		/* tsumikit-lint-ignore no-raw-font -- the header names a file or language, a code identifier */
 		font-family: var(--font-mono);
 		color: var(--text-muted);
 	}
@@ -132,6 +134,7 @@
 		background: var(--surface-fill);
 		border-right: var(--edge-width) solid var(--surface-edge);
 		user-select: none;
+		/* tsumikit-lint-ignore no-raw-font -- line numbers share the code's metrics so each sits on its line */
 		font-family: var(--font-mono);
 		font-size: var(--fs-sm);
 		line-height: var(--lh-normal);
@@ -155,6 +158,7 @@
 		word-break: break-all;
 	}
 	.cb-toggle {
+		align-self: stretch;
 		border: 0;
 		background: none;
 		padding: 0 var(--sp-1);

@@ -1,10 +1,12 @@
 import { renderMarkdown } from '@dorsk/tsumikit';
+import { parseSources, type Source } from './sources';
 
 export interface Principle {
 	id: string;
 	title: string;
 	lead: string;
 	html: string;
+	sources: Source[];
 }
 
 const files = import.meta.glob<string>('/principles/*.md', {
@@ -32,8 +34,8 @@ function parse(path: string, raw: string): Principle | null {
 	const rest = lines.slice(titleAt + 1);
 	const leadAt = rest.findIndex((l) => l.trim());
 	const lead = rest[leadAt].trim();
-	const body = rest.slice(leadAt + 1).join('\n');
-	return { id, title, lead, html: renderMarkdown(demote(relink(body))) };
+	const { body, sources } = parseSources(rest.slice(leadAt + 1).join('\n'));
+	return { id, title, lead, html: renderMarkdown(demote(relink(body))), sources };
 }
 
 export const principles: Principle[] = Object.entries(files)

@@ -24,8 +24,9 @@ test('activeStyle defaults to fill; bar swaps the rounded marker for a 2px inset
 	assert.match(source, /activeStyle\?: 'fill' \| 'bar';/);
 	assert.match(source, /class:bar={activeStyle === 'bar'}/);
 	assert.match(source, /\.nav-item\.active:not\(\.bar\)::before\s*{/);
-	assert.match(source, /\.nav-item\.bar\.active\s*{[^}]*color-mix\(in srgb, var\(--accent\) 10%, transparent\);[^}]*box-shadow: inset 2px 0 0 var\(--accent\);/s);
-	assert.match(source, /\.nav-item\.active\s*{[^}]*color-mix\(in srgb, var\(--accent\) 14%, transparent\);/s);
+	assert.match(source, /\.nav-item\.bar\.active\s*{[^}]*background: var\(--accent-tint\);/s);
+	assert.match(source, /\.nav-item\.bar\.active::before\s*{[^}]*inset-block: 0;[^}]*width: 2px;[^}]*background: var\(--accent\);/s);
+	assert.match(source, /\.nav-item\.active\s*{[^}]*background: var\(--accent-tint\);\s*color: var\(--accent-text\);/s);
 });
 
 test('existing surface is intact: label, href, active, badge, badgeTone, children, aria-current', () => {
