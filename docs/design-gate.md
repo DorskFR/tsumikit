@@ -11,7 +11,7 @@ One command for `npm run lint` that checks the source and the rendered layout, w
 
 Every stage reports, even when another fails. A stage that cannot run is `blocked`, never passed. Any finding, error or blocked stage exits 1.
 
-It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.17.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
+It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.19.1 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
 
 Static markup proves layout, contrast and tokens for the states you render. It proves nothing about runtime behaviour (playback, real loading times, transitions): keep those in browser QA (`tsumikit-floor`).
 
@@ -60,7 +60,7 @@ Paths are relative to the config file. Every `cssdiff` key is optional.
 
 | Kit default | Rule | Catches |
 | --- | --- | --- |
-| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) and single-tab-stop widgets (`[role=radiogroup]`, `[role=listbox]`) and disclosure toggles (`[aria-expanded][aria-controls]` without `aria-haspopup`) are left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
+| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) and single-tab-stop widgets (`[role=radiogroup]`, `[role=listbox]`) and disclosure toggles (`[aria-expanded][aria-controls]` without `aria-haspopup`) and buttons inside a field (an `InputGroup` adornment, like the Composer's send button) are left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
 | `page actions`: each action once per `main`, `PageShell` or dialog, per-item copies (`li`, `tr`, rows, options, menu items) exempt | `repeated-action` | ten Play buttons from an `{#each}` outside a list, which `tsumikit-lint` cannot see |
 | `page content`: at most 48 px of inset from a `PageShell` to its content, a `dialog` (top layer) left out | `inset` | nested paddings inside the shell gutter |
 | `nav label`: links and buttons in a `nav` on one line, except a `NavBar` stacked with `labels="fit"` (two clamped lines by design), whose links are not button labels either; `button label`: the label of every button on one line: a kit `Button` or `OptionButton` through its label element (`.btn-label`, `.btn-stack-label`, `.btn-layer-label`, `.opt-label`, so a description row is not a second line), a kit `Button` without a label element (icon, box, square, chip) whole, any other button whole; tappable `Card`s, `Link`s, `Gauge`s, `Metric`s, `Dropzone`s and the `RichSelect` trigger are multi-row blocks, not labels; all may end in an ellipsis (`truncate`) | `single-line` | wrapped labels, labels cut without an ellipsis |
@@ -161,7 +161,7 @@ Several refs pushed at once are each checked against the same run. A ref whose c
 $ npx tsumikit-check
 tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths breakpoints (320,390,639,640,641,767,768,769,1023,1024,1025,1280,1440)
 ok      lint           no problems in 41 files  (0.4s)
-ok      cssdiff        0.17.0 at /home/me/.local/bin/cssdiff  (0.0s)
+ok      cssdiff        0.19.1 at /home/me/.local/bin/cssdiff  (0.0s)
 ok      render         12 rendered, 0 unchanged; 48 pages  (3.1s)
 FAIL    layout:phone   2 errors, 0 warnings on 24 pages  (1.2s)
         row-mismatch     phone/album.dark.html html > body > main > … > button.btn-box-lg[2]  height differs from …  390–844px

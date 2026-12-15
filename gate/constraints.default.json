@@ -6,7 +6,7 @@
 				"scope": "main, [data-tsu=PageShell], dialog",
 				"max": 2,
 				"controls": "button, [role=button], a.btn, [data-tsu=Button], [data-tsu=IconButton], input[type=button], input[type=submit], input[type=reset]",
-				"ignore": "nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox], [aria-expanded][aria-controls]:not([aria-haspopup])"
+				"ignore": "nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox], [aria-expanded][aria-controls]:not([aria-haspopup]), [data-tsu=InputGroup] > .ig-adorn"
 			}
 		],
 		"repeated-actions": [

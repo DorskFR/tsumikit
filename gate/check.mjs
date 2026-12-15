@@ -12,7 +12,7 @@ import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 import { lockOut } from './lock.mjs';
 import { MODAL_ATTRIBUTE, renderSite } from './render.mjs';
 
-export const MIN_CSSDIFF = '0.17.0';
+export const MIN_CSSDIFF = '0.19.1';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
