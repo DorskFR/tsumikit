@@ -18,9 +18,10 @@ test('Input gains icon, clearable, shape, width and onenter', () => {
 	assert.match(source, /clearable = false/);
 });
 
-test('the bare <input> DOM is unchanged unless icon or clearable is used', () => {
-	assert.match(source, /const wrapped = \$derived\(!!icon \|\| clearable\)/);
-	assert.match(source, /{#if wrapped}\s*<div\s+class="input-wrap"/);
+test('the bare <input> DOM is unchanged unless icon, clearable or an ungrouped sm size is used', () => {
+	assert.match(source, /const slab = \$derived\(sizeEff === 'sm' && !group\)/);
+	assert.match(source, /const wrapped = \$derived\(!!icon \|\| clearable \|\| slab\)/);
+	assert.match(source, /{#if wrapped}\s*(<!--[^>]*-->\s*)?<div\s+class="input-wrap"/);
 	assert.match(source, /{:else}\s*{@render control\(\)}\s*{\/if}/);
 	assert.match(source, /data-tsu="Input"/);
 	assert.match(source, /class:input-grow={grow}/);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import test from 'node:test';
+import { after, before, test } from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
 
 const PLAYWRIGHT = 'playwright';
@@ -29,45 +29,47 @@ for (const grouped of [true, false])
 		for (const resize of ['top', 'bottom'])
 			for (const maxHeight of [undefined, '5rem']) configs.push({ grouped, rows, resize, maxHeight });
 
-test('autoresize height only moves when the line count or the bar does', { skip }, async (t) => {
-	const [bundle, styles] = await Promise.all([
-		buildFixture('mount-textarea-steady.js'),
-		Promise.all(
-			['tokens', 'themes', 'reset', 'utilities'].map((f) =>
-				readFile(new URL(`../src/lib/styles/${f}.css`, import.meta.url), 'utf8')
-			)
-		).then((parts) => parts.join('\n'))
-	]);
-	const instance = await browser.launch();
-	try {
-		const page = await instance.newPage({ viewport: { width: 420, height: 600 } });
-		await page.setContent(
-			`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles}</style></head><body></body></html>`
-		);
-		await page.addScriptTag({ content: bundle });
-		for (const props of configs) await t.test(JSON.stringify(props), async () => {
-			const name = JSON.stringify(props);
+/** @type {string} */
+let page0 = '';
+/** @type {string} */
+let bundle = '';
+/** @type {any} */
+let instance;
+
+before(async () => {
+	if (skip) return;
+	const styles = await Promise.all(
+		['tokens', 'themes', 'reset', 'utilities'].map((f) => readFile(new URL(`../src/lib/styles/${f}.css`, import.meta.url), 'utf8'))
+	);
+	page0 = `<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles.join('\n')}</style></head><body></body></html>`;
+	bundle = await buildFixture('mount-textarea-steady.js');
+	instance = await browser.launch();
+});
+after(() => instance?.close());
+
+for (const props of configs)
+	test(`autoresize height only moves when the line count or the bar does: ${JSON.stringify(props)}`, { skip }, async () => {
+		const name = JSON.stringify(props);
+		const context = await instance.newContext({ viewport: { width: 420, height: 600 } });
+		try {
+			const page = await context.newPage();
+			await page.setContent(page0);
+			await page.addScriptTag({ content: bundle });
 			await page.evaluate((/** @type {any} */ p) => {
 				const g = /** @type {any} */ (globalThis);
-				const { mount, unmount, flushSync, Fixture } = g.__fixture;
-				if (g.__app) unmount(g.__app);
-				document.body.replaceChildren();
-				g.__app = mount(Fixture, { target: document.body, props: p });
+				const { mount, flushSync, Fixture } = g.__fixture;
+				mount(Fixture, { target: document.body, props: p });
 				flushSync();
 				g.__frames = [];
 				g.__loops = 0;
-				if (!g.__listening) {
-					g.__listening = true;
-					window.addEventListener('error', (e) => {
-						if (String(e.message).includes('ResizeObserver')) g.__loops++;
-					});
-					const tick = () => {
-						const box = document.getElementById('box');
-						if (box) g.__frames.push(box.getBoundingClientRect().height);
-						requestAnimationFrame(tick);
-					};
+				window.addEventListener('error', (e) => {
+					if (String(e.message).includes('ResizeObserver')) g.__loops++;
+				});
+				const tick = () => {
+					g.__frames.push(document.getElementById('box')?.getBoundingClientRect().height);
 					requestAnimationFrame(tick);
-				}
+				};
+				requestAnimationFrame(tick);
 			}, props);
 			await page.locator('#msg').focus();
 			const sample = () =>
@@ -116,15 +118,14 @@ test('autoresize height only moves when the line count or the bar does', { skip 
 				if (s.lines === prev.lines && s.bar === prev.bar)
 					assert.equal(s.height, prev.height, `${name}: same lines, same height (char ${i})`);
 			}
-			const before = steps.at(-1);
+			const last = steps.at(-1);
 			await page.keyboard.press('Shift+Enter');
 			await page.keyboard.type('x');
-			const after = await sample();
-			assert.equal(after.lines, before.lines + 1, `${name}: a newline adds a line`);
-			if (before.taHeight < before.cap - 1) assert.ok(after.height > before.height, `${name}: a newline grows the box`);
-			else assert.equal(after.height, before.height, `${name}: a capped box stays put`);
-		});
-	} finally {
-		await instance.close();
-	}
-});
+			const next = await sample();
+			assert.equal(next.lines, last.lines + 1, `${name}: a newline adds a line`);
+			if (last.taHeight < last.cap - 1) assert.ok(next.height > last.height, `${name}: a newline grows the box`);
+			else assert.equal(next.height, last.height, `${name}: a capped box stays put`);
+		} finally {
+			await context.close();
+		}
+	});

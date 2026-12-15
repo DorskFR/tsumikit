@@ -171,6 +171,11 @@ would make it scroll sideways; in a row that half lies under the next sibling's
 slab anyway. Growing the whole deficit towards the start instead would let each
 slab cover the previous sibling's centre, so taps would land one icon to the
 right.
+A `Popover`/`Menu` trigger grows the full way on a side where it has no sibling
+element (only popover panels after it), so a lone `box="sm"` trigger is a
+centred 44px target; next to a sibling it keeps the caps above and never
+reaches into it. A lone trigger within 6px of a scroll container's inline end
+can widen its scrollable overflow by that much.
 `hitArea="compact"` opts a dense-table row out. `Button
 collapseLabel="mobile" | "container"` hides `<span data-label>` children below
 40rem viewport / 30rem container, drops to icon padding, and names the button

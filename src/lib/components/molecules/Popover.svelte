@@ -669,7 +669,8 @@
 	}
 	/* Coarse pointers: every trigger, chrome props or not, extends its hit area towards
 	   --touch-target via an invisible slab; layout does not move. Same geometry as
-	   Button.svelte: no inline-end growth, at most the kit's tightest gap towards the inline start. */
+	   Button.svelte: no inline-end growth, at most the kit's tightest gap towards the inline start; a side with no
+	   sibling element (only popover panels after it) grows the full way, unless the trigger fills a composite's cell. */
 	@media (pointer: coarse) {
 		.pop-trigger:not(.hit-compact) {
 			position: relative;
@@ -683,6 +684,12 @@
 		}
 		.pop-trigger.bare:not(.hit-compact)::after {
 			inset-block: max(min(0px, calc((100% - var(--touch-target)) / 2)), calc(var(--sp-3) / -2));
+		}
+		.pop-trigger:not(.hit-compact, .trigger-block):first-child::after {
+			inset-inline-start: min(0px, calc((100% - var(--touch-target)) / 2));
+		}
+		.pop-trigger:not(.hit-compact, .trigger-block):not(:has(~ :not(.pop-panel)))::after {
+			inset-inline-end: min(0px, calc((100% - var(--touch-target)) / 2));
 		}
 	}
 	.pop-trigger.trigger-tone-accent {

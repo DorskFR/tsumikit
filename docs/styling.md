@@ -72,8 +72,10 @@ trigger's props (`variant`, `size`, `box`, `pill`, `tone`) instead.
   size line up. `--box-lg` follows the lg control height (48 px); the outlined
   `chip` keeps 40 px. `control` is the separate 44 px composer height: pair it
   with other `control` buttons, not with an md field. On coarse pointers `md`
-  grows to 44 px and `sm` fields grow to 44 px (a field cannot host a hit slab);
-  `sm` buttons keep a 32 px box with a 44 px hit slab.
+  grows to 44 px; `sm` buttons, `Input`s and `Select`s keep a 32 px box with a
+  44 px hit slab on their wrap (an ungrouped `sm` Input renders a
+  `data-part="wrap"` element for it); a tap on the slab focuses the field or
+  opens the select, so an sm row stays level.
 - **Button labels stay on one line.** A label that runs out of room ends in an
   ellipsis; the accessible name keeps the whole label, and a `title` with the
   full text appears only while the label is cut (your own `title` wins).
