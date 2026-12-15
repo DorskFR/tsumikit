@@ -157,6 +157,8 @@
 	// instant. The panel element itself always renders — the native
 	// `popovertarget` wiring needs its id present in the DOM at all times.
 	let opened = $state(untrack(() => open));
+	// A static (server-rendered) page has no top layer: `data-open` marks the panel that would show.
+	const serverRender = typeof window === 'undefined';
 
 	let shown = false;
 	// An `open` that is already true on mount is a sync, not a transition: no sound.
@@ -433,7 +435,7 @@
 	style={panelStyle}
 	{role}
 	aria-label={label}
-	data-open={open ? '' : undefined}
+	data-open={serverRender && open ? '' : undefined}
 	ontoggle={onToggle}
 	onpointerenter={onPanelPointerEnter}
 	onpointerleave={onPointerLeave}
@@ -799,12 +801,16 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
-	.pop-panel:popover-open,
-	.pop-panel[data-open]:not([popover]) {
+	.pop-panel:popover-open {
 		opacity: 1;
 		scale: 1;
 		translate: 0;
 		transition-duration: var(--dur-base);
+	}
+	.pop-panel[data-open]:not([popover]) {
+		opacity: 1;
+		scale: 1;
+		translate: 0;
 	}
 	@starting-style {
 		.pop-panel:popover-open {

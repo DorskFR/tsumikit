@@ -133,7 +133,7 @@
 	{#if tickValues.length > 0}
 		<span class="ticks" aria-hidden="true">
 			{#each tickValues as t, i (`${i}:${t}`)}
-				<i class="tick" class:reached={t <= Number(value)} style:--at="calc(var(--chip-sm) / 2 + (100% - var(--chip-sm)) * {frac(t)})"></i>
+				<i class="tick" class:reached={t <= Number(value)} style:inset-inline-start="calc(var(--chip-sm) / 2 + (100% - var(--chip-sm)) * {frac(t)})"></i>
 			{/each}
 		</span>
 	{/if}
@@ -144,7 +144,7 @@
 	{#if marks.length > 0}
 		<span class="marks" aria-hidden="true" dir={reverse ? 'rtl' : undefined}>
 			{#each marks as m, i (`${i}:${m.value}`)}
-				<button type="button" class="mark" class:on={Number(value) === m.value} style:--at="{frac(m.value) * 100}%" tabindex="-1" onclick={() => pick(m.value)}>{m.label}</button>
+				<button type="button" class="mark" class:on={Number(value) === m.value} style:inset-inline-start="{frac(m.value) * 100}%" tabindex="-1" onclick={() => pick(m.value)}>{m.label}</button>
 			{/each}
 		</span>
 	{/if}
@@ -167,7 +167,6 @@
 	}
 	.mark {
 		position: absolute;
-		inset-inline-start: var(--at);
 		translate: -50%;
 		border: 0;
 		background: none;
@@ -221,13 +220,13 @@
 		height: var(--sp-1);
 		border-radius: var(--r-pill);
 		background: linear-gradient(
-			to var(--fill-to, right),
+			to right,
 			var(--accent) var(--pct),
 			var(--track-fill) var(--pct)
 		);
 	}
-	input[type='range']:dir(rtl) {
-		--fill-to: left;
+	input[type='range']:dir(rtl)::-webkit-slider-runnable-track {
+		background: linear-gradient(to left, var(--accent) var(--pct), var(--track-fill) var(--pct));
 	}
 	input[type='range']::-moz-range-track {
 		height: var(--sp-1);
@@ -310,7 +309,6 @@
 	.tick {
 		position: absolute;
 		top: 50%;
-		inset-inline-start: var(--at);
 		width: var(--sp-1);
 		height: var(--sp-1);
 		translate: -50% -50%;
