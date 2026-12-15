@@ -129,10 +129,10 @@ describe('tsumikit-check: cssdiff cache', () => {
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.22.1' }) });
+		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.24.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'a new cssdiff version checks again');
 		writeFileSync(log, '');
-		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.22.1' }) });
+		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.24.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'new arguments check again');
 	});
 
@@ -140,18 +140,18 @@ describe('tsumikit-check: cssdiff cache', () => {
 		const dir = appCopy('cache-tools');
 		const log = join(TMP, 'cache-tools.log');
 		const run = (/** @type {string} */ version) => runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: version }) });
-		await run('0.22.0');
-		await run('0.22.1');
+		await run('0.24.0');
+		await run('0.24.1');
 		writeFileSync(log, '');
-		const back = await run('0.22.0');
-		assert.deepEqual(calls(log), [], 'the 0.22.1 run left the 0.22.0 results in place');
+		const back = await run('0.24.0');
+		assert.deepEqual(calls(log), [], 'the 0.24.1 run left the 0.24.0 results in place');
 		assert.match(stage(back, 'layout:desktop').summary, /0 checked, 2 unchanged since the last run/);
 		assert.match(stage(back, 'tokens').summary, /no page changed since the last run/);
 		const cache = join(dir, 'out', '.cssdiff-cache');
-		for (let i = 2; i < 2 + CACHED_TOOLS; i++) await run(`0.22.${i}`);
+		for (let i = 2; i < 2 + CACHED_TOOLS; i++) await run(`0.24.${i}`);
 		assert.equal(readdirSync(cache).length, CACHED_TOOLS);
 		writeFileSync(log, '');
-		await run('0.22.0');
+		await run('0.24.0');
 		assert.ok(calls(log).some((a) => a[0] === 'layout'), 'the least recently used binary lost its results');
 	});
 

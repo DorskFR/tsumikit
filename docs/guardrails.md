@@ -181,7 +181,7 @@ done
 
 Setup in a new app:
 
-1. Install [cssdiff](https://github.com/DorskFR/cssdiff) 0.22.0 or newer on `PATH` (or point `CSSDIFF_BIN` at it). In CI, download the release binary by version and check it against the release's `SHA256SUMS`.
+1. Install [cssdiff](https://github.com/DorskFR/cssdiff) 0.23.1 or newer on `PATH` (or point `CSSDIFF_BIN` at it). In CI, download the release binary by version and check it against the release's `SHA256SUMS`.
 2. A manifest of the views to render, with fixture props:
 
    ```js
