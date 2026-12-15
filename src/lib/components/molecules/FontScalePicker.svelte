@@ -52,7 +52,7 @@
 	triggerClass={klass}
 	style={styleProp}
 >
-	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"><Icon name="text-size" size={18} /></span>{/snippet}
+	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"><Icon name="text-size" /></span>{/snippet}
 	<div class="panel">
 		<div class="row">
 			<!-- tsumikit-lint-ignore no-raw-control -- the small-a end cap of the scale slider -->
@@ -77,6 +77,7 @@
 <style>
 	.glyph {
 		display: inline-flex;
+		font-size: 1.125rem;
 	}
 	.panel {
 		width: min(15rem, calc(100vw - var(--sp-6)));
