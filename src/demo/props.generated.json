@@ -5866,7 +5866,7 @@
 				"type": "'fit' | 'truncate' | 'full'",
 				"optional": true,
 				"default": "'fit'",
-				"description": "Stacked labels that run out of room. 'fit' shrinks the font down to 10px so the longest word fits, then wraps to two lines, then ellipsis. 'truncate' = one line with ellipsis at full size. 'full' never clips: labels spill past their item."
+				"description": "Stacked labels that run out of room. 'fit' drops the font one type-scale step, to 10px, when the longest word does not fit, then wraps to two lines, then ellipsis. 'truncate' = one line with ellipsis at full size. 'full' never clips: labels spill past their item."
 			},
 			{
 				"name": "maxWidth",

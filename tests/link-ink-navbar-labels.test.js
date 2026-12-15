@@ -106,7 +106,8 @@ test('NavBar defaults to labels="fit" and sizes every label from the widest word
 	assert.ok(nav.classList.contains('labels-fit'));
 	assert.ok(nav.classList.contains('stacked'));
 	assert.ok(!nav.hasAttribute('style'), 'the bar carries no variable');
-	const fit = (/** @type {string} */ em) => `font-size: clamp(calc(0.625rem * var(--fs-scale)), 100cqi / ${em}, 1em);`;
+	const fit = (/** @type {string} */ em) =>
+		`font-size: calc(var(--fs-micro) + round(down, clamp(0px, 100cqi / ${em} - var(--fs-micro), var(--fs-xs) - var(--fs-micro)), var(--fs-xs) - var(--fs-micro)));`;
 	const labels = [...doc.querySelectorAll('.navbar-label')];
 	assert.deepEqual(labels.map((l) => l.textContent), STUDY.map((i) => i.label));
 	assert.ok(labels.every((l) => l.getAttribute('style') === fit('4.60')), 'Grammar = G r a m m a r, one size for the whole bar');
@@ -136,18 +137,18 @@ test('NavBar label mode survives a client mount', () => {
 	assert.ok([...nav.querySelectorAll('.navbar-label')].every((l) => !l.getAttribute('style')), 'full leaves the label at its own size');
 });
 
-test('fit shrinks the stacked label with a container clamp, then wraps two lines, then ellipsis', () => {
+test('fit steps the stacked label down the type scale by container width, then wraps two lines, then ellipsis', () => {
 	const css = flat(navCss);
 	assert.match(navSrc, /labels\?: 'fit' \| 'truncate' \| 'full';/);
 	assert.match(navSrc, /labels = 'fit',/);
-	assert.match(navSrc, /'fit' shrinks the font down to\s+\* 10px/, 'the floor is documented on the prop');
+	assert.match(navSrc, /'fit' drops the font one type-scale\s+\* step, to 10px/, 'the floor is documented on the prop');
 	assert.match(css, /\.stacked\.labels-fit :is\(\.navbar-inner, \.navbar-side\) \{ gap: 0; \}/, 'items give their gap to the label');
 	const link = css.match(/\.stacked\.labels-fit \.navbar-link \{([^}]*)\}/)?.[1] ?? '';
 	assert.match(link, /container-type: inline-size;/);
 	assert.match(link, /contain-intrinsic-inline-size: 4rem;/, 'shrink-to-fit navs keep a sane width');
 	assert.match(link, /padding-inline: 0;/);
 	const label = css.match(/\.stacked\.labels-fit \.navbar-label \{([^}]*)\}/)?.[1] ?? '';
-	assert.ok(navSrc.includes("orientation === 'stacked' && labels === 'fit'\n\t\t\t? `clamp(calc(0.625rem * var(--fs-scale)), 100cqi / ${labelEm}, 1em)`"), 'the clamp is set inline on each label');
+	assert.ok(navSrc.includes("orientation === 'stacked' && labels === 'fit'\n\t\t\t? `calc(var(--fs-micro) + round(down, clamp(0px, 100cqi / ${labelEm} - var(--fs-micro)"), 'the step is set inline on each label');
 	assert.match(navSrc, /<span class="navbar-label" style:font-size=\{fitFontSize\}>/);
 	assert.doesNotMatch(label, /font-size/);
 	assert.match(label, /-webkit-line-clamp: 2;/);

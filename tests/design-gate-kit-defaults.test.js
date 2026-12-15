@@ -128,3 +128,28 @@ describe('data colour allowance keeps derived tints on the scale', () => {
 		assert.equal(r.html, '<span class="badge" data-tsu-data="color size" style="color: var(--accent); --hue: var(--accent); display: inline-flex"></span>');
 	});
 });
+
+describe('data colour allowance with the real cssdiff', () => {
+	test('a data-coloured Dot glows in its own colour on the scale; a literal off-scale shadow on it is still reported', async (t) => {
+		const real = REAL ? await findCssdiff({ ...process.env, CSSDIFF_BIN: REAL }) : null;
+		if (!real?.ok) {
+			t.skip('set CSSDIFF_BIN to a cssdiff 0.22 or newer');
+			return;
+		}
+		/** @param {string} entry */
+		const tokens = async (entry) => {
+			const r = await runCheck(
+				{ manifest: './manifest-dot.mjs', out: join(TMP, `out-dot-${entry}`), lint: false, themes: ['dark'], cssdiff: { scale: 'site' } },
+				{ dir: FIX, cache: FRESH, entries: [entry], env: { ...process.env, CSSDIFF_BIN: REAL } }
+			);
+			return /** @type {import('../gate/check.mjs').StageResult} */ (r.stages.find((s) => s.stage === 'tokens'));
+		};
+		const glow = await tokens('dot-glow');
+		assert.equal(glow.status, 'pass', glow.summary);
+		const literal = await tokens('dot-literal-shadow');
+		assert.equal(literal.status, 'fail', literal.summary);
+		const shadows = literal.findings.filter((f) => /shadow/.test(f.rule));
+		assert.ok(shadows.length, JSON.stringify(literal.findings));
+		assert.ok(shadows.every((f) => /span\.dot\.dot-colored/.test(f.element ?? '') && /#123457|18, 52, 87|7px/i.test(`${f.value} ${f.message}`)), JSON.stringify(shadows));
+	});
+});
