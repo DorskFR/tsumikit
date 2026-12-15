@@ -309,4 +309,9 @@
 	.switch-row-sm {
 		font-size: var(--fs-xs);
 	}
+	@media (pointer: coarse) {
+		.switch-row {
+			min-height: var(--touch-target);
+		}
+	}
 </style>

@@ -14,6 +14,7 @@
 	import Icon from '#lib/components/atoms/Icon.svelte';
 	import Menu, { type MenuItem } from '#lib/components/molecules/Menu.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
+	import { getControlSizeContext, setControlSizeContext } from '#lib/size-context.js';
 	import {
 		consumesArrowKeys,
 		isToolbarNavKey,
@@ -46,6 +47,7 @@
 		collapseBelow?: string;
 		sticky?: boolean;
 		stickyOffset?: string;
+		/** `compact` sizes `control` children and the `…` trigger to the small tier (32px). */
 		density?: 'compact' | 'default';
 		overflowLabel?: string;
 		/** Accessible name of the bar (`role="toolbar"`). */
@@ -57,6 +59,14 @@
 		class?: string;
 		style?: string;
 	} = $props();
+
+	const outer = getControlSizeContext();
+	const sized = setControlSizeContext({
+		get size() {
+			return density === 'compact' ? 'sm' : outer?.size;
+		}
+	});
+	const moreBox = $derived(sized.size ?? 'md');
 
 	let el = $state<HTMLDivElement | null>(null);
 	let collapsed = $state(false);
@@ -192,11 +202,11 @@
 	{#if collapseBelow && hasOverflow}
 		<span class="tb-more" hidden={!collapsed}>
 			{#if items?.length}
-				<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box="sm">
+				<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box={moreBox}>
 					{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
 				</Menu>
 			{:else if overflow}
-				<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box="sm">
+				<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box={moreBox}>
 					{#snippet trigger()}<Icon name="more" size={18} />{/snippet}
 					<div class="overflow-panel">{@render overflow()}</div>
 				</Popover>

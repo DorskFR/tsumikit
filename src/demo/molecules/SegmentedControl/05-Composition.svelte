@@ -1,7 +1,7 @@
 <script module>
 	export const meta = {
 		title: 'Toolbar, custom segments and justify',
-		caption: 'control height-matches Button and Input siblings; box lines an icon toggle up with square buttons; the option snippet renders each segment; justify pins the control in a flex row.',
+		caption: 'control follows a sized Cluster, so it height-matches Button and Input siblings; box lines an icon toggle up with square buttons; the option snippet renders each segment; justify pins the control in a flex row.',
 		layout: 'stack'
 	};
 </script>
@@ -19,10 +19,12 @@
 	let healthState = $state<string | undefined>('ok');
 </script>
 
-<Cluster align="center">
+<Cluster align="center" size="sm">
 	<Input size="sm" placeholder="Filter services" aria-label="Filter services" width="12rem" />
-	<SegmentedControl control size="sm" options={[{ value: 'running', label: 'Running', count: 12 }, { value: 'stopped', label: 'Stopped', count: 2 }]} value="running" label="Status" />
-	<Button size="sm" control>Refresh</Button>
+	<SegmentedControl control options={[{ value: 'running', label: 'Running', count: 12 }, { value: 'stopped', label: 'Stopped', count: 2 }]} value="running" label="Status" />
+	<Button control>Refresh</Button>
+</Cluster>
+<Cluster align="center">
 	<SegmentedControl box variant="icon" options={viewModes} bind:value={view} label="View" />
 	<Button square variant="default" aria-label="Square sibling">A</Button>
 </Cluster>

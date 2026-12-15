@@ -73,6 +73,18 @@ triggers, and `SegmentedControl`. Each renders an exact
 ghost icon button. Use `control` on `Button` or `Popover` when
 the roomier shared `--control-height` composer contract is required.
 
+`control` alone means `--control-height` (44 px) unless a sized `Cluster` or a
+`Toolbar density="compact"` sets the tier: a compact `Toolbar` sizes its
+`control` children and its `…` trigger to `--control-height-compact`, a default
+one draws the `…` trigger at `--box-md`, as tall as a default `Button`.
+
+```svelte
+<Toolbar density="compact" collapseBelow="30rem" {items}>
+  <LookPicker control scroll />
+  <Button control>Apply</Button>
+</Toolbar>
+```
+
 `variant="toggle"` renders the trigger as a `Toggle` chip — the component
 itself, not a copy of its chrome — so a popover trigger sitting next to a
 `Toggle` in a toolbar shares one box. `size` (`sm` default, `md`), `pill`,
