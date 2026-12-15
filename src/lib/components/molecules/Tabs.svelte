@@ -23,6 +23,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	// WAI-ARIA tabs. A `tablist` of `tab`s controlling a single `tabpanel`.
 	// Follows the automatic-activation pattern: ←/→ (and Home/End) move selection
@@ -45,12 +46,12 @@
 	let {
 		tabs,
 		value = $bindable(),
-		label = 'Tabs',
+		label = kitLabel('tabs'),
 		href,
 		panel,
 		closable = false,
 		onclose,
-		closeLabel = 'Close tab',
+		closeLabel = kitLabel('closeTab'),
 		tabMaxWidth,
 		leading,
 		actions,

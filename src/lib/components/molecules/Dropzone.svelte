@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Drag-and-drop file area with a click/keyboard fallback to the file dialog.
 	// Emits chosen/dropped files via `onfiles`. Filters by `accept` (extensions
 	// or mime patterns). Dependency-free.
@@ -23,7 +24,7 @@
 		multiple = true,
 		disabled = false,
 		overlay = false,
-		label = 'Drop files here',
+		label = kitLabel('dropFiles'),
 		hint = 'or click to browse',
 		children,
 		class: klass = '',

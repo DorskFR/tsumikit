@@ -45,7 +45,7 @@ test('busy swaps the glyph for a Spinner', () => {
 test('dismiss is a labelled inline IconButton firing ondismiss', () => {
 	assert.match(component, /{#if dismissible}/);
 	assert.match(component, /<IconButton icon="x" inline={!actions} box={actions \? 'sm' : undefined} label={dismissLabel} onclick={\(\) => ondismiss\?\.\(\)} \/>/);
-	assert.match(component, /dismissLabel = 'Dismiss'/);
+	assert.match(component, /dismissLabel = kitLabel\('dismiss'\)/);
 });
 
 test('layout: flex row that wraps, actions pushed right', () => {

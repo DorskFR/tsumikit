@@ -120,7 +120,7 @@ test('marker draws a non-interactive rule described by the slider', () => {
 
 test('uncapped state hides the cap boundary and speaks uncappedLabel', () => {
 	assert.match(component, /cap\?: number \| null;/);
-	assert.match(component, /uncappedLabel = 'no cap'/);
+	assert.match(component, /uncappedLabel = kitLabel\('noCap'\)/);
 	assert.match(component, /clearAtMax = false/);
 	assert.match(component, /const uncapped = \$derived\(cap === null\)/);
 	assert.match(component, /const capText = \$derived\(uncapped \? uncappedLabel : `cap \${cap}%`\)/);

@@ -23,6 +23,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
 	// Single-select segmented control. One token-driven row of options covering
@@ -57,7 +58,7 @@
 		size: sizeProp,
 		control = false,
 		box = false,
-		label = 'Options',
+		label = kitLabel('options'),
 		// `mobile` hides segment labels below the mobile breakpoint, collapsing
 		// labelled segments to centered icon-only squares (aria-label preserved).
 		// `container` does the same when the nearest size container is at most

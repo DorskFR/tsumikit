@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Scrolling message feed: sticks to the bottom while the user is there,
 	// keeps the viewport still when older items are prepended, and offers a
 	// "jump to latest" pill once new items land while scrolled up.
@@ -14,10 +15,10 @@
 		empty,
 		loadMore,
 		onloadmore,
-		loadMoreLabel = 'Load older',
+		loadMoreLabel = kitLabel('loadOlder'),
 		follow = true,
-		jumpLabel = 'Jump to latest',
-		label = 'Messages',
+		jumpLabel = kitLabel('jumpToLatest'),
+		label = kitLabel('messages'),
 		class: klass = '',
 		style: styleProp = ''
 	}: {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	// Text input primitive. Owns its styling from theme tokens; supports
 	// `bind:value` and passes through every native <input> attribute. `mono`
@@ -53,7 +54,7 @@
 		icon,
 		clearable = false,
 		onclear,
-		clearLabel = 'Clear',
+		clearLabel = kitLabel('clear'),
 		shape = 'square',
 		width,
 		onenter,

@@ -15,7 +15,7 @@ test('props default to a 17rem list, 48rem own-width breakpoint, nothing selecte
 	assert.match(source, /selected = false/);
 	assert.match(source, /gap = '0'/);
 	assert.match(source, /divider = 'border'/);
-	assert.match(source, /backLabel = 'Back'/);
+	assert.match(source, /backLabel = kitLabel\('back'\)/);
 	assert.match(source, /onback\?: \(\) => void/);
 	assert.match(source, /new ResizeObserver/);
 	assert.match(source, /mobile = entry\.contentRect\.width < limit/);

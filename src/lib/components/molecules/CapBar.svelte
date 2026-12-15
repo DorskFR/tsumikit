@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { Snippet } from 'svelte';
 	import {
 		capFromPointer,
@@ -26,7 +27,7 @@
 		marker,
 		markerLabel,
 		markerTone = 'neutral',
-		uncappedLabel = 'no cap',
+		uncappedLabel = kitLabel('noCap'),
 		clearAtMax = false,
 		capLabel,
 		capValueText,

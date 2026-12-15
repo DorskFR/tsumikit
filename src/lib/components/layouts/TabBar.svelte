@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Phone bottom tab bar: fixed to the bottom edge with safe-area padding.
 	// When no item has an `href` the items form a `tablist` of `tab`s with roving
 	// focus; otherwise the bar is a `<nav>` of `<a aria-current="page">` links,
@@ -33,7 +34,7 @@
 		items,
 		value = $bindable(),
 		onselect,
-		label = 'Primary',
+		label = kitLabel('primary'),
 		placement = 'bar',
 		sound = true,
 		class: klass = '',

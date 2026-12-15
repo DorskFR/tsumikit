@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Emoji chooser: a Popover holding a search box, a tab strip of catalogue
 	// groups and a grid of glyphs. Desktop browsers have no emoji keyboard, so
 	// this is the click-only path next to a plain text field.
@@ -14,9 +15,9 @@
 		onselect,
 		groups = EMOJI_GROUPS,
 		columns = 8,
-		label = 'Choose an emoji',
-		searchLabel = 'Search an emoji…',
-		emptyLabel = 'No emoji matches.',
+		label = kitLabel('chooseEmoji'),
+		searchLabel = kitLabel('searchEmoji'),
+		emptyLabel = kitLabel('noEmojiMatches'),
 		placement = 'bottom-start',
 		triggerClass = '',
 		size,

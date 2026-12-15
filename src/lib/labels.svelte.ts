@@ -8,88 +8,262 @@ type Numbered = (n: number) => string;
  * the locale. The parameterized ones (`page`, `slide`, ...) take the value to insert.
  */
 export interface KitLabels {
+	actions: Text;
+	all: Text;
+	allCaughtUp: Text;
+	attach: Text;
+	auto: Text;
+	back: Text;
 	branch: Text;
+	cancel: Text;
+	carousel: Text;
+	chooseEmoji: Text;
+	chooseFile: Text;
 	chooseSlide: Text;
 	clear: Text;
+	close: Text;
 	closeDialog: Text;
 	closeNamed: Named;
+	closeNotifications: Text;
+	closePanel: Text;
+	closeTab: Text;
+	confirm: Text;
+	copied: Text;
+	copy: Text;
+	copyFailed: Text;
+	dark: Text;
 	date: Text;
 	dateTime: Text;
+	details: Text;
 	dismiss: Text;
 	dismissNamed: Named;
 	displayMode: Text;
+	done: Text;
+	dropFiles: Text;
 	error: Text;
+	experimental: Text;
+	failedToLoad: Text;
+	fields: Text;
 	filterNotifications: Text;
+	followSystem: Text;
 	invalidValue: Text;
+	jumpToLatest: Text;
 	largerText: Text;
+	light: Text;
+	list: Text;
+	loading: Text;
 	loadingNotifications: Text;
+	loadingStatus: Text;
+	loadMore: Text;
+	loadOlder: Text;
 	localTime: Text;
+	look: Text;
+	mainNavigation: Text;
+	markAllRead: Text;
+	messagePlaceholder: Text;
+	messages: Text;
+	more: Text;
+	moreActions: Text;
+	motion: Text;
+	motionReducedMotionHint: Text;
+	mute: Text;
+	muted: Text;
+	needsAction: Text;
 	nextPage: Text;
 	nextSlide: Text;
+	noCap: Text;
+	noData: Text;
+	noEmojiMatches: Text;
+	noMoreItems: Text;
+	noNotifications: Text;
+	notifications: Text;
+	open: Text;
+	operators: Text;
+	options: Text;
 	page: Numbered;
+	pagination: Text;
+	preview: Text;
 	previousPage: Text;
 	previousSlide: Text;
+	primary: Text;
 	pullRequest: Text;
+	pullToRefresh: Text;
+	refreshing: Text;
 	relative: Text;
+	releaseToRefresh: Text;
 	remove: Text;
+	reset: Text;
 	resize: Text;
 	resizeDialog: Text;
 	resizeNamed: Named;
 	resizeSidebar: Text;
+	retry: Text;
 	search: Text;
+	searchEmoji: Text;
+	seek: Text;
+	select: Text;
+	selectAll: Text;
+	selected: Numbered;
+	selection: Text;
+	selectPlaceholder: Text;
+	send: Text;
+	showLess: Text;
+	showMore: Text;
+	sidePanel: Text;
 	slide: Numbered;
 	smallerText: Text;
+	sound: Text;
+	soundEffects: Text;
+	soundOffHint: Text;
+	soundReducedMotionHint: Text;
 	startRotation: Text;
 	stopRotation: Text;
+	tabs: Text;
 	textSize: Text;
 	textSizeValue: Named;
+	theme: Text;
+	themeNamed: Named;
+	thinking: Text;
 	time: Text;
 	timeZone: Text;
 	toggleNavigation: Text;
+	toggleRemainingTime: Text;
 	unixTime: Text;
+	unmute: Text;
+	unread: Text;
+	values: Text;
+	volume: Text;
 	working: Text;
 }
 
 export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
+	actions: 'Actions',
+	all: 'All',
+	allCaughtUp: 'You are all caught up.',
+	attach: 'Attach',
+	auto: 'Auto',
+	back: 'Back',
 	branch: 'Branch',
+	cancel: 'Cancel',
+	carousel: 'Carousel',
+	chooseEmoji: 'Choose an emoji',
+	chooseFile: 'Choose file',
 	chooseSlide: 'Choose slide',
 	clear: 'Clear',
+	close: 'Close',
 	closeDialog: 'Close dialog',
 	closeNamed: (name: string) => `Close ${name}`,
+	closeNotifications: 'Close notifications',
+	closePanel: 'Close panel',
+	closeTab: 'Close tab',
+	confirm: 'Confirm',
+	copied: 'Copied',
+	copy: 'Copy',
+	copyFailed: 'Copy failed',
+	dark: 'Dark',
 	date: 'Date',
 	dateTime: 'Date+time',
+	details: 'Details',
 	dismiss: 'Dismiss',
 	dismissNamed: (name: string) => `Dismiss: ${name}`,
 	displayMode: 'Display mode',
+	done: 'Done',
+	dropFiles: 'Drop files here',
 	error: 'Error',
+	experimental: 'beta',
+	failedToLoad: 'Failed to load',
+	fields: 'Fields',
 	filterNotifications: 'Filter notifications',
+	followSystem: 'Follow the system light/dark setting',
 	invalidValue: 'Invalid value',
+	jumpToLatest: 'Jump to latest',
 	largerText: 'Larger text',
+	light: 'Light',
+	list: 'List',
+	loading: 'Loading',
 	loadingNotifications: 'Loading notifications',
+	loadingStatus: 'Loading…',
+	loadMore: 'Load more',
+	loadOlder: 'Load older',
 	localTime: 'Local',
+	look: 'Look',
+	mainNavigation: 'Main navigation',
+	markAllRead: 'Mark all read',
+	messagePlaceholder: 'Message…',
+	messages: 'Messages',
+	more: 'More',
+	moreActions: 'More actions',
+	motion: 'Motion',
+	motionReducedMotionHint:
+		'Your system asks for reduced motion: effects show their static fallback.',
+	mute: 'Mute',
+	muted: 'Muted',
+	needsAction: 'Needs action',
 	nextPage: 'Next page',
 	nextSlide: 'Next slide',
+	noCap: 'no cap',
+	noData: 'No data.',
+	noEmojiMatches: 'No emoji matches.',
+	noMoreItems: 'No more items',
+	noNotifications: 'No notifications',
+	notifications: 'Notifications',
+	open: 'Open',
+	operators: 'Operators',
+	options: 'Options',
 	page: (n: number) => `Page ${n}`,
+	pagination: 'Pagination',
+	preview: 'Preview',
 	previousPage: 'Previous page',
 	previousSlide: 'Previous slide',
+	primary: 'Primary',
 	pullRequest: 'Pull request',
+	pullToRefresh: 'Pull to refresh',
+	refreshing: 'Refreshing…',
 	relative: 'Relative',
+	releaseToRefresh: 'Release to refresh',
 	remove: 'Remove',
+	reset: 'Reset',
 	resize: 'Resize',
 	resizeDialog: 'Resize dialog width',
 	resizeNamed: (name: string) => `Resize ${name}`,
 	resizeSidebar: 'Resize sidebar',
+	retry: 'Retry',
 	search: 'Search',
+	searchEmoji: 'Search an emoji…',
+	seek: 'Seek',
+	select: 'Select',
+	selectAll: 'Select all',
+	selected: (n: number) => `${n} selected`,
+	selection: 'Selection',
+	selectPlaceholder: 'Select…',
+	send: 'Send',
+	showLess: 'Show less',
+	showMore: 'Show more',
+	sidePanel: 'Side panel',
 	slide: (n: number) => `Slide ${n}`,
 	smallerText: 'Smaller text',
+	sound: 'Sound',
+	soundEffects: 'Sound effects',
+	soundOffHint: 'Off. Nothing is loaded until you turn it on.',
+	soundReducedMotionHint:
+		'Decorative sounds are muted because your system asks for reduced motion.',
 	startRotation: 'Start automatic rotation',
 	stopRotation: 'Stop automatic rotation',
+	tabs: 'Tabs',
 	textSize: 'Text size',
 	textSizeValue: (level: string) => `Text size: ${level}`,
+	theme: 'Theme',
+	themeNamed: (name: string) => `Theme: ${name}`,
+	thinking: 'Thinking',
 	time: 'Time',
 	timeZone: 'Time zone',
 	toggleNavigation: 'Toggle navigation',
+	toggleRemainingTime: 'Toggle remaining time',
 	unixTime: 'Unix',
+	unmute: 'Unmute',
+	unread: 'Unread',
+	values: 'Values',
+	volume: 'Volume',
 	working: 'Working',
 });
 

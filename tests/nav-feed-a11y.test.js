@@ -195,7 +195,7 @@ test('ConversationFeed items are a named polite log; appends are not marked busy
 	ui.state.items = msgs(1, 4);
 	ui.flush();
 	assert.equal(ui.log().getAttribute('aria-busy'), 'false');
-	assert.match(feedSource, /label = 'Messages',/);
+	assert.match(feedSource, /label = kitLabel\('messages'\),/);
 });
 
 test('ConversationFeed marks a history prepend busy, then clears it', async () => {

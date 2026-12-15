@@ -25,13 +25,13 @@
 		open = $bindable(false),
 		filter = $bindable<NotificationFilter>('all'),
 		filters = false,
-		title = 'Notifications',
-		markAllLabel = 'Mark all read',
+		title = kitLabel('notifications'),
+		markAllLabel = kitLabel('markAllRead'),
 		markAll = true,
 		headerAction,
-		closeLabel = 'Close notifications',
-		emptyTitle = 'No notifications',
-		emptyDescription = 'You are all caught up.',
+		closeLabel = kitLabel('closeNotifications'),
+		emptyTitle = kitLabel('noNotifications'),
+		emptyDescription = kitLabel('allCaughtUp'),
 		placement = 'bottom-end',
 		sheet: sheetProp = 'auto',
 		bell = true,
@@ -124,9 +124,9 @@
 		return out;
 	});
 	const filterOptions = $derived([
-		{ id: 'all', label: 'All' },
-		{ id: 'unread', label: 'Unread', count: items.filter((i) => i.unread).length },
-		{ id: 'action', label: 'Needs action', count: items.filter(needsAction).length },
+		{ id: 'all', label: kitLabel('all') },
+		{ id: 'unread', label: kitLabel('unread'), count: items.filter((i) => i.unread).length },
+		{ id: 'action', label: kitLabel('needsAction'), count: items.filter(needsAction).length },
 	]);
 
 	let activeId = $state<string | null>(null);

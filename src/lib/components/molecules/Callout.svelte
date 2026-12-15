@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Inline message banner — the one way to say "heads up" inside a page:
 	// tone-tinted Card with a leading glyph, optional title, body, right-aligned
@@ -27,7 +28,7 @@
 		icon,
 		title,
 		dismissible = false,
-		dismissLabel = 'Dismiss',
+		dismissLabel = kitLabel('dismiss'),
 		ondismiss,
 		busy = false,
 		class: klass = '',

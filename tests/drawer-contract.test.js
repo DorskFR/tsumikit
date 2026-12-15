@@ -23,7 +23,7 @@ test('Drawer is a native <dialog> that follows a bound `open` and closes on Esca
 	assert.match(source, /const outside = pressOnBackdrop && e\.target === dialogEl;\s*pressOnBackdrop = false;\s*if \(outside\) requestClose\(\);/s);
 	assert.match(source, /onpointerdown={onDialogPointerDown}\s*onclick={onDialogClick}/);
 	assert.match(source, /<IconButton icon="x" label={closeLabel} onclick={requestClose} \/>/);
-	assert.match(source, /closeLabel = 'Close panel'/);
+	assert.match(source, /closeLabel = kitLabel\('closePanel'\)/);
 });
 
 test('Drawer contains scroll with CSS instead of locking body overflow', () => {

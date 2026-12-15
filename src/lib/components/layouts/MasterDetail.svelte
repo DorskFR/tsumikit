@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// List + detail columns. Above `breakpoint` (measured on this component's own
 	// box, not the viewport) both columns render and scroll independently. Below
 	// it exactly one pane shows: the list while nothing is `selected`, the detail
@@ -22,8 +23,8 @@
 		divider = 'border',
 		selected = false,
 		onback,
-		backLabel = 'Back',
-		listLabel = 'List',
+		backLabel = kitLabel('back'),
+		listLabel = kitLabel('list'),
 		class: klass = '',
 		style,
 		...rest

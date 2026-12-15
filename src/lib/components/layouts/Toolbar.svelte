@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Horizontal action bar. Below `collapseBelow` (measured on the bar's own box)
 	// every child marked `data-overflow` is hidden and a `…` button opens a Menu
 	// with `items` (or the `overflow` snippet in a Popover) that stands in for
@@ -32,7 +33,7 @@
 		sticky = false,
 		stickyOffset = '0px',
 		density = 'default',
-		overflowLabel = 'More',
+		overflowLabel = kitLabel('more'),
 		label,
 		roving = true,
 		class: klass = '',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Working-directory chip that abbreviates fish-style as its slot narrows:
 	// ancestors shrink to their first letter left → right, then the leaf alone,
 	// then the leaf ellipsised down to `minLeaf` chars. Candidate generation
@@ -18,7 +19,7 @@
 		icon = 'folder',
 		title,
 		copy = false,
-		copiedLabel = 'Copied',
+		copiedLabel = kitLabel('copied'),
 		oncopy,
 		class: klass = '',
 		style = ''
@@ -78,7 +79,7 @@
 		e.stopPropagation();
 		const ok = await copyToClipboard(normalized);
 		oncopy?.(ok);
-		announce(ok ? copiedLabel : 'Copy failed');
+		announce(ok ? copiedLabel : kitLabel('copyFailed'));
 	}
 </script>
 

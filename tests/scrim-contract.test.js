@@ -12,7 +12,7 @@ test('Scrim is a fixed full-viewport close target on the drawer layer', () => {
 	assert.match(source, /onclose\?: \(\) => void/);
 	assert.match(source, /hideBelow\?: string/);
 	assert.match(source, /z = 'var\(--z-drawer\)'/);
-	assert.match(source, /label = 'Close'/);
+	assert.match(source, /label = kitLabel\('close'\)/);
 	assert.match(source, /<button\s+type="button"\s+class="scrim {klass}"/);
 	assert.match(source, /style:z-index={z}/);
 	assert.match(source, /aria-label={label}/);

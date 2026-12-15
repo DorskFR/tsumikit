@@ -61,6 +61,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Generic, accessible data table. Columns are typed against the row type; a
 	// column renders row[key] by default, a `get` accessor, or a custom
 	// `cellSnippets[key]` snippet for full control (badges, actions…). Sticky
@@ -85,7 +86,7 @@
 		onsort,
 		cellSnippets = {},
 		headerSnippets = {},
-		empty = 'No data.',
+		empty = kitLabel('noData'),
 		stickyHeader = false,
 		stickyOffset,
 		layout = 'auto',
@@ -94,25 +95,25 @@
 		rowTone,
 		rowClass,
 		rowActions,
-		rowActionsLabel = 'Actions',
+		rowActionsLabel = kitLabel('actions'),
 		actions,
 		inlineActions = 1,
-		moreLabel = 'More actions',
+		moreLabel = kitLabel('moreActions'),
 		selectable = false,
 		selected = $bindable([]),
 		selecting = $bindable(false),
 		selectionActions,
-		selectionLabel = (n) => `${n} selected`,
-		selectLabel = 'Select',
+		selectionLabel = (n) => kitLabel('selected', n),
+		selectLabel = kitLabel('select'),
 		selectRowLabel,
-		selectAllLabel = 'Select all',
-		selectionBarLabel = 'Selection',
-		doneLabel = 'Done',
+		selectAllLabel = kitLabel('selectAll'),
+		selectionBarLabel = kitLabel('selection'),
+		doneLabel = kitLabel('done'),
 		loading = false,
-		loadingLabel = 'Loading…',
+		loadingLabel = kitLabel('loadingStatus'),
 		loadingRows = 5,
 		onloadmore,
-		loadMoreLabel = 'Load more',
+		loadMoreLabel = kitLabel('loadMore'),
 		responsive = 'scroll',
 		stackBelow = '48rem',
 		stackActions = 'start',

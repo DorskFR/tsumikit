@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Side panel on the native <dialog>: top layer, focus trap, inert background,
 	// focus restoration and Escape come from the platform. Adds click-outside,
 	// scroll containment, an optional page-nav column and a sticky footer.
@@ -18,7 +19,7 @@
 		page,
 		icon,
 		onclose,
-		closeLabel = 'Close panel',
+		closeLabel = kitLabel('closePanel'),
 		header,
 		nav,
 		navMobile,

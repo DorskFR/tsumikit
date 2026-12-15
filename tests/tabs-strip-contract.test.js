@@ -24,7 +24,7 @@ test('closable strip API: closable, onclose(id), closeLabel, leading(tab), actio
 	assert.match(src, /closable\?: boolean;/);
 	assert.match(src, /onclose\?: \(id: string\) => void;/);
 	assert.match(src, /closeLabel\?: string;/);
-	assert.match(src, /closeLabel = 'Close tab'/);
+	assert.match(src, /closeLabel = kitLabel\('closeTab'\)/);
 	assert.match(src, /leading\?: Snippet<\[TabItem\]>;/);
 	assert.match(src, /actions\?: Snippet;/);
 	assert.match(src, /\{#if leading\}\{@render leading\(t\)\}\{\/if\}/);

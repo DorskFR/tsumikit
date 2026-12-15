@@ -83,7 +83,7 @@ test('Skeleton exposes variant shimmer|sheen|pulse with a staggered pulse and a 
 test('Thinking atom: dots default, sheen text with caret, role=status, exported with a demo', () => {
 	assert.match(files.Thinking, /variant = 'dots',/);
 	assert.match(files.Thinking, /variant\?: 'dots' \| 'sheen';/);
-	assert.match(files.Thinking, /label = 'Thinking',/);
+	assert.match(files.Thinking, /label = kitLabel\('thinking'\),/);
 	assert.match(files.Thinking, /caret = true,/);
 	assert.match(files.Thinking, /role="status"/);
 	assert.match(files.Thinking, /data-tsu="Thinking"/);

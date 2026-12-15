@@ -111,9 +111,9 @@ test('hydrate replays a preference without echoing it back through onchange', ()
 
 test('ThemePicker grew an auto row instead of being forked', () => {
 	assert.match(picker, /auto = false,/);
-	assert.match(picker, /autoLabel = 'Auto',/);
+	assert.match(picker, /autoLabel = kitLabel\('auto'\),/);
 	assert.match(picker, /autoHelp = /);
-	assert.match(picker, /lightLabel = 'Light',\s*darkLabel = 'Dark',/);
+	assert.match(picker, /lightLabel = kitLabel\('light'\),\s*darkLabel = kitLabel\('dark'\),/);
 	assert.match(picker, /{#if auto}[\s\S]*class="auto"/);
 	assert.match(picker, /class:remembered={isAuto && t\.id === theme\.pref\[g\.mode\]}/);
 	assert.match(picker, /\.cell\.remembered\s*{[^}]*border-style: dashed;/s);

@@ -13,7 +13,7 @@
 		panel,
 		children,
 		side = 'left',
-		label = 'Side panel',
+		label = kitLabel('sidePanel'),
 		width = 280,
 		minWidth = 180,
 		maxWidth = 480,

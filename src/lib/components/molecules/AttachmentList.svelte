@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Removable file chips; narrow containers (or `tiles`) collapse each file to a
 	// tile whose Popover carries name, size and Remove. A Tooltip would not open on
 	// iOS, where tapping never focuses a button. Both variants render and a
@@ -18,8 +19,8 @@
 		onopen,
 		tiles = 'auto',
 		numbered = false,
-		removeLabel = 'Remove',
-		openLabel = 'Open',
+		removeLabel = kitLabel('remove'),
+		openLabel = kitLabel('open'),
 		class: klass = '',
 		style: styleProp = ''
 	}: {

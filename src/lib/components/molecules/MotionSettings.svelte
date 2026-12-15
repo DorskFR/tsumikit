@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ComponentProps } from 'svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
@@ -25,9 +26,9 @@
 		bare,
 		hitArea,
 		disabled,
-		label = 'Motion',
-		resetLabel = 'Reset',
-		reducedMotionHint = 'Your system asks for reduced motion: effects show their static fallback.',
+		label = kitLabel('motion'),
+		resetLabel = kitLabel('reset'),
+		reducedMotionHint = kitLabel('motionReducedMotionHint'),
 		onchange,
 		class: klass = '',
 		style: styleProp = '',

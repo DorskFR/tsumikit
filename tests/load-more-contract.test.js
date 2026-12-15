@@ -15,11 +15,11 @@ test('props: state (default idle), onload, label, loadingLabel, errorLabel, retr
 	assert.match(component, /state = 'idle',/);
 	assert.match(component, /state\?: 'idle' \| 'loading' \| 'error' \| 'done';/);
 	assert.match(component, /onload\?: \(\) => void;/);
-	assert.match(component, /label = 'Load more',/);
-	assert.match(component, /loadingLabel = 'Loading…',/);
-	assert.match(component, /errorLabel = 'Failed to load',/);
-	assert.match(component, /retryLabel = 'Retry',/);
-	assert.match(component, /doneLabel = 'No more items',/);
+	assert.match(component, /label = kitLabel\('loadMore'\),/);
+	assert.match(component, /loadingLabel = kitLabel\('loadingStatus'\),/);
+	assert.match(component, /errorLabel = kitLabel\('failedToLoad'\),/);
+	assert.match(component, /retryLabel = kitLabel\('retry'\),/);
+	assert.match(component, /doneLabel = kitLabel\('noMoreItems'\),/);
 	assert.match(component, /pill = false,/);
 	assert.match(component, /data-tsu="LoadMore"/);
 });

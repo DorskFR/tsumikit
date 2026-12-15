@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Tri-state "load more" footer for paginated lists: idle button, loading
 	// button (spinner, blocks re-entry), error line with retry, or a faint
 	// "done" note. `pill` renders the compact centered chip used to load older
@@ -9,11 +10,11 @@
 	let {
 		state = 'idle',
 		onload,
-		label = 'Load more',
-		loadingLabel = 'Loading…',
-		errorLabel = 'Failed to load',
-		retryLabel = 'Retry',
-		doneLabel = 'No more items',
+		label = kitLabel('loadMore'),
+		loadingLabel = kitLabel('loadingStatus'),
+		errorLabel = kitLabel('failedToLoad'),
+		retryLabel = kitLabel('retry'),
+		doneLabel = kitLabel('noMoreItems'),
 		pill = false,
 		sound = true,
 		class: klass = '',

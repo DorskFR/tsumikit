@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { tick, type Snippet } from 'svelte';
 	import { announce } from '#lib/announce.js';
 	import Icon from '#lib/components/atoms/Icon.svelte';
@@ -70,7 +71,7 @@
 		trailing,
 		footer,
 		onreorder,
-		placeholder = 'Select…',
+		placeholder = kitLabel('selectPlaceholder'),
 		label,
 		disabled = false,
 		box = 'md',

@@ -18,7 +18,7 @@ test('DataTable and its Column type stay exported', () => {
 
 test('existing props keep their defaults', () => {
 	assert.match(component, /cellSnippets = {}/);
-	assert.match(component, /empty = 'No data\.'/);
+	assert.match(component, /empty = kitLabel\('noData'\)/);
 	assert.match(component, /stickyHeader = false/);
 	assert.match(component, /layout = 'auto'/);
 	assert.match(component, /hideHeader = false/);
@@ -87,7 +87,7 @@ test('rowTone renders data-tone + accent bar; rowClass is the escape hatch', () 
 
 test('rowActions is a trailing cell with a labelled header, hover-revealed, visible on touch', () => {
 	assert.match(component, /rowActions\?: Snippet<\[T\]>/);
-	assert.match(component, /rowActionsLabel = 'Actions'/);
+	assert.match(component, /rowActionsLabel = kitLabel\('actions'\)/);
 	assert.match(component, /<th scope="col" class="dt-actions-head" style:top={headTop} style:width={actionsWidth}><span class="sr-only">{rowActionsLabel}<\/span><\/th>/);
 	assert.match(component, /<td data-part="actions" class="dt-actions" style:width={actionsWidth}>\s*<span class="dt-actions-inner" use:measureActions>\s*{#if rowActions}{@render rowActions\(row\)}{\/if}/);
 	assert.match(component, /const hasActions = \$derived\(!!rowActions \|\| !!actions\);/);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Theme switcher: the trigger shows the active theme's palette swatch and
 	// opens a popover grid of swatches, light then dark. Each swatch is scoped
 	// with data-theme so its four quadrants resolve that theme's raw palette
@@ -32,10 +33,10 @@
 		hitArea,
 		disabled,
 		auto = false,
-		autoLabel = 'Auto',
-		autoHelp = 'Follow the system light/dark setting',
-		lightLabel = 'Light',
-		darkLabel = 'Dark',
+		autoLabel = kitLabel('auto'),
+		autoHelp = kitLabel('followSystem'),
+		lightLabel = kitLabel('light'),
+		darkLabel = kitLabel('dark'),
 		class: klass = '',
 		style: styleProp = '',
 		...rest
@@ -67,7 +68,7 @@
 	const named = (id: string) => theme.all.find((t) => t.id === id)?.label ?? id;
 	const autoCaption = $derived(`${autoLabel} · ${named(theme.pref.light)} / ${named(theme.pref.dark)}`);
 	const title = $derived(
-		!browser ? 'Theme' : isAuto ? `${autoLabel} · ${theme.label}` : `Theme: ${theme.label}`
+		!browser ? kitLabel('theme') : isAuto ? `${autoLabel} · ${theme.label}` : kitLabel('themeNamed', theme.label)
 	);
 	const caption = $derived(
 		hoveredAuto || (isAuto && !hovered)
