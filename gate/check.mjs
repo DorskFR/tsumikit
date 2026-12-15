@@ -422,7 +422,7 @@ export function acrossModal(f, modals) {
 	return inside(self) !== inside(labelPath(other));
 }
 
-/** XPaths of the dialogs the render opened as modals. @param {string} html */
+/** XPaths of the dialogs and popovers the render opened. @param {string} html */
 export function modalPaths(html) {
 	if (!html.includes(MODAL_ATTRIBUTE)) return [];
 	/** @param {import('./html.mjs').Element} el @returns {string} */
@@ -432,7 +432,7 @@ export function modalPaths(html) {
 		const step = `/${el.tag}[${same.indexOf(el) + 1}]`;
 		return parent.tag === '#root' ? step : xpath(parent) + step;
 	};
-	return [...elements(parse(html))].filter((el) => el.tag === 'dialog' && el.attrs.has(MODAL_ATTRIBUTE)).map(xpath);
+	return [...elements(parse(html))].filter((el) => el.attrs.has(MODAL_ATTRIBUTE)).map(xpath);
 }
 
 /**

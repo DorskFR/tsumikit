@@ -7,8 +7,8 @@ const popover = await readFile(
 	'utf8'
 );
 
-test('panel content mounts only after the first open, then stays mounted', () => {
-	assert.match(popover, /let opened = \$state\(false\);/);
+test('panel content mounts once open (at render when `open` starts true), then stays mounted', () => {
+	assert.match(popover, /let opened = \$state\(untrack\(\(\) => open\)\);/);
 	assert.match(popover, /if \(e\.newState === 'open'\)\s*{\s*const firstOpen = !opened;\s*opened = true;/);
 	assert.match(popover, /{#if opened}\s*{@render children\(\{ close \}\)}\s*{\/if}/);
 });

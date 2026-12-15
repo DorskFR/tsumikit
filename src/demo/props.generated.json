@@ -8287,6 +8287,13 @@
 				"description": "Fixed width (`flex: none`)."
 			},
 			{
+				"name": "reverse",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Run the track right to left (min on the right) in a left-to-right page, e.g. a page slider for a right-to-left book. A `dir=\"rtl\"` context mirrors the slider on its own."
+			},
+			{
 				"name": "sound",
 				"type": "boolean",
 				"optional": true,
@@ -10207,6 +10214,13 @@
 				"type": "'sm' | 'md'",
 				"optional": true,
 				"default": "'sm'"
+			},
+			{
+				"name": "muteBox",
+				"type": "'xs' | 'sm' | 'md' | 'lg'",
+				"optional": true,
+				"default": "'sm'",
+				"description": "Square box of the mute button (`--box-*`)."
 			},
 			{
 				"name": "step",

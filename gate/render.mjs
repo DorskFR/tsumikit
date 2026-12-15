@@ -53,6 +53,7 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   now?: string,
  *   skip?: string,
  *   openDialogs?: boolean,
+ *   openPopovers?: boolean,
  *   wrapper?: string,
  *   wrapperProps?: Record<string, unknown>,
  * }} Entry
@@ -409,6 +410,12 @@ export const MODAL_ATTRIBUTE = 'data-tsu-modal';
 /** Opens the closed dialogs the way `showModal()` does, marked so the checks treat the page behind them as inert. @param {string} html */
 const openDialogs = (html) => html.replace(/<dialog\b(?![^>]*\sopen[\s=>])/g, `<dialog open ${MODAL_ATTRIBUTE}`);
 
+/** Shows the popovers marked `data-open`, as `showPopover()` would: a static page has no top layer, so the `popover` attribute goes. @param {string} html */
+const openPopovers = (html) =>
+	html.replace(/<[a-z][\w-]*\s[^>]*\bpopover(?:="[^"]*")?[^>]*>/g, (tag) =>
+		/\sdata-open(?:[\s=>])/.test(tag) ? tag.replace(/\spopover(?:="[^"]*")?(?=[\s>])/, ` ${MODAL_ATTRIBUTE}`) : tag
+	);
+
 /** @param {string} html */
 const stripMarkers = (html) => html.replace(/<!--(?:\[-?\d*|\]|)-->/g, '');
 
@@ -760,6 +767,7 @@ async function renderUnlocked(options) {
 						: render(view.default, { props, context });
 					body = stripMarkers(result.body);
 					if (entry.openDialogs) body = openDialogs(body);
+					if (entry.openPopovers) body = openPopovers(body);
 					head = stripScripts(stripMarkers(result.head));
 				} catch (e) {
 					fail(`render threw: ${/** @type {Error} */ (e).message.split('\n')[0]}`);

@@ -16,6 +16,8 @@
 		muted?: boolean;
 		orientation?: 'horizontal' | 'vertical';
 		size?: 'sm' | 'md';
+		/** Square box of the mute button (`--box-*`). */
+		muteBox?: 'xs' | 'sm' | 'md' | 'lg';
 		/** Level per arrow key or wheel notch. */
 		step?: number;
 		disabled?: boolean;
@@ -37,6 +39,7 @@
 		muted = $bindable(false),
 		orientation = 'horizontal',
 		size = 'sm',
+		muteBox = 'sm',
 		step = 0.05,
 		disabled = false,
 		hideOnTouch = true,
@@ -205,7 +208,7 @@
 		{icon}
 		label={muted ? unmuteLabel : muteLabel}
 		pressed={muted}
-		box="sm"
+		box={muteBox}
 		size={size === 'sm' ? 16 : 18}
 		{disabled}
 		{sound}
@@ -255,7 +258,7 @@
 		position: relative;
 		flex: none;
 		width: 5rem;
-		min-height: 1.25rem;
+		min-height: var(--hit-target);
 		cursor: pointer;
 		touch-action: none;
 		user-select: none;
@@ -267,7 +270,7 @@
 		width: 7rem;
 	}
 	.vol--vertical .vol-slab {
-		width: 1.25rem;
+		width: var(--hit-target);
 		height: 5rem;
 		min-height: 0;
 	}
@@ -312,7 +315,6 @@
 		inset-inline: auto;
 		inset-block: 0;
 		left: 50%;
-		top: auto;
 		width: 3px;
 		height: auto;
 		translate: -50% 0;
