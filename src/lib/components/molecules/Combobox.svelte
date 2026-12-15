@@ -318,6 +318,12 @@
 		transition: background-color var(--dur-fast) ease;
 	}
 	/* Highlight lands instantly and fades out: list navigation is high frequency. */
+	@media (pointer: coarse) {
+		.cb-option {
+			min-height: var(--touch-target);
+			align-content: center;
+		}
+	}
 	.cb-option.active {
 		background: var(--bg-elevated-2);
 		transition-duration: var(--dur-instant);
