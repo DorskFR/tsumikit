@@ -41,7 +41,7 @@ test('attention tone adds a class, a left bar and the attention background', () 
 	assert.match(card, /type Tone = SharedTone \| 'attention'/);
 	assert.match(card, /class:card-attention={t === 'attention'}/);
 	assert.match(card, /\.card-attention\s*{\s*border-color: var\(--warn-edge\);/);
-	assert.match(card, /\.card\.card-attention\s*{\s*background: var\(--attention-bg\);\s*box-shadow: var\(--attention-shadow\);/);
+	assert.match(card, /\.card\.card-attention\s*{\s*background: linear-gradient\(var\(--attention-bg\), var\(--attention-bg\)\), var\(--surface-fill\);\s*box-shadow: var\(--attention-shadow\);/);
 });
 
 test('maxWidth sets an inline max-width and stretches the card', () => {
