@@ -8,6 +8,10 @@
 		<button type="button" role="option" aria-selected="true">Newest</button>
 		<button type="button" role="option" aria-selected="false">Oldest</button>
 	</div>
+	{#each ['Shipping', 'Returns', 'Warranty'] as topic (topic)}
+		<div><button type="button" aria-expanded="false" aria-controls="faq-{topic}">{topic}</button></div>
+		<div id="faq-{topic}" hidden>{topic} details</div>
+	{/each}
 	<div data-floor-showcase="button sizes, variant catalog">
 		<div><button type="button">Small</button><button type="button">Medium</button></div>
 		<div><button type="button">Large</button><button type="button">Huge</button></div>

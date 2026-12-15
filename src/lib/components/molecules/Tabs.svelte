@@ -491,7 +491,14 @@
 		}
 		@media (pointer: coarse) {
 			& .tab {
-				min-height: var(--touch-target);
+				position: relative;
+			}
+			& .tab::before {
+				content: '';
+				position: absolute;
+				z-index: -1;
+				inset-block: calc(-1 * var(--sp-1));
+				inset-inline: 0;
 			}
 		}
 		& .tab.selected {

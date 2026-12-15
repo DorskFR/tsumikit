@@ -191,7 +191,8 @@ stays short of it rather than covering a neighbour. `SegmentedControl` items gro
 half the gap sideways, which stays inside the group's padding, so neighbours
 never overlap. `Input size="sm"` cannot host a pseudo-element and grows to `--touch-target-compact`
 instead, as should any control that clips its own overflow:
-`min-height: var(--touch-target-compact)`. Square `sm`/`xs` controls end up
+`min-height: var(--touch-target-compact)`. Pill `Tabs` keep each tab inside the 44px track and reach
+the target with a slab over the track padding. Square `sm`/`xs` controls end up
 44px tall and their box plus half the deficit wide (38px for a 32px box): the
 slab never grows past the inline end, so it cannot make a scroll container
 scroll sideways or cover the next control.
