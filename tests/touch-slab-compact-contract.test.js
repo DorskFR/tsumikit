@@ -147,11 +147,9 @@ test('SegmentedControl: a scrolling strip clips the slab instead of scrolling ve
 	assert.equal(s['overflow-y'], 'hidden');
 });
 
-test('Input sm: coarse pointers grow the box to the compact target (inputs cannot host a slab)', () => {
+test('Input sm: coarse pointers keep the 32px box and reach the target with a slab on its wrap', () => {
 	const block = coarse(input);
-	assert.equal(
-		rule(block, '.input-sm:not(.grouped)')['min-height'],
-		'max(var(--touch-target-compact), var(--control-height-compact))'
-	);
+	assert.deepEqual(rule(block, '.input-sm:not(.grouped)'), {});
+	assert.equal(rule(block, '.input-wrap.slab::before')['inset-block'], 'var(--touch-slab-block)');
 	assert.equal(rule(input, '.input-sm')['min-height'], 'var(--control-height-compact)');
 });

@@ -108,6 +108,14 @@
 
 	const sections = $derived(sectionOptions(options ?? []));
 
+	function openFromSlab(e: MouseEvent) {
+		if (e.target !== e.currentTarget || !el || el.disabled) return;
+		el.focus();
+		try {
+			el.showPicker?.();
+		} catch {}
+	}
+
 	const optionText = (o: SelectOption) =>
 		[o.emoji, o.label, o.hint && `· ${o.hint}`].filter(Boolean).join(' ');
 </script>
@@ -147,8 +155,11 @@
 		{@render optionList()}
 	</select>
 {:else}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
 		class="select-wrap {klass}"
+		class:slab={size === 'sm'}
+		onclick={size === 'sm' ? openFromSlab : undefined}
 		class:no-chevron={!showChevron}
 		class:w-auto={width === 'auto'}
 		class:select-grow={grow}
@@ -394,8 +405,15 @@
 		.select-face.compact {
 			font-size: max(16px, var(--control-fs-sm));
 		}
-		.select.select-sm {
-			min-height: max(var(--touch-target-compact), var(--control-height-compact));
+		.select-wrap.slab {
+			isolation: isolate;
+		}
+		.select-wrap.slab::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset-block: var(--touch-slab-block);
+			inset-inline: 0;
 		}
 	}
 	.select-emoji {

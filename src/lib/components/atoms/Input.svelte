@@ -3,8 +3,8 @@
 	// Text input primitive. Owns its styling from theme tokens; supports
 	// `bind:value` and passes through every native <input> attribute. `mono`
 	// switches to the monospace family (paths, tokens, env values). A wrapper is
-	// rendered only when `icon` / `clearable` are used, so the bare <input> DOM
-	// stays as-is otherwise.
+	// rendered only for `icon` / `clearable` and for an ungrouped `sm` field, whose
+	// wrapper carries the touch hit slab; the bare <input> DOM stays as-is otherwise.
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import Icon, { type IconName } from '#lib/components/atoms/Icon.svelte';
 	import { getFieldContext, warnUnlabelled } from '#lib/field-context.js';
@@ -78,7 +78,12 @@
 
 	$effect(() => warnUnlabelled(el, 'Input'));
 
-	const wrapped = $derived(!!icon || clearable);
+	const slab = $derived(sizeEff === 'sm' && !group);
+	const wrapped = $derived(!!icon || clearable || slab);
+
+	function focusFromSlab(e: MouseEvent) {
+		if (e.target === e.currentTarget && !isDisabled) el?.focus();
+	}
 
 	function handleKeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
 		onkeydown?.(e);
@@ -128,9 +133,12 @@
 {/snippet}
 
 {#if wrapped}
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
 		class="input-wrap"
 		data-part="wrap"
+		class:slab
+		onclick={slab ? focusFromSlab : undefined}
 		class:input-grow={grow}
 		class:input-fixed={!!width}
 		style:width
@@ -200,8 +208,15 @@
 		.input-lg {
 			font-size: max(16px, var(--control-fs-lg));
 		}
-		.input-sm:not(.grouped) {
-			min-height: max(var(--touch-target-compact), var(--control-height-compact));
+		.input-wrap.slab {
+			isolation: isolate;
+		}
+		.input-wrap.slab::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset-block: var(--touch-slab-block);
+			inset-inline: 0;
 		}
 	}
 	.input-grow {
