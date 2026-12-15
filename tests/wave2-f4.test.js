@@ -73,14 +73,14 @@ function render(init = {}) {
 		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
 		el.dispatchEvent(e);
 	};
+	const shown = new WeakSet();
 	w.HTMLElement.prototype.showPopover = function () {
-		if (this.hasAttribute('data-open')) return;
-		this.setAttribute('data-open', '');
+		if (shown.has(this)) return;
+		shown.add(this);
 		toggle(this, 'open');
 	};
 	w.HTMLElement.prototype.hidePopover = function () {
-		if (!this.hasAttribute('data-open')) return;
-		this.removeAttribute('data-open');
+		if (!shown.delete(this)) return;
 		toggle(this, 'closed');
 	};
 	w.eval(bundle);
@@ -92,6 +92,7 @@ function render(init = {}) {
 	return {
 		w,
 		doc,
+		isOpen: (/** @type {Element} */ el) => shown.has(el),
 		q: (/** @type {string} */ s) => /** @type {HTMLElement} */ (doc.querySelector(s)),
 		played: () => JSON.parse(JSON.stringify(w.__played)),
 		names: () => w.__played.map((/** @type {[string, boolean]} */ p) => p[0]),
@@ -175,11 +176,11 @@ test('Popover: Enter/ArrowDown on the trigger opens with data-instant; a pointer
 	const panel = r.q('.pop-panel');
 	trigger.dispatchEvent(new r.w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 	r.flush();
-	assert.ok(panel.hasAttribute('data-open'));
+	assert.ok(r.isOpen(panel));
 	assert.ok(panel.hasAttribute('data-instant'));
 	r.props.menuOpen = false;
 	r.flush();
-	assert.ok(!panel.hasAttribute('data-open'));
+	assert.ok(!r.isOpen(panel));
 	r.props.menuOpen = true;
 	r.flush();
 	assert.ok(!panel.hasAttribute('data-instant'), 'a programmatic/pointer open animates');

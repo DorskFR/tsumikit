@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// One conversation line: role-tinted bubble with a meta row, optional
 	// actions, delivery state, clamp-and-expand body and a copy affordance.
 	import type { Snippet } from 'svelte';
@@ -21,10 +22,10 @@
 		actions,
 		state: delivery,
 		onretry,
-		retryLabel = 'Retry',
+		retryLabel = kitLabel('retry'),
 		clamp,
-		expandLabel = 'Show more',
-		collapseLabel = 'Show less',
+		expandLabel = kitLabel('showMore'),
+		collapseLabel = kitLabel('showLess'),
 		selected = false,
 		copyText,
 		children,

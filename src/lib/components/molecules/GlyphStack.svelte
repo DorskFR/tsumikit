@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Up to four small glyphs (pin, status dot, entity tag, avatar) as an inline
 	// run, folded into one 2×2 grid of 1rem cells when the row is tight. The grid
 	// is purely visual: DOM order, focus order and reading order never change.
@@ -49,7 +50,7 @@
 		stackBelow = '30rem',
 		container,
 		expand = 'none',
-		expandLabel = 'Details',
+		expandLabel = kitLabel('details'),
 		class: klass = '',
 		...rest
 	}: Omit<HTMLAttributes<HTMLSpanElement>, keyof Own> & Own = $props();

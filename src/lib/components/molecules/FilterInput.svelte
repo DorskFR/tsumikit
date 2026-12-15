@@ -358,11 +358,11 @@
 
 	$effect(() => warnUnlabelled(el, 'FilterInput'));
 
-	const kindLabel: Record<string, string> = {
-		field: 'Fields',
-		operator: 'Operators',
-		value: 'Values'
-	};
+	const kindLabel: Record<string, string> = $derived({
+		field: kitLabel('fields'),
+		operator: kitLabel('operators'),
+		value: kitLabel('values')
+	});
 </script>
 
 <div

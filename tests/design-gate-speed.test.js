@@ -129,10 +129,10 @@ describe('tsumikit-check: cssdiff cache', () => {
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.19.2' }) });
+		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.21.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'a new cssdiff version checks again');
 		writeFileSync(log, '');
-		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.19.2' }) });
+		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.21.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'new arguments check again');
 	});
 
@@ -149,6 +149,32 @@ describe('tsumikit-check: cssdiff cache', () => {
 		const honest = await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_FINDINGS: '1', FAKE_CSSDIFF_LOG: log }) });
 		assert.equal(stage(honest, 'layout:phone').status, 'fail');
 		assert.ok(calls(log).some((a) => a[0] === 'layout'), 'the failed runs left nothing to reuse');
+	});
+});
+
+describe('tsumikit-check: tokens', () => {
+	test('identical pages are checked once and counted as checked; their findings still fail', async () => {
+		const dir = appCopy('tokens-once');
+		const log = join(TMP, 'tokens-once.log');
+		writeFileSync(log, '');
+		const r = await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_FINDINGS: '1', FAKE_CSSDIFF_PAGES_LOG: log }) });
+		const sent = /** @type {string[]} */ (JSON.parse(readFileSync(log, 'utf8')));
+		assert.deepEqual(sent.map((p) => p.split('/')[1]).sort(), ['album.dark.html', 'album.light.html', 'single.dark.html', 'single.light.html']);
+		const tokens = stage(r, 'tokens');
+		assert.equal(tokens.status, 'fail');
+		assert.match(tokens.summary, /^1 value off the scale on 6 pages; 2 pages identical to another checked once$/);
+	});
+
+	test('a run on some entries keeps the full run\'s cached result', async () => {
+		const dir = appCopy('tokens-entries');
+		const log = join(TMP, 'tokens-entries.log');
+		const env = envWith({ FAKE_CSSDIFF_LOG: log });
+		await runCheck(config(dir), { dir, env });
+		await runCheck(config(dir), { dir, env, entries: ['sing*'] });
+		writeFileSync(log, '');
+		const full = await runCheck(config(dir), { dir, env });
+		assert.deepEqual(calls(log), []);
+		assert.match(stage(full, 'tokens').summary, /no page changed since the last run/);
 	});
 });
 

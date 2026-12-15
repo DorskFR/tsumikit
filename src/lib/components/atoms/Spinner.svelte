@@ -38,12 +38,14 @@
 	// box. Every variant's base style is a meaningful static pose, which is what
 	// shows under prefers-reduced-motion.
 	// `clock` and `bounce` read best at 20px and up; `breath` is 2.5em wide.
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import Icon from './Icon.svelte';
 
 	let {
 		variant = 'icon',
 		size,
-		label = 'Loading',
+		label: labelProp = kitLabel('loading'),
+		decorative = false,
 		class: klass = '',
 		style: styleProp = '',
 		...rest
@@ -51,14 +53,17 @@
 		variant?: SpinnerVariant;
 		/** Explicit pixel size. Omit to track the surrounding text (1em). */
 		size?: number;
-		/** AT label announcing the busy state. Set to undefined to make the
-		 *  spinner decorative when an ancestor already conveys the loading state. */
+		/** AT label announcing the busy state, `kitLabel('loading')` by default. */
 		label?: string;
+		/** Hide the spinner from AT when an ancestor already conveys the loading state.
+		 *  `label=""` does the same. */
+		decorative?: boolean;
 		class?: string;
 		style?: string;
 		[key: string]: unknown;
 	} = $props();
 
+	const label = $derived(decorative ? undefined : labelProp);
 	const parts = $derived(variant === 'icon' ? undefined : PARTS[variant]);
 </script>
 

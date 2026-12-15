@@ -1,6 +1,6 @@
 {
   "name": "@dorsk/tsumikit",
-  "version": "0.113.0",
+  "version": "0.114.0",
   "description": "Svelte 5 UI components styled with plain CSS variables: 31 themes, WCAG AA contrast, no runtime dependencies.",
   "type": "module",
   "license": "MIT",
@@ -68,7 +68,7 @@
     "test": "node --import ./tests/register.mjs --test tests/*.test.js",
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "lint": "biome check .",
+    "lint": "biome check . && npm run check:design",
     "check:design": "node gate/check-cli.mjs --config tests/design-gate/check.config.mjs",
     "format": "biome check --write .",
     "package": "svelte-kit sync && svelte-package && publint",

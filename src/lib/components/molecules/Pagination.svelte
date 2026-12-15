@@ -25,7 +25,7 @@
 		grow = false,
 		shrink = true,
 		block = false,
-		label = 'Pagination',
+		label = kitLabel('pagination'),
 		sound = true,
 		class: klass = ''
 	}: {

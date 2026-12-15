@@ -89,7 +89,7 @@ test('ConversationFeed: generic props, fills its parent, 80px stick threshold, s
 	assert.match(feed, /item: Snippet<\[T, number\]>;/);
 	assert.match(feed, /loadMore\?: 'idle' \| 'loading' \| 'error' \| 'done';/);
 	assert.match(feed, /follow = true,/);
-	assert.match(feed, /jumpLabel = 'Jump to latest',/);
+	assert.match(feed, /jumpLabel = kitLabel\('jumpToLatest'\),/);
 	assert.match(feed, /const THRESHOLD = 80;/);
 	assert.match(feed, /export function scrollToBottom\(behavior: ScrollBehavior = 'auto'\)/);
 	assert.match(feed, /<LoadMore pill state={loadMore} onload={onloadmore} label={loadMoreLabel} \/>/);

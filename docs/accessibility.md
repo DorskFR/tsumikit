@@ -45,6 +45,145 @@ setLabels({
 The labels are module state shared by every render, on the server too: pass functions that
 resolve the locale per call (Paraglide's do), never strings resolved for one request.
 
+Props whose default is English (`CopyButton label`, `LoadMore loadingLabel`, `DataTable
+selectAllLabel`, Scrim's "Close"…) default to their key, so `setLabels` covers them too.
+Spinner announces `loading`; pass `decorative` (or `label=""`) when the surrounding text
+already says what is loading. `label={undefined}` still announces the default.
+
+<details>
+<summary>All 126 keys and their English defaults</summary>
+
+| Key | Default |
+| --- | --- |
+| `actions` | Actions |
+| `all` | All |
+| `allCaughtUp` | You are all caught up. |
+| `attach` | Attach |
+| `auto` | Auto |
+| `back` | Back |
+| `branch` | Branch |
+| `cancel` | Cancel |
+| `carousel` | Carousel |
+| `chooseEmoji` | Choose an emoji |
+| `chooseFile` | Choose file |
+| `chooseSlide` | Choose slide |
+| `clear` | Clear |
+| `close` | Close |
+| `closeDialog` | Close dialog |
+| `closeNamed` | Close {name} |
+| `closeNotifications` | Close notifications |
+| `closePanel` | Close panel |
+| `closeTab` | Close tab |
+| `confirm` | Confirm |
+| `copied` | Copied |
+| `copy` | Copy |
+| `copyFailed` | Copy failed |
+| `dark` | Dark |
+| `date` | Date |
+| `dateTime` | Date+time |
+| `details` | Details |
+| `dismiss` | Dismiss |
+| `dismissNamed` | Dismiss: {name} |
+| `displayMode` | Display mode |
+| `done` | Done |
+| `dropFiles` | Drop files here |
+| `error` | Error |
+| `experimental` | beta |
+| `failedToLoad` | Failed to load |
+| `fields` | Fields |
+| `filterNotifications` | Filter notifications |
+| `followSystem` | Follow the system light/dark setting |
+| `invalidValue` | Invalid value |
+| `jumpToLatest` | Jump to latest |
+| `largerText` | Larger text |
+| `light` | Light |
+| `list` | List |
+| `loading` | Loading |
+| `loadingNotifications` | Loading notifications |
+| `loadingStatus` | Loading… |
+| `loadMore` | Load more |
+| `loadOlder` | Load older |
+| `localTime` | Local |
+| `look` | Look |
+| `mainNavigation` | Main navigation |
+| `markAllRead` | Mark all read |
+| `messagePlaceholder` | Message… |
+| `messages` | Messages |
+| `more` | More |
+| `moreActions` | More actions |
+| `motion` | Motion |
+| `motionReducedMotionHint` | Your system asks for reduced motion: effects show their static fallback. |
+| `mute` | Mute |
+| `muted` | Muted |
+| `needsAction` | Needs action |
+| `nextPage` | Next page |
+| `nextSlide` | Next slide |
+| `noCap` | no cap |
+| `noData` | No data. |
+| `noEmojiMatches` | No emoji matches. |
+| `noMoreItems` | No more items |
+| `noNotifications` | No notifications |
+| `notifications` | Notifications |
+| `open` | Open |
+| `operators` | Operators |
+| `options` | Options |
+| `page` | Page {n} |
+| `pagination` | Pagination |
+| `preview` | Preview |
+| `previousPage` | Previous page |
+| `previousSlide` | Previous slide |
+| `primary` | Primary |
+| `pullRequest` | Pull request |
+| `pullToRefresh` | Pull to refresh |
+| `refreshing` | Refreshing… |
+| `relative` | Relative |
+| `releaseToRefresh` | Release to refresh |
+| `remove` | Remove |
+| `reset` | Reset |
+| `resize` | Resize |
+| `resizeDialog` | Resize dialog width |
+| `resizeNamed` | Resize {name} |
+| `resizeSidebar` | Resize sidebar |
+| `retry` | Retry |
+| `search` | Search |
+| `searchEmoji` | Search an emoji… |
+| `seek` | Seek |
+| `select` | Select |
+| `selectAll` | Select all |
+| `selected` | {n} selected |
+| `selection` | Selection |
+| `selectPlaceholder` | Select… |
+| `send` | Send |
+| `showLess` | Show less |
+| `showMore` | Show more |
+| `sidePanel` | Side panel |
+| `slide` | Slide {n} |
+| `smallerText` | Smaller text |
+| `sound` | Sound |
+| `soundEffects` | Sound effects |
+| `soundOffHint` | Off. Nothing is loaded until you turn it on. |
+| `soundReducedMotionHint` | Decorative sounds are muted because your system asks for reduced motion. |
+| `startRotation` | Start automatic rotation |
+| `stopRotation` | Stop automatic rotation |
+| `tabs` | Tabs |
+| `textSize` | Text size |
+| `textSizeValue` | Text size: {level} |
+| `theme` | Theme |
+| `themeNamed` | Theme: {name} |
+| `thinking` | Thinking |
+| `time` | Time |
+| `timeZone` | Time zone |
+| `toggleNavigation` | Toggle navigation |
+| `toggleRemainingTime` | Toggle remaining time |
+| `unixTime` | Unix |
+| `unmute` | Unmute |
+| `unread` | Unread |
+| `values` | Values |
+| `volume` | Volume |
+| `working` | Working |
+
+</details>
+
 ## Built on the platform
 
 Interactive components lean on modern web features rather than reimplementing

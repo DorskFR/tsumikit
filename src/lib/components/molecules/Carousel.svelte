@@ -27,7 +27,7 @@
 		dots = true,
 		controls = true,
 		counter = false,
-		label = 'Carousel',
+		label = kitLabel('carousel'),
 		class: klass = '',
 		style: styleProp = '',
 		slideClass = ''

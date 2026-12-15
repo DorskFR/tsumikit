@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Copy-to-clipboard button. Composes the Button atom; copies `text` via the
 	// async Clipboard API (with a hidden-textarea fallback for non-secure
 	// contexts), then flips to a transient "copied" state (check icon + label)
@@ -12,8 +13,8 @@
 
 	let {
 		text,
-		label = 'Copy',
-		copiedLabel = 'Copied',
+		label = kitLabel('copy'),
+		copiedLabel = kitLabel('copied'),
 		variant = 'ghost',
 		showLabel,
 		box,
@@ -48,7 +49,7 @@
 		playSound(ok ? 'success' : 'error', sound);
 		copied = ok;
 		if (ok) run++;
-		announce(ok ? copiedLabel : 'Copy failed');
+		announce(ok ? copiedLabel : kitLabel('copyFailed'));
 		clearTimeout(timer);
 		timer = setTimeout(() => {
 			copied = false;

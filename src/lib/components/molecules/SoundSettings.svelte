@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Opt-in UI sound control: a speaker trigger opens a popover with the
 	// on/off switch, a volume slider (disabled while off), a preview button and
 	// the reason nothing plays (off, or reduced motion muting decorative sounds).
@@ -27,12 +28,12 @@
 		bare,
 		hitArea,
 		disabled,
-		label = 'Sound',
-		switchLabel = 'Sound effects',
-		volumeLabel = 'Volume',
-		previewLabel = 'Preview',
-		offHint = 'Off. Nothing is loaded until you turn it on.',
-		reducedMotionHint = 'Decorative sounds are muted because your system asks for reduced motion.',
+		label = kitLabel('sound'),
+		switchLabel = kitLabel('soundEffects'),
+		volumeLabel = kitLabel('volume'),
+		previewLabel = kitLabel('preview'),
+		offHint = kitLabel('soundOffHint'),
+		reducedMotionHint = kitLabel('soundReducedMotionHint'),
 		class: klass = '',
 		style: styleProp = '',
 	}: TriggerChrome & {

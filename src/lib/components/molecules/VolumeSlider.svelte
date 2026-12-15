@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	/**
 	 * Compact volume control: a mute toggle whose glyph tracks the level, and a
 	 * short slider. `oninput` fires on every change, `onchange` once per
@@ -43,9 +44,9 @@
 		step = 0.05,
 		disabled = false,
 		hideOnTouch = true,
-		label = 'Volume',
-		muteLabel = 'Mute',
-		unmuteLabel = 'Unmute',
+		label = kitLabel('volume'),
+		muteLabel = kitLabel('mute'),
+		unmuteLabel = kitLabel('unmute'),
 		sound = true,
 		oninput,
 		onchange,
@@ -65,7 +66,7 @@
 	const icon = $derived<IconName>(
 		muted ? 'volume-mute' : level === 0 ? 'volume' : level < 0.5 ? 'volume-low' : 'volume-high'
 	);
-	const valueText = $derived(muted ? 'Muted' : `${pct}%`);
+	const valueText = $derived(muted ? kitLabel('muted') : `${pct}%`);
 	const discrete = $derived(1 / step <= 20);
 
 	function setMuted(m: boolean) {

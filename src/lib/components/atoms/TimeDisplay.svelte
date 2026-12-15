@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	/**
 	 * "1:02 / 23:45" readout with tabular numbers. Clicking it shows the
 	 * remaining time instead ("-22:43 / 23:45"). Live or unknown durations
@@ -29,7 +30,7 @@
 		toggle = true,
 		size = 'sm',
 		formatTime = formatMediaTime,
-		toggleLabel = 'Toggle remaining time',
+		toggleLabel = kitLabel('toggleRemainingTime'),
 		class: klass = '',
 		...rest
 	}: Omit<HTMLAttributes<HTMLElement>, keyof Own> & Own = $props();

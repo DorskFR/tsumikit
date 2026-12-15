@@ -24,7 +24,7 @@
 		class: klass = '',
 		style: styleProp = '',
 		sound = true,
-		label = 'Notifications'
+		label = kitLabel('notifications')
 	}: {
 		/** Where the stack sits; bottom placements clear the bottom bars. */
 		placement?: 'bottom' | 'bottom-start' | 'bottom-end' | 'top';
@@ -264,7 +264,7 @@
 			onclickcapture={swallowSwipeClick}
 		>
 			<span aria-hidden="true" class="toast-icon">
-				{#if t.busy && !t.action}<Spinner label={undefined} />{:else}{@render glyph(t)}{/if}
+				{#if t.busy && !t.action}<Spinner decorative />{:else}{@render glyph(t)}{/if}
 			</span>
 			<span class="toast-text" class:one-row={t.status}>
 				<span class="msg">{t.message}</span>

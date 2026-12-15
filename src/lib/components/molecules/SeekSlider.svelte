@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	/**
 	 * Media scrubber. Dragging previews (`oninput`) without seeking; the player
 	 * seeks only on `onchange`, fired once per release or keyboard step. The
@@ -46,7 +47,7 @@
 		bigStep = 0.1,
 		disabled = false,
 		size = 'md',
-		label = 'Seek',
+		label = kitLabel('seek'),
 		sound = true,
 		formatTime = formatMediaTime,
 		oninput,

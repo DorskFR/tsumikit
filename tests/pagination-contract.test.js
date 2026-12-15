@@ -20,7 +20,7 @@ test('Pagination prop surface and defaults', () => {
 	assert.match(source, /showRange = false/);
 	assert.match(source, /size = 'md'/);
 	assert.match(source, /size\?: ControlSize;/);
-	assert.match(source, /label = 'Pagination'/);
+	assert.match(source, /label = kitLabel\('pagination'\)/);
 });
 
 test('Pagination derives page/pageCount in offset mode and writes offset back', () => {

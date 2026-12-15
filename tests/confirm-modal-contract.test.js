@@ -17,8 +17,8 @@ test('ConfirmModal prop surface', () => {
 	assert.match(source, /title: string;/);
 	assert.match(source, /message\?: string;/);
 	assert.match(source, /children\?: Snippet;/);
-	assert.match(source, /confirmLabel = 'Confirm'/);
-	assert.match(source, /cancelLabel = 'Cancel'/);
+	assert.match(source, /confirmLabel = kitLabel\('confirm'\)/);
+	assert.match(source, /cancelLabel = kitLabel\('cancel'\)/);
 	assert.match(source, /tone = 'primary'/);
 	assert.match(source, /tone\?: Tone \| 'primary';/);
 	assert.match(source, /busy\?: boolean;/);

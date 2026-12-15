@@ -261,25 +261,29 @@ export async function layout(o) {
 
 /**
  * cssdiff tokens over `pages` (phone and desktop) as one site: near-duplicates compare every page, so a change to any
- * page re-runs all of them; an unchanged set reuses the last result.
+ * page re-runs all of them; an unchanged set reuses the last result. tokens lays a page out at its own viewports, so
+ * byte-identical pages (an entry's phone and desktop render) give the same values and are checked once.
  * @param {{
  *   bin: string, tool: string, out: string, pages: string[], args: string[], key: unknown, timeout: number, cwd: string,
- *   env: NodeJS.ProcessEnv, cache: boolean,
+ *   env: NodeJS.ProcessEnv, cache: boolean, partial?: boolean,
  * }} o
- * @returns {Promise<{ r: RunResult, cached: boolean, timeout: number }>}
+ * @returns {Promise<{ r: RunResult, cached: boolean, timeout: number, distinct: number }>}
  */
 export async function tokens(o) {
-	const timeout = o.timeout + o.pages.length * MS_PER_CHECK;
-	const cacheFile = join(o.out, '.cssdiff-cache', 'tokens.json');
-	const key = sha(stable({ v: CACHE_VERSION, allow: DATA_ATTRIBUTE, tool: o.tool, args: o.args, key: o.key, pages: o.pages.map((p) => [p, hashFile(join(o.out, p))]) }));
+	const hashes = o.pages.map((p) => [p, hashFile(join(o.out, p))]);
+	const seen = new Set();
+	const distinct = hashes.filter(([, h]) => !seen.has(h) && seen.add(h)).map(([p]) => p);
+	const timeout = o.timeout + distinct.length * MS_PER_CHECK;
+	const cacheFile = join(o.out, '.cssdiff-cache', o.partial ? 'tokens-entries.json' : 'tokens.json');
+	const key = sha(stable({ v: CACHE_VERSION, allow: DATA_ATTRIBUTE, tool: o.tool, args: o.args, key: o.key, pages: hashes, distinct: true }));
 	const prev = o.cache ? readJson(cacheFile) : null;
 	if (prev?.key === key && (prev.code === 0 || prev.code === 1)) {
-		return { r: { code: prev.code, stdout: JSON.stringify(prev.json), stderr: '', timedOut: false }, cached: true, timeout };
+		return { r: { code: prev.code, stdout: JSON.stringify(prev.json), stderr: '', timedOut: false }, cached: true, timeout, distinct: distinct.length };
 	}
 	const dir = join(o.out, '.cssdiff-work', 'tokens');
 	try {
-		linkSite(o.out, dir, o.pages);
-		for (const p of o.pages) {
+		linkSite(o.out, dir, distinct);
+		for (const p of distinct) {
 			const file = join(dir, p);
 			const html = readFileSync(file, 'utf8');
 			if (!html.includes(DATA_ATTRIBUTE)) continue;
@@ -299,7 +303,7 @@ export async function tokens(o) {
 				writeJson(cacheFile, { key, code: r.code, json: kept });
 			}
 		}
-		return { r, cached: false, timeout };
+		return { r, cached: false, timeout, distinct: distinct.length };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

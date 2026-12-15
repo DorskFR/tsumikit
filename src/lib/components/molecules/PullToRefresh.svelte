@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Pull-down-to-refresh scroll container. The pull only starts from
 	// `scrollTop === 0` with a touch or pen pointer, the distance is damped so
 	// the indicator asymptotically approaches twice the threshold, and a release
@@ -13,9 +14,9 @@
 		children,
 		onrefresh,
 		threshold = 72,
-		label = 'Refreshing…',
-		pullLabel = 'Pull to refresh',
-		releaseLabel = 'Release to refresh',
+		label = kitLabel('refreshing'),
+		pullLabel = kitLabel('pullToRefresh'),
+		releaseLabel = kitLabel('releaseToRefresh'),
 		disabled = false,
 		sound = true,
 		class: klass = '',
@@ -143,7 +144,7 @@
 		style:opacity={progress}
 	>
 		{#if pending}
-			<Spinner label={undefined} />
+			<Spinner decorative />
 		{:else}
 			<Icon name="arrow-down" class="ptr-arrow" style="rotate: {180 * progress}deg" />
 		{/if}

@@ -11,7 +11,7 @@ One command for `npm run lint` that checks the source and the rendered layout, w
 
 Every stage reports, even when another fails. A stage that cannot run is `blocked`, never passed. Any finding, error or blocked stage exits 1.
 
-It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.19.1 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
+It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.21.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
 
 Static markup proves layout, contrast and tokens for the states you render. It proves nothing about runtime behaviour (playback, real loading times, transitions): keep those in browser QA (`tsumikit-floor`).
 
@@ -126,7 +126,7 @@ One run at a time uses an output directory: a second `tsumikit-check` on the sam
 | Parallelism | one cssdiff call per viewport, using every CPU | `cssdiff.jobs` (e.g. 1): the pages to check split into shards run side by side, `parallel` at once |
 | Entries | all | `--entries 'atoms.Button.*,route.index'`: ids or globs, for local iteration |
 
-Asset names are content hashes, so a page's HTML changes whenever its CSS, fonts or images do. Tokens compare every page with every other (near-duplicates), so one changed page re-runs them all; an unchanged set reuses the last result.
+Asset names are content hashes, so a page's HTML changes whenever its CSS, fonts or images do. Tokens compare every page with every other (near-duplicates), so one changed page re-runs them all; an unchanged set reuses the last result. tokens lays each page out at its own viewports, so byte-identical pages (an entry's phone and desktop render) are checked once, and an element counts once in a value's `elements`. An `--entries` run caches its tokens result apart from the full run's.
 
 A shard fails closed: a cssdiff call that checks fewer pages than it was given, reports one it was not given, or exits with another code than its findings mean is an error, and nothing from it is reused.
 
@@ -161,7 +161,7 @@ Several refs pushed at once are each checked against the same run. A ref whose c
 $ npx tsumikit-check
 tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths breakpoints (320,390,639,640,641,767,768,769,1023,1024,1025,1280,1440)
 ok      lint           no problems in 41 files  (0.4s)
-ok      cssdiff        0.19.1 at /home/me/.local/bin/cssdiff  (0.0s)
+ok      cssdiff        0.21.0 at /home/me/.local/bin/cssdiff  (0.0s)
 ok      render         12 rendered, 0 unchanged; 48 pages  (3.1s)
 FAIL    layout:phone   2 errors, 0 warnings on 24 pages  (1.2s)
         row-mismatch     phone/album.dark.html html > body > main > … > button.btn-box-lg[2]  height differs from …  390–844px
@@ -285,4 +285,4 @@ The render's Vite server watches no file, whatever the Vite config or its plugin
 npm run check:design
 ```
 
-[`tests/design-gate/manifest.mjs`](../tests/design-gate/manifest.mjs) is generated, not listed: one entry per demo example (every `src/demo/<family>/<Component>/*.svelte`, the files the demo registry loads, inside [`DemoPreview.svelte`](../tests/design-gate/views/DemoPreview.svelte), the preview container of the demo page, laid out by the example's `meta.layout`), one per route page (`/composition` included; the two that cannot be static are skipped with a reason), and three gate fixtures (an album, an open dialog, an open menu). A test fails when a demo family, example or route has no entry. Each renders at phone and desktop in the default dark theme, `light`, `highcontrast` and `sepia`, into `tmp/design-gate`. Lint covers `src/lib`, `src/demo` and `src/routes` with [`tsumikit-lint.config.json`](../tsumikit-lint.config.json): the atoms that are the raw controls (Button, Checkbox, Input, Select, Slider, Switch, Textarea) skip `no-raw-control`; everything else gets every rule. It is not part of `npm run lint` yet: the components do not pass it.
+[`tests/design-gate/manifest.mjs`](../tests/design-gate/manifest.mjs) is generated, not listed: one entry per demo example (every `src/demo/<family>/<Component>/*.svelte`, the files the demo registry loads, inside [`DemoPreview.svelte`](../tests/design-gate/views/DemoPreview.svelte), the preview container of the demo page, laid out by the example's `meta.layout`), one per route page (`/composition` included; the two that cannot be static are skipped with a reason), and three gate fixtures (an album, an open dialog, an open menu). A test fails when a demo family, example or route has no entry. Each renders at phone and desktop in the default dark theme, `light`, `highcontrast` and `sepia`, into `tmp/design-gate`. Lint covers `src/lib`, `src/demo` and `src/routes` with [`tsumikit-lint.config.json`](../tsumikit-lint.config.json): the atoms that are the raw controls (Button, Checkbox, Input, Select, Slider, Switch, Textarea) skip `no-raw-control`; everything else gets every rule. It runs in `npm run lint`, in the pre-push hook (`--pushed`) and in CI, with no baseline file: a test fails if one is added.

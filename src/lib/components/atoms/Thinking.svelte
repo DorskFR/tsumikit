@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { Snippet } from 'svelte';
 	// Chat "assistant is working" indicator. `dots`: three dots rise one after
 	// the other, drawn in currentColor. `sheen`: a light sweeps through the
 	// status word (children, or `label`), with a blinking caret after it.
 	let {
 		variant = 'dots',
-		label = 'Thinking',
+		label = kitLabel('thinking'),
 		caret = true,
 		children,
 		class: klass = '',

@@ -35,6 +35,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { tick } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import Badge from '#lib/components/atoms/Badge.svelte';
@@ -96,10 +97,10 @@
 		onaction,
 		onopen,
 		ondismiss,
-		dismissLabel = 'Dismiss',
-		moreLabel = 'More actions',
-		cancelLabel = 'Cancel',
-		unreadLabel = 'Unread',
+		dismissLabel = kitLabel('dismiss'),
+		moreLabel = kitLabel('moreActions'),
+		cancelLabel = kitLabel('cancel'),
+		unreadLabel = kitLabel('unread'),
 		as = 'div',
 		class: klass = '',
 		...rest
@@ -235,7 +236,7 @@
 			{#if clamped || expanded}
 				<!-- tsumikit-lint-ignore no-raw-control -- an inline show-more text toggle under the body -->
 				<button type="button" class="notif-more" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
-					{expanded ? 'Show less' : 'Show more'}
+					{expanded ? kitLabel('showLess') : kitLabel('showMore')}
 				</button>
 			{/if}
 		{/if}

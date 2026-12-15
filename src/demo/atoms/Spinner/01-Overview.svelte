@@ -22,7 +22,7 @@
 	</Cluster>
 </Card>
 <Cluster>
-	<Button variant="primary" disabled><Spinner label={undefined} /> Deploying</Button>
-	<Text tone="muted" size="sm"><Spinner label={undefined} /> Fetching logs</Text>
+	<Button variant="primary" disabled><Spinner decorative /> Deploying</Button>
+	<Text tone="muted" size="sm"><Spinner decorative /> Fetching logs</Text>
 	<Text size="xl"><Spinner label="Loading" /> Large text, large spinner</Text>
 </Cluster>

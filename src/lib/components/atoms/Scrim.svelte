@@ -3,13 +3,14 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { browser } from '#lib/env.js';
 
 	let {
 		onclose,
 		hideBelow,
 		z = 'var(--z-drawer)',
-		label = 'Close',
+		label = kitLabel('close'),
 		class: klass = '',
 		style: styleProp = '',
 	}: {

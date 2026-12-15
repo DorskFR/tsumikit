@@ -70,7 +70,7 @@ test('generic and inline-typed components: required flags and intersections', ()
 	assert.equal(row('DataTable', 'columns').type, 'Column<T>[]');
 	assert.equal(row('DataTable', 'columns').optional, false);
 	assert.equal(row('DataTable', 'rowKey').type, '(row: T) => string | number');
-	assert.equal(row('DataTable', 'empty').default, "'No data.'");
+	assert.equal(row('DataTable', 'empty').default, "kitLabel('noData')");
 
 	assert.equal(row('AppShell', 'children').optional, false);
 	assert.deepEqual(row('AppShell', 'open'), {

@@ -118,7 +118,7 @@ test('both live regions sit inside one region named by the label prop', () => {
 		assert.ok(region?.querySelector('[role="status"][aria-live="polite"]'));
 		assert.ok(region?.querySelector('[role="alert"][aria-live="assertive"]'));
 	}
-	assert.match(source, /label = 'Notifications'/);
+	assert.match(source, /label = kitLabel\('notifications'\)/);
 });
 
 test('dismissing the focused toast returns focus to where it came from', () => {

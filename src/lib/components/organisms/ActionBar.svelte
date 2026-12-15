@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// One row of page actions: the primary, then the secondaries in priority
 	// order, then a More menu holding the ones that do not fit. Which secondaries
 	// sit inline is decided by container queries over a plan computed from the
@@ -13,8 +14,8 @@
 	let {
 		primary,
 		secondary = [],
-		label = 'Actions',
-		moreLabel = 'More',
+		label = kitLabel('actions'),
+		moreLabel = kitLabel('more'),
 		maxInline = 4,
 		assumeWidth,
 		class: klass = ''

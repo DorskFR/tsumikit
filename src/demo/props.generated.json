@@ -80,14 +80,14 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Actions'",
+				"default": "kitLabel('actions')",
 				"description": "Accessible name of the toolbar; also names the region in duplicate-action errors."
 			},
 			{
 				"name": "moreLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'More'"
+				"default": "kitLabel('more')"
 			},
 			{
 				"name": "maxInline",
@@ -145,7 +145,7 @@
 				"name": "navLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Main navigation'"
+				"default": "kitLabel('mainNavigation')"
 			},
 			{
 				"name": "resizableSidebar",
@@ -360,13 +360,13 @@
 				"name": "removeLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Remove'"
+				"default": "kitLabel('remove')"
 			},
 			{
 				"name": "openLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Open'"
+				"default": "kitLabel('open')"
 			},
 			{
 				"name": "class",
@@ -1161,7 +1161,7 @@
 				"name": "dismissLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Dismiss'"
+				"default": "kitLabel('dismiss')"
 			},
 			{
 				"name": "ondismiss",
@@ -1277,7 +1277,7 @@
 				"name": "uncappedLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'no cap'",
+				"default": "kitLabel('noCap')",
 				"description": "Spoken and readout text for `cap === null`."
 			},
 			{
@@ -1600,7 +1600,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Carousel'"
+				"default": "kitLabel('carousel')"
 			},
 			{
 				"name": "class",
@@ -1686,7 +1686,7 @@
 				"name": "retryLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Retry'"
+				"default": "kitLabel('retry')"
 			},
 			{
 				"name": "clamp",
@@ -1698,13 +1698,13 @@
 				"name": "expandLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Show more'"
+				"default": "kitLabel('showMore')"
 			},
 			{
 				"name": "collapseLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Show less'"
+				"default": "kitLabel('showLess')"
 			},
 			{
 				"name": "selected",
@@ -1977,13 +1977,13 @@
 				"name": "expandLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Show more'"
+				"default": "kitLabel('showMore')"
 			},
 			{
 				"name": "collapseLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Show less'"
+				"default": "kitLabel('showLess')"
 			},
 			{
 				"name": "breakAll",
@@ -2190,7 +2190,7 @@
 				"name": "placeholder",
 				"type": "string",
 				"optional": true,
-				"default": "'Message…'"
+				"default": "kitLabel('messagePlaceholder')"
 			},
 			{
 				"name": "history",
@@ -2262,13 +2262,13 @@
 				"name": "sendLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Send'"
+				"default": "kitLabel('send')"
 			},
 			{
 				"name": "attachLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Attach'"
+				"default": "kitLabel('attach')"
 			},
 			{
 				"name": "leading",
@@ -2335,13 +2335,13 @@
 				"name": "confirmLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Confirm'"
+				"default": "kitLabel('confirm')"
 			},
 			{
 				"name": "cancelLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Cancel'"
+				"default": "kitLabel('cancel')"
 			},
 			{
 				"name": "tone",
@@ -2488,7 +2488,7 @@
 				"name": "loadMoreLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Load older'"
+				"default": "kitLabel('loadOlder')"
 			},
 			{
 				"name": "follow",
@@ -2501,13 +2501,13 @@
 				"name": "jumpLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Jump to latest'"
+				"default": "kitLabel('jumpToLatest')"
 			},
 			{
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Messages'",
+				"default": "kitLabel('messages')",
 				"description": "Accessible name of the message log."
 			},
 			{
@@ -2577,13 +2577,13 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Copy'"
+				"default": "kitLabel('copy')"
 			},
 			{
 				"name": "copiedLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Copied'"
+				"default": "kitLabel('copied')"
 			},
 			{
 				"name": "variant",
@@ -2678,7 +2678,7 @@
 				"name": "empty",
 				"type": "string | Snippet",
 				"optional": true,
-				"default": "'No data.'"
+				"default": "kitLabel('noData')"
 			},
 			{
 				"name": "stickyHeader",
@@ -2734,7 +2734,7 @@
 				"name": "rowActionsLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Actions'"
+				"default": "kitLabel('actions')"
 			},
 			{
 				"name": "actions",
@@ -2753,7 +2753,7 @@
 				"name": "moreLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'More actions'",
+				"default": "kitLabel('moreActions')",
 				"description": "Accessible name of the \"more\" menu trigger; the row's name is appended."
 			},
 			{
@@ -2789,13 +2789,13 @@
 				"name": "selectionLabel",
 				"type": "(count: number) => string",
 				"optional": true,
-				"default": "(n) => `${n} selected`"
+				"default": "(n) => kitLabel('selected', n)"
 			},
 			{
 				"name": "selectLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Select'",
+				"default": "kitLabel('select')",
 				"description": "Label of the row menu item that enters selection mode."
 			},
 			{
@@ -2808,20 +2808,20 @@
 				"name": "selectAllLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Select all'"
+				"default": "kitLabel('selectAll')"
 			},
 			{
 				"name": "selectionBarLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Selection'",
+				"default": "kitLabel('selection')",
 				"description": "Accessible name of the selection bar."
 			},
 			{
 				"name": "doneLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Done'"
+				"default": "kitLabel('done')"
 			},
 			{
 				"name": "loading",
@@ -2834,7 +2834,7 @@
 				"name": "loadingLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Loading…'",
+				"default": "kitLabel('loadingStatus')",
 				"description": "Announced to assistive tech while loading (visually hidden)."
 			},
 			{
@@ -2853,7 +2853,7 @@
 				"name": "loadMoreLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Load more'"
+				"default": "kitLabel('loadMore')"
 			},
 			{
 				"name": "responsive",
@@ -3247,7 +3247,7 @@
 				"name": "closeLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Close panel'"
+				"default": "kitLabel('closePanel')"
 			},
 			{
 				"name": "header",
@@ -3338,7 +3338,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Drop files here'"
+				"default": "kitLabel('dropFiles')"
 			},
 			{
 				"name": "hint",
@@ -3398,20 +3398,20 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Choose an emoji'",
+				"default": "kitLabel('chooseEmoji')",
 				"description": "Accessible name of the trigger and of the glyph grid."
 			},
 			{
 				"name": "searchLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Search an emoji…'"
+				"default": "kitLabel('searchEmoji')"
 			},
 			{
 				"name": "emptyLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'No emoji matches.'"
+				"default": "kitLabel('noEmojiMatches')"
 			},
 			{
 				"name": "placement",
@@ -3710,7 +3710,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Choose file'"
+				"default": "kitLabel('chooseFile')"
 			},
 			{
 				"name": "icon",
@@ -4380,7 +4380,7 @@
 				"name": "expandLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Details'",
+				"default": "kitLabel('details')",
 				"description": "Accessible name of the expanded panel."
 			},
 			{
@@ -4761,7 +4761,7 @@
 				"name": "clearLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Clear'"
+				"default": "kitLabel('clear')"
 			},
 			{
 				"name": "shape",
@@ -5042,31 +5042,31 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Load more'"
+				"default": "kitLabel('loadMore')"
 			},
 			{
 				"name": "loadingLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Loading…'"
+				"default": "kitLabel('loadingStatus')"
 			},
 			{
 				"name": "errorLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Failed to load'"
+				"default": "kitLabel('failedToLoad')"
 			},
 			{
 				"name": "retryLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Retry'"
+				"default": "kitLabel('retry')"
 			},
 			{
 				"name": "doneLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'No more items'"
+				"default": "kitLabel('noMoreItems')"
 			},
 			{
 				"name": "pill",
@@ -5110,14 +5110,14 @@
 				"name": "experimentalLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'beta'",
+				"default": "kitLabel('experimental')",
 				"description": "Badge on experimental looks; empty hides it."
 			},
 			{
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Look'"
+				"default": "kitLabel('look')"
 			},
 			{
 				"name": "size",
@@ -5230,13 +5230,13 @@
 				"name": "backLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Back'"
+				"default": "kitLabel('back')"
 			},
 			{
 				"name": "listLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'List'"
+				"default": "kitLabel('list')"
 			},
 			{
 				"name": "class",
@@ -5774,19 +5774,19 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Motion'"
+				"default": "kitLabel('motion')"
 			},
 			{
 				"name": "resetLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Reset'"
+				"default": "kitLabel('reset')"
 			},
 			{
 				"name": "reducedMotionHint",
 				"type": "string",
 				"optional": true,
-				"default": "'Your system asks for reduced motion: effects show their static fallback.'"
+				"default": "kitLabel('motionReducedMotionHint')"
 			},
 			{
 				"name": "onchange",
@@ -6075,13 +6075,13 @@
 				"name": "title",
 				"type": "string",
 				"optional": true,
-				"default": "'Notifications'"
+				"default": "kitLabel('notifications')"
 			},
 			{
 				"name": "markAllLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Mark all read'"
+				"default": "kitLabel('markAllRead')"
 			},
 			{
 				"name": "markAll",
@@ -6100,19 +6100,19 @@
 				"name": "closeLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Close notifications'"
+				"default": "kitLabel('closeNotifications')"
 			},
 			{
 				"name": "emptyTitle",
 				"type": "string",
 				"optional": true,
-				"default": "'No notifications'"
+				"default": "kitLabel('noNotifications')"
 			},
 			{
 				"name": "emptyDescription",
 				"type": "string",
 				"optional": true,
-				"default": "'You are all caught up.'"
+				"default": "kitLabel('allCaughtUp')"
 			},
 			{
 				"name": "placement",
@@ -6297,25 +6297,25 @@
 				"name": "dismissLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Dismiss'"
+				"default": "kitLabel('dismiss')"
 			},
 			{
 				"name": "moreLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'More actions'"
+				"default": "kitLabel('moreActions')"
 			},
 			{
 				"name": "cancelLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Cancel'"
+				"default": "kitLabel('cancel')"
 			},
 			{
 				"name": "unreadLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Unread'"
+				"default": "kitLabel('unread')"
 			},
 			{
 				"name": "as",
@@ -6527,7 +6527,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Pagination'"
+				"default": "kitLabel('pagination')"
 			},
 			{
 				"name": "sound",
@@ -6956,20 +6956,20 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Refreshing…'",
+				"default": "kitLabel('refreshing')",
 				"description": "Announced through the live region while `onrefresh` is pending."
 			},
 			{
 				"name": "pullLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Pull to refresh'"
+				"default": "kitLabel('pullToRefresh')"
 			},
 			{
 				"name": "releaseLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Release to refresh'"
+				"default": "kitLabel('releaseToRefresh')"
 			},
 			{
 				"name": "disabled",
@@ -7227,7 +7227,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Side panel'",
+				"default": "kitLabel('sidePanel')",
 				"description": "Accessible name for the panel landmark / dialog."
 			},
 			{
@@ -7432,7 +7432,7 @@
 				"name": "placeholder",
 				"type": "Snippet | string",
 				"optional": true,
-				"default": "'Select…'"
+				"default": "kitLabel('selectPlaceholder')"
 			},
 			{
 				"name": "label",
@@ -7520,7 +7520,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Close'",
+				"default": "kitLabel('close')",
 				"description": "Accessible name of the click target."
 			},
 			{
@@ -7719,7 +7719,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Seek'"
+				"default": "kitLabel('seek')"
 			},
 			{
 				"name": "sound",
@@ -7851,7 +7851,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Options'"
+				"default": "kitLabel('options')"
 			},
 			{
 				"name": "collapseLabels",
@@ -8360,6 +8360,12 @@
 				"description": "Row content; the kit renders the grip, ordinal and arrows around it."
 			},
 			{
+				"name": "cover",
+				"type": "Snippet<[T, SortableListRowContext]>",
+				"optional": true,
+				"description": "Artwork that is the row's drag and keyboard grab control, in place of the grip."
+			},
+			{
 				"name": "trailing",
 				"type": "Snippet<[T, SortableListRowContext]>",
 				"optional": true,
@@ -8393,7 +8399,7 @@
 				"name": "arrows",
 				"type": "boolean",
 				"optional": true,
-				"default": "true"
+				"description": "↑/↓ buttons. Default on, off with a `cover`."
 			},
 			{
 				"name": "numbered",
@@ -8539,37 +8545,37 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Sound'"
+				"default": "kitLabel('sound')"
 			},
 			{
 				"name": "switchLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Sound effects'"
+				"default": "kitLabel('soundEffects')"
 			},
 			{
 				"name": "volumeLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Volume'"
+				"default": "kitLabel('volume')"
 			},
 			{
 				"name": "previewLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Preview'"
+				"default": "kitLabel('preview')"
 			},
 			{
 				"name": "offHint",
 				"type": "string",
 				"optional": true,
-				"default": "'Off. Nothing is loaded until you turn it on.'"
+				"default": "kitLabel('soundOffHint')"
 			},
 			{
 				"name": "reducedMotionHint",
 				"type": "string",
 				"optional": true,
-				"default": "'Decorative sounds are muted because your system asks for reduced motion.'"
+				"default": "kitLabel('soundReducedMotionHint')"
 			},
 			{
 				"name": "class",
@@ -8605,8 +8611,15 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Loading'",
-				"description": "AT label announcing the busy state. Set to undefined to make the spinner decorative when an ancestor already conveys the loading state."
+				"default": "kitLabel('loading')",
+				"description": "AT label announcing the busy state, `kitLabel('loading')` by default."
+			},
+			{
+				"name": "decorative",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Hide the spinner from AT when an ancestor already conveys the loading state. `label=\"\"` does the same."
 			},
 			{
 				"name": "class",
@@ -9096,7 +9109,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Primary'",
+				"default": "kitLabel('primary')",
 				"description": "Accessible name of the bar."
 			},
 			{
@@ -9140,7 +9153,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Tabs'"
+				"default": "kitLabel('tabs')"
 			},
 			{
 				"name": "href",
@@ -9171,7 +9184,7 @@
 				"name": "closeLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Close tab'",
+				"default": "kitLabel('closeTab')",
 				"description": "Accessible name of each close control."
 			},
 			{
@@ -9539,25 +9552,25 @@
 				"name": "autoLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Auto'"
+				"default": "kitLabel('auto')"
 			},
 			{
 				"name": "autoHelp",
 				"type": "string",
 				"optional": true,
-				"default": "'Follow the system light/dark setting'"
+				"default": "kitLabel('followSystem')"
 			},
 			{
 				"name": "lightLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Light'"
+				"default": "kitLabel('light')"
 			},
 			{
 				"name": "darkLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Dark'"
+				"default": "kitLabel('dark')"
 			},
 			{
 				"name": "class",
@@ -9587,7 +9600,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Thinking'",
+				"default": "kitLabel('thinking')",
 				"description": "Announced to AT; also the visible word of `sheen` when there are no children."
 			},
 			{
@@ -9665,7 +9678,7 @@
 				"name": "toggleLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Toggle remaining time'"
+				"default": "kitLabel('toggleRemainingTime')"
 			},
 			{
 				"name": "class",
@@ -9808,7 +9821,7 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Notifications'",
+				"default": "kitLabel('notifications')",
 				"description": "Accessible name of the region holding both live regions."
 			}
 		]
@@ -9994,7 +10007,7 @@
 				"name": "overflowLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'More'"
+				"default": "kitLabel('more')"
 			},
 			{
 				"name": "label",
@@ -10173,7 +10186,7 @@
 				"name": "copiedLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Copied'"
+				"default": "kitLabel('copied')"
 			},
 			{
 				"name": "oncopy",
@@ -10275,19 +10288,19 @@
 				"name": "label",
 				"type": "string",
 				"optional": true,
-				"default": "'Volume'"
+				"default": "kitLabel('volume')"
 			},
 			{
 				"name": "muteLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Mute'"
+				"default": "kitLabel('mute')"
 			},
 			{
 				"name": "unmuteLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Unmute'"
+				"default": "kitLabel('unmute')"
 			},
 			{
 				"name": "sound",
@@ -10383,7 +10396,7 @@
 				"name": "copiedLabel",
 				"type": "string",
 				"optional": true,
-				"default": "'Copied'"
+				"default": "kitLabel('copied')"
 			},
 			{
 				"name": "oncopy",

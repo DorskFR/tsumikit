@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Code block — dependency-free chrome around your code. It does NOT bundle a
 	// highlighter (that would break the zero-dep promise and bloat the bundle).
 	// Three ways to feed it, cheapest first:
@@ -25,8 +26,8 @@
 		copy = true,
 		maxHeight,
 		collapsible = false,
-		expandLabel = 'Show more',
-		collapseLabel = 'Show less',
+		expandLabel = kitLabel('showMore'),
+		collapseLabel = kitLabel('showLess'),
 		breakAll = false,
 		class: klass = ''
 	}: {

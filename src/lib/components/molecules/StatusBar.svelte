@@ -44,7 +44,7 @@
 >
 	<span class="status-slot">
 		{#if tone === 'busy'}
-			<Spinner size={10} label={undefined} class="status-glyph" />
+			<Spinner size={10} decorative class="status-glyph" />
 		{:else}
 			<Dot color={TONE_COLOR[tone]} class="status-glyph" aria-hidden="true" />
 		{/if}

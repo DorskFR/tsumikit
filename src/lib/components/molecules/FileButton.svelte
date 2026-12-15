@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	import { controlTier, getControlSizeContext } from '#lib/size-context.js';
 	// File-picker button. A real <input type="file"> visually hidden inside a
@@ -10,7 +11,7 @@
 
 	let {
 		onfiles,
-		label = 'Choose file',
+		label = kitLabel('chooseFile'),
 		icon,
 		emoji = '📎',
 		iconOnly = false,

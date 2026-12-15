@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ComponentProps } from 'svelte';
 	import SegmentedControl, { type SegmentOption } from '#lib/components/molecules/SegmentedControl.svelte';
 	import { browser } from '#lib/env.js';
@@ -8,8 +9,8 @@
 	let {
 		looks,
 		experimental = true,
-		experimentalLabel = 'beta',
-		label = 'Look',
+		experimentalLabel = kitLabel('experimental'),
+		label = kitLabel('look'),
 		size = 'md',
 		control,
 		block,

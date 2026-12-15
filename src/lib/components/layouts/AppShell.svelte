@@ -25,7 +25,7 @@
 		footer,
 		children,
 		sidebarWidth = '16rem',
-		navLabel = 'Main navigation',
+		navLabel = kitLabel('mainNavigation'),
 		resizableSidebar = false,
 		minSidebar = 64,
 		maxSidebar = 360,

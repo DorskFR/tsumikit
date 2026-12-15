@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Yes/no dialog on top of Modal. An async `onconfirm` keeps the dialog open
 	// and busy until it settles; a rejection surfaces its message and leaves the
@@ -13,8 +14,8 @@
 		title,
 		message,
 		children,
-		confirmLabel = 'Confirm',
-		cancelLabel = 'Cancel',
+		confirmLabel = kitLabel('confirm'),
+		cancelLabel = kitLabel('cancel'),
 		tone = 'primary',
 		busy = false,
 		onconfirm,

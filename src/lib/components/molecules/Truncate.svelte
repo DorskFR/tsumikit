@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Character-count truncation with a hover/focus reveal of the full text.
 	// Thin wrapper over the `truncate()` helper (the truncation logic lives there
 	// and stays unit-testable) plus Tooltip (the reveal). When the text already
@@ -24,7 +25,7 @@
 		fit = false,
 		mono = false,
 		copyable = false,
-		copiedLabel = 'Copied',
+		copiedLabel = kitLabel('copied'),
 		oncopy,
 		grow = false,
 		tooltip = true,
@@ -117,7 +118,7 @@
 		e.stopPropagation();
 		const ok = await copyToClipboard(text);
 		oncopy?.(ok);
-		status = ok ? copiedLabel : 'Copy failed';
+		status = ok ? copiedLabel : kitLabel('copyFailed');
 		clearTimeout(timer);
 		timer = setTimeout(() => {
 			status = '';

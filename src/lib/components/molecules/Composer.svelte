@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Chat composer: autoresizing Textarea with attach + send controls fused into
 	// one InputGroup, submit shortcuts, prompt history on ↑/↓ at the text edges,
 	// paste-to-attach and drag-over state. Attachments render above the field as
@@ -16,7 +17,7 @@
 		value = $bindable(''),
 		onsubmit,
 		submitOn = 'auto',
-		placeholder = 'Message…',
+		placeholder = kitLabel('messagePlaceholder'),
 		history = [],
 		attachments = $bindable([]),
 		onfiles,
@@ -28,8 +29,8 @@
 		rows = 1,
 		resize = 'none',
 		segments,
-		sendLabel = 'Send',
-		attachLabel = 'Attach',
+		sendLabel = kitLabel('send'),
+		attachLabel = kitLabel('attach'),
 		leading,
 		trailing,
 		toolbarStart,

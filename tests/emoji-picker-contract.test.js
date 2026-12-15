@@ -51,9 +51,9 @@ test('searchEmoji searches the groups it is given, not the default catalogue', (
 });
 
 test('EmojiPicker takes its labels as props: no i18n dependency reaches the kit', () => {
-	assert.match(picker, /label = 'Choose an emoji',/);
-	assert.match(picker, /searchLabel = 'Search an emoji…',/);
-	assert.match(picker, /emptyLabel = 'No emoji matches\.',/);
+	assert.match(picker, /label = kitLabel\('chooseEmoji'\),/);
+	assert.match(picker, /searchLabel = kitLabel\('searchEmoji'\),/);
+	assert.match(picker, /emptyLabel = kitLabel\('noEmojiMatches'\),/);
 	assert.match(picker, /groups = EMOJI_GROUPS,/);
 	assert.match(picker, /columns = 8,/);
 	assert.doesNotMatch(picker, /paraglide|\bm\./);

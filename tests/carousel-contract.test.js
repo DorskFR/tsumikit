@@ -61,7 +61,7 @@ test('Carousel prop surface and defaults', () => {
 	assert.match(source, /dots = true/);
 	assert.match(source, /controls = true/);
 	assert.match(source, /counter = false/);
-	assert.match(source, /label = 'Carousel'/);
+	assert.match(source, /label = kitLabel\('carousel'\)/);
 	assert.match(source, /class: klass = ''/);
 	assert.match(source, /style\?: string;/);
 	assert.match(source, /slideClass\?: string;/);

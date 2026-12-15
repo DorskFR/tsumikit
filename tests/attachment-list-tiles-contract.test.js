@@ -131,7 +131,7 @@ test('AttachmentList exposes numbered, onopen and openLabel', () => {
 	assert.match(src, /numbered\?: boolean;/);
 	assert.match(src, /onopen\?: \(index: number\) => void;/);
 	assert.match(src, /openLabel\?: string;/);
-	assert.match(src, /openLabel = 'Open'/);
+	assert.match(src, /openLabel = kitLabel\('open'\)/);
 });
 
 test('numbered: chips and tiles carry the 1-based position; the tile is named with it', () => {
