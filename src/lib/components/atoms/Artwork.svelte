@@ -180,12 +180,43 @@
 		object-fit: contain;
 	}
 	.initials {
-		font-size: 28cqw;
+		font-size: var(--fs-xs);
 		font-weight: var(--fw-semibold);
+		line-height: var(--lh-heading);
 		letter-spacing: 0.04em;
+		white-space: nowrap;
 		color: var(--text);
-		opacity: 0.55;
 		user-select: none;
+	}
+	@container (max-width: 1.749rem) {
+		.initials {
+			display: none;
+		}
+	}
+	@container (min-width: 3rem) {
+		.initials {
+			font-size: var(--fs-sm);
+		}
+	}
+	@container (min-width: 4rem) {
+		.initials {
+			font-size: var(--fs-base);
+		}
+	}
+	@container (min-width: 5rem) {
+		.initials {
+			font-size: var(--fs-lg);
+		}
+	}
+	@container (min-width: 6.5rem) {
+		.initials {
+			font-size: var(--fs-xl);
+		}
+	}
+	@container (min-width: 8rem) {
+		.initials {
+			font-size: var(--fs-2xl);
+		}
 	}
 	.glyph {
 		font-size: 30cqw;

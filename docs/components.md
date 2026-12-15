@@ -609,6 +609,9 @@ seeded from `seed` (default `alt`) with `fallback` initials | icon | none.
 sm | md | lg | pill, `fit` cover | contain, `hover` for tappable tiles,
 `status` snippet overlaid bottom-right, `onerror`. `artworkGradient(seed)`,
 `artworkHue(seed)` and `initials(text)` are exported for non-component use.
+Initials are solid `--text` (at least 4.5:1 on every seed in the built-in
+themes), stepped on the type scale by tile width (`--fs-xs` up to `--fs-2xl`
+from 8rem), and hidden on tiles narrower than 1.75rem.
 
 ```svelte
 <Artwork src={album.cover} alt={album.title} aspect="1/1" size="9rem" hover>
