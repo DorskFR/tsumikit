@@ -555,6 +555,12 @@
 		cursor: pointer;
 		outline: none;
 	}
+	@media (pointer: coarse) {
+		.rs-option {
+			min-height: var(--touch-target);
+			align-content: center;
+		}
+	}
 	.rs-trailing {
 		display: flex;
 		flex: none;

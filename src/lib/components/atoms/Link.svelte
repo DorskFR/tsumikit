@@ -154,7 +154,8 @@
 			text-decoration-color: transparent;
 		}
 		&:is(:focus-visible, :active) .link-ink {
-			--link-mark: color-mix(in srgb, currentColor 30%, transparent);
+			color: color-mix(in oklab, currentColor 70%, var(--text));
+			--link-mark: color-mix(in srgb, currentColor 20%, transparent);
 			background-size: 100% 100%;
 			transition:
 				background-size var(--dur-fast) var(--ease-out) var(--dur-instant),
@@ -165,7 +166,8 @@
 				text-decoration-color: transparent;
 			}
 			&:hover .link-ink {
-				--link-mark: color-mix(in srgb, currentColor 30%, transparent);
+				color: color-mix(in oklab, currentColor 70%, var(--text));
+				--link-mark: color-mix(in srgb, currentColor 20%, transparent);
 				background-size: 100% 100%;
 				transition:
 					background-size var(--dur-fast) var(--ease-out) var(--dur-instant),

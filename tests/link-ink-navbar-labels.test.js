@@ -88,7 +88,7 @@ test('sweep and highlight paint on .link-ink, never on the link box', () => {
 	assert.match(highlight, /transition: background-size var\(--dur-instant\) var\(--ease-out\) var\(--dur-exit\), --link-mark var\(--dur-exit\) ease;/);
 	assert.match(
 		css,
-		/&:hover \.link-ink \{ --link-mark: color-mix\(in srgb, currentColor 30%, transparent\); background-size: 100% 100%; transition: background-size var\(--dur-fast\) var\(--ease-out\) var\(--dur-instant\), --link-mark var\(--dur-press\) ease; \}/
+		/&:hover \.link-ink \{ color: color-mix\(in oklab, currentColor 70%, var\(--text\)\); --link-mark: color-mix\(in srgb, currentColor 20%, transparent\); background-size: 100% 100%; transition: background-size var\(--dur-fast\) var\(--ease-out\) var\(--dur-instant\), --link-mark var\(--dur-press\) ease; \}/
 	);
 	const outside = css.replace(/\.link-ink \{[^{}]*\}/g, '');
 	assert.doesNotMatch(outside, /background-(image|size|position)/, 'the link box paints nothing');

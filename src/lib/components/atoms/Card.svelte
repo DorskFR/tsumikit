@@ -509,7 +509,7 @@
 		background: var(--warn-wash);
 	}
 	.card.card-attention {
-		background: var(--attention-bg);
+		background: linear-gradient(var(--attention-bg), var(--attention-bg)), var(--surface-fill);
 		box-shadow: var(--attention-shadow);
 	}
 

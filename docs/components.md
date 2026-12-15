@@ -42,7 +42,7 @@ FilterChips chip, Menu item, tab, Breadcrumb item, Pagination page, Disclosure /
 header or collapsible SectionHeader ends in an ellipsis, keeps its full text as the accessible
 name and shows it as `title` only while cut. Prose tables wider than their block scroll inside
 it and inline `code` breaks anywhere; ChatBubble's sending state is a dashed edge, not a fade;
-on touch screens NotificationItem titles, compact Disclosure rows and Menu items are 44px tall, and hit
+on touch screens NotificationItem titles, compact Disclosure rows, Menu items and Combobox and RichSelect options are 44px tall, and hit
 slabs never reach over a neighbouring control.
 
 Field (`grow`), IconButton (`filled` forwards to `Icon`, for a
@@ -609,6 +609,9 @@ seeded from `seed` (default `alt`) with `fallback` initials | icon | none.
 sm | md | lg | pill, `fit` cover | contain, `hover` for tappable tiles,
 `status` snippet overlaid bottom-right, `onerror`. `artworkGradient(seed)`,
 `artworkHue(seed)` and `initials(text)` are exported for non-component use.
+Initials are solid `--text` (at least 4.5:1 on every seed in the built-in
+themes), stepped on the type scale by tile width (`--fs-xs` up to `--fs-2xl`
+from 8rem), and hidden on tiles narrower than 1.75rem.
 
 ```svelte
 <Artwork src={album.cover} alt={album.title} aspect="1/1" size="9rem" hover>

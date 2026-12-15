@@ -82,7 +82,7 @@ describe('tsumikit-check: a failed run names why', () => {
 		const e = (/** @type {Record<string, unknown>} */ f) => ({ stage: 'x', severity: 'error', message: '', ...f });
 		const reasons = failReasons([
 			s('lint', 'pass'),
-			s('cssdiff', 'error', [], 'cssdiff 0.15.0 at /bin/cssdiff is older than the required 0.17.0.\nInstall it'),
+			s('cssdiff', 'error', [], 'cssdiff 0.15.0 at /bin/cssdiff is older than the required 0.19.1.\nInstall it'),
 			s('render', 'fail', [e({ rule: 'render', entry: 'a' }), e({ rule: 'render', entry: 'b' })]),
 			s('layout:phone', 'fail', [
 				e({ rule: 'contrast', page: 'phone/a.dark.html', baseline: 'new' }),
@@ -99,7 +99,7 @@ describe('tsumikit-check: a failed run names why', () => {
 			])
 		]);
 		assert.deepEqual(reasons, [
-			'cssdiff error: cssdiff 0.15.0 at /bin/cssdiff is older than the required 0.17.0.',
+			'cssdiff error: cssdiff 0.15.0 at /bin/cssdiff is older than the required 0.19.1.',
 			'render: 2 entries failed to render',
 			'layout:phone: 1 contrast (1 new, 0 worse than the baseline), too many text blocks skipped on 1 page, contrast coverage under 90% on 1 page',
 			'layout:desktop blocked: the render did not finish',

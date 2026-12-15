@@ -16,6 +16,14 @@
 		<div><button type="button">Small</button><button type="button">Medium</button></div>
 		<div><button type="button">Large</button><button type="button">Huge</button></div>
 	</div>
+	<div data-tsu="InputGroup" class="ig">
+		<div class="ig-field"><textarea aria-label="Message"></textarea></div>
+		<div class="ig-adorn ig-trailing"><button type="button">Send</button></div>
+	</div>
+	<div class="actions">
+		<button type="button">Export</button>
+		<button type="button">Share</button>
+	</div>
 	<div class="actions">
 		<button type="button">Save</button>
 		<button type="button">Cancel</button>

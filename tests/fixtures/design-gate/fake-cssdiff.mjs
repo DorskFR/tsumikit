@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 const args = process.argv.slice(2);
 if (process.env.FAKE_CSSDIFF_LOG) appendFileSync(process.env.FAKE_CSSDIFF_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === '--version') {
-	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.17.0'}\n`);
+	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.19.1'}\n`);
 	process.exit(0);
 }
 if (process.env.FAKE_CSSDIFF_SLEEP) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_CSSDIFF_SLEEP)));

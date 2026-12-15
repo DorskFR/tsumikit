@@ -18,7 +18,7 @@ export function artworkHue(seed: string): number {
 /** CSS `linear-gradient(...)` for the artwork fallback, keyed on `seed`. */
 export function artworkGradient(seed: string): string {
 	const h = artworkHue(seed);
-	return `linear-gradient(160deg, color-mix(in srgb, hsl(${h} 60% 55%) 28%, var(--bg-elevated-2)), color-mix(in srgb, hsl(${h} 60% 40%) 16%, var(--bg-elevated)))`;
+	return `linear-gradient(160deg, color-mix(in srgb, hsl(${h} 60% 55%) 20%, var(--bg-elevated-2)), color-mix(in srgb, hsl(${h} 60% 40%) 16%, var(--bg-elevated)))`;
 }
 
 /** Up to two uppercase initials: first letters of the first two words, or the
