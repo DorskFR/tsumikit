@@ -61,8 +61,8 @@
 		/** 'floating' = rounded elevated card inset from the edges. */
 		variant?: 'flush' | 'floating';
 		/**
-		 * Stacked labels that run out of room. 'fit' shrinks the font down to
-		 * 10px so the longest word fits, then wraps to two
+		 * Stacked labels that run out of room. 'fit' drops the font one type-scale
+		 * step, to 10px, when the longest word does not fit, then wraps to two
 		 * lines, then ellipsis. 'truncate' = one line with ellipsis at full size.
 		 * 'full' never clips: labels spill past their item.
 		 */
@@ -96,7 +96,7 @@
 	);
 	const fitFontSize = $derived(
 		orientation === 'stacked' && labels === 'fit'
-			? `clamp(calc(0.625rem * var(--fs-scale)), 100cqi / ${labelEm}, 1em)`
+			? `calc(var(--fs-micro) + round(down, clamp(0px, 100cqi / ${labelEm} - var(--fs-micro), var(--fs-xs) - var(--fs-micro)), var(--fs-xs) - var(--fs-micro)))`
 			: undefined
 	);
 
