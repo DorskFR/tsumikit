@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Form field wrapper: a label above a slotted control, with optional hint and
 	// error text. Replaces the ad-hoc `<div class="field"><label class="label">`
 	// markup. The label is a real <label for>; when `for` is omitted a generated
@@ -81,7 +82,7 @@
 	{#if hint}
 		<span class="hint" id={hintId}>{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>
 	{/if}
-	{#if shownError}<span class="error" id={errorId}><Icon name="alert-circle" label="Error" /> {shownError}</span>{/if}
+	{#if shownError}<span class="error" id={errorId}><Icon name="alert-circle" label={kitLabel('error')} /> {shownError}</span>{/if}
 </div>
 
 <style>

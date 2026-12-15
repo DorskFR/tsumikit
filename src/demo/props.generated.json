@@ -7170,6 +7170,36 @@
 			}
 		]
 	},
+	"ReadingSurface": {
+		"file": "layouts/ReadingSurface.svelte",
+		"family": "layouts",
+		"props": [
+			{
+				"name": "paper",
+				"type": "Paper",
+				"optional": true,
+				"default": "'light'",
+				"description": "Paper colours for this region only; the app around it keeps its theme."
+			},
+			{
+				"name": "as",
+				"type": "'div' | 'article' | 'section' | 'main'",
+				"optional": true,
+				"default": "'div'"
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": true
+			}
+		]
+	},
 	"ResizablePanel": {
 		"file": "layouts/ResizablePanel.svelte",
 		"family": "layouts",

@@ -183,7 +183,7 @@ for (const [id, p] of Object.entries(all)) {
 	});
 }
 
-test('a nested [data-theme] re-derives every alias that reads the palette', () => {
+test('a nested [data-theme] or [data-paper] re-derives every alias that reads the palette', () => {
 	const decls = Object.entries(rootDecls);
 	const derived = new Set(decls.filter(([k]) => k.startsWith('--c-')).map(([k]) => k));
 	for (let grew = true; grew; ) {
@@ -194,7 +194,7 @@ test('a nested [data-theme] re-derives every alias that reads the palette', () =
 				grew = true;
 			}
 	}
-	const nested = themesCss.match(/^:where\(\[data-theme\]\) {([^}]*)}/m)?.[1] ?? '';
+	const nested = themesCss.match(/^:where\(\[data-theme\], \[data-paper\]\) {([^}]*)}/m)?.[1] ?? '';
 	assert.match(nested, /color-scheme: dark;/);
 	const redeclared = Object.fromEntries([...nested.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].replace(/\s+/g, ' ').trim()]));
 	const expected = Object.fromEntries(decls.filter(([k]) => derived.has(k) && !k.startsWith('--c-')).map(([k, v]) => [k, v.replace(/\s+/g, ' ')]));

@@ -10,8 +10,8 @@
  * Built-ins must clear the contrast floors in tests/theme-contrast.mjs.
  */
 
-/* A nested [data-theme] swaps the --c-* palette; re-derive the aliases there so they follow it. */
-:where([data-theme]) {
+/* A nested [data-theme] or [data-paper] swaps the --c-* palette; re-derive the aliases there so they follow it. */
+:where([data-theme], [data-paper]) {
   color-scheme: dark;
   --role-user: var(--c-green);
   --role-assistant: var(--c-blue);
@@ -170,6 +170,7 @@
   --btn-primary-edge: var(--accent);
 }
 
+[data-paper="light"],
 [data-theme="light"] {
   color-scheme: light;
   --c-bg: #f6f7f9;
@@ -201,8 +202,39 @@
   --mach-border-sl: 45% 72%;
 }
 
+/* Reading paper (ReadingSurface): light and sepia share their theme's block; dark mirrors :root. */
+[data-paper="dark"] {
+  color-scheme: dark;
+  --c-bg: #0f1115;
+  --c-bg-elev: #171a21;
+  --c-bg-elev-2: #1f232c;
+  --c-surface: #21262f;
+  --c-border: #2c323d;
+  --c-border-strong: #757d8b;
+  --c-text: #e6e9ef;
+  --c-text-muted: #a2abba;
+  --c-text-faint: #919cac;
+  --c-accent: #4cc3f0;
+  --c-accent-ink: #04130c;
+  --c-accent-dim: #306379;
+  --c-blue: #5aa9ff;
+  --c-amber: #f0b454;
+  --c-red: #f0716b;
+  --c-green: #5ad6a0;
+  --c-violet: #b48ef0;
+  --c-gold: #f0b454;
+  --c-teal: #4fd6cf;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --mach-bg-sl: 45% 22%;
+  --mach-fg-sl: 70% 80%;
+  --mach-border-sl: 45% 35%;
+}
+
 /* ---- Sepia / "Claude paper" theme (CCT-161 item 3) — warm cream paper,
    brown ink, solarized-ish accents. Same variable contract as light/dark. */
+[data-paper="sepia"],
 [data-theme="sepia"] {
   color-scheme: light;
   --c-bg: #f4ecd8;

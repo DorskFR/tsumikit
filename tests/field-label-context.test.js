@@ -49,7 +49,7 @@ test('Field generates an id, publishes context and ids its hint/error', () => {
 	assert.match(field, /const shownError = \$derived\(error \|\| nativeError \|\| undefined\)/);
 	assert.match(field, /<label class="label" for={forId} style:width={labelWidth}>/);
 	assert.match(field, /<span class="hint" id={hintId}>/);
-	assert.match(field, /<span class="error" id={errorId}><Icon name="alert-circle" label="Error" \/> {shownError}<\/span>/);
+	assert.match(field, /<span class="error" id={errorId}><Icon name=\"alert-circle\" label=\{kitLabel\('error'\)\} \/> {shownError}<\/span>/);
 	assert.doesNotMatch(field, /<span class="label"/);
 });
 

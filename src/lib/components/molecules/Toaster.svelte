@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Renders the toast queue in two live regions, inside one region named by
 	// `label`: polite for ok/info/warn/neutral, assertive (role=alert) for errors. A
 	// toast asking for `placement: 'top'` sits in a second pair pinned to the top
@@ -275,7 +276,7 @@
 				</Button>
 			{/if}
 			{#if !t.busy}
-				<IconButton icon="x" label="Dismiss" size={16} inline onclick={() => toasts.dismiss(t.id)} />
+				<IconButton icon="x" label={kitLabel('dismiss')} size={16} inline onclick={() => toasts.dismiss(t.id)} />
 			{/if}
 		</Card>
 	{:else}
@@ -286,7 +287,7 @@
 			class="toast"
 			{tone}
 			type="button"
-			aria-label="Dismiss: {t.message}"
+			aria-label={kitLabel('dismissNamed', t.message)}
 			data-leaving={t.leaving || undefined}
 			onpointerenter={(e: PointerEvent) => hover(e, t.id)}
 			onpointerleave={(e: PointerEvent) => unhover(e, t.id)}

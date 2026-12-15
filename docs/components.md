@@ -205,7 +205,7 @@ for the inset-bar active look), MasterDetail (list + detail columns that
 become two pages — one pane at a time with a sticky 44px back header (a `Button`), keeping the
 list's scroll and focus — below
 their own `breakpoint` (a container query on the component's box: the first paint and a static render already show one pane; give it a width from its parent), so `selected` can be driven from the URL; `gap` spaces
-the columns and `divider="none"` drops the seam), Container, Stack
+the columns and `divider="none"` drops the seam), Container, ReadingSurface (a reading region on its own paper; see [theming.md](theming.md#reading-paper)), Stack
 (vertical), Cluster (wrapping row; `stackAt="xs|sm|md|lg"` makes it its own
 query container and stacks children full-width below 18/30/40/48rem — phone
 action rows without a viewport query; `size` sm/md/lg sets the default size of the

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// A timestamp you can read six ways and inspect in one place. Inline it
 	// renders in the chosen `mode` (date / time / datetime / relative / iso /
 	// short-iso),
@@ -107,23 +108,23 @@
 	// The label ellipsizes, not the trigger, so the trigger's touch slab is not clipped; the full value stays in its name.
 	const TRIGGER_FIT = 'display: inline-flex; min-width: 0; max-width: 100%; vertical-align: top';
 
-	const MODES: { id: TimestampMode; name: string }[] = [
-		{ id: 'date', name: 'Date' },
-		{ id: 'time', name: 'Time' },
-		{ id: 'datetime', name: 'Date+time' },
-		{ id: 'relative', name: 'Relative' },
+	const MODES: { id: TimestampMode; name: string }[] = $derived([
+		{ id: 'date', name: kitLabel('date') },
+		{ id: 'time', name: kitLabel('time') },
+		{ id: 'datetime', name: kitLabel('dateTime') },
+		{ id: 'relative', name: kitLabel('relative') },
 		{ id: 'iso', name: 'ISO' },
 		{ id: 'short-iso', name: 'YYYY-MM-DD' }
-	];
+	]);
 
 	const rows = $derived(
 		date
 			? [
 					{ k: 'UTC', v: toISO(date) },
-					{ k: 'Local', v: toLocale(date, 'datetime') },
-					{ k: 'Relative', v: relativeTime(date, now, true) },
-					{ k: 'Time zone', v: localTimeZone() },
-					{ k: 'Unix', v: String(toEpochSeconds(date)) }
+					{ k: kitLabel('localTime'), v: toLocale(date, 'datetime') },
+					{ k: kitLabel('relative'), v: relativeTime(date, now, true) },
+					{ k: kitLabel('timeZone'), v: localTimeZone() },
+					{ k: kitLabel('unixTime'), v: String(toEpochSeconds(date)) }
 				]
 			: []
 	);
@@ -139,7 +140,7 @@
 		{/snippet}
 		<div class="ts-panel">
 			{#if selectable}
-				<div class="ts-modes" role="group" aria-label="Display mode">
+				<div class="ts-modes" role="group" aria-label={kitLabel('displayMode')}>
 					{#each MODES as m (m.id)}
 						<!-- tsumikit-lint-ignore no-raw-control -- a mode cell of the timestamp format switcher -->
 						<button

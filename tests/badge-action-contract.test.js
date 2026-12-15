@@ -38,7 +38,7 @@ test('Badge exposes actionIcon, actionLabel, onaction and removed alongside remo
 	assert.match(badge, /removed = false/);
 	assert.match(badge, /removable = false/);
 	assert.match(badge, /class:removed/);
-	assert.match(badge, /aria-label=\{actionLabel \?\? 'Remove'\}/);
+	assert.match(badge, /aria-label=\{actionLabel \?\? kitLabel\('remove'\)\}/);
 	assert.match(badge, /onclick=\{\(e\) => \(onaction \?\? onremove\)\?\.\(e\)\}/);
 });
 

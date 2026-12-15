@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	// Multi-line text input primitive. Owns its styling from theme tokens;
 	// supports `bind:value` and passes through every native <textarea> attribute
@@ -334,7 +335,7 @@
 			onpointercancel={endDrag}
 			role="separator"
 			aria-orientation="horizontal"
-			aria-label="Resize"
+			aria-label={kitLabel('resize')}
 		></div>
 	{/if}
 </div>

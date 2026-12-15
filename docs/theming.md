@@ -86,6 +86,25 @@ top of any theme. Import `@dorsk/tsumikit/looks/depth.css` and call
 `theme.setLook('depth')`, or render `<LookPicker />`. Details:
 [MIGRATION-0.80.md](MIGRATION-0.80.md).
 
+## Reading paper
+
+`<ReadingSurface paper="light|sepia|dark">` paints a reading region (a book page, an article) on
+its own paper while the header, sidebar and controls around it keep the app theme. It sets
+`data-paper` on its element, which swaps the `--c-*` palette there the way a nested `data-theme`
+does, so every token and kit component inside follows the paper. Text, muted text and links keep
+4.5:1 on all three papers under every app theme.
+
+```svelte
+<AppShell>
+  <Container size="40rem" pad>
+    <ReadingSurface paper={readerPaper} as="article">…</ReadingSurface>
+  </Container>
+</AppShell>
+```
+
+Without the component, `data-paper="sepia"` on any element does the same; set its own
+`background: var(--bg); color: var(--text)`.
+
 ## Typeface
 
 `styles/app.css` bundles [Inter](https://rsms.me/inter/) (variable, latin subset, OFL-1.1, licence in

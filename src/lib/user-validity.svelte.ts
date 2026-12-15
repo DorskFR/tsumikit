@@ -1,6 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import { browser } from '#lib/env.js';
 import type { FieldContext } from '#lib/field-context.js';
+import { kitLabel } from './labels.svelte';
 
 type Constrained = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
@@ -18,7 +19,7 @@ export function userValidity(report: (message: string | null) => void): UserVali
 	};
 	const check = () => {
 		if (!node || !touched || !node.willValidate) return emit(null);
-		emit(node.validity.valid ? null : node.validationMessage || 'Invalid value');
+		emit(node.validity.valid ? null : node.validationMessage || kitLabel('invalidValue'));
 	};
 	const commit = () => {
 		touched = true;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	// Page navigation in two flavours: page mode (`page` + `pageCount`) or
 	// offset mode (`offset` + `limit` + `total`, page/pageCount derived and
@@ -125,7 +126,7 @@
 >
 	<IconButton
 		icon="chevron-left"
-		label="Previous page"
+		label={kitLabel('previousPage')}
 		box={size === 'sm' ? 'sm' : 'md'}
 		disabled={current <= 1}
 		href={href?.(current - 1)}
@@ -143,7 +144,7 @@
 						class="page"
 						class:on={item === current}
 						aria-current={item === current ? 'page' : undefined}
-						aria-label="Page {item}"
+						aria-label={kitLabel('page', item)}
 						onclick={(e) => onlinkclick(e, item)}
 					>
 						<span class="page-num">{item}</span>
@@ -155,7 +156,7 @@
 						class="page"
 						class:on={item === current}
 						aria-current={item === current ? 'page' : undefined}
-						aria-label="Page {item}"
+						aria-label={kitLabel('page', item)}
 						onclick={() => go(item)}
 					>
 						<span class="page-num">{item}</span>
@@ -167,7 +168,7 @@
 	<Text class="compact" size="sm" numeric tone="muted" aria-live="polite">{current} / {count}</Text>
 	<IconButton
 		icon="chevron-right"
-		label="Next page"
+		label={kitLabel('nextPage')}
 		box={size === 'sm' ? 'sm' : 'md'}
 		disabled={current >= count}
 		href={href?.(current + 1)}

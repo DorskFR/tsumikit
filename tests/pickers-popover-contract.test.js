@@ -23,11 +23,11 @@ test('Slider ticks: one dot per step, positioned inside the thumb travel, reache
 });
 
 test('FontScalePicker: A trigger opens a popover with a tick-marked slider over SCALE_LEVELS and a/A end buttons', () => {
-	assert.match(fontScale, /<Popover\s+label="Text size"/);
+	assert.match(fontScale, /<Popover\s+label=\{kitLabel\('textSize'\)\}/);
 	assert.match(fontScale, /max=\{SCALE_LEVELS\.length - 1\}/);
 	assert.match(fontScale, /step=\{1\}\s*ticks/);
-	assert.match(fontScale, /aria-label="Smaller text"[\s\S]*?>a<\/button>/);
-	assert.match(fontScale, /aria-label="Larger text"[\s\S]*?>A<\/button>/);
+	assert.match(fontScale, /aria-label=\{kitLabel\('smallerText'\)\}[\s\S]*?>a<\/button>/);
+	assert.match(fontScale, /aria-label=\{kitLabel\('largerText'\)\}[\s\S]*?>A<\/button>/);
 	assert.match(fontScale, /aria-valuetext=\{level\.label\}/);
 	assert.doesNotMatch(fontScale, /SelectButton/);
 });
