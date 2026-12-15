@@ -68,9 +68,9 @@ test('live regions: polite for ok/info/warn/neutral, assertive alert for errors,
 });
 
 test('dismiss affordance is named and decorative icons are hidden from the name', () => {
-	assert.equal(component.match(/aria-label="Dismiss: {t\.message}"/g)?.length, 1);
+	assert.equal(component.match(/aria-label=\{kitLabel\('dismissNamed', t\.message\)\}/g)?.length, 1);
 	assert.match(component, /<span aria-hidden="true" class="toast-icon"><Icon name="x" \/><\/span>/);
-	assert.match(component, /<IconButton icon="x" label="Dismiss" size=\{16\} inline onclick={\(\) => toasts\.dismiss\(t\.id\)} \/>/);
+	assert.match(component, /<IconButton icon=\"x\" label=\{kitLabel\('dismiss'\)\} size=\{16\} inline onclick={\(\) => toasts\.dismiss\(t\.id\)} \/>/);
 });
 
 test('toast rows are raised Cards; action is a real ghost sm Button with loading', () => {

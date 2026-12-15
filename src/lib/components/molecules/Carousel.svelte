@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	/**
 	 * Ordered full-bleed panels stepped with prev/next, dot indicators, arrow
 	 * keys and horizontal swipe.
@@ -177,10 +178,10 @@
 	{#if count > 1 && (controls || dots || counter || autoplay > 0)}
 		<div class="bar">
 			{#if controls}
-				<IconButton icon="chevron-left" label="Previous slide" variant="ghost" box="sm" aria-disabled={atStart || undefined} onclick={prev} />
+				<IconButton icon="chevron-left" label={kitLabel('previousSlide')} variant="ghost" box="sm" aria-disabled={atStart || undefined} onclick={prev} />
 			{/if}
 			{#if dots}
-				<div class="dots" role="group" aria-label="Choose slide">
+				<div class="dots" role="group" aria-label={kitLabel('chooseSlide')}>
 					{#each slides as _, i (i)}
 						<!-- tsumikit-lint-ignore no-raw-control -- a slide dot is a compact pager mark, not a labelled button -->
 						<button
@@ -188,7 +189,7 @@
 							class="dot"
 							class:active={i === index}
 							id="{baseId}-dot-{i}"
-							aria-label="Slide {i + 1}"
+							aria-label={kitLabel('slide', i + 1)}
 							aria-current={i === index ? 'true' : undefined}
 							aria-controls="{baseId}-slide-{i}"
 							tabindex={i === index ? 0 : -1}
@@ -203,7 +204,7 @@
 			{#if autoplay > 0}
 				<IconButton
 					icon={playing ? 'pause' : 'play'}
-					label={playing ? 'Stop automatic rotation' : 'Start automatic rotation'}
+					label={kitLabel(playing ? 'stopRotation' : 'startRotation')}
 					variant="ghost"
 					box="sm"
 					pressed={playing}
@@ -211,7 +212,7 @@
 				/>
 			{/if}
 			{#if controls}
-				<IconButton icon="chevron-right" label="Next slide" variant="ghost" box="sm" aria-disabled={atEnd || undefined} onclick={next} />
+				<IconButton icon="chevron-right" label={kitLabel('nextSlide')} variant="ghost" box="sm" aria-disabled={atEnd || undefined} onclick={next} />
 			{/if}
 		</div>
 	{/if}

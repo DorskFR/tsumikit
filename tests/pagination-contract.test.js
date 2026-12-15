@@ -34,8 +34,8 @@ test('Pagination derives page/pageCount in offset mode and writes offset back', 
 
 test('Pagination is an accessible nav with chevron IconButtons, aria-current pages and an ellipsis', () => {
 	assert.match(source, /<nav\s+data-tsu="Pagination"[^>]*aria-label={label}/s);
-	assert.match(source, /icon="chevron-left"\s+label="Previous page"/s);
-	assert.match(source, /icon="chevron-right"\s+label="Next page"/s);
+	assert.match(source, /icon=\"chevron-left\"\s+label=\{kitLabel\('previousPage'\)\}/s);
+	assert.match(source, /icon=\"chevron-right\"\s+label=\{kitLabel\('nextPage'\)\}/s);
 	assert.match(source, /disabled={current <= 1}/);
 	assert.match(source, /disabled={current >= count}/);
 	assert.match(source, /aria-current={item === current \? 'page' : undefined}/);

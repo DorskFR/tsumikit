@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	// Inline label primitive — the project's single pill. Covers three jobs via
 	// props rather than separate components:
@@ -136,7 +137,7 @@
 	<button
 		type="button"
 		class="action"
-		aria-label={actionLabel ?? 'Remove'}
+		aria-label={actionLabel ?? kitLabel('remove')}
 		onclick={(e) => (onaction ?? onremove)?.(e)}
 	>
 		{#if actionIcon}<Icon name={actionIcon} />{:else}×{/if}

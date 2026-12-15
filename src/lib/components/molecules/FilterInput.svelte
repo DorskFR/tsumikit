@@ -24,6 +24,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { ControlSize } from '#lib/size.js';
 	// ───────────────────────────────────────────────────────────────────────
 	// FilterInput primitive — the headless base of the structured search bar.
@@ -377,7 +378,7 @@
 	data-tsu="FilterInput"
 >
 	<div class="fi__bar">
-		{#if icon}<span class="fi__icon"><Icon name={icon} label="Search" /></span>{/if}
+		{#if icon}<span class="fi__icon"><Icon name={icon} label={kitLabel('search')} /></span>{/if}
 		{#if inline}{@render inline(ctx)}{/if}
 		<span class="fi__field">
 			<!-- tsumikit-lint-ignore no-raw-control -- the query field with its own inline token styling -->
@@ -426,14 +427,14 @@
 			<button
 				type="button"
 				class="fi__clear"
-				title="Clear"
+				title={kitLabel('clear')}
 				onclick={() => {
 					value = '';
 					onsubmit?.('');
 					el?.focus();
 				}}
 			>
-				<Icon name="x" label="Clear" />
+				<Icon name="x" label={kitLabel('clear')} />
 			</button>
 		{/if}
 	</div>

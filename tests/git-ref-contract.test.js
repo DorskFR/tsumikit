@@ -22,7 +22,7 @@ test('GitRef row is inline-flex with --sp-1 gap and mono type', () => {
 
 test('branch chip shows the fork icon, truncates and carries the full name as title', () => {
 	assert.match(src, /<span class="chip branch" style:max-width=\{maxWidth\} title=\{branch\}>/);
-	assert.match(src, /<Icon name="fork" label="Branch" \/>/);
+	assert.match(src, /<Icon name=\"fork\" label=\{kitLabel\('branch'\)\} \/>/);
 	assert.match(src, /<span class="text">\{branch\}<\/span>/);
 	assert.match(src, /maxWidth = '14rem'/);
 	assert.match(css, /\.branch \{\s*max-width: 14rem;/);
@@ -36,7 +36,7 @@ test('PR chip is a new-tab noopener link labelled owner/repo#N with #N fallback'
 		src,
 		/return pr\.owner && pr\.repo \? `\$\{pr\.owner\}\/\$\{pr\.repo\}#\$\{pr\.number\}` : `#\$\{pr\.number\}`;/
 	);
-	assert.match(src, /<Icon label="Pull request">\{@render pullRequestGlyph\(\)\}<\/Icon>/);
+	assert.match(src, /<Icon label=\{kitLabel\('pullRequest'\)\}>\{@render pullRequestGlyph\(\)\}<\/Icon>/);
 });
 
 test('PR state maps onto the shared Tone vocabulary', () => {

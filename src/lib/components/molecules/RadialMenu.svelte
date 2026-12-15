@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// A round FAB that fans its MenuItems out as petals on an arc, in a top-layer
 	// panel over a scrim. Tap toggles; press-and-slide arms the petal under the
 	// pointer and fires it on release. The panel holds an inert copy of the FAB
@@ -378,7 +379,7 @@
 <div bind:this={panel} popover="manual" class="radial-panel" data-radial-panel>
 	{#if open}
 		{#if scrim}
-			<Scrim onclose={onscrim} z={0} label="Close {label}" />
+			<Scrim onclose={onscrim} z={0} label={kitLabel('closeNamed', label)} />
 		{/if}
 		{#if fab}
 			<span

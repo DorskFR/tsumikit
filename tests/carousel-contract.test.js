@@ -76,8 +76,8 @@ test('Carousel follows the group flavour of the ARIA carousel pattern', () => {
 	assert.match(source, /inert={i !== index}/);
 	assert.match(source, /aria-live={rotating \? 'off' : 'polite'}/);
 	assert.doesNotMatch(source, /role="tablist"|role="tabpanel"/);
-	assert.match(source, /icon="chevron-left" label="Previous slide"/);
-	assert.match(source, /icon="chevron-right" label="Next slide"/);
+	assert.match(source, /icon=\"chevron-left\" label=\{kitLabel\('previousSlide'\)\}/);
+	assert.match(source, /icon=\"chevron-right\" label=\{kitLabel\('nextSlide'\)\}/);
 	assert.match(source, /aria-disabled={atStart \|\| undefined}/);
 	assert.match(source, /aria-disabled={atEnd \|\| undefined}/);
 	assert.doesNotMatch(source, /\sdisabled={at(Start|End)}/);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Application frame: sticky header, optional sidebar, main content, optional
 	// footer — all supplied as snippets. Responsive by default:
 	//   • desktop (≥ 64rem): the sidebar is a persistent grid column.
@@ -194,7 +195,7 @@
 			<div class="shell-menu-btn" bind:this={menuBtn}>
 				<IconButton
 					icon="menu"
-					label="Toggle navigation"
+					label={kitLabel('toggleNavigation')}
 					aria-expanded={open}
 					onclick={() => setOpen(!open)}
 				/>
@@ -230,7 +231,7 @@
 					class="shell-sidebar-resize"
 					role="separator"
 					tabindex="0"
-					aria-label="Resize sidebar"
+					aria-label={kitLabel('resizeSidebar')}
 					aria-orientation="vertical"
 					aria-valuemin={minSidebar}
 					aria-valuemax={maxSidebar}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	// Text-size control: the text-size icon trigger opens a popover with a stepped slider
 	// across SCALE_LEVELS. Drives --fs-scale (text only), chrome stays fixed.
 	// Everything inside the popover is sized in plain rem, never --fs-*: if the
@@ -37,7 +38,7 @@
 </script>
 
 <Popover
-	label="Text size"
+	label={kitLabel('textSize')}
 	{placement}
 	{box}
 	{variant}
@@ -52,23 +53,23 @@
 	triggerClass={klass}
 	style={styleProp}
 >
-	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"><Icon name="text-size" /></span>{/snippet}
+	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title={kitLabel('textSizeValue', level.label)} aria-hidden="true"><Icon name="text-size" /></span>{/snippet}
 	<div class="panel">
 		<div class="row">
 			<!-- tsumikit-lint-ignore no-raw-control -- the small-a end cap of the scale slider -->
-			<button type="button" class="end small" aria-label="Smaller text" onclick={() => set(index - 1)}>a</button>
+			<button type="button" class="end small" aria-label={kitLabel('smallerText')} onclick={() => set(index - 1)}>a</button>
 			<Slider
 				value={index}
 				min={0}
 				max={SCALE_LEVELS.length - 1}
 				step={1}
 				ticks
-				label="Text size"
+				label={kitLabel('textSize')}
 				aria-valuetext={level.label}
 				oninput={(e) => set(Number((e.currentTarget as HTMLInputElement).value))}
 			/>
 			<!-- tsumikit-lint-ignore no-raw-control -- the large-A end cap of the scale slider -->
-			<button type="button" class="end large" aria-label="Larger text" onclick={() => set(index + 1)}>A</button>
+			<button type="button" class="end large" aria-label={kitLabel('largerText')} onclick={() => set(index + 1)}>A</button>
 		</div>
 		<div class="caption" aria-live="polite">{level.label} · {Math.round(level.value * 100)}%</div>
 	</div>

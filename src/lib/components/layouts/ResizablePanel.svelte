@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { Snippet } from 'svelte';
 	import { untrack } from 'svelte';
 	import { browser } from '#lib/env.js';
@@ -341,7 +342,7 @@
 	data-tsu="ResizablePanel"
 >
 	{#if showScrim}
-		<Scrim onclose={close} hideBelow={fullWidthBelow} label={`Close ${label}`} />
+		<Scrim onclose={close} hideBelow={fullWidthBelow} label={kitLabel('closeNamed', label)} />
 	{/if}
 
 	{#if !overlay || open}
@@ -365,7 +366,7 @@
 					class="resize-handle"
 					role="separator"
 					tabindex="0"
-					aria-label={`Resize ${label}`}
+					aria-label={kitLabel('resizeNamed', label)}
 					aria-orientation="vertical"
 					aria-valuemin={boundedMin}
 					aria-valuemax={boundedMax}

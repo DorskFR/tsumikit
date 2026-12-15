@@ -25,8 +25,8 @@ test('Modal busy makes the body inert, shows a spinner and blocks every close pa
 	assert.match(source, /A close\s*\*\s*the browser forces \(repeated Escape, Android back\) still closes and\s*\*\s*calls `onclose`\./);
 	assert.match(source, /aria-busy={busy \|\| undefined}/);
 	assert.match(source, /<div class="sheet-body" inert={busy}>/);
-	assert.match(source, /{#if busy}<Spinner label="Working" \/>{\/if}/);
-	assert.match(source, /<IconButton icon="x" label="Close dialog" disabled={busy} onclick={requestClose} \/>/);
+	assert.match(source, /{#if busy}<Spinner label=\{kitLabel\('working'\)\} \/>{\/if}/);
+	assert.match(source, /<IconButton icon=\"x\" label=\{kitLabel\('closeDialog'\)\} disabled={busy} onclick={requestClose} \/>/);
 	assert.match(source, /oncancel={\(e\) => {\s*e\.preventDefault\(\);[^}]*requestClose\(\);/s);
 	assert.match(source, /pressOnBackdrop = e\.target === dialogEl;/);
 	assert.match(source, /const outside = pressOnBackdrop && e\.target === dialogEl;\s*pressOnBackdrop = false;\s*if \(outside\) requestClose\(\);/s);

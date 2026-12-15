@@ -58,6 +58,7 @@ export { default as NavBar, type NavBarItem } from './components/layouts/NavBar.
 export { default as NavItem } from './components/layouts/NavItem.svelte';
 export { default as NavSection } from './components/layouts/NavSection.svelte';
 export { default as PageShell } from './components/layouts/PageShell.svelte';
+export { default as ReadingSurface, type Paper } from './components/layouts/ReadingSurface.svelte';
 export { default as ResizablePanel } from './components/layouts/ResizablePanel.svelte';
 export {
 	type ResizeHandleParams,
@@ -251,6 +252,7 @@ export {
 	isFxVariant,
 	parseFx,
 } from './fx';
+export { DEFAULT_LABELS, type KitLabels, kitLabel, setLabels } from './labels.svelte';
 export {
 	escapeHtml,
 	type Highlight,

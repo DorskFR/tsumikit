@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import Icon from '../atoms/Icon.svelte';
 
 	let {
@@ -70,7 +71,7 @@
 	>
 		{#if branch}
 			<span class="chip branch" style:max-width={maxWidth} title={branch}>
-				<Icon name="fork" label="Branch" />
+				<Icon name="fork" label={kitLabel('branch')} />
 				<span class="text">{branch}</span>
 			</span>
 		{/if}
@@ -82,7 +83,7 @@
 				rel="noopener noreferrer"
 				title={prTitle}
 			>
-				<Icon label="Pull request">{@render pullRequestGlyph()}</Icon>
+				<Icon label={kitLabel('pullRequest')}>{@render pullRequestGlyph()}</Icon>
 				<span class="text">{label}</span>
 			</a>
 		{/if}

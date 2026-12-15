@@ -19,6 +19,32 @@
 - A verified color-blind-safe theme (Okabe-Ito); meaning never relies on hue
   alone (icons + text accompany every status color).
 
+## Translating built-in labels
+
+Labels you pass as props (`label`, `closeLabel`, `actionLabel`…) are yours to translate. The
+strings the kit renders without a prop (Pagination's "Next page", Modal's "Close dialog",
+Carousel's "Slide 2", Timestamp's mode names, resize handles…) come from one labels object with
+English defaults. Call `setLabels` once at app start; every key is optional and typed in
+`KitLabels` (the defaults are `DEFAULT_LABELS`). A value is a string or a function returning one,
+read on every render, so message functions follow the locale. Keys like `page`, `slide`,
+`closeNamed` take the value to insert. A prop, where the component has one, still wins.
+
+```ts
+// src/routes/+layout.ts (or main.ts), with Paraglide
+import { setLabels } from '@dorsk/tsumikit';
+import { m } from '$lib/paraglide/messages';
+
+setLabels({
+  closeDialog: () => m.close_dialog(),
+  nextPage: () => m.next_page(),
+  previousPage: () => m.previous_page(),
+  page: (n) => m.page_n({ n }),
+});
+```
+
+The labels are module state shared by every render, on the server too: pass functions that
+resolve the locale per call (Paraglide's do), never strings resolved for one request.
+
 ## Built on the platform
 
 Interactive components lean on modern web features rather than reimplementing

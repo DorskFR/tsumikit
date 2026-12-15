@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { Snippet } from 'svelte';
 	import { tick } from 'svelte';
 	import Badge from '#lib/components/atoms/Badge.svelte';
@@ -284,7 +285,7 @@
 				options={filterOptions}
 				value={filter}
 				size="sm"
-				label="Filter notifications"
+				label={kitLabel('filterNotifications')}
 				onchange={(v) => (filter = v as NotificationFilter)}
 				{sound}
 			/>
@@ -296,7 +297,7 @@
 	<div class="nc-body" bind:this={bodyEl} tabindex="-1" aria-busy={loading || undefined}>
 		{#if shown.length === 0}
 			{#if loading}
-				<EmptyState size="compact" loading title="Loading notifications" />
+				<EmptyState size="compact" loading title={kitLabel('loadingNotifications')} />
 			{:else if empty}
 				{@render empty()}
 			{:else}

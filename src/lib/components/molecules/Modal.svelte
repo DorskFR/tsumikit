@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { kitLabel } from '#lib/labels.svelte.js';
 	import { canonicalTone, type Tone } from '#lib/tone.js';
 	// Accessible dialog / bottom-sheet built on the native <dialog> element, so
 	// the platform gives us the hard parts for free: top-layer rendering above
@@ -220,9 +221,9 @@
 				<span class="sheet-tone-icon" style:color={toneColor}><Icon name={TONE_ICON[t]} /></span>
 			{/if}
 			<span id={titleId} class="sheet-title truncate">{title}</span>
-			{#if busy}<Spinner label="Working" />{/if}
+			{#if busy}<Spinner label={kitLabel('working')} />{/if}
 			<div class="spacer"></div>
-			<IconButton icon="x" label="Close dialog" disabled={busy} onclick={requestClose} />
+			<IconButton icon="x" label={kitLabel('closeDialog')} disabled={busy} onclick={requestClose} />
 		</div>
 		<div class="sheet-body" inert={busy}>
 			{@render body()}
@@ -234,7 +235,7 @@
 			<div
 				class="sheet-resize"
 				role="separator"
-				aria-label="Resize dialog width"
+				aria-label={kitLabel('resizeDialog')}
 				aria-orientation="vertical"
 				onpointerdown={startResize}
 				onpointermove={onResize}
