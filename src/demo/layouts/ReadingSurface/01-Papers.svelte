@@ -22,7 +22,7 @@
 					trimmed the wick by the last of the daylight.
 				</Text>
 				<Text as="p" size="sm" tone="muted">Page 41 of 312 · 12 min left in chapter</Text>
-				<Text as="p" size="sm"><Link href="#notes">Read the translator's note</Link></Text>
+				<Text as="p" size="sm"><Link href="#">Read the translator's note</Link></Text>
 			</Stack>
 		</ReadingSurface>
 	{/each}

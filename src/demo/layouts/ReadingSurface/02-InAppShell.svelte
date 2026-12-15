@@ -58,7 +58,7 @@
 					the gulls that nested on the gallery rail.
 				</Text>
 				<Text as="p" size="sm" tone="muted">Page 41 of 312 · 12 min left in chapter</Text>
-				<Text as="p" size="sm"><Link href="#notes">Read the translator's note</Link></Text>
+				<Text as="p" size="sm"><Link href="#">Read the translator's note</Link></Text>
 			</Stack>
 		</ReadingSurface>
 	</Container>
