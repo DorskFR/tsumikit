@@ -41,7 +41,7 @@ describe('kit default action-rows: rows of button-likes, not links or navigation
 		]);
 		const merged = JSON.parse(readFileSync(join(TMP, 'out/constraints.json'), 'utf8')).constraints['action-rows'][0];
 		assert.equal(merged.controls, 'button, [role=button], a.btn, [data-tsu=Button], [data-tsu=IconButton], input[type=button], input[type=submit], input[type=reset]');
-		assert.equal(merged.ignore, 'nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox]');
+		assert.equal(merged.ignore, 'nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox], [aria-expanded][aria-controls]:not([aria-haspopup])');
 	});
 
 	test('without the controls and ignore selectors the same rail and nav list fail', async () => {

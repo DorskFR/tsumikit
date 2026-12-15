@@ -1,10 +1,11 @@
 <script lang="ts">
-	// Text-size control: the "A" trigger opens a popover with a stepped slider
+	// Text-size control: the text-size icon trigger opens a popover with a stepped slider
 	// across SCALE_LEVELS. Drives --fs-scale (text only), chrome stays fixed.
 	// Everything inside the popover is sized in plain rem, never --fs-*: if the
 	// panel rescaled with the page the slider would move under the pointer
 	// mid-drag and oscillate between steps.
 	import type { ComponentProps } from 'svelte';
+	import Icon from '#lib/components/atoms/Icon.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
 	import Slider from '#lib/components/atoms/Slider.svelte';
 	import { fontScale, SCALE_LEVELS } from '#lib/stores/fontscale.svelte.js';
@@ -51,7 +52,7 @@
 	triggerClass={klass}
 	style={styleProp}
 >
-	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"></span>{/snippet}
+	{#snippet trigger()}<span class="glyph" data-tsu="FontScalePicker" title="Text size: {level.label}" aria-hidden="true"><Icon name="text-size" /></span>{/snippet}
 	<div class="panel">
 		<div class="row">
 			<!-- tsumikit-lint-ignore no-raw-control -- the small-a end cap of the scale slider -->
@@ -74,13 +75,9 @@
 </Popover>
 
 <style>
-	.glyph::before {
-		content: 'A';
-	}
 	.glyph {
-		font-weight: var(--fw-bold);
-		font-size: 1rem;
-		line-height: var(--lh-none);
+		display: inline-flex;
+		font-size: 1.125rem;
 	}
 	.panel {
 		width: min(15rem, calc(100vw - var(--sp-6)));

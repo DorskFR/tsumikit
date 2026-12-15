@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { failReasons, formatStage, loadCheckConfig, MIN_CSSDIFF, resolveWidths, runCheck, updateBaseline } from './check.mjs';
+import { OutDirBusy } from './lock.mjs';
 import { differing, gitTop, parsePrePush, verifyPushed } from './pushed.mjs';
 
 const STDOUT = process.stdout.write.bind(process.stdout);
@@ -23,7 +24,8 @@ pages (tsumikit-render), then cssdiff layout (phone: --device mobile; desktop: e
 and the pixel on each side, plus 320, 390, 768, 1280 and 1440) with the kit's constraints and yours,
 and cssdiff tokens on them. Every stage reports, even when another fails; stages that need missing
 input are "blocked". Exits 1 on any finding, error or blocked stage, naming every reason on the
-last line (and in --json "reasons"); 2 on a usage or config error.
+last line (and in --json "reasons"); 2 on a usage or config error, or a run that could not finish
+(the output directory busy past the wait, a crash), named on the last line too.
 
 Pages whose HTML and CSS did not change since the last run, with the same cssdiff and arguments,
 reuse that run's findings (they still count and still fail); the rest run in parallel shards.
@@ -165,8 +167,14 @@ async function main() {
 			onWait: (h) => process.stderr.write(`tsumikit-check: waiting for the tsumikit-check run (pid ${h.pid}, since ${h.since}) using ${config.out ?? '.tsumikit/render'}\n`)
 		});
 	} catch (e) {
-		process.stderr.write(`tsumikit-check: ${/** @type {Error} */ (e).stack ?? e}\n`);
-		process.exitCode = 2;
+		const err = /** @type {Error} */ (e);
+		if (!(err instanceof OutDirBusy)) process.stderr.write(`tsumikit-check: ${err.stack ?? err}\n`);
+		const reason = String(err.message ?? err).split('\n')[0];
+		const line = `design gate error: ${reason} in ${((performance.now() - start) / 1000).toFixed(1)}s\n`;
+		if (opts.json) {
+			process.stderr.write(line);
+			await write(STDOUT, `${JSON.stringify({ ok: false, error: reason, reasons: [reason] }, null, 2)}\n`);
+		} else await write(STDOUT, line);
 		return 2;
 	}
 	let ok = result.ok;

@@ -27,8 +27,9 @@ test('coarse pointers keep sm compact so sm toolbars line up', () => {
 	assert.doesNotMatch(block, /--control-height-compact|--box-sm|--box-xs/);
 });
 
-test('coarse pointers: pill tabs fill the touch target instead of sitting 6px inside the track', async () => {
+test('coarse pointers: pill tabs keep the track at the 44px row and reach the target with a slab over its padding', async () => {
 	const tabs = await readFile(new URL('../src/lib/components/molecules/Tabs.svelte', import.meta.url), 'utf8');
 	const coarse = tabs.slice(tabs.indexOf('@media (pointer: coarse)'));
-	assert.match(coarse, /^@media \(pointer: coarse\) {\s*& \.tab {\s*min-height: var\(--touch-target\);/);
+	assert.doesNotMatch(coarse.slice(0, coarse.indexOf('& .indicator')), /min-height: var\(--touch-target\)/);
+	assert.match(coarse, /& \.tab::before {[^}]*inset-block: calc\(-1 \* var\(--sp-1\)\);/);
 });

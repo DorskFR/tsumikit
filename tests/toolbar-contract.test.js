@@ -23,7 +23,7 @@ test('Toolbar: role=toolbar, ResizeObserver collapse, data-overflow children hid
 	assert.match(toolbar, /\.collapsed :global\(\[data-overflow\]\)\s*{\s*display: none;/);
 	assert.match(
 		toolbar,
-		/<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box="sm">/
+		/<Menu label={overflowLabel} title={overflowLabel} {items} placement="bottom-end" box={moreBox}>/
 	);
 	assert.match(toolbar, /\.sticky\s*{[^}]*position: sticky;[^}]*top: 0;/s);
 	assert.match(toolbar, /style:top={sticky \? stickyOffset : undefined}/);
@@ -53,7 +53,7 @@ test('Toolbar overflow trigger is one button carrying the glyph, title and aria-
 	assert.match(toolbar, /{#snippet trigger\(\)}<Icon name="more" size=\{18\} \/>{\/snippet}/);
 	assert.match(
 		toolbar,
-		/<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box="sm">/
+		/<Popover label={overflowLabel} title={overflowLabel} placement="bottom-end" box={moreBox}>/
 	);
 	assert.match(menu, /\| 'title'/);
 	assert.match(menu, /\t{title}\n/);

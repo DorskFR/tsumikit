@@ -59,7 +59,11 @@ async function main() {
 			manifest: /** @type {string} */ (opts.manifest),
 			out: opts.out,
 			themes: opts.themes.length ? opts.themes : undefined,
-			cache: opts.cache
+			cache: opts.cache,
+			lock: {
+				timeout: 900_000,
+				onWait: (h) => process.stderr.write(`tsumikit-render: waiting for the run (pid ${h.pid}, since ${h.since}) using the output directory\n`)
+			}
 		});
 	} catch (e) {
 		process.stderr.write(`tsumikit-render: ${/** @type {Error} */ (e).message}\n`);

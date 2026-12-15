@@ -60,7 +60,7 @@ Paths are relative to the config file. Every `cssdiff` key is optional.
 
 | Kit default | Rule | Catches |
 | --- | --- | --- |
-| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) and single-tab-stop widgets (`[role=radiogroup]`, `[role=listbox]`) are left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
+| `page actions`: at most 2 rows made only of button-likes (`button`, `[role=button]`, `a.btn`, a kit `Button` or `IconButton`, `input` of type `button`, `submit` or `reset`) in `main`, a `PageShell` or a dialog; navigation (`nav`, `[role=navigation]`, `[role=menu]`, `[role=tablist]`) and single-tab-stop widgets (`[role=radiogroup]`, `[role=listbox]`) and disclosure toggles (`[aria-expanded][aria-controls]` without `aria-haspopup`) are left out, and so are links that are not buttons, like a rail of card links | `action-rows` | stacked button rows |
 | `page actions`: each action once per `main`, `PageShell` or dialog, per-item copies (`li`, `tr`, rows, options, menu items) exempt | `repeated-action` | ten Play buttons from an `{#each}` outside a list, which `tsumikit-lint` cannot see |
 | `page content`: at most 48 px of inset from a `PageShell` to its content, a `dialog` (top layer) left out | `inset` | nested paddings inside the shell gutter |
 | `nav label`: links and buttons in a `nav` on one line, except a `NavBar` stacked with `labels="fit"` (two clamped lines by design), whose links are not button labels either; `button label`: the label of every button on one line: a kit `Button` or `OptionButton` through its label element (`.btn-label`, `.btn-stack-label`, `.btn-layer-label`, `.opt-label`, so a description row is not a second line), a kit `Button` without a label element (icon, box, square, chip) whole, any other button whole; tappable `Card`s, `Link`s, `Gauge`s, `Metric`s, `Dropzone`s and the `RichSelect` trigger are multi-row blocks, not labels; all may end in an ellipsis (`truncate`) | `single-line` | wrapped labels, labels cut without an ellipsis |
@@ -115,7 +115,7 @@ The `tokens` stage reports a `data-allowance` error, and fails, for a mark on an
 
 ## Runs sharing an output directory
 
-One run at a time uses an output directory: a second `tsumikit-check` on the same `out` (a pre-push hook while you iterate) says `waiting for the tsumikit-check run (pid …) using …` on stderr, waits for the first, then reuses what it rendered and checked. A lock left by a run that died is taken over. After three stage timeouts of waiting it gives up with exit 2.
+One run at a time uses an output directory: a second `tsumikit-check` on the same `out` (a pre-push hook while you iterate) says `waiting for the tsumikit-check run (pid …) using …` on stderr, waits for the first, then reuses what it rendered and checked. A lock left by a run that died, or an empty one older than 10 s, is taken over. After three stage timeouts of waiting it gives up with exit 2 and `design gate error: <out> is in use by another tsumikit-check or tsumikit-render (pid …)` as the last line (in `--json`, a report with `ok: false` and that reason). `tsumikit-render` takes the same lock and waits the same way, up to 15 minutes.
 
 ## Speed
 
@@ -177,7 +177,7 @@ A failed run names every reason on its last line, one per stage that did not pas
 design gate failed: layout:phone: 2 contrast (2 new, 0 worse than the baseline), contrast coverage under 100% on 3 pages | baseline: checks less than the baseline: desktop/album widths 320,1440 narrowed to 1440 in 5.0s (inputs 1a9736ccd755)
 ```
 
-Exit status: 0 passed, 1 failed (the reasons above), 2 a usage or config error, or the output directory still in use after waiting (see below).
+Exit status: 0 passed, 1 failed (the reasons above), 2 a usage or config error, or a run that could not finish (the output directory still in use after waiting, see below, or a crash), named on the last line as `design gate error: …`.
 
 `--json` prints one report on stdout and nothing else: the stage lines, the summary line and every log of the render (Vite and its plugins, such as Paraglide's compile messages, fixtures, views) go to stderr, so `tsumikit-check --json | jq .` always parses, however big the report and however slow the reader. The report holds the effective config, `inputs`, and per stage `status`, `summary`, `findings` (rule, severity, file:line or page, entry, theme, viewport, element, widths; for constraints `role`, `selector`, `measured`, `allowed`; with a baseline, `baseline: new | worse | known`) and cssdiff's per-page `coverage`, with `ok` and `reasons` (the failure reasons, empty on a pass). With `requireContrastCoverage`, every page × theme × viewport class under it is a `contrast-coverage` finding, and a page cssdiff reports no coverage for is one too.
 

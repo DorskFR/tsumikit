@@ -9950,7 +9950,8 @@
 				"name": "density",
 				"type": "'compact' | 'default'",
 				"optional": true,
-				"default": "'default'"
+				"default": "'default'",
+				"description": "`compact` sizes `control` children and the `…` trigger to the small tier (32px)."
 			},
 			{
 				"name": "overflowLabel",

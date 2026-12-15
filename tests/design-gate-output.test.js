@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { failReasons } from '../gate/check.mjs';
-import { LOCK_FILE } from '../gate/lock.mjs';
+import { LOCK_FILE, lockOut, OutDirBusy } from '../gate/lock.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
 const FAKE = join(FIX, 'fake-cssdiff.mjs');
 const CLI = join(REPO, 'gate/check-cli.mjs');
+const RENDER_CLI = join(REPO, 'gate/render-cli.mjs');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-output-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
@@ -141,5 +142,54 @@ describe('tsumikit-check: runs sharing an output directory', () => {
 		const r = await start(config);
 		assert.equal(r.code, 0, r.stderr);
 		assert.doesNotMatch(r.stderr, /waiting/);
+	});
+
+	/** @param {string} dir */
+	const holdLock = (dir) => {
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(join(dir, LOCK_FILE), JSON.stringify({ pid: process.pid, token: 'held', since: '2026-01-01T00:00:00.000Z' }));
+	};
+
+	test('an output directory still busy past the wait exits 2 naming it on the last line, and --json still parses', () => {
+		const config = configFile('busy', { timeout: 0.05 });
+		holdLock(join(TMP, 'out-busy'));
+		const r = spawnSync(process.execPath, [CLI, '--config', config], { env: envWith(), encoding: 'utf8' });
+		assert.equal(r.status, 2);
+		assert.doesNotMatch(r.stderr, /\n\s+at /);
+		assert.match(r.stdout.trim().split('\n').at(-1) ?? '', /^design gate error: .*out-busy is in use by another tsumikit-check or tsumikit-render \(pid \d+, since 2026-01-01T00:00:00.000Z\); waited 0s in /);
+		const json = cli(config, {});
+		assert.equal(json.status, 2);
+		const report = JSON.parse(json.stdout);
+		assert.equal(report.ok, false);
+		assert.match(report.reasons[0], /out-busy is in use by another tsumikit-check/);
+		assert.match(json.stderr, /^design gate error: /m);
+	});
+
+	test('a lock file never written past its creation is taken over once it is old, not waited on for the whole timeout', async () => {
+		const dir = join(TMP, 'out-empty-lock');
+		mkdirSync(dir, { recursive: true });
+		const file = join(dir, LOCK_FILE);
+		writeFileSync(file, '');
+		await assert.rejects(lockOut(dir, { timeout: 100, poll: 10, unreadableStale: 60_000 }), OutDirBusy);
+		const old = new Date(Date.now() - 120_000);
+		utimesSync(file, old, old);
+		const release = await lockOut(dir, { timeout: 100, poll: 10, unreadableStale: 60_000 });
+		release();
+		assert.equal(existsSync(file), false);
+	});
+
+	test('tsumikit-render on an output directory a check holds waits for it, then renders', { timeout: 60_000 }, async () => {
+		const out = join(TMP, 'out-render');
+		holdLock(out);
+		const child = spawn(process.execPath, [RENDER_CLI, '--manifest', join(FIX, 'manifest-good.mjs'), '--out', out, '--no-cache'], { env: envWith() });
+		let stderr = '';
+		const waited = new Promise((done) => child.stderr.on('data', (d) => ((stderr += d), /waiting for the run/.test(stderr) && done(undefined))));
+		const closed = new Promise((done) => child.on('close', done));
+		assert.equal(await Promise.race([waited.then(() => 'waited'), closed.then(() => 'exited')]), 'waited', stderr);
+		assert.equal(existsSync(join(out, 'phone')), false);
+		rmSync(join(out, LOCK_FILE));
+		assert.equal(await closed, 0, stderr);
+		assert.ok(existsSync(join(out, 'phone')));
+		assert.equal(existsSync(join(out, LOCK_FILE)), false);
 	});
 });

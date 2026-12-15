@@ -221,7 +221,6 @@
 					<Menu label="Export" items={exportMenu} variant="ghost">
 						{#snippet trigger()}<Icon name="download" size={16} /> Export{/snippet}
 					</Menu>
-					<Button>Invite people</Button>
 					<Button variant="primary"><Icon name="plus" size={16} /> New service</Button>
 				</Cluster>
 			</div>
@@ -363,7 +362,7 @@
 								<IconButton icon="star" label="Star" pressed filled />
 								<IconButton icon="settings" label="Settings" />
 								<IconButton icon="trash" label="Delete" hoverDanger />
-								<Menu label="More actions" items={rowMenu} placement="bottom-end">
+								<Menu label="More actions" items={rowMenu} placement="bottom-end" box="md">
 									{#snippet trigger()}<Icon name="more" size={16} />{/snippet}
 								</Menu>
 							</Cluster>
@@ -586,7 +585,7 @@
 
 		<section data-section="overlays">
 			<SectionHeader title="Overlays" subtitle="Toasts and dialogs" divider />
-			<ul class="specimens">
+			<ul class="specimens" data-floor-showcase="a trigger for every toast tone and dialog of the look">
 				<li>
 					<Text size="xs" tone="muted" mono class="specimen-label">toast</Text>
 					<Cluster gap="var(--sp-2)">
