@@ -82,14 +82,14 @@ function popoverDom(/** @type {string} */ bundle, /** @type {string} */ exportsN
 		Object.assign(e, { oldState: newState === 'open' ? 'closed' : 'open', newState });
 		el.dispatchEvent(e);
 	};
+	const shown = new WeakSet();
 	proto.showPopover = function () {
-		if (this.hasAttribute('data-open')) return;
-		this.setAttribute('data-open', '');
+		if (shown.has(this)) return;
+		shown.add(this);
 		toggle(this, 'open');
 	};
 	proto.hidePopover = function () {
-		if (!this.hasAttribute('data-open')) return;
-		this.removeAttribute('data-open');
+		if (!shown.delete(this)) return;
 		toggle(this, 'closed');
 	};
 	/** @type {[any, any][]} */
@@ -98,13 +98,13 @@ function popoverDom(/** @type {string} */ bundle, /** @type {string} */ exportsN
 		scrolled.push([this, arg]);
 	};
 	win.eval(bundle);
-	return { win, doc: win.document, fixture: win[exportsName], scrolled };
+	return { win, doc: win.document, fixture: win[exportsName], scrolled, isOpen: (/** @type {Element} */ el) => shown.has(el) };
 }
 
 const richBundle = await buildFixture('mount-rich-select.js');
 
 test('opening RichSelect never calls scrollIntoView; the active row is revealed by scrolling the listbox', async () => {
-	const { win, doc, fixture, scrolled } = popoverDom(richBundle, '__fixture');
+	const { win, doc, fixture, scrolled, isOpen } = popoverDom(richBundle, '__fixture');
 	const { mount, flushSync, Fixture } = fixture;
 	mount(Fixture, { target: doc.body, props: {} });
 	flushSync();
@@ -120,7 +120,7 @@ test('opening RichSelect never calls scrollIntoView; the active row is revealed 
 
 	key('Enter');
 	await settle();
-	assert.ok(doc.querySelector('.rs-panel').hasAttribute('data-open'));
+	assert.ok(isOpen(doc.querySelector('.rs-panel')));
 	assert.equal(scrolled.length, 0, 'no scrollIntoView on open');
 	const list = doc.querySelector('.rs-list');
 	const rows = [...doc.querySelectorAll('.rs-row')];
