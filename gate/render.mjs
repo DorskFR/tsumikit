@@ -6,6 +6,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseWidths } from './baseline.mjs';
 import { describe, elements, parse, querySelectorAll, textContent } from './html.mjs';
+import { lockOut } from './lock.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const VIEWPORTS = /** @type {const} */ (['phone', 'desktop']);
@@ -530,15 +531,38 @@ export async function createRenderServer(root, configFile, cacheDir, seen = new 
  *   cache?: boolean,
  *   only?: (id: string) => boolean,
  *   log?: (line: string) => void,
+ *   lock?: { timeout: number, onWait?: (holder: { pid: number, since: string }) => void },
  * }} options
  * @returns {Promise<RenderReport>}
  */
 export async function renderSite(options) {
-	const { manifest, dir, file: manifestFile } = await loadManifest(options.manifest);
+	if (!options.lock) return renderUnlocked(options);
+	const { manifest, dir } = await loadManifest(options.manifest);
+	const { root, out } = outDir(options, manifest, dir);
+	if (unsafeOut(root, out)) return renderUnlocked(options);
+	const release = await lockOut(out, options.lock);
+	try {
+		return await renderUnlocked(options);
+	} finally {
+		release();
+	}
+}
+
+/** @param {{ root?: string, out?: string }} options @param {Manifest} manifest @param {string} dir */
+function outDir(options, manifest, dir) {
 	const root = resolve(
 		options.root ?? (manifest.root ? resolve(dir, manifest.root) : manifest.vite ? dirname(resolve(dir, manifest.vite)) : process.cwd())
 	);
-	const out = options.out ? resolve(options.out) : manifest.out ? resolve(dir, manifest.out) : resolve(root, '.tsumikit/render');
+	return { root, out: options.out ? resolve(options.out) : manifest.out ? resolve(dir, manifest.out) : resolve(root, '.tsumikit/render') };
+}
+
+/** @param {string} root @param {string} out */
+const unsafeOut = (root, out) => out === root || root.startsWith(out + sep) || ['src', 'node_modules', '.git'].includes(relative(root, out).split(sep)[0]);
+
+/** @param {Parameters<typeof renderSite>[0]} options */
+async function renderUnlocked(options) {
+	const { manifest, dir, file: manifestFile } = await loadManifest(options.manifest);
+	const { root, out } = outDir(options, manifest, dir);
 	const themes = options.themes ?? manifest.themes ?? ['light', 'dark'];
 	const themeAttribute = manifest.themeAttribute ?? 'data-theme';
 	const busy = [...BUSY, ...(manifest.busy ?? [])];
@@ -560,7 +584,7 @@ export async function renderSite(options) {
 		report.errors.push(...invalid);
 		return report;
 	}
-	if (out === root || root.startsWith(out + sep) || ['src', 'node_modules', '.git'].includes(relative(root, out).split(sep)[0])) {
+	if (unsafeOut(root, out)) {
 		report.errors.push({ entry: '*', message: `refusing to write into ${out}: pick a dedicated output directory` });
 		return report;
 	}
