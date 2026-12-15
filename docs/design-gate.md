@@ -11,7 +11,7 @@ One command for `npm run lint` that checks the source and the rendered layout, w
 
 Every stage reports, even when another fails. A stage that cannot run is `blocked`, never passed. Any finding, error or blocked stage exits 1.
 
-It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.22.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
+It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.23.1 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
 
 Static markup proves layout, contrast and tokens for the states you render. It proves nothing about runtime behaviour (playback, real loading times, transitions): keep those in browser QA (`tsumikit-floor`).
 
@@ -161,7 +161,7 @@ Several refs pushed at once are each checked against the same run. A ref whose c
 $ npx tsumikit-check
 tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths breakpoints (320,390,639,640,641,767,768,769,1023,1024,1025,1280,1440)
 ok      lint           no problems in 41 files  (0.4s)
-ok      cssdiff        0.22.0 at /home/me/.local/bin/cssdiff  (0.0s)
+ok      cssdiff        0.23.1 at /home/me/.local/bin/cssdiff  (0.0s)
 ok      render         12 rendered, 0 unchanged; 48 pages  (3.1s)
 FAIL    layout:phone   2 errors, 0 warnings on 24 pages  (1.2s)
         row-mismatch     phone/album.dark.html html > body > main > … > button.btn-box-lg[2]  height differs from …  390–844px

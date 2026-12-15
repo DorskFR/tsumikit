@@ -290,7 +290,7 @@ describe('tsumikit-check: a baseline that only shrinks', () => {
 		writeFileSync(join(c.dir, 'lint/Bad.svelte'), '<p>fine</p>\n');
 		const d = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith() });
 		assert.notEqual(d.inputs.digest, a.inputs.digest);
-		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.22.1' }) });
+		const other = await runCheck(cfg, { dir: c.dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_VERSION: '0.24.1' }) });
 		assert.notEqual(other.inputs.digest, d.inputs.digest, 'the cssdiff version is part of the inputs');
 	});
 });
