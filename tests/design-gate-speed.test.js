@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { breakpointWidths, DEFAULT_CONSTRAINTS, entryFilter, FULL_SWEEP, loadCheckConfig, resolveWidths, runCheck, textBlocks, updateBaseline } from '../gate/check.mjs';
 import { scopeDrops } from '../gate/baseline.mjs';
-import { layoutCode, shard } from '../gate/cssdiff.mjs';
+import { CACHED_TOOLS, layoutCode, shard } from '../gate/cssdiff.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
@@ -129,11 +129,30 @@ describe('tsumikit-check: cssdiff cache', () => {
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.21.1' }) });
+		await runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.22.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'a new cssdiff version checks again');
 		writeFileSync(log, '');
-		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.21.1' }) });
+		await runCheck(config(dir, { cssdiff: { stress: ['long'] } }), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: '0.22.1' }) });
 		assert.ok(calls(log).filter((a) => a[0] === 'layout').length >= 2, 'new arguments check again');
+	});
+
+	test('runs with different cssdiff binaries on one output keep each other\'s results; the least recently used beyond CACHED_TOOLS go', async () => {
+		const dir = appCopy('cache-tools');
+		const log = join(TMP, 'cache-tools.log');
+		const run = (/** @type {string} */ version) => runCheck(config(dir), { dir, env: envWith({ FAKE_CSSDIFF_LOG: log, FAKE_CSSDIFF_VERSION: version }) });
+		await run('0.22.0');
+		await run('0.22.1');
+		writeFileSync(log, '');
+		const back = await run('0.22.0');
+		assert.deepEqual(calls(log), [], 'the 0.22.1 run left the 0.22.0 results in place');
+		assert.match(stage(back, 'layout:desktop').summary, /0 checked, 2 unchanged since the last run/);
+		assert.match(stage(back, 'tokens').summary, /no page changed since the last run/);
+		const cache = join(dir, 'out', '.cssdiff-cache');
+		for (let i = 2; i < 2 + CACHED_TOOLS; i++) await run(`0.22.${i}`);
+		assert.equal(readdirSync(cache).length, CACHED_TOOLS);
+		writeFileSync(log, '');
+		await run('0.22.0');
+		assert.ok(calls(log).some((a) => a[0] === 'layout'), 'the least recently used binary lost its results');
 	});
 
 	test('fails closed: a shard that drops a page or whose exit code disagrees with its findings is an error, and nothing is cached', async () => {

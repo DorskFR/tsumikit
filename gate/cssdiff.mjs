@@ -1,12 +1,13 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 
 export const CACHE_VERSION = 2;
 export const MS_PER_CHECK = 50;
+export const CACHED_TOOLS = 4;
 
 /**
  * @typedef {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} RunResult
@@ -113,6 +114,28 @@ export function linkSite(out, dir, pages) {
 	}
 }
 
+/**
+ * The cache directory of one cssdiff binary (version and content hash): runs with other binaries on the same output
+ * keep their own results. Only the CACHED_TOOLS most recently used binaries keep theirs.
+ * @param {string} out
+ * @param {string} tool
+ */
+export function cacheDir(out, tool) {
+	const root = join(out, '.cssdiff-cache');
+	const dir = join(root, sha(tool).slice(0, 16));
+	mkdirSync(dir, { recursive: true });
+	const now = new Date();
+	utimesSync(dir, now, now);
+	const entries = readdirSync(root, { withFileTypes: true });
+	for (const f of entries) if (!f.isDirectory()) rmSync(join(root, f.name), { force: true });
+	const others = entries
+		.filter((d) => d.isDirectory() && join(root, d.name) !== dir)
+		.map((d) => ({ path: join(root, d.name), used: statSync(join(root, d.name)).mtimeMs }))
+		.sort((a, b) => b.used - a.used);
+	for (const old of others.slice(CACHED_TOOLS - 1)) rmSync(old.path, { recursive: true, force: true });
+	return dir;
+}
+
 /** @param {string} file @returns {any} */
 function readJson(file) {
 	try {
@@ -182,7 +205,7 @@ const failed = (why) => /** @type {RunResult} */ ({ code: 2, stdout: JSON.string
  * @returns {Promise<{ r: RunResult, cached: number, checked: number, timeout: number }>}
  */
 export async function layout(o) {
-	const cacheFile = join(o.out, '.cssdiff-cache', `${o.stage.replace(/\W/g, '-')}.json`);
+	const cacheFile = join(cacheDir(o.out, o.tool), `${o.stage.replace(/\W/g, '-')}.json`);
 	const key = sha(stable({ v: CACHE_VERSION, tool: o.tool, args: o.args, jobs: o.jobs ?? null, key: o.key }));
 	const prev = o.cache ? readJson(cacheFile) : null;
 	/** @type {Record<string, { hash: string, result: any }>} */
@@ -274,7 +297,7 @@ export async function tokens(o) {
 	const seen = new Set();
 	const distinct = hashes.filter(([, h]) => !seen.has(h) && seen.add(h)).map(([p]) => p);
 	const timeout = o.timeout + distinct.length * MS_PER_CHECK;
-	const cacheFile = join(o.out, '.cssdiff-cache', o.partial ? 'tokens-entries.json' : 'tokens.json');
+	const cacheFile = join(cacheDir(o.out, o.tool), o.partial ? 'tokens-entries.json' : 'tokens.json');
 	const key = sha(stable({ v: CACHE_VERSION, allow: DATA_ATTRIBUTE, tool: o.tool, args: o.args, key: o.key, pages: hashes, distinct: true }));
 	const prev = o.cache ? readJson(cacheFile) : null;
 	if (prev?.key === key && (prev.code === 0 || prev.code === 1)) {
