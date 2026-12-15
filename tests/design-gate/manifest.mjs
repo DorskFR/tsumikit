@@ -75,6 +75,12 @@ const fixtures = [
 		props: { name: 'Road trip' },
 		openDialogs: true,
 		expect: ['dialog[open]', { selector: '[data-tsu="Button"]', count: 2 }]
+	},
+	{
+		id: 'fixture.menu',
+		view: './views/MenuOpen.svelte',
+		openPopovers: true,
+		expect: [{ selector: '.pop-panel[data-tsu-modal]:not([popover])', count: 1 }, { selector: '[role="menuitem"]', count: 3 }]
 	}
 ];
 

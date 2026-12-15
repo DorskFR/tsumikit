@@ -23,6 +23,7 @@
 		ticks = false,
 		marks = [],
 		width,
+		reverse = false,
 		sound = true,
 		oninput,
 		onpointerdown,
@@ -48,6 +49,10 @@
 		marks?: { value: number; label: string }[];
 		/** Fixed width (`flex: none`). */
 		width?: string;
+		/** Run the track right to left (min on the right) in a left-to-right page,
+		 *  e.g. a page slider for a right-to-left book. A `dir="rtl"` context
+		 *  mirrors the slider on its own. */
+		reverse?: boolean;
 		/** Play UI sounds when enabled globally; false silences this instance. */
 		sound?: boolean;
 		id?: string;
@@ -105,7 +110,7 @@
 </script>
 
 <div class="slider {klass}" class:has-ticks={tickValues.length > 0} class:has-marks={marks.length > 0} class:fixed={!!width} style:width={width || undefined} data-tsu="Slider">
-	<span class="range">
+	<span class="range" dir={reverse ? 'rtl' : undefined}>
 	<input
 		bind:this={el}
 		{id}
@@ -128,7 +133,7 @@
 	{#if tickValues.length > 0}
 		<span class="ticks" aria-hidden="true">
 			{#each tickValues as t, i (`${i}:${t}`)}
-				<i class="tick" class:reached={t <= Number(value)} style:left="calc(var(--chip-sm) / 2 + (100% - var(--chip-sm)) * {frac(t)})"></i>
+				<i class="tick" class:reached={t <= Number(value)} style:inset-inline-start="calc(var(--chip-sm) / 2 + (100% - var(--chip-sm)) * {frac(t)})"></i>
 			{/each}
 		</span>
 	{/if}
@@ -137,9 +142,9 @@
 		<output for={id} class="slider-out">{format(Number(value))}</output>
 	{/if}
 	{#if marks.length > 0}
-		<span class="marks" aria-hidden="true">
+		<span class="marks" aria-hidden="true" dir={reverse ? 'rtl' : undefined}>
 			{#each marks as m, i (`${i}:${m.value}`)}
-				<button type="button" class="mark" class:on={Number(value) === m.value} style:left="{frac(m.value) * 100}%" tabindex="-1" onclick={() => pick(m.value)}>{m.label}</button>
+				<button type="button" class="mark" class:on={Number(value) === m.value} style:inset-inline-start="{frac(m.value) * 100}%" tabindex="-1" onclick={() => pick(m.value)}>{m.label}</button>
 			{/each}
 		</span>
 	{/if}
@@ -162,7 +167,7 @@
 	}
 	.mark {
 		position: absolute;
-		transform: translateX(-50%);
+		translate: -50%;
 		border: 0;
 		background: none;
 		padding: 0;
@@ -170,6 +175,9 @@
 		color: inherit;
 		cursor: pointer;
 		white-space: nowrap;
+	}
+	.mark:dir(rtl) {
+		translate: 50%;
 	}
 	.mark.on {
 		color: var(--text);
@@ -216,6 +224,9 @@
 			var(--accent) var(--pct),
 			var(--track-fill) var(--pct)
 		);
+	}
+	input[type='range']:dir(rtl)::-webkit-slider-runnable-track {
+		background: linear-gradient(to left, var(--accent) var(--pct), var(--track-fill) var(--pct));
 	}
 	input[type='range']::-moz-range-track {
 		height: var(--sp-1);
@@ -303,6 +314,9 @@
 		translate: -50% -50%;
 		border-radius: var(--r-pill);
 		background: var(--border-strong);
+	}
+	.tick:dir(rtl) {
+		translate: 50% -50%;
 	}
 	.tick.reached {
 		background: var(--bg);

@@ -287,6 +287,11 @@
 		white-space: nowrap;
 		transition: background-color var(--dur-fast) var(--ease);
 	}
+	@media (pointer: coarse) {
+		.menu-item {
+			min-height: var(--touch-target);
+		}
+	}
 	.menu-row {
 		position: relative;
 	}

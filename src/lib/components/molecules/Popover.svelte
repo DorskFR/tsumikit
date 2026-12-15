@@ -9,7 +9,7 @@
 	// against its trigger and flip into the viewport when it would overflow. (CSS anchor positioning would replace the JS here once it
 	// ships beyond Chromium; the popover semantics above are the hard part and
 	// are broadly supported today.)
-	import { tick, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { formatCount, hasCount } from '#lib/count.js';
 	import { place } from '#lib/floating.js';
@@ -153,10 +153,12 @@
 	const id = `pop-${Math.random().toString(36).slice(2, 8)}`;
 	let triggerEl = $state<HTMLElement | null>(null);
 	let panelEl = $state<HTMLDivElement | null>(null);
-	// Panel content is mounted only after the first open, then kept alive so
-	// reopening is instant. The panel element itself always renders — the native
+	// Panel content is mounted only once open, then kept alive so reopening is
+	// instant. The panel element itself always renders — the native
 	// `popovertarget` wiring needs its id present in the DOM at all times.
-	let opened = $state(false);
+	let opened = $state(untrack(() => open));
+	// A static (server-rendered) page has no top layer: `data-open` marks the panel that would show.
+	const serverRender = typeof window === 'undefined';
 
 	let shown = false;
 	// An `open` that is already true on mount is a sync, not a transition: no sound.
@@ -433,6 +435,7 @@
 	style={panelStyle}
 	{role}
 	aria-label={label}
+	data-open={serverRender && open ? '' : undefined}
 	ontoggle={onToggle}
 	onpointerenter={onPanelPointerEnter}
 	onpointerleave={onPointerLeave}
@@ -803,6 +806,11 @@
 		scale: 1;
 		translate: 0;
 		transition-duration: var(--dur-base);
+	}
+	.pop-panel[data-open]:not([popover]) {
+		opacity: 1;
+		scale: 1;
+		translate: 0;
 	}
 	@starting-style {
 		.pop-panel:popover-open {

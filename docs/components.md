@@ -14,7 +14,7 @@ Text, Heading, Button, Input (`icon` inset leading glyph,
 is used), Textarea, Select (`options` array with per-option `icon`/`emoji`/`hint`/`disabled`;
 the trigger overlays the selected option's glyph + muted hint on the native control), Switch, Checkbox (`size`
 sm/md/lg as on `Switch`),
-Slider (`ticks` draws a dot per step for a segmented slider; the track and thumb are the 44px touch target, the clickable tick labels under it are 24px targets (WCAG 2.5.8), because a taller hit area would cover the track or the next label), Progress, Gauge (vertical consumption cell, `variant` continuous/segments,
+Slider (`ticks` draws a dot per step for a segmented slider; in a `dir="rtl"` context it fills from the right, and `reverse` runs the track right to left in a left-to-right page, e.g. a page slider for a right-to-left book; the track and thumb are the 44px touch target, the clickable tick labels under it are 24px targets (WCAG 2.5.8), because a taller hit area would cover the track or the next label), Progress, Gauge (vertical consumption cell, `variant` continuous/segments,
 threshold tones via `warnAt`/`dangerAt`, `corner` snippet), Artwork (lazy cover image with seeded gradient + initials
 fallback, `aspect`, `status` overlay, `srcset`/`sizes` passed to the `<img>`), Avatar (grapheme-safe initial or `glyph`, hue hashed from
 `seed`/`name` or a fixed `tone`, `size` xs–lg or px, `shape` circle/square, `decorative`, corner `status`), Card (`tone` tints the surface for inline banners; `interactive` is a `role=button` only
@@ -42,7 +42,7 @@ FilterChips chip, Menu item, tab, Breadcrumb item, Pagination page, Disclosure /
 header or collapsible SectionHeader ends in an ellipsis, keeps its full text as the accessible
 name and shows it as `title` only while cut. Prose tables wider than their block scroll inside
 it and inline `code` breaks anywhere; ChatBubble's sending state is a dashed edge, not a fade;
-on touch screens NotificationItem titles and compact Disclosure rows are 44px tall, and hit
+on touch screens NotificationItem titles, compact Disclosure rows and Menu items are 44px tall, and hit
 slabs never reach over a neighbouring control.
 
 Field (`grow`), IconButton (`filled` forwards to `Icon`, for a
@@ -878,6 +878,9 @@ hit slab is `--touch-target-compact` tall on coarse pointers while the track sta
 `bind:value` (0–1), `bind:muted`, `orientation="vertical"`, `step` (5 %, also the
 wheel notch), `onchange`/`oninput`/`onmutechange`. Changing the level unmutes.
 `hideOnTouch` (default) hides the slider, not the mute button, on touch screens.
+`muteBox` (`xs`–`lg`, default `sm`) sizes the mute button to match the transport
+buttons around it. The slider's hit area is at least `--hit-target` (24 px) tall,
+`--touch-target-compact` on coarse pointers, while the track stays 3–4 px.
 
 `TimeDisplay` renders "1:02 / 23:45" in tabular numbers; clicking toggles
 `bind:remaining`. The toggle is as tall as a control of its `size` (`sm`: `--control-height-compact`,
