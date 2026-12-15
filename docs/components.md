@@ -811,6 +811,21 @@ step; override any string through `messages` (defaults in
 touch screens rows grow to the 44px touch target and the ↑/↓ arrows space out so
 their hit areas never overlap.
 
+A `cover` snippet (a music queue, a playlist) puts artwork where the grip was and
+makes it the row's one control: the "Reorder {name}" button covers the artwork,
+drags from it (touch at once) and takes the same keyboard grab. The ↑/↓ arrows
+default to off with a cover (`arrows` brings them back); leave out `onselect` so the
+title stays plain text. The cover is 2.5rem (`sm`: 2rem) and 44px on touch screens;
+a locked row keeps its artwork without the button. Render an `Artwork` with
+`alt=""`: the button already names the row.
+
+```svelte
+<SortableList items={queue} key={(t) => t.id} name={(t) => t.title} label="Up next" onreorder={reorder}>
+	{#snippet cover(t)}<Artwork alt="" src={t.art} seed={t.album} />{/snippet}
+	{#snippet row(t)}<Text truncate>{t.title}</Text>{/snippet}
+</SortableList>
+```
+
 ```svelte
 <SortableList
 	items={rares}

@@ -59,6 +59,8 @@
 		key: (item: T) => string;
 		/** Row content; the kit renders the grip, ordinal and arrows around it. */
 		row: Snippet<[T, SortableListRowContext]>;
+		/** Artwork that is the row's drag and keyboard grab control, in place of the grip. */
+		cover?: Snippet<[T, SortableListRowContext]>;
 		/** Interactive row extras (go, skip), kept outside the selectable body. */
 		trailing?: Snippet<[T, SortableListRowContext]>;
 		/** Fires on drop or an arrow press with the full new key order. */
@@ -69,6 +71,7 @@
 		locked?: (item: T) => boolean;
 		/** Accessible row name used in labels and announcements. Defaults to the key. */
 		name?: (item: T) => string;
+		/** ↑/↓ buttons. Default on, off with a `cover`. */
 		arrows?: boolean;
 		numbered?: boolean;
 		selected?: string;
@@ -91,12 +94,13 @@
 		items,
 		key: keyOf,
 		row,
+		cover,
 		trailing,
 		onreorder,
 		canMove,
 		locked,
 		name,
-		arrows = true,
+		arrows,
 		numbered = false,
 		selected = $bindable(),
 		onselect,
@@ -115,6 +119,7 @@
 	const LONG_PRESS_MS = 250;
 	const uid = `sortable-${Math.random().toString(36).slice(2, 8)}`;
 	const msgs = $derived({ ...SORTABLE_LIST_MESSAGES, ...messages });
+	const showArrows = $derived(arrows ?? cover === undefined);
 	const canSelect = $derived(selectable ?? (onselect !== undefined || selected !== undefined));
 
 	let pending = $state.raw<{ keys: string[]; base: T[] } | null>(null);
@@ -466,6 +471,7 @@
 	class="sortable sortable-{size} {klass}"
 	class:dragging={mode === 'pointer'}
 	class:handle-row={handle === 'row'}
+	class:has-cover={cover !== undefined}
 	style={styleProp}
 	data-tsu="SortableList"
 	{onfocusout}
@@ -492,9 +498,7 @@
 				}}
 			>
 				<div class="sl-lift" style:transform={lifted ? `translateY(${dragOffset}px)` : undefined}>
-					{#if fixed}
-						<span class="sl-grip-spacer" aria-hidden="true"></span>
-					{:else}
+					{#snippet grip()}
 						<!-- tsumikit-lint-ignore no-raw-control -- the drag grip of a row -->
 						<button
 							type="button"
@@ -505,6 +509,16 @@
 							aria-pressed={ctx.grabbed}
 							onkeydown={(e) => onGripKeydown(e, k)}
 						></button>
+					{/snippet}
+					{#if cover}
+						<span class="sl-cover" data-part="cover">
+							{@render cover(item, ctx)}
+							{#if !fixed}{@render grip()}{/if}
+						</span>
+					{:else if fixed}
+						<span class="sl-grip-spacer" aria-hidden="true"></span>
+					{:else}
+						{@render grip()}
 					{/if}
 					{#if numbered}
 						<span class="sl-ordinal" aria-hidden="true">{i + 1}</span>
@@ -526,7 +540,7 @@
 					{#if trailing}
 						<span class="sl-trailing" data-part="trailing">{@render trailing(item, ctx)}</span>
 					{/if}
-					{#if arrows}
+					{#if showArrows}
 						<span class="sl-arrows" data-part="arrows">
 							<IconButton
 								icon="chevron-up"
@@ -651,6 +665,35 @@
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset-inset);
 	}
+	.has-cover .sl-lift {
+		padding-block: var(--sp-1);
+	}
+	.sl-cover {
+		position: relative;
+		flex: none;
+		display: block;
+		width: 2.5rem;
+	}
+	.sortable-sm .sl-cover {
+		width: 2rem;
+	}
+	.sl-cover > .sl-grip {
+		position: absolute;
+		inset: 0;
+		width: auto;
+		border-radius: var(--r-md);
+	}
+	.sl-cover > .sl-grip::before {
+		content: none;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.sl-cover > .sl-grip:hover {
+			box-shadow: inset 0 0 0 2px var(--accent);
+		}
+	}
+	.sl-cover > .sl-grip[aria-pressed='true'] {
+		box-shadow: inset 0 0 0 2px var(--accent);
+	}
 	.handle-row .sl-row:not(.locked) {
 		cursor: grab;
 		-webkit-touch-callout: none;
@@ -719,7 +762,9 @@
 			gap: var(--sp-3);
 		}
 		.sl-grip,
-		.sl-grip-spacer {
+		.sl-grip-spacer,
+		.sl-cover,
+		.sortable-sm .sl-cover {
 			width: var(--touch-target);
 		}
 		.sl-grip::after {
