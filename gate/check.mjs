@@ -12,7 +12,7 @@ import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 import { lockOut } from './lock.mjs';
 import { MODAL_ATTRIBUTE, renderSite } from './render.mjs';
 
-export const MIN_CSSDIFF = '0.19.1';
+export const MIN_CSSDIFF = '0.21.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
@@ -439,9 +439,10 @@ export function modalPaths(html) {
  * @param {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} r
  * @param {number} expectedPages
  * @param {number} timeout
+ * @param {number} [total] pages the checked ones stand for, identical copies included
  * @returns {Omit<StageResult, 'ms'>}
  */
-export function readTokens(r, expectedPages, timeout) {
+export function readTokens(r, expectedPages, timeout, total = expectedPages) {
 	const stage = 'tokens';
 	const tail = r.stderr.trim().split('\n').slice(-3).join(' / ');
 	if (r.timedOut) return { stage, status: 'error', summary: `cssdiff timed out after ${timeout / 1000}s`, findings: [] };
@@ -470,9 +471,9 @@ export function readTokens(r, expectedPages, timeout) {
 	}
 	if (pages !== expectedPages) return { stage, status: 'error', summary: `cssdiff checked ${pages} of ${expectedPages} pages`, findings };
 	const off = findings.filter((f) => f.severity === 'error').length;
-	if (r.code === 1) return { stage, status: 'fail', summary: `${off} value${off === 1 ? '' : 's'} off the scale on ${pages} pages`, findings };
+	if (r.code === 1) return { stage, status: 'fail', summary: `${off} value${off === 1 ? '' : 's'} off the scale on ${total} pages`, findings };
 	if (r.code !== 0) return { stage, status: 'error', summary: `cssdiff exited ${r.code}: ${tail}`, findings };
-	return { stage, status: 'pass', summary: `${pages} pages, ${findings.length} near-duplicate${findings.length === 1 ? '' : 's'}`, findings };
+	return { stage, status: 'pass', summary: `${total} pages, ${findings.length} near-duplicate${findings.length === 1 ? '' : 's'}`, findings };
 }
 
 /**
@@ -918,10 +919,16 @@ async function runUnlocked(config, options) {
 				timeout,
 				cwd: dir,
 				env,
-				cache: useCache
-			}).then(({ r: r2, cached, timeout: used }) => {
-				const read = withDataMisuse(readTokens(r2, pages.length, used), out, pages);
-				emit(cached ? { ...read, summary: `${read.summary}; no page changed since the last run` } : read, start);
+				cache: useCache,
+				partial: Boolean(only)
+			}).then(({ r: r2, cached, timeout: used, distinct }) => {
+				const read = withDataMisuse(readTokens(r2, distinct, used, pages.length), out, pages);
+				const copies = pages.length - distinct;
+				const notes = [
+					...(copies ? [`${copies} page${copies === 1 ? '' : 's'} identical to another checked once`] : []),
+					...(cached ? ['no page changed since the last run'] : [])
+				];
+				emit(notes.length ? { ...read, summary: [read.summary, ...notes].join('; ') } : read, start);
 			})
 		);
 	}

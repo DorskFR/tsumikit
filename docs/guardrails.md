@@ -177,4 +177,46 @@ done
 
 ## Design gate without a browser (`tsumikit-check`)
 
-`tsumikit-check` is one command for `npm run lint` and the pre-push hook: `tsumikit-lint`, then your views rendered to static pages through your own Vite config (`tsumikit-render`, which works with `ssr = false`), then `cssdiff layout` (phone and desktop, every theme, the kit's constraints plus yours) and `cssdiff tokens` on them. Every stage reports, a stage that cannot run is blocked, and a missing or outdated cssdiff fails the run. One baseline file that only shrinks lets an existing app adopt it; `--pushed` in the pre-push hook checks the pushed commits. Colours and sizes from your data are marked `data-tsu-data` and left out of the token check. Manifest, fixtures, constraints, baseline, data allowance and hook: [Design gate](design-gate.md).
+`tsumikit-check` is one command for `npm run lint` and the pre-push hook: `tsumikit-lint`, then your views rendered to static pages through your own Vite config (`tsumikit-render`, which works with `ssr = false`), then `cssdiff layout` (phone and desktop, every theme, the kit's constraints plus yours) and `cssdiff tokens` on them. Every stage reports, a stage that cannot run is blocked, and a missing or outdated cssdiff fails the run. One baseline file that only shrinks lets an existing app adopt it; `--pushed` in the pre-push hook checks the pushed commits. Colours and sizes from your data are marked `data-tsu-data` and left out of the token check. Everything else (fixtures, constraints, baseline, data allowance, cache): [Design gate](design-gate.md).
+
+Setup in a new app:
+
+1. Install [cssdiff](https://github.com/DorskFR/cssdiff) 0.21.0 or newer on `PATH` (or point `CSSDIFF_BIN` at it). In CI, download the release binary by version and check it against the release's `SHA256SUMS`.
+2. A manifest of the views to render, with fixture props:
+
+   ```js
+   // design/manifest.mjs
+   export default {
+   	vite: '../vite.config.ts',
+   	css: ['../src/app.css'],
+   	entries: [{ id: 'album', view: '../src/routes/album/AlbumView.svelte', fixture: './fixtures/album.js' }]
+   };
+   ```
+
+3. The config, next to `package.json`:
+
+   ```js
+   // tsumikit.check.config.mjs
+   export default {
+   	manifest: 'design/manifest.mjs',
+   	out: '.tsumikit/render', // gitignore it
+   	themes: ['light', 'dark'],
+   	lint: { paths: ['src'] }
+   };
+   ```
+
+4. `npm run lint`:
+
+   ```json
+   { "scripts": { "lint": "biome check . && tsumikit-check" } }
+   ```
+
+5. The pre-push hook, which checks the pushed commits rather than the working tree:
+
+   ```sh
+   #!/bin/sh
+   # .githooks/pre-push   (git config core.hooksPath .githooks)
+   exec npx tsumikit-check --pushed
+   ```
+
+Tsumikit runs the same gate on its own demo in `npm run lint`, its pre-push hook and CI, with no baseline file.

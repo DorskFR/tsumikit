@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 const args = process.argv.slice(2);
 if (process.env.FAKE_CSSDIFF_LOG) appendFileSync(process.env.FAKE_CSSDIFF_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === '--version') {
-	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.19.1'}\n`);
+	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.21.0'}\n`);
 	process.exit(0);
 }
 if (process.env.FAKE_CSSDIFF_SLEEP) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_CSSDIFF_SLEEP)));
@@ -31,6 +31,7 @@ const fail = process.env.FAKE_CSSDIFF_FINDINGS === '1';
 const whole = existsSync(join(site, 'assets')) ? dirname(realpathSync(join(site, 'assets'))) : site;
 const marked = list(whole).sort()[0];
 if (args[0] === 'tokens') {
+	if (process.env.FAKE_CSSDIFF_PAGES_LOG) appendFileSync(process.env.FAKE_CSSDIFF_PAGES_LOG, `${JSON.stringify(pages)}\n`);
 	const findings = fail ? [{ kind: 'off-scale', category: 'spacing', value: '13px', elements: 2, page: pages[0], element: 'html > body > main' }] : [];
 	if (process.env.FAKE_CSSDIFF_INLINE_TOKENS) {
 		const seen = new Map();
