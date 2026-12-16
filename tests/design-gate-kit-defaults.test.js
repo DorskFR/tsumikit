@@ -133,7 +133,7 @@ describe('data colour allowance with the real cssdiff', () => {
 	test('a data-coloured Dot glows in its own colour on the scale; a literal off-scale shadow on it is still reported', async (t) => {
 		const real = REAL ? await findCssdiff({ ...process.env, CSSDIFF_BIN: REAL }) : null;
 		if (!real?.ok) {
-			t.skip('set CSSDIFF_BIN to a cssdiff 0.23.1 or newer');
+			t.skip('set CSSDIFF_BIN to a cssdiff 0.24.0 or newer');
 			return;
 		}
 		/** @param {string} entry */

@@ -5,13 +5,15 @@ import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 
-export const CACHE_VERSION = 2;
+export const CACHE_VERSION = 3;
 export const MS_PER_CHECK = 50;
 export const CACHED_TOOLS = 4;
 
 /**
  * @typedef {{ code: number | null, stdout: string, stderr: string, timedOut: boolean, spawnError?: Error }} RunResult
  * @typedef {<T>(task: () => Promise<T>) => Promise<T>} Pool
+ * @typedef {{ version: number, device: string, viewports: string[] }} CensusHead
+ * @typedef {{ head: CensusHead, pages: Map<string, any> }} Census a `layout --tokens-out` census, per page
  */
 
 /** @param {string | Buffer} data */
@@ -94,7 +96,7 @@ export const hashFile = (file) => (existsSync(file) ? sha(readFileSync(file)) : 
 /**
  * A directory holding only `pages` (hard links, `phone/x.html`) and each viewport's assets (a symlink), so one
  * cssdiff call checks exactly those pages.
- * @param {string} out the render output
+ * @param {string} out the pages' directory
  * @param {string} dir
  * @param {string[]} pages
  */
@@ -199,49 +201,58 @@ const failed = (why) => /** @type {RunResult} */ ({ code: 2, stdout: JSON.string
  * @param {{
  *   bin: string, tool: string, stage: string, out: string, pages: string[], args: string[], key: unknown,
  *   failOn: string[], requireCoverage?: number, jobs?: number, shards?: number, timeout: number, widths: number, cwd: string,
- *   env: NodeJS.ProcessEnv, pool: Pool, cache: boolean, partial: boolean,
+ *   env: NodeJS.ProcessEnv, pool: Pool, cache: boolean, partial: boolean, census?: boolean, from?: string,
  * }} o `cache: false` checks every page and still records the results for the next run; each call may take `timeout`
- * plus MS_PER_CHECK per page and width it checks
- * @returns {Promise<{ r: RunResult, cached: number, checked: number, timeout: number }>}
+ * plus MS_PER_CHECK per page and width it checks. `census` also takes each page's tokens census, cached with its
+ * result. Pages are read from `from` (default `out`), the cache lives in `out`.
+ * @returns {Promise<{ r: RunResult, cached: number, checked: number, timeout: number, census?: Census }>}
  */
 export async function layout(o) {
+	const src = o.from ?? o.out;
 	const cacheFile = join(cacheDir(o.out, o.tool), `${o.stage.replace(/\W/g, '-')}.json`);
-	const key = sha(stable({ v: CACHE_VERSION, tool: o.tool, args: o.args, jobs: o.jobs ?? null, key: o.key }));
+	const key = sha(stable({ v: CACHE_VERSION, tool: o.tool, args: o.args, jobs: o.jobs ?? null, key: o.key, census: Boolean(o.census) }));
 	const prev = o.cache ? readJson(cacheFile) : null;
-	/** @type {Record<string, { hash: string, result: any }>} */
+	/** @type {Record<string, { hash: string, result: any, census?: any }>} */
 	const known = prev?.key === key && prev.pages && typeof prev.pages === 'object' ? prev.pages : {};
 	/** @type {Map<string, string>} */
-	const hashes = new Map(o.pages.map((p) => [p, hashFile(join(o.out, p))]));
+	const hashes = new Map(o.pages.map((p) => [p, hashFile(join(src, p))]));
 	/** @type {Map<string, any>} */
 	const results = new Map();
+	/** @type {Map<string, any>} */
+	const censuses = new Map();
 	/** @type {string[]} */
 	const todo = [];
 	for (const p of o.pages) {
 		const hit = known[p];
-		if (hit && hit.hash === hashes.get(p)) results.set(p, hit.result);
-		else todo.push(p);
+		if (hit && hit.hash === hashes.get(p) && (!o.census || hit.census)) {
+			results.set(p, hit.result);
+			if (o.census) censuses.set(p, hit.census);
+		} else todo.push(p);
 	}
 	const cached = results.size;
 	let viewports = prev?.viewports;
+	/** @type {CensusHead | undefined} */
+	let head = prev?.census;
 	let timeout = o.timeout;
 	if (todo.length) {
 		const work = join(o.out, '.cssdiff-work', o.stage.replace(/\W/g, '-'));
-		const groups = shard(todo, o.shards ?? defaultParallelism() * 2, (p) => statSync(join(o.out, p)).size);
+		const groups = shard(todo, o.shards ?? defaultParallelism() * 2, (p) => statSync(join(src, p)).size);
 		try {
 			const runs = await Promise.all(
 				groups.map((pages, i) =>
 					o.pool(async () => {
 						const dir = join(work, String(i));
-						linkSite(o.out, dir, pages);
+						linkSite(src, dir, pages);
 						const vp = pages[0].split('/')[0];
-						const args = ['layout', '--json', ...(o.jobs ? ['--jobs', String(o.jobs)] : []), ...o.args, join(dir, vp)];
+						const census = o.census ? join(work, `${i}.census.json`) : null;
+						const args = ['layout', '--json', ...(o.jobs ? ['--jobs', String(o.jobs)] : []), ...(census ? ['--tokens-out', census] : []), ...o.args, join(dir, vp)];
 						const limit = o.timeout + pages.length * o.widths * MS_PER_CHECK;
 						timeout = Math.max(timeout, limit);
-						return { pages, r: await run(o.bin, args, { cwd: o.cwd, timeout: limit, env: o.env }) };
+						return { pages, census, r: await run(o.bin, args, { cwd: o.cwd, timeout: limit, env: o.env }) };
 					})
 				)
 			);
-			for (const [i, { pages, r }] of runs.entries()) {
+			for (const [i, { pages, census, r }] of runs.entries()) {
 				const where = groups.length > 1 ? `shard ${i + 1} of ${groups.length}: ` : '';
 				if (r.timedOut || r.spawnError) return { r, cached, checked: 0, timeout };
 				let json;
@@ -262,6 +273,18 @@ export async function layout(o) {
 					results.set(p, page);
 				}
 				viewports = json.viewports;
+				if (census) {
+					const file = readJson(census);
+					if (!file || !Array.isArray(file.pages)) return { r: failed(`${where}cssdiff wrote no tokens census`), cached, checked: 0, timeout };
+					for (const c of file.pages) {
+						const p = `${vp}/${c.page}`;
+						if (!hashes.has(p)) return { r: failed(`${where}the tokens census has a page cssdiff was not given: ${c.page}`), cached, checked: 0, timeout };
+						censuses.set(p, c);
+					}
+					const lost = pages.find((p) => !censuses.has(p));
+					if (lost) return { r: failed(`${where}the tokens census has no ${lost}`), cached, checked: 0, timeout };
+					head = { version: file.version, device: file.device, viewports: file.viewports };
+				}
 			}
 		} finally {
 			rmSync(work, { recursive: true, force: true });
@@ -269,53 +292,120 @@ export async function layout(o) {
 	}
 	const missing = o.pages.filter((p) => !results.has(p));
 	if (missing.length) return { r: failed(`no result for ${missing.length} pages, first ${missing[0]}`), cached, checked: todo.length, timeout };
-	/** @type {Record<string, { hash: string, result: any }>} */
+	/** @type {Record<string, { hash: string, result: any, census?: any }>} */
 	const store = o.partial ? { ...known } : {};
-	for (const p of o.pages) store[p] = { hash: /** @type {string} */ (hashes.get(p)), result: results.get(p) };
-	writeJson(cacheFile, { key, viewports, pages: store });
+	for (const p of o.pages) store[p] = { hash: /** @type {string} */ (hashes.get(p)), result: results.get(p), ...(o.census ? { census: censuses.get(p) } : {}) };
+	writeJson(cacheFile, { key, viewports, ...(o.census ? { census: head } : {}), pages: store });
 	const merged = o.pages.map((p) => results.get(p));
 	return {
 		r: { code: layoutCode(merged, o.failOn, o.requireCoverage), stdout: JSON.stringify({ viewports, pages: merged, errors: [] }), stderr: '', timedOut: false },
 		cached,
 		checked: todo.length,
-		timeout
+		timeout,
+		...(o.census && head ? { census: { head, pages: censuses } } : {})
 	};
 }
 
+/** @param {string} a @param {string} b */
+const byPath = (a, b) => {
+	const x = a.split('/');
+	const y = b.split('/');
+	for (let i = 0; i < Math.min(x.length, y.length); i++) {
+		const c = Buffer.compare(Buffer.from(x[i]), Buffer.from(y[i]));
+		if (c) return c;
+	}
+	return x.length - y.length;
+};
+
 /**
- * cssdiff tokens over `pages` (phone and desktop) as one site: near-duplicates compare every page, so a change to any
- * page re-runs all of them; an unchanged set reuses the last result. tokens lays a page out at its own viewports, so
- * byte-identical pages (an entry's phone and desktop render) give the same values and are checked once.
+ * The pages tokens reports on: one of each set of byte-identical `pages`, in the order cssdiff walks a directory.
+ * Each takes its census from a page of `desktop` with the same bytes (`twins`), unless it carries consumer data,
+ * whose allowance copy (`own`, also for a page without such a twin) needs a census of its own.
+ * @param {string} out
+ * @param {string[]} pages phone and desktop pages
+ * @param {string[]} desktop pages whose desktop layout run takes a census
+ */
+export function tokensPlan(out, pages, desktop) {
+	const hashes = new Map(pages.map((p) => [p, hashFile(join(out, p))]));
+	const seen = new Set();
+	const distinct = pages.filter((p) => !seen.has(hashes.get(p)) && seen.add(hashes.get(p)));
+	const census = new Set(desktop);
+	/** @type {Map<string, string>} */
+	const byHash = new Map();
+	for (const d of desktop) {
+		const h = hashes.get(d) ?? hashFile(join(out, d));
+		if (!byHash.has(h)) byHash.set(h, d);
+	}
+	/** @type {Map<string, string>} */
+	const twins = new Map();
+	/** @type {Map<string, string>} */
+	const own = new Map();
+	for (const p of distinct) {
+		const html = readFileSync(join(out, p), 'utf8');
+		const allowed = html.includes(DATA_ATTRIBUTE) ? allowData(html).html : html;
+		const same = `desktop/${p.split('/').slice(1).join('/')}`;
+		const twin = census.has(same) && hashes.get(same) === hashes.get(p) ? same : byHash.get(/** @type {string} */ (hashes.get(p)));
+		if (allowed === html && twin) twins.set(p, twin);
+		else own.set(p, allowed);
+	}
+	return { distinct: distinct.sort(byPath), twins, own, copies: pages.length - distinct.length };
+}
+
+/**
+ * Writes the pages that need a census of their own (their allowance copy) under `dir`, with each viewport's assets.
+ * @param {string} out
+ * @param {string} dir
+ * @param {Map<string, string>} own
+ */
+export function writeOwn(out, dir, own) {
+	rmSync(dir, { recursive: true, force: true });
+	for (const [p, html] of own) {
+		const file = join(dir, p);
+		mkdirSync(dirname(file), { recursive: true });
+		writeFileSync(file, html);
+		const vp = p.split('/')[0];
+		const assets = join(dir, vp, 'assets');
+		if (!existsSync(assets) && existsSync(join(out, vp, 'assets'))) symlinkSync(join(out, vp, 'assets'), assets, 'dir');
+	}
+}
+
+/**
+ * cssdiff tokens on the census of `plan`'s pages, named as they are in `plan`; an unchanged census reuses the last
+ * result.
  * @param {{
- *   bin: string, tool: string, out: string, pages: string[], args: string[], key: unknown, timeout: number, cwd: string,
- *   env: NodeJS.ProcessEnv, cache: boolean, partial?: boolean,
+ *   bin: string, tool: string, out: string, plan: ReturnType<typeof tokensPlan>, twins: Census[], own: Census[], args: string[],
+ *   key: unknown, timeout: number, cwd: string, env: NodeJS.ProcessEnv, cache: boolean, partial?: boolean,
  * }} o
- * @returns {Promise<{ r: RunResult, cached: boolean, timeout: number, distinct: number }>}
+ * @returns {Promise<{ r: RunResult, cached: boolean, timeout: number }>}
  */
 export async function tokens(o) {
-	const hashes = o.pages.map((p) => [p, hashFile(join(o.out, p))]);
-	const seen = new Set();
-	const distinct = hashes.filter(([, h]) => !seen.has(h) && seen.add(h)).map(([p]) => p);
-	const timeout = o.timeout + distinct.length * MS_PER_CHECK;
+	const timeout = o.timeout + o.plan.distinct.length * MS_PER_CHECK;
+	const all = [...o.twins, ...o.own];
+	/** @type {string[]} */
+	const viewports = [];
+	for (const c of all) for (const v of c.head.viewports) if (!viewports.includes(v)) viewports.push(v);
+	/** @param {Census[]} from @param {string} page */
+	const find = (from, page) => from.find((c) => c.pages.has(page))?.pages.get(page);
+	const pages = [];
+	for (const p of o.plan.distinct) {
+		const twin = o.plan.twins.get(p);
+		const c = twin ? find(o.twins, twin) : find(o.own, p);
+		if (!c) return { r: failed(`no tokens census for ${p}`), cached: false, timeout };
+		pages.push({ ...c, page: p });
+	}
+	const census = JSON.stringify({ version: all[0]?.head.version ?? 1, device: all[0]?.head.device ?? 'desktop', viewports, pages });
 	const cacheFile = join(cacheDir(o.out, o.tool), o.partial ? 'tokens-entries.json' : 'tokens.json');
-	const key = sha(stable({ v: CACHE_VERSION, allow: DATA_ATTRIBUTE, tool: o.tool, args: o.args, key: o.key, pages: hashes, distinct: true }));
+	const key = sha(stable({ v: CACHE_VERSION, tool: o.tool, args: o.args, key: o.key, census: sha(census) }));
 	const prev = o.cache ? readJson(cacheFile) : null;
 	if (prev?.key === key && (prev.code === 0 || prev.code === 1)) {
-		return { r: { code: prev.code, stdout: JSON.stringify(prev.json), stderr: '', timedOut: false }, cached: true, timeout, distinct: distinct.length };
+		return { r: { code: prev.code, stdout: JSON.stringify(prev.json), stderr: '', timedOut: false }, cached: true, timeout };
 	}
 	const dir = join(o.out, '.cssdiff-work', 'tokens');
 	try {
-		linkSite(o.out, dir, distinct);
-		for (const p of distinct) {
-			const file = join(dir, p);
-			const html = readFileSync(file, 'utf8');
-			if (!html.includes(DATA_ATTRIBUTE)) continue;
-			const allowed = allowData(html).html;
-			if (allowed === html) continue;
-			rmSync(file);
-			writeFileSync(file, allowed);
-		}
-		const r = await run(o.bin, ['tokens', '--json', ...o.args, dir], { cwd: o.cwd, timeout, env: o.env });
+		mkdirSync(dir, { recursive: true });
+		const file = join(dir, 'census.json');
+		writeFileSync(file, census);
+		const r = await run(o.bin, ['tokens', '--json', ...o.args, '--census', file], { cwd: o.cwd, timeout, env: o.env });
 		if (r.code === 0 || r.code === 1) {
 			let json = null;
 			try {
@@ -326,7 +416,7 @@ export async function tokens(o) {
 				writeJson(cacheFile, { key, code: r.code, json: kept });
 			}
 		}
-		return { r, cached: false, timeout, distinct: distinct.length };
+		return { r, cached: false, timeout };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
