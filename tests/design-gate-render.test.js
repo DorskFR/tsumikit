@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 import { parse, querySelectorAll } from '../gate/html.mjs';
 import { checkMarkup, createRenderServer, renderSite, themeStyled } from '../gate/render.mjs';
 
@@ -32,7 +33,7 @@ describe('render harness: a good manifest', () => {
 		assert.deepEqual(report.pages.phone.sort(), ['phone/album.dark.html', 'phone/album.light.html', 'phone/single.dark.html', 'phone/single.light.html']);
 		assert.deepEqual(report.pages.desktop.sort(), ['desktop/album.dark.html', 'desktop/album.light.html']);
 		const html = readFileSync(join(out('good'), 'desktop/album.dark.html'), 'utf8');
-		assert.match(html, /<html lang="en" data-theme="dark">/);
+		assert.match(html, /<html lang="en" data-theme="dark" data-mode="dark">/);
 		assert.doesNotMatch(html, /<!--\[/, 'svelte hydration markers are stripped');
 		const doc = parse(html);
 		for (const link of querySelectorAll(doc, 'link[rel="stylesheet"]')) {
@@ -113,6 +114,56 @@ describe('render harness: fails closed', () => {
 		assert.deepEqual(errorsOf(r, 'album'), [
 			'theme "sepia": no rule in the CSS matches [data-theme="sepia"]; the page would show the default theme (set "baseTheme" if that is the default)'
 		]);
+	});
+});
+
+describe('render harness: the mode the theme store sets', () => {
+	/** @type {import('../gate/render.mjs').RenderReport} */
+	let r;
+	/** @param {string} theme */
+	const chip = (theme) => {
+		const dir = join(out('mode'), 'phone');
+		const html = readFileSync(join(dir, `chip.${theme}.html`), 'utf8');
+		const css = [...html.matchAll(/href="(assets\/[^"]+\.css)"/g)].map((m) => readFileSync(join(dir, m[1]), 'utf8')).join('\n');
+		const { window } = new JSDOM(html.replace('</head>', `<style>${css}</style></head>`));
+		const el = /** @type {Element} */ (window.document.querySelector('.chip'));
+		return { mode: window.document.documentElement.getAttribute('data-mode'), color: window.getComputedStyle(el).color };
+	};
+	test('renders the mode manifest', async () => {
+		r = await renderSite({ manifest: join(FIX, 'manifest-mode.mjs'), out: out('mode'), cache: false });
+	});
+	test('<html> carries data-mode from the kit registry, a theme.register() call the entry renders, or the manifest "modes"', () => {
+		assert.deepEqual(errorsOf(r, 'chip'), []);
+		assert.deepEqual(
+			['light', 'dark', 'paper', 'linen'].map((t) => [t, chip(t).mode]),
+			[
+				['light', 'light'],
+				['dark', 'dark'],
+				['paper', 'light'],
+				['linen', 'light']
+			]
+		);
+	});
+	test('a consumer rule keyed on [data-mode="light"] applies in the light pages only', () => {
+		assert.equal(chip('light').color, 'rgb(20, 20, 20)');
+		assert.equal(chip('paper').color, 'rgb(20, 20, 20)');
+		assert.equal(chip('dark').color, 'rgb(200, 200, 200)');
+	});
+	test('a theme with no known mode fails when the CSS keys rules on [data-mode]', () => {
+		assert.deepEqual(errorsOf(r, 'unknown'), [
+			'theme "mystery": the CSS keys rules on [data-mode] but the theme has no known mode; register it with theme.register() in a module the entry renders, or set "modes" in the manifest'
+		]);
+	});
+	test('a theme with no known mode renders without data-mode when no rule keys on it', async () => {
+		const r2 = await renderSite({ manifest: join(FIX, 'manifest-theme.mjs'), out: out('theme-nomode'), cache: false });
+		assert.ok(!r2.errors.some((e) => /data-mode/.test(e.message)));
+	});
+	test('"modes" names light or dark only', async () => {
+		const dir = mkdtempSync(join(TMP, 'modes-'));
+		const file = join(dir, 'manifest.mjs');
+		writeFileSync(file, `export default { modes: { paper: 'dim' }, entries: [{ id: 'a', view: '${join(FIX, 'views/ModeChip.svelte')}' }] };\n`);
+		const bad = await renderSite({ manifest: file, out: join(dir, 'out'), cache: false });
+		assert.deepEqual(bad.errors, [{ entry: '*', message: '"modes" gives theme "paper" the mode "dim" (light or dark)' }]);
 	});
 });
 

@@ -9,6 +9,7 @@ import { describe, elements, parse, querySelectorAll, textContent } from './html
 import { lockOut } from './lock.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const THEME_STORE = ['../src/lib/stores/theme.svelte.ts', '../dist/stores/theme.svelte.js'].map((f) => resolve(HERE, f)).find((f) => existsSync(f));
 export const VIEWPORTS = /** @type {const} */ (['phone', 'desktop']);
 export const DEFAULT_NOW = '2026-01-01T00:00:00.000Z';
 export const BUSY = [
@@ -34,6 +35,7 @@ const ASSET_ATTRS = {
 	input: ['src']
 };
 const CSS_MODULE = /\.(css|scss|sass|less|styl|stylus|pcss|postcss)(?:$|\?)|[?&]lang\.css(?:$|&)/;
+const MODE_RULE = /\[\s*data-mode\b/;
 const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
 
 /**
@@ -64,6 +66,7 @@ const NOT_STYLE = /[?&](inline|url|raw)(?:$|&|=)/;
  *   css?: string[],
  *   themes?: string[],
  *   themeAttribute?: string,
+ *   modes?: Record<string, 'light' | 'dark'>,
  *   baseTheme?: string,
  *   lang?: string,
  *   head?: string,
@@ -149,6 +152,8 @@ function validate(manifest, dir, themes) {
 		for (const theme of t ?? []) if (!/^[a-z0-9_-]+$/i.test(theme)) bad(`theme "${theme}" must be letters, digits, "_" or "-"`);
 	}
 	for (const css of manifest.css ?? []) if (!existsSync(resolve(dir, css))) errors.push({ entry: '*', message: `global CSS ${css} does not exist` });
+	for (const [id, mode] of Object.entries(manifest.modes ?? {}))
+		if (mode !== 'light' && mode !== 'dark') errors.push({ entry: '*', message: `"modes" gives theme "${id}" the mode ${JSON.stringify(mode)} (light or dark)` });
 	return errors;
 }
 
@@ -426,11 +431,11 @@ const stripScripts = (html) => html.replace(/<script\b[\s\S]*?<\/script>/gi, '')
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * @param {{ lang: string, themeAttribute: string, theme: string, title: string, head: string, css: string[], svelteHead: string, body: string }} p
+ * @param {{ lang: string, themeAttribute: string, theme: string, mode: string | undefined, title: string, head: string, css: string[], svelteHead: string, body: string }} p
  */
 function page(p) {
 	return `<!doctype html>
-<html lang="${escapeHtml(p.lang)}" ${p.themeAttribute}="${escapeHtml(p.theme)}">
+<html lang="${escapeHtml(p.lang)}" ${p.themeAttribute}="${escapeHtml(p.theme)}"${p.mode ? ` data-mode="${escapeHtml(p.mode)}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -614,6 +619,7 @@ async function renderUnlocked(options) {
 			vite_config: viteConfig ? hashFile(viteConfig, memo) : null,
 			css: manifest.css ?? [],
 			themeAttribute,
+			modes: manifest.modes ?? {},
 			baseTheme: manifest.baseTheme ?? null,
 			lang: manifest.lang ?? 'en',
 			head: manifest.head ?? '',
@@ -728,6 +734,19 @@ async function renderUnlocked(options) {
 				}
 			}
 			for (const m of globalErrors) report.errors.push({ entry: '*', message: m });
+			/** @type {{ theme?: { all: { id: string, mode: string }[] } } | null} */
+			let store = null;
+			let storeError = '';
+			if (THEME_STORE) {
+				try {
+					store = await load(THEME_STORE);
+					globalDeps.add(THEME_STORE);
+				} catch (e) {
+					storeError = `; the theme registry did not load: ${/** @type {Error} */ (e).message.split('\n')[0]}`;
+				}
+			}
+			/** @param {string} id */
+			const modeOf = (id) => manifest.modes?.[id] ?? store?.theme?.all.find((t) => t.id === id)?.mode;
 			for (const d of globalDeps) hashFile(d, memo);
 
 			/** @type {Map<string, string>} */
@@ -816,6 +835,11 @@ async function renderUnlocked(options) {
 							`theme "${theme}": no rule in the CSS matches ${themeAttribute === 'class' ? `.${theme}` : `[${themeAttribute}="${theme}"]`}; the page would show the default theme (set "baseTheme" if that is the default)`
 						);
 					}
+					if (!modeOf(theme) && MODE_RULE.test(allCss)) {
+						problems.push(
+							`theme "${theme}": the CSS keys rules on [data-mode] but the theme has no known mode; register it with theme.register() in a module the entry renders, or set "modes" in the manifest${storeError}`
+						);
+					}
 				}
 				if (problems.length || globalErrors.length) {
 					for (const message of problems) report.errors.push({ entry: entry.id, message });
@@ -829,6 +853,7 @@ async function renderUnlocked(options) {
 						lang: manifest.lang ?? 'en',
 						themeAttribute,
 						theme,
+						mode: modeOf(theme),
 						title: entry.title ?? entry.id,
 						head: manifest.head ?? '',
 						css: entryCss,
