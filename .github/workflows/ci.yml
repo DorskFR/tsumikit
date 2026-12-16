@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - name: Install cssdiff
         env:
-          CSSDIFF_VERSION: 0.23.1
+          CSSDIFF_VERSION: 0.24.0
           ASSET: cssdiff-x86_64-linux-gnu
         run: |
           dir="$RUNNER_TEMP/cssdiff"

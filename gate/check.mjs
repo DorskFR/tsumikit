@@ -7,12 +7,12 @@ import { collectFiles } from '../lint/index.mjs';
 import { BREAKPOINTS } from '../lint/breakpoints.mjs';
 import { aggregate, BASELINE_VERSION, compare, fingerprint, judge, matcher, parseWidths, readBaseline, writeBaseline } from './baseline.mjs';
 import { elements, parse } from './html.mjs';
-import { createPool, defaultParallelism, hashFile, layout as layoutRun, run, stable, tokens as tokensRun } from './cssdiff.mjs';
+import { createPool, defaultParallelism, hashFile, layout as layoutRun, run, stable, tokensPlan, tokens as tokensRun, writeOwn } from './cssdiff.mjs';
 import { allowData, DATA_ATTRIBUTE } from './data-allowance.mjs';
 import { lockOut } from './lock.mjs';
 import { MODAL_ATTRIBUTE, renderSite } from './render.mjs';
 
-export const MIN_CSSDIFF = '0.23.1';
+export const MIN_CSSDIFF = '0.24.0';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LINT_CLI = join(HERE, '..', 'lint', 'cli.mjs');
 export const DEFAULT_CONSTRAINTS = join(HERE, 'constraints.default.json');
@@ -845,6 +845,11 @@ async function runUnlocked(config, options) {
 	/** @type {Map<string, string>} */
 	const ownWidths = new Map();
 	for (const e of report?.entries ?? []) for (const [vp, spec] of Object.entries(e.widths ?? {})) ownWidths.set(`${vp}/${e.id}`, spec);
+	const tokensOn = cd.tokens !== false && !why;
+	/** @type {Promise<Awaited<ReturnType<typeof layoutRun>>[]>} */
+	let desktopRuns = Promise.resolve([]);
+	/** @type {string[]} */
+	let censusPages = [];
 	for (const vp of /** @type {const} */ (['phone', 'desktop'])) {
 		const stage = `layout:${vp}`;
 		if (why || constraintsError) {
@@ -885,9 +890,14 @@ async function runUnlocked(config, options) {
 				env,
 				pool,
 				cache: useCache,
-				partial: Boolean(only)
+				partial: Boolean(only),
+				census: vp === 'desktop' && tokensOn
 			});
 		});
+		if (vp === 'desktop' && tokensOn) {
+			desktopRuns = Promise.all(runs);
+			censusPages = pages;
+		}
 		cssdiffStages.push(
 			Promise.all(runs).then((done) => {
 				const merged = mergeLayoutRuns(done.map((d) => d.r));
@@ -908,24 +918,60 @@ async function runUnlocked(config, options) {
 		const pages = [...r.pages.phone, ...r.pages.desktop];
 		const args = scale ? ['--scale', scale === 'site' ? 'site' : at(scale)] : [];
 		const start = performance.now();
+		const plan = tokensPlan(out, pages, censusPages);
+		const ownDir = join(out, '.cssdiff-tokens');
+		writeOwn(out, ownDir, plan.own);
+		/** @type {Map<string, string[]>} */
+		const ownByViewport = new Map();
+		for (const p of plan.own.keys()) ownByViewport.set(p.split('/')[0], [...(ownByViewport.get(p.split('/')[0]) ?? []), p]);
+		const ownRuns = Promise.all(
+			[...ownByViewport].map(([vp, group]) =>
+				layoutRun({
+					bin,
+					tool: toolId,
+					stage: `tokens-census:${vp}`,
+					out,
+					from: ownDir,
+					pages: group,
+					args: ['--rule', 'zoom-blocked', '--state', 'none'],
+					key: null,
+					failOn: [],
+					jobs: jobs ?? undefined,
+					shards: cd.shards ?? (jobs ? parallel * 2 : 1),
+					timeout,
+					widths: 3,
+					cwd: dir,
+					env,
+					pool,
+					cache: useCache,
+					partial: Boolean(only),
+					census: true
+				})
+			)
+		);
 		cssdiffStages.push(
-			tokensRun({
-				bin,
-				tool: toolId,
-				out,
-				pages,
-				args,
-				key: { scale: scale && scale !== 'site' ? hashFile(at(scale)) : scale },
-				timeout,
-				cwd: dir,
-				env,
-				cache: useCache,
-				partial: Boolean(only)
-			}).then(({ r: r2, cached, timeout: used, distinct }) => {
-				const read = withDataMisuse(readTokens(r2, distinct, used, pages.length), out, pages);
-				const copies = pages.length - distinct;
+			Promise.all([desktopRuns, ownRuns]).then(async ([twins, own]) => {
+				const broken = own.find((o) => !o.census);
+				if (broken) return emit(readTokens(broken.r, plan.distinct.length, broken.timeout), start);
+				if (twins.some((t) => !t.census)) return blocked('tokens', 'layout:desktop did not finish, and its run takes the tokens census');
+				const { r: r2, cached, timeout: used } = await tokensRun({
+					bin,
+					tool: toolId,
+					out,
+					plan,
+					twins: twins.map((t) => /** @type {import('./cssdiff.mjs').Census} */ (t.census)),
+					own: own.map((o) => /** @type {import('./cssdiff.mjs').Census} */ (o.census)),
+					args,
+					key: { allow: DATA_ATTRIBUTE, scale: scale && scale !== 'site' ? hashFile(at(scale)) : scale },
+					timeout,
+					cwd: dir,
+					env,
+					cache: useCache,
+					partial: Boolean(only)
+				});
+				const read = withDataMisuse(readTokens(r2, plan.distinct.length, used, pages.length), out, pages);
 				const notes = [
-					...(copies ? [`${copies} page${copies === 1 ? '' : 's'} identical to another checked once`] : []),
+					...(plan.copies ? [`${plan.copies} page${plan.copies === 1 ? '' : 's'} identical to another checked once`] : []),
 					...(cached ? ['no page changed since the last run'] : [])
 				];
 				emit(notes.length ? { ...read, summary: [read.summary, ...notes].join('; ') } : read, start);

@@ -137,11 +137,11 @@ describe('tsumikit-check: one run reports every stage', () => {
 			'layout', '--json', '--device', 'mobile', '--config', merged, '--require-contrast-coverage', '90', '--stress', 'long',
 			join(TMP, 'out/.cssdiff-work/layout-phone/N/phone')
 		]);
-		assert.deepEqual(shard(/** @type {string[]} */ (desktop), 'desktop'), [
-			'layout', '--json', '--widths', '360..1280:40', '--config', merged, '--require-contrast-coverage', '90', '--stress', 'long',
+		assert.deepEqual(shard(/** @type {string[]} */ (desktop), 'desktop').with(3, String(desktop?.[3]).replace(/\/\d+\.census\.json$/, '/N.census.json')), [
+			'layout', '--json', '--tokens-out', join(TMP, 'out/.cssdiff-work/layout-desktop/N.census.json'), '--widths', '360..1280:40', '--config', merged, '--require-contrast-coverage', '90', '--stress', 'long',
 			join(TMP, 'out/.cssdiff-work/layout-desktop/N/desktop')
 		]);
-		assert.deepEqual(tokens, ['tokens', '--json', '--scale', join(FIX, 'scale.json'), join(TMP, 'out/.cssdiff-work/tokens')]);
+		assert.deepEqual(tokens, ['tokens', '--json', '--scale', join(FIX, 'scale.json'), '--census', join(TMP, 'out/.cssdiff-work/tokens/census.json')]);
 		const constraints = JSON.parse(readFileSync(merged, 'utf8')).constraints;
 		assert.deepEqual(constraints['action-rows'], [{ name: 'page actions', scope: 'main', max: 1 }]);
 		assert.ok(constraints['repeated-actions'].some((/** @type {{ name: string }} */ c) => c.name === 'page actions'));

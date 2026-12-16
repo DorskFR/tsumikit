@@ -64,12 +64,12 @@ describe('tsumikit-check: desktop widths', () => {
 		const log = join(TMP, 'widths.log');
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const desktop = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device'));
+		const desktop = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		const viewports = desktop?.[desktop.indexOf('--viewport') + 1];
 		assert.equal(viewports, breakpointWidths().split(',').map((w) => `${w}x900`).join(','));
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, cache: false, fullSweep: true, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const full = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device'));
+		const full = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		assert.deepEqual(full?.slice(full.indexOf('--widths'), full.indexOf('--widths') + 2), ['--widths', '320..1440:8']);
 	});
 
@@ -204,7 +204,7 @@ describe('tsumikit-check: shards and jobs', () => {
 		const env = envWith({ FAKE_CSSDIFF_FINDINGS: '1', FAKE_CSSDIFF_LOG: log });
 		writeFileSync(log, '');
 		const one = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 1 } }), { dir, cache: false, env });
-		assert.equal(calls(log).filter((a) => a[0] === 'layout').length, 2);
+		assert.equal(calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked')).length, 2);
 		writeFileSync(log, '');
 		const many = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 3 } }), { dir, cache: false, env });
 		assert.equal(calls(log).filter((a) => a[0] === 'layout' && a.includes('--device')).length, 3, 'phone: 4 pages in 3 shards');
@@ -219,12 +219,12 @@ describe('tsumikit-check: shards and jobs', () => {
 		const log = join(TMP, 'jobs.log');
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const plain = calls(log).filter((a) => a[0] === 'layout');
+		const plain = calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked'));
 		assert.equal(plain.length, 2);
 		assert.ok(plain.every((a) => !a.includes('--jobs')));
 		writeFileSync(log, '');
 		await runCheck(config(dir, { cssdiff: { jobs: 1 } }), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const sharded = calls(log).filter((a) => a[0] === 'layout');
+		const sharded = calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked'));
 		assert.ok(sharded.length > 2, 'more than one call per viewport');
 		assert.ok(sharded.every((a) => a.slice(2, 4).join(' ') === '--jobs 1'));
 	});

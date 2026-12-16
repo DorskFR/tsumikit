@@ -7,11 +7,11 @@ One command for `npm run lint` that checks the source and the rendered layout, w
 1. `tsumikit-lint` on your source;
 2. `tsumikit-render`: your views rendered to static pages with Svelte's server renderer, through your own Vite config;
 3. `cssdiff layout` on those pages: phone pages with `--device mobile`, desktop pages at every kit breakpoint and the pixel on each side (an entry may set its own `widths`);
-4. `cssdiff tokens` on all of them.
+4. `cssdiff tokens` on all of them, from the values the desktop `layout` run records (`--tokens-out`): no second page load.
 
 Every stage reports, even when another fails. A stage that cannot run is `blocked`, never passed. Any finding, error or blocked stage exits 1.
 
-It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.23.1 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
+It needs [cssdiff](https://github.com/DorskFR/cssdiff) 0.24.0 or newer, found through `CSSDIFF_BIN` or else `PATH`. A missing or older binary fails the run and prints the install steps.
 
 Static markup proves layout, contrast and tokens for the states you render. It proves nothing about runtime behaviour (playback, real loading times, transitions): keep those in browser QA (`tsumikit-floor`).
 
@@ -126,7 +126,7 @@ One run at a time uses an output directory: a second `tsumikit-check` on the sam
 | Parallelism | one cssdiff call per viewport, using every CPU | `cssdiff.jobs` (e.g. 1): the pages to check split into shards run side by side, `parallel` at once |
 | Entries | all | `--entries 'atoms.Button.*,route.index'`: ids or globs, for local iteration |
 
-Asset names are content hashes, so a page's HTML changes whenever its CSS, fonts or images do. Tokens compare every page with every other (near-duplicates), so one changed page re-runs them all; an unchanged set reuses the last result. tokens lays each page out at its own viewports, so byte-identical pages (an entry's phone and desktop render) are checked once, and an element counts once in a value's `elements`. An `--entries` run caches its tokens result apart from the full run's.
+Asset names are content hashes, so a page's HTML changes whenever its CSS, fonts or images do. Tokens read the values each desktop page renders at its layout widths, cached with that page's layout result. Byte-identical pages (an entry's phone and desktop render) are checked once, and an element counts once in a value's `elements`. A page with consumer data marks, or with no desktop copy, gets a cheap census-only run on its allowance copy at cssdiff's default viewports. Tokens compare every page with every other (near-duplicates) in one `tokens --census` call, which an unchanged census skips. An `--entries` run caches its tokens result apart from the full run's.
 
 A shard fails closed: a cssdiff call that checks fewer pages than it was given, reports one it was not given, or exits with another code than its findings mean is an error, and nothing from it is reused.
 
@@ -161,7 +161,7 @@ Several refs pushed at once are each checked against the same run. A ref whose c
 $ npx tsumikit-check
 tsumikit-check: manifest design/manifest.mjs, themes light,dark, widths breakpoints (320,390,639,640,641,767,768,769,1023,1024,1025,1280,1440)
 ok      lint           no problems in 41 files  (0.4s)
-ok      cssdiff        0.23.1 at /home/me/.local/bin/cssdiff  (0.0s)
+ok      cssdiff        0.24.0 at /home/me/.local/bin/cssdiff  (0.0s)
 ok      render         12 rendered, 0 unchanged; 48 pages  (3.1s)
 FAIL    layout:phone   2 errors, 0 warnings on 24 pages  (1.2s)
         row-mismatch     phone/album.dark.html html > body > main > … > button.btn-box-lg[2]  height differs from …  390–844px

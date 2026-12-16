@@ -3,14 +3,15 @@
 // single-line text wraps past a fixed character budget (nothing clips it, so "truncate" does not excuse it),
 // contrast reads inline colours only, an action row is a parent whose children are all controls, four to a row,
 // insets are validated but never reported, the text a contrast exception selects is reported as excused.
-// With FAKE_CSSDIFF_INLINE_TOKENS, tokens reports inline hex colours.
-import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+// With FAKE_CSSDIFF_INLINE_TOKENS, tokens reports inline hex colours. layout --tokens-out writes a census of each
+// page's inline hex colours and tag count; tokens reports on that census, or on census files with --census.
+import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const args = process.argv.slice(2);
 if (process.env.FAKE_CSSDIFF_LOG) appendFileSync(process.env.FAKE_CSSDIFF_LOG, `${JSON.stringify(args)}\n`);
 if (args[0] === '--version') {
-	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.23.1'}\n`);
+	process.stdout.write(`cssdiff ${process.env.FAKE_CSSDIFF_VERSION ?? '0.24.0'}\n`);
 	process.exit(0);
 }
 if (process.env.FAKE_CSSDIFF_SLEEP) await new Promise((r) => setTimeout(r, Number(process.env.FAKE_CSSDIFF_SLEEP)));
@@ -25,34 +26,53 @@ const flag = (name) => {
 const site = args[args.length - 1];
 const list = (dir) =>
 	readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? list(join(dir, f)).map((g) => `${f}/${g}`) : f.endsWith('.html') ? [f] : []));
-const pages = list(site).slice(Number(process.env.FAKE_CSSDIFF_DROP ?? 0));
+const census = flag('--census');
+const pages = census ? [] : list(site).slice(Number(process.env.FAKE_CSSDIFF_DROP ?? 0));
 const fail = process.env.FAKE_CSSDIFF_FINDINGS === '1';
 // FAKE_CSSDIFF_FINDINGS marks the first page of the viewport, also when the gate passes it a shard of linked pages.
-const whole = existsSync(join(site, 'assets')) ? dirname(realpathSync(join(site, 'assets'))) : site;
-const marked = list(whole).sort()[0];
+const whole = census ? site : existsSync(join(site, 'assets')) ? dirname(realpathSync(join(site, 'assets'))) : site;
+const marked = census ? '' : list(whole).sort()[0];
+const pageCensus = (page) => {
+	const html = readFileSync(join(site, page), 'utf8');
+	const values = new Map([['tags', { category: 'tags', value: String((html.match(/</g) ?? []).length), elements: 1 }]]);
+	for (const m of html.matchAll(/style="([^"]*)"/g)) {
+		for (const d of m[1].split(';')) {
+			const [prop, value] = d.split(':').map((x) => x?.trim());
+			if (!value || !/^#[0-9a-f]{3,8}$/i.test(value)) continue;
+			const category = /background/.test(prop) || prop.startsWith('--') ? 'background' : 'color';
+			const v = values.get(`${category} ${value}`) ?? { category, value, elements: 0 };
+			v.elements++;
+			values.set(`${category} ${value}`, v);
+		}
+	}
+	return { page, values: [...values.values()] };
+};
 if (args[0] === 'tokens') {
-	if (process.env.FAKE_CSSDIFF_PAGES_LOG) appendFileSync(process.env.FAKE_CSSDIFF_PAGES_LOG, `${JSON.stringify(pages)}\n`);
-	const findings = fail ? [{ kind: 'off-scale', category: 'spacing', value: '13px', elements: 2, page: pages[0], element: 'html > body > main' }] : [];
+	const taken = census ? census.split(',').flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).pages) : pages.map(pageCensus);
+	const names = taken.map((c) => c.page);
+	if (new Set(names).size !== names.length) {
+		process.stderr.write('cssdiff: a page is in more than one census\n');
+		process.exit(2);
+	}
+	if (process.env.FAKE_CSSDIFF_PAGES_LOG) appendFileSync(process.env.FAKE_CSSDIFF_PAGES_LOG, `${JSON.stringify(names)}\n`);
+	const findings = fail ? [{ kind: 'off-scale', category: 'spacing', value: '13px', elements: 2, page: names[0], element: 'html > body > main' }] : [];
 	if (process.env.FAKE_CSSDIFF_INLINE_TOKENS) {
 		const seen = new Map();
-		for (const page of pages) {
-			for (const m of readFileSync(join(site, page), 'utf8').matchAll(/style="([^"]*)"/g)) {
-				for (const d of m[1].split(';')) {
-					const [prop, value] = d.split(':').map((x) => x?.trim());
-					if (!value || !/^#[0-9a-f]{3,8}$/i.test(value)) continue;
-					const category = /background/.test(prop) || prop.startsWith('--') ? 'background' : 'color';
-					const key = `${category} ${value}`;
-					const f = seen.get(key) ?? { kind: 'off-scale', category, value, elements: 0, page, element: 'html > body > main' };
-					f.elements++;
-					seen.set(key, f);
-				}
+		for (const c of taken) {
+			for (const v of c.values) {
+				if (v.category === 'tags') continue;
+				const key = `${v.category} ${v.value}`;
+				const f = seen.get(key) ?? { kind: 'off-scale', category: v.category, value: v.value, elements: 0, page: c.page, element: 'html > body > main' };
+				f.elements += v.elements;
+				seen.set(key, f);
 			}
 		}
 		findings.push(...seen.values());
 	}
-	process.stdout.write(JSON.stringify({ viewports: ['1440x900'], pages: pages.length, categories: [], findings, errors: [] }));
+	process.stdout.write(JSON.stringify({ viewports: ['1440x900'], pages: taken.length, categories: [], findings, errors: [] }));
 	process.exit(findings.length ? 1 : 0);
 }
+const tokensOut = flag('--tokens-out');
 
 const KEYS = {
 	'action-rows': ['name', 'scope', 'max', 'controls', 'ignore'],
@@ -263,6 +283,7 @@ const report = pages.map((page) => {
 	return { page, findings, skipped, coverage };
 });
 
+if (tokensOut && !process.env.FAKE_CSSDIFF_NO_CENSUS) writeFileSync(tokensOut, JSON.stringify({ version: 1, device: phone ? 'mobile' : 'desktop', viewports: phone ? ['390x844', '844x390'] : ['1440x900'], pages: pages.map(pageCensus) }));
 await new Promise((done) => process.stdout.write(JSON.stringify({ viewports: phone ? ['390x844', '844x390'] : ['1440x900'], pages: report, errors: [] }), done));
 const blocking = report.some((p) => p.findings.some((f) => f.severity === 'error' && (!failOn.length || failOn.includes(f.rule))));
 const short = requireCoverage !== undefined && report.some((p) => p.coverage.some((c) => c.checked && (c.verified / c.checked) * 100 + 0.001 < Number(requireCoverage)));

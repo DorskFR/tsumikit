@@ -108,7 +108,12 @@ describe('per-entry widths', () => {
 			{ dir: TMP, cache: FRESH, env: envWith({ FAKE_CSSDIFF_LOG: log }) }
 		);
 		assert.equal(r.ok, true, JSON.stringify(r.stages.filter((s) => s.status !== 'pass'), null, 1));
-		const calls = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((a) => a[0] === 'layout');
+		const calls = readFileSync(log, 'utf8')
+			.trim()
+			.split('\n')
+			.map((l) => /** @type {string[]} */ (JSON.parse(l)))
+			.filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked'))
+			.map((a) => a.filter((x, i) => x !== '--tokens-out' && a[i - 1] !== '--tokens-out'));
 		const viewportArgs = calls.map((a) => a.slice(2, a.indexOf('--config')).join(' ')).sort();
 		assert.deepEqual(viewportArgs, [
 			'--device mobile',
