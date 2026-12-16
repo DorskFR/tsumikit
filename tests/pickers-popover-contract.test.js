@@ -34,10 +34,8 @@ test('FontScalePicker: A trigger opens a popover with a tick-marked slider over 
 
 test('ThemePicker: popover grid of data-theme scoped 2x2 swatches reading the raw palette, current ringed and pressed', () => {
 	assert.match(themePicker, /<span class="swatch" data-theme=\{id\} aria-hidden="true">/);
-	assert.match(themePicker, /\.q\.bg\s*{\s*background: var\(--c-bg\);/s);
-	assert.match(themePicker, /\.q\.surface\s*{\s*background: var\(--c-surface\);/s);
-	assert.match(themePicker, /\.q\.text\s*{\s*background: var\(--c-text\);/s);
-	assert.match(themePicker, /\.q\.accent\s*{\s*background: var\(--c-accent\);/s);
+	assert.match(themePicker, /const QUADRANTS = \['bg', 'surface', 'text', 'accent'\] as const;/);
+	assert.match(themePicker, /<i class="q \{q\}" style:background=\{id === 'dark' \? ROOT_PALETTE\[q\] : `var\(--c-\$\{q\}\)`\} data-tsu-data="color"><\/i>/);
 	assert.match(themePicker, /aria-pressed=\{!isAuto && t\.id === theme\.current\}/);
 	assert.match(themePicker, /class:current=\{!isAuto && t\.id === theme\.current\}/);
 	assert.match(themePicker, /\.cell\.current\s*{\s*border-color: var\(--accent\);/s);
@@ -51,7 +49,7 @@ test('the dark swatch carries the :root palette values (tokens.css stays theme-l
 	for (const k of ['bg', 'surface', 'text', 'accent']) {
 		const root = tokens.match(new RegExp(`^  --c-${k}: (#[0-9a-f]+);`, 'm'))?.[1];
 		assert.ok(root, k);
-		assert.match(themePicker, new RegExp(`\\.swatch\\[data-theme='dark'\\] \\.q\\.${k}\\s*{\\s*background: ${root};`), k);
+		assert.match(themePicker, new RegExp(`^\\t\\t${k}: '${root}',$`, 'm'), k);
 	}
 });
 

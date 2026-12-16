@@ -6,6 +6,8 @@
 	// (--c-bg, --c-surface, --c-text, --c-accent; the derived --bg etc. are
 	// resolved once at :root and would not re-scope). The root default theme
 	// has no [data-theme] block, so its swatch carries the :root values.
+	// The quadrants paint inline and are marked as data: they show a palette,
+	// not this page's design.
 	// Prerendered, the trigger swatch is unscoped: it shows the theme prepainted
 	// on <html> until hydration.
 	import type { ComponentProps } from 'svelte';
@@ -65,6 +67,13 @@
 			themes: theme.all.filter((t) => t.mode === mode),
 		}))
 	);
+	const QUADRANTS = ['bg', 'surface', 'text', 'accent'] as const;
+	const ROOT_PALETTE: Record<(typeof QUADRANTS)[number], string> = {
+		bg: '#0f1115',
+		surface: '#21262f',
+		text: '#e6e9ef',
+		accent: '#4cc3f0',
+	};
 	const named = (id: string) => theme.all.find((t) => t.id === id)?.label ?? id;
 	const autoCaption = $derived(`${autoLabel} · ${named(theme.pref.light)} / ${named(theme.pref.dark)}`);
 	const title = $derived(
@@ -79,7 +88,7 @@
 
 {#snippet swatch(id: string | undefined)}
 	<span class="swatch" data-theme={id} aria-hidden="true">
-		<i class="q bg"></i><i class="q surface"></i><i class="q text"></i><i class="q accent"></i>
+		{#each QUADRANTS as q (q)}<i class="q {q}" style:background={id === 'dark' ? ROOT_PALETTE[q] : `var(--c-${q})`} data-tsu-data="color"></i>{/each}
 	</span>
 {/snippet}
 
@@ -182,30 +191,6 @@
 	}
 	.q {
 		display: block;
-	}
-	.q.bg {
-		background: var(--c-bg);
-	}
-	.q.surface {
-		background: var(--c-surface);
-	}
-	.q.text {
-		background: var(--c-text);
-	}
-	.q.accent {
-		background: var(--c-accent);
-	}
-	.swatch[data-theme='dark'] .q.bg {
-		background: #0f1115;
-	}
-	.swatch[data-theme='dark'] .q.surface {
-		background: #21262f;
-	}
-	.swatch[data-theme='dark'] .q.text {
-		background: #e6e9ef;
-	}
-	.swatch[data-theme='dark'] .q.accent {
-		background: #4cc3f0;
 	}
 	.panel {
 		padding: var(--sp-2);
