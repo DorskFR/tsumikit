@@ -191,6 +191,7 @@ export default {
 	vite: '../vite.config.ts',               // your Vite config; its directory is the Vite root
 	css: ['../src/app.css'],                 // global CSS, in the order the app loads it
 	themeAttribute: 'data-theme',            // set on <html>; 'class' adds a class instead
+	modes: { brand: 'dark' },                // modes of themes no rendered module registers (see below)
 	baseTheme: 'dark',                       // the theme your CSS applies with no attribute, if any
 	lang: 'en',
 	head: '',                                // extra markup for every <head>
@@ -215,6 +216,8 @@ export default {
 ```
 
 The manifest may also be a JSON file, or export a bare array of entries. Paths are relative to the manifest.
+
+Each page's `<html>` carries what the theme store sets at runtime: the theme attribute and `data-mode="light|dark"`, so rules keyed on `[data-mode="light"]` are judged as the app shows them. The mode comes from `modes` in the manifest, else from the theme registry: the kit's themes and any `theme.register()` that runs in a module the entry renders. A theme registered only in your app's entry point (`main.ts`) needs its line in `modes`. A theme with no known mode renders without `data-mode`, and fails the render if the CSS keys a rule on `[data-mode]`.
 
 | Entry key | Meaning |
 | --- | --- |
@@ -257,6 +260,8 @@ Apps with `ssr = false` work: the harness renders the view components directly, 
 | A spinner, skeleton, `aria-busy="true"` or value-less `progressbar` in a `loaded` entry | `busy in a loaded state: …` |
 | An `expect` selector matched too few or too many times | `expected exactly 3 "li", found 1` |
 | A theme no rule in the CSS selects (other than `baseTheme`) | `theme "x": no rule in the CSS matches [data-theme="x"]` |
+| A theme with no known mode, when the CSS keys a rule on `[data-mode]` | `theme "x": the CSS keys rules on [data-mode] but the theme has no known mode…` |
+| A `modes` value other than `light` or `dark` | `"modes" gives theme "x" the mode "dim" (light or dark)` |
 
 A failed entry writes no page, so cssdiff never checks stale output.
 

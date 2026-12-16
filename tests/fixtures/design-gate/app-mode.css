@@ -1,0 +1,19 @@
+:root {
+	--bg: #111;
+	--text: #eee;
+}
+[data-theme='light'],
+[data-theme='paper'],
+[data-theme='linen'] {
+	--bg: #fff;
+	--text: #111;
+}
+[data-theme='mystery'] {
+	--bg: #222;
+}
+.chip {
+	color: rgb(200, 200, 200);
+}
+[data-mode='light'] .chip {
+	color: rgb(20, 20, 20);
+}
