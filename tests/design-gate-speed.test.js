@@ -64,12 +64,12 @@ describe('tsumikit-check: desktop widths', () => {
 		const log = join(TMP, 'widths.log');
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const desktop = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device'));
+		const desktop = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		const viewports = desktop?.[desktop.indexOf('--viewport') + 1];
 		assert.equal(viewports, breakpointWidths().split(',').map((w) => `${w}x900`).join(','));
 		writeFileSync(log, '');
 		await runCheck(config(dir), { dir, cache: false, fullSweep: true, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
-		const full = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device'));
+		const full = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		assert.deepEqual(full?.slice(full.indexOf('--widths'), full.indexOf('--widths') + 2), ['--widths', '320..1440:8']);
 	});
 
