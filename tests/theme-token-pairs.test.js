@@ -40,6 +40,7 @@ const resolve = (p, name, depth = 0) => {
 const READING_COLOURS = [
 	'--neutral-text',
 	'--violet-text',
+	'--teal-text',
 	'--accent-text',
 	'--info-text',
 	'--ok-text',
@@ -150,7 +151,7 @@ test('every text colour a component paints is a modelled reading colour or ink',
 
 test('every fill a component paints is a modelled surface, ink partner or text-free fill', () => {
 	const known = new Set([...TEXT_SURFACES, ...Object.values(INKS).flat(), ...TEXT_FREE_FILLS]);
-	const toneFill = /^--(accent|info|ok|warn|danger|neutral|violet|role-[a-z]+)-(tint|tint-strong|wash|line)$/;
+	const toneFill = /^--(accent|info|ok|warn|danger|neutral|violet|teal|role-[a-z]+)-(tint|tint-strong|wash|line)$/;
 	const loose = [...fillUsed].filter(([t]) => !known.has(t) && !toneFill.test(t)).map(([t, f]) => `${t} (${f})`);
 	assert.deepEqual(loose, []);
 });
@@ -225,6 +226,22 @@ for (const [id, p] of Object.entries(all)) {
 			}
 			const wash = /** @type {string} */ (resolve(p, `--${t}-wash`));
 			if (contrast(ink, wash) < TEXT_FLOOR) low.push(`--${t}-text on --${t}-wash`);
+		}
+		assert.deepEqual(low, []);
+	});
+}
+
+const HUES = ['violet', 'teal'];
+
+for (const [id, p] of Object.entries(all)) {
+	test(`${id}: hue text clears 4.5:1 on its tint over every surface`, () => {
+		const low = [];
+		for (const h of HUES) {
+			const ink = /** @type {string} */ (resolve(p, `--${h}-text`));
+			for (const s of TEXT_SURFACES) {
+				const f = tintOver(p, `--${h}-tint`, /** @type {string} */ (resolve(p, s)));
+				if (contrast(ink, f) < TEXT_FLOOR) low.push(`--${h}-text on --${h}-tint (${s}) ${contrast(ink, f).toFixed(2)}`);
+			}
 		}
 		assert.deepEqual(low, []);
 	});
