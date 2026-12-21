@@ -146,7 +146,7 @@ A page that stacks independent examples (a component catalog, a style guide) set
 | Rule | Flags |
 | --- | --- |
 | `overflow-x` | the page scrolls sideways; names the element that widens it |
-| `action-rows` | more than two rows made only of buttons stacked on each other (rows with text beside the button, navigation and rows separated by content do not count) |
+| `action-rows` | more than two rows made only of buttons stacked on each other (rows with text beside the button, navigation, rows separated by content and per-item rows inside `li`, `tr`, rows, options or menu items do not count) |
 | `control-mix` | icon-only buttons in one group where some are boxed and some bare (one boxed button among three or more is emphasis and passes) |
 | `row-height` | boxed controls on one row with different heights |
 | `duplicate-title` | the same title-sized text shown twice (list rows excluded) |

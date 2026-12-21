@@ -117,6 +117,7 @@ export function auditFloor(options) {
 	const BUSY =
 		'[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-tsu="Spinner"], [data-tsu="Skeleton"], .spinner, .skeleton';
 	const REPEATED = 'li, tr, [role="listitem"], [role="row"], [role="option"], [role="tab"], nav';
+	const ITEM = 'li, tr, [role="row"], [role="listitem"], [role="option"], [role="menuitem"]';
 
 	const modals = [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].filter(
 		(el) => el.matches(':modal, [aria-modal="true"]') && el.checkVisibility()
@@ -385,7 +386,7 @@ export function auditFloor(options) {
 		/** @type {Row[]} */
 		let stack = [];
 		for (const row of own) {
-			const pure = !contentBetween(row.top, row.bottom);
+			const pure = !contentBetween(row.top, row.bottom) && !row.items.every((el) => el.closest(ITEM));
 			const last = stack[stack.length - 1];
 			if (pure && last && !contentBetween(last.bottom, row.top)) stack.push(row);
 			else {

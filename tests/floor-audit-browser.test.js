@@ -75,13 +75,17 @@ test('album screen with stacked button rows, mixed icon styles and a repeated ti
 	assert.deepEqual(await audit(await fixture('album-good.html')), []);
 });
 
-test('action-rows ignores rows that carry text, rows separated by content, and navigation', { skip }, async () => {
+test('action-rows ignores rows that carry text, rows separated by content, navigation and per-item rows', { skip }, async () => {
 	const labelled = Array.from({ length: 5 }, (_, i) => `<div style="display:flex"><span>Setting ${i}</span><button class="boxed">Edit</button></div>`).join('');
 	assert.equal(count(await audit(labelled), 'action-rows'), 0);
 	const separated = Array.from({ length: 4 }, (_, i) => `<p>Section ${i}</p><div><button class="boxed">Act ${i}</button></div>`).join('');
 	assert.equal(count(await audit(separated), 'action-rows'), 0);
 	const nav = `<nav>${Array.from({ length: 4 }, (_, i) => `<div><button>Tab ${i}</button></div>`).join('')}</nav>`;
 	assert.equal(count(await audit(nav), 'action-rows'), 0);
+	const items = `<ul style="list-style:none;margin:0;padding:0">${Array.from({ length: 4 }, (_, i) => `<li><button class="boxed">Reply ${i}</button><button class="boxed">Hide ${i}</button></li>`).join('')}</ul>`;
+	assert.equal(count(await audit(items), 'action-rows'), 0);
+	const rows = `<div role="table">${Array.from({ length: 4 }, (_, i) => `<div role="row"><button class="boxed">Open ${i}</button></div>`).join('')}</div>`;
+	assert.equal(count(await audit(rows), 'action-rows'), 0);
 	const stacked = Array.from({ length: 3 }, (_, i) => `<div><button class="boxed">Act ${i}</button></div>`).join('');
 	assert.equal(count(await audit(stacked), 'action-rows'), 1);
 	assert.equal(count(await audit(stacked, { options: { maxActionRows: 3 } }), 'action-rows'), 0);

@@ -20,6 +20,16 @@
 		<div class="ig-field"><textarea aria-label="Message"></textarea></div>
 		<div class="ig-adorn ig-trailing"><button type="button">Send</button></div>
 	</div>
+	<ul>
+		{#each ['First', 'Second', 'Third'] as comment (comment)}
+			<li><div><button type="button">Reply to {comment}</button><button type="button">Hide {comment}</button></div></li>
+		{/each}
+	</ul>
+	<div role="table" aria-label="Threads">
+		{#each ['Alpha', 'Beta'] as thread (thread)}
+			<div role="row"><button type="button">Open {thread}</button></div>
+		{/each}
+	</div>
 	<div class="actions">
 		<button type="button">Export</button>
 		<button type="button">Share</button>
