@@ -1,0 +1,30 @@
+name: Setup
+description: Node with npm ci, and the pinned cssdiff on CSSDIFF_BIN
+inputs:
+  node-version:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - name: Install cssdiff
+      shell: bash
+      env:
+        CSSDIFF_VERSION: 0.24.0
+        ASSET: cssdiff-x86_64-linux-gnu
+      run: |
+        dir="$RUNNER_TEMP/cssdiff"
+        mkdir -p "$dir" && cd "$dir"
+        base="https://github.com/DorskFR/cssdiff/releases/download/v$CSSDIFF_VERSION"
+        curl -fsSL -o "$ASSET" "$base/$ASSET"
+        curl -fsSL -o SHA256SUMS "$base/SHA256SUMS"
+        grep "  $ASSET\$" SHA256SUMS | sha256sum -c -
+        chmod +x "$ASSET"
+        "./$ASSET" --version
+        echo "CSSDIFF_BIN=$dir/$ASSET" >> "$GITHUB_ENV"
+        test -d /usr/share/fonts/truetype/dejavu || sudo apt-get install -y fonts-dejavu-core
