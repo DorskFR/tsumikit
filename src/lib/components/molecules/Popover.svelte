@@ -281,15 +281,18 @@
 	}
 
 	// A panel taller than the room on either side of the trigger is capped at the
-	// larger side and scrolls inside; `place` then lands it on that side.
+	// larger side and scrolls inside; `place` then lands it on that side. The cap
+	// comes off before measuring: when an inner list does the scrolling, a capped
+	// panel's scrollHeight is the cap, so it would uncap, grow, re-cap and flip
+	// sides on every ResizeObserver tick.
 	function fit(t: HTMLElement, p: HTMLElement) {
+		p.style.removeProperty('max-height');
 		const natural = p.scrollHeight + p.offsetHeight - p.clientHeight;
 		const r = t.getBoundingClientRect();
 		const below = document.documentElement.clientHeight - r.bottom - 2 * gap;
 		const above = r.top - 2 * gap;
 		if (natural <= Math.max(below, above)) {
 			delete p.dataset.capped;
-			p.style.removeProperty('max-height');
 			return;
 		}
 		p.style.maxHeight = `${Math.floor(Math.max(below, above, 0))}px`;
