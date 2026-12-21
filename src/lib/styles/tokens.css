@@ -148,6 +148,9 @@
   --violet-tint: color-mix(in srgb, var(--c-violet) 12%, transparent);
   --violet-line: color-mix(in srgb, var(--c-violet) 40%, transparent);
   --violet-text: color-mix(in oklab, var(--c-violet) 75%, var(--text));
+  --teal-tint: color-mix(in srgb, var(--c-teal) 12%, transparent);
+  --teal-line: color-mix(in srgb, var(--c-teal) 40%, transparent);
+  --teal-text: color-mix(in oklab, var(--c-teal) 75%, var(--text));
   --skeleton: color-mix(in srgb, var(--text) 7%, transparent);
   --skeleton-highlight: color-mix(in srgb, var(--text) 13%, transparent);
   --redact: color-mix(in srgb, var(--text) 18%, transparent);
