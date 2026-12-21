@@ -34,7 +34,7 @@ const found = (r, keep) =>
 	[...new Set(r.stages.flatMap((s) => s.findings).filter(keep).map((f) => `${f.rule} ${f.page} ${(f.element ?? '').replace(/\.svelte-[a-z0-9]+/g, '')} ${f.message}`))].sort();
 
 describe('kit default action-rows: composite widgets and declared showcases', () => {
-	test('a radiogroup, a listbox, stacked disclosure toggles and a button inside a field are not action rows; a showcase counts unless allowShowcase', async () => {
+	test('a radiogroup, a listbox, stacked disclosure toggles, a button inside a field and per-item rows are not action rows; a showcase counts unless allowShowcase', async () => {
 		const r = await check('out-composite', {}, ['composite']);
 		assert.deepEqual(found(r, (f) => f.rule === 'action-rows'), [
 			'action-rows desktop/composite.light.html html > body > main 4 rows of actions, max 2',
@@ -46,7 +46,7 @@ describe('kit default action-rows: composite widgets and declared showcases', ()
 
 	test('allowShowcase widens every action-rows ignore, and the baseline sees it as the app’s own constraint', () => {
 		const plain = mergeConstraints(undefined, true)['action-rows'][0];
-		assert.equal(plain.ignore, 'nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox], [aria-expanded][aria-controls]:not([aria-haspopup]), [data-tsu=InputGroup] > .ig-adorn');
+		assert.equal(plain.ignore, 'nav, [role=navigation], [role=menu], [role=tablist], [role=radiogroup], [role=listbox], [aria-expanded][aria-controls]:not([aria-haspopup]), [data-tsu=InputGroup] > .ig-adorn, li, tr, [role=row], [role=listitem], [role=option], [role=menuitem]');
 		const shown = mergeConstraints(undefined, true, true);
 		assert.equal(shown['action-rows'][0].ignore, `${plain.ignore}, [data-floor-showcase]`);
 		assert.equal(constraintRecords(mergeConstraints(undefined, true), true)[0].kit, true);
