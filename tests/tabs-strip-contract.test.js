@@ -16,7 +16,7 @@ const src = normalize(tabs);
 test('panel is optional, so the tablist can stand alone as a document strip', () => {
 	assert.match(src, /panel\?: Snippet<\[string\]>;/);
 	assert.match(src, /\{#if panel\} <div role="tabpanel" id=\{panelId\}/);
-	assert.match(src, /const panelId = \$derived\(panel \? `\$\{baseId\}-panel` : undefined\);/);
+	assert.match(src, /const panelId = \$derived\(panelIdProp \?\? \(panel \? `\$\{baseId\}-panel` : undefined\)\);/);
 	assert.match(src, /aria-controls=\{panelId\}/);
 });
 

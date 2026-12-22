@@ -30,6 +30,14 @@
 		sheet={live.sheet ?? false}
 		bell={live.bell ?? true}
 		filters={live.filters}
+		tabs={live.tabs}
+		bind:tab={live.tab}
+		emptyTitle={live.emptyTitle}
+		onvisible={live.onvisible}
+		ontabchange={(id) => {
+			log('tabchange', id);
+			if (live.itemsByTab) live.items = live.itemsByTab[id];
+		}}
 		hasMore={live.hasMore}
 		loading={live.loading}
 		markAll={live.markAll ?? true}

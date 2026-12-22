@@ -321,6 +321,87 @@ for (const sheet of [false, true])
 		assert.deepEqual(t.logged().at(-1), ['openchange', false]);
 	});
 
+const tabs = [
+	{ id: 'waiting', label: 'Waiting', count: 1 },
+	{ id: 'old', label: 'Old', disabled: true },
+	{ id: 'news', label: 'News' }
+];
+const itemsByTab = { waiting: [approval, resolved], news: [info] };
+const tabbed = { tabs, itemsByTab, items: itemsByTab.waiting, unread: 4 };
+
+for (const [name, init] of /** @type {const} */ ([
+	['popover', { sheet: false }],
+	['sheet', { sheet: true }],
+	['side drawer', { bell: false }]
+]))
+	test(`center: tabs sit under the header and name the list as their panel (${name})`, async () => {
+		const t = render({ ...tabbed, ...init, filters: true });
+		await t.set({ open: true });
+		const tab = t.q('[role="tab"][aria-selected="true"]');
+		const panel = t.q('[role="tabpanel"]');
+		assert.equal(t.qa('[role="tabpanel"]').length, 1);
+		assert.ok(panel.classList.contains('nc-body'));
+		assert.match(tab.textContent ?? '', /Waiting/);
+		assert.equal(panel.getAttribute('aria-labelledby'), tab.id);
+		assert.equal(t.doc.getElementById(tab.id), tab);
+		assert.equal(tab.getAttribute('aria-controls'), panel.id);
+		assert.equal(t.q('[role="tablist"]').getAttribute('aria-label'), 'Notifications');
+		assert.deepEqual(
+			[...(t.q('.nc-head').parentElement?.children ?? [])].slice(0, 3).map((el) => el.classList[0]),
+			['nc-head', 'nc-tabs', 'nc-filters']
+		);
+		assert.equal(t.q('.nc-head [data-tsu="Badge"]'), null, 'the tabs carry the counts');
+		if (name !== 'side drawer') assert.equal(t.q('.pop-count, .btn-count').textContent, '4');
+
+		await t.click(t.qa('[role="tab"]')[2]);
+		await t.set({});
+		assert.equal(t.live.tab, 'news');
+		assert.deepEqual(t.logged(), [['openchange', true], ['tabchange', 'news']]);
+		assert.equal(t.q('[role="tabpanel"]'), panel);
+		assert.equal(panel.getAttribute('aria-labelledby'), t.qa('[role="tab"]')[2].id);
+		assert.deepEqual(t.qa('[data-tsu="NotificationItem"]').map((el) => el.dataset.id), ['i1']);
+	});
+
+test('center: arrows in the strip move between tabs, focus stays there and Escape closes', async () => {
+	for (const sheet of [false, true]) {
+		const t = render({ ...tabbed, sheet });
+		await t.set({ open: true });
+		const [waiting, , news] = t.qa('[role="tab"]');
+		waiting.focus();
+		await t.key(waiting, 'ArrowDown');
+		assert.equal(t.doc.activeElement, waiting);
+		await t.key(waiting, 'ArrowRight');
+		await t.set({});
+		assert.equal(t.doc.activeElement, news);
+		await t.key(news, 'Home');
+		await t.set({});
+		assert.equal(t.doc.activeElement, waiting);
+		assert.deepEqual(t.logged().slice(1), [['tabchange', 'news'], ['tabchange', 'waiting']]);
+		await t.key(waiting, 'Escape');
+		await t.set({});
+		assert.equal(t.live.open, false);
+	}
+});
+
+test('center: the parent can set the tab; that reports no change', async () => {
+	const t = render({ ...tabbed, tab: 'news', items: [] });
+	await t.set({ open: true });
+	const panel = t.q('[role="tabpanel"]');
+	assert.equal(panel.getAttribute('aria-labelledby'), t.qa('[role="tab"]')[2].id);
+	assert.equal(panel.tabIndex, 0, 'an empty panel is a tab stop');
+	await t.set({ tab: 'waiting', items: itemsByTab.waiting });
+	assert.equal(panel.getAttribute('aria-labelledby'), t.qa('[role="tab"]')[0].id);
+	assert.equal(panel.tabIndex, -1);
+	assert.deepEqual(t.logged(), [['openchange', true]]);
+});
+
+test('center: without tabs there is no strip, no tabpanel, and the title keeps its count', async () => {
+	const t = render({ items: [approval], open: true });
+	await t.set({});
+	assert.equal(t.q('.nc-tabs, [role="tablist"], [role="tabpanel"], .nc-body[id], .nc-body[aria-labelledby]'), null);
+	assert.equal(t.q('.nc-head [data-tsu="Badge"]').textContent?.trim(), '1');
+});
+
 test('dayLabel: today, yesterday, then a weekday date', () => {
 	const ref = new Date(2026, 10, 16, 9);
 	assert.equal(dayLabel(new Date(2026, 10, 16, 0, 5), ref), 'Today');

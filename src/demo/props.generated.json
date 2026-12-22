@@ -6072,6 +6072,19 @@
 				"description": "Show the All / Unread / Needs action chips."
 			},
 			{
+				"name": "tabs",
+				"type": "TabItem[]",
+				"optional": true,
+				"description": "A tab strip under the header. The parent swaps `items`, `emptyTitle`, `headerAction`… when the tab changes; the counts sit on the tabs, so the title shows none. Pass `unread` too: the bell keeps the total."
+			},
+			{
+				"name": "tab",
+				"type": "string",
+				"optional": true,
+				"bindable": true,
+				"description": "Selected tab id; the first enabled tab while unset."
+			},
+			{
 				"name": "title",
 				"type": "string",
 				"optional": true,
@@ -6180,6 +6193,12 @@
 				"name": "onopenchange",
 				"type": "(open: boolean) => void",
 				"optional": true
+			},
+			{
+				"name": "ontabchange",
+				"type": "(id: string) => void",
+				"optional": true,
+				"description": "The user picked another tab."
 			},
 			{
 				"name": "onvisible",
@@ -9166,6 +9185,12 @@
 				"type": "Snippet<[string]>",
 				"optional": true,
 				"description": "Content for the active tab. Omit it for a strip-only tablist."
+			},
+			{
+				"name": "panelId",
+				"type": "string",
+				"optional": true,
+				"description": "Id of the tabpanel. Without `panel` it names one rendered elsewhere: give that element `role=\"tabpanel\"`, this id and `aria-labelledby=\"{panelId}-tab-{value}\"`."
 			},
 			{
 				"name": "closable",
