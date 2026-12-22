@@ -11,11 +11,12 @@ const bundled = await esbuild.build({
 	stdin: {
 		contents: `import { render } from 'svelte/server';
 import Progress from '../src/lib/components/atoms/Progress.svelte';
+import ButtonGroup from '../src/lib/components/molecules/ButtonGroup.svelte';
 import CapBar from '../src/lib/components/molecules/CapBar.svelte';
 import GlyphStack from '../src/lib/components/molecules/GlyphStack.svelte';
 import Popover from '../src/lib/components/molecules/Popover.svelte';
 import { createRawSnippet } from 'svelte';
-export { render, Progress, CapBar, GlyphStack, Popover, createRawSnippet };`,
+export { render, ButtonGroup, Progress, CapBar, GlyphStack, Popover, createRawSnippet };`,
 		resolveDir: HERE,
 		loader: 'js'
 	},
@@ -27,7 +28,7 @@ export { render, Progress, CapBar, GlyphStack, Popover, createRawSnippet };`,
 	define: { 'import.meta.env.DEV': 'false' },
 	plugins: [sveltePlugin({ compilerOptions: { generate: 'server', css: 'injected' } })]
 });
-const { render, Progress, CapBar, GlyphStack, Popover, createRawSnippet } = await import(
+const { render, ButtonGroup, Progress, CapBar, GlyphStack, Popover, createRawSnippet } = await import(
 	`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`
 );
 
@@ -73,4 +74,9 @@ test('prerendered Popover trigger carries `counted` only with a count', () => {
 	const plain = rootClasses(Popover, { label: 'Menu', trigger }, 'pop-trigger');
 	assert.ok(!plain.includes('counted'), `unexpected counted in ${plain.join(' ')}`);
 	assert.ok(rootClasses(Popover, { label: 'Menu', trigger, count: 3 }, 'pop-trigger').includes('counted'));
+});
+
+test('ButtonGroup renders side by side on the server', () => {
+	const children = createRawSnippet(() => ({ render: () => '<span>x</span>' }));
+	assert.ok(!rootClasses(ButtonGroup, { label: 'Draft', children }, 'bgroup').includes('stacked'));
 });

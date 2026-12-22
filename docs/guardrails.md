@@ -20,7 +20,10 @@ Output is `file:line:col  rule  message` plus a per-rule summary; exit code is 1
 | --- | --- |
 | `no-raw-color` | hex / rgb / hsl literals outside `:root` / `[data-theme]` blocks (custom-property definitions and `var()`-composed colors are fine) |
 | `spacing-scale` | px / rem in padding, margin, gap, inset and top/right/bottom/left that is not a `--sp-*` token; `0` and `1px` hairlines allowed; suggests the token |
-| `no-raw-control` | raw `<button>`, `<input>`, `<select>`, `<textarea>` instead of the atoms |
+| `no-unknown-token` | `var(--x)` without a fallback when neither the kit nor the project defines `--x`: the browser drops the declaration silently. Names the nearest token (`--radius-md` → `--r-md`). Definitions are read from the whole project (the nearest `package.json`), its scripts and the stylesheets it imports, also when you lint one file |
+| `no-deprecated-token` | `var()` of `--fs-2xs`, `--fs-md`, `--fs-3xl`, `--fw-medium`, `--sp-1-5`, `--sp-5`, with the replacement. The tokens still work; a name your project defines itself is left alone |
+| `layout-gap` | a unitless or named `gap` (`"3"`, `"md"`) on `Stack`, `Cluster`, `AutoGrid`, `Card`, `MasterDetail`: `gap` is a CSS value, so these give no gap. Suggests the `--sp-*` token |
+| `no-raw-control` | raw `<button>`, `<input>`, `<select>`, `<textarea>` instead of the kit's; an input names its component by `type` (`radio` → `RadioGroup`, `file` → `FileButton`, `range` → `Slider`) |
 | `one-primary` | more than one `variant="primary"` that can render at the same time (if/else branches are exclusive, snippets are separate) |
 | `no-raw-font` | `font-family` other than `var(--font-*)`; `--font-mono` outside code-ish elements (use `--font-numeric` / `--font-label`) |
 | `breakpoints` | media-query widths other than 40rem/640px, 48rem/768px, 64rem/1024px (and their max-width complements like 39.999rem / 639.98px) |

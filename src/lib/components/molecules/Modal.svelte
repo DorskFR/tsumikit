@@ -433,7 +433,7 @@
 			bottom: 0;
 			right: 0;
 			width: var(--sp-3);
-			margin-right: calc(-1 * var(--sp-1-5));
+			margin-right: calc(var(--sp-3) / -2);
 			cursor: ew-resize;
 			touch-action: none;
 			z-index: 2;

@@ -168,6 +168,11 @@ function analyse(ctx) {
 	return {
 		cfg,
 		consts,
+		/** The kit export a component node renders, or null. @param {any} node */
+		kitName(node) {
+			const key = componentKey(node);
+			return key && !key.includes('#') ? (key === 'default' ? node.name : key) : null;
+		},
 		/** @param {any} node */
 		isHeader: (node) => matchesRole(componentKey(node), cfg.headers),
 		/** @param {any} node */

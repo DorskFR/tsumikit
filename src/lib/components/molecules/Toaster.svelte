@@ -459,7 +459,7 @@
 		flex: 1;
 		display: flex;
 		align-items: baseline;
-		gap: var(--sp-1-5);
+		gap: var(--sp-2);
 		min-width: 0;
 	}
 	.msg {

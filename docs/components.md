@@ -374,7 +374,9 @@ pages (`aria-current="page"`), ellipses and an optional `showRange` readout.
 Page mode: `bind:page` + `pageCount`. Offset mode: `bind:offset` + `limit` +
 `total` (page and count are derived, `offset` is written back). `onchange(page)`,
 `siblings` (1), `showEdges` (true), `size="sm" | "md"`, `label`. Under 24rem of
-container width it collapses to prev / "3 / 12" / next.
+container width it collapses to prev / "3 / 12" / next. In a flex row it takes
+the width of its page numbers and shrinks to the compact form; `grow` fills the
+row.
 
 ```svelte
 <Pagination bind:offset limit={20} total={412} showRange onchange={load} />
@@ -729,11 +731,14 @@ primaries get an on-accent divider). Each segment keeps its own `variant`,
 `tone`, `disabled` and `loading`, and its own tab stop: it is a `role="group"`
 named by `label`, not a roving radio like `SegmentedControl`. `size`, `control`
 and `collapseLabels` are defaults the segments read through context; a
-segment's own prop wins. `collapseLabels="mobile" | "container"` hides
-`<span data-label>` text in every segment below 40rem viewport or a 30rem query
-container (as `Button collapseLabel`), leaving icon-only segments named by the
-hidden text. Segments are direct children; labelled ones shrink and wrap their
-text rather than push the group past its container.
+segment's own prop wins. By default (`collapseLabels="auto"`) a group that no
+longer fits drops to its icons when every segment has one beside a
+`<span data-label>` (the hidden text stays the accessible name), and stacks its
+segments otherwise; the labels come back once there is room.
+`collapseLabels="mobile" | "container"` hides the label text at a fixed width
+instead, below a 40rem viewport or a 30rem query container (as
+`Button collapseLabel`), and `"never"` keeps the labels and cuts them. Segments
+are direct children.
 
 ```svelte
 <ButtonGroup label="Draft actions" size="sm" collapseLabels="container">

@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
 	import { kitLabel } from '#lib/labels.svelte.js';
+	import { scrollFocus } from '#lib/scroll-focus.js';
 	// Scrolling message feed: sticks to the bottom while the user is there,
 	// keeps the viewport still when older items are prepended, and offers a
 	// "jump to latest" pill once new items land while scrolled up.
@@ -126,7 +127,7 @@
 </script>
 
 <div data-tsu="ConversationFeed" class="feed-wrap {klass}" style={styleProp}>
-	<div class="feed" bind:this={scroller} {onscroll} {onfocusin}>
+	<div class="feed" bind:this={scroller} {onscroll} {onfocusin} {@attach scrollFocus(() => label)}>
 		{#if loadMore}
 			<LoadMore pill state={loadMore} onload={onloadmore} label={loadMoreLabel} />
 		{/if}
@@ -165,6 +166,10 @@
 		gap: var(--sp-3);
 		padding: var(--sp-3);
 		scroll-padding-block: var(--sp-2);
+	}
+	.feed:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.feed > * {
 		flex-shrink: 0;

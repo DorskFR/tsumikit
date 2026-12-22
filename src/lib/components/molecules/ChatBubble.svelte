@@ -162,7 +162,7 @@
 	}
 	@media (pointer: coarse) {
 		.meta {
-			row-gap: var(--sp-5);
+			row-gap: var(--sp-6);
 		}
 	}
 	.meta :global(.role-pill) {

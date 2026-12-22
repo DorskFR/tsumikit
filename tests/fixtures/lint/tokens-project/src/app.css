@@ -1,0 +1,5 @@
+@import '@dorsk/tsumikit/styles/app.css';
+@import '../shared/brand.css';
+:root {
+	--app-rail: 12rem;
+}

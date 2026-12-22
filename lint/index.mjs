@@ -6,13 +6,17 @@ import duplicateActionId from './rules/duplicate-action-id.mjs';
 import fixedContentWidth from './rules/fixed-content-width.mjs';
 import imgAlt from './rules/img-alt.mjs';
 import motion from './rules/motion.mjs';
+import layoutGap from './rules/layout-gap.mjs';
+import noDeprecatedToken from './rules/no-deprecated-token.mjs';
 import noRawColor from './rules/no-raw-color.mjs';
 import noRawControl from './rules/no-raw-control.mjs';
 import noRawFont from './rules/no-raw-font.mjs';
+import noUnknownToken from './rules/no-unknown-token.mjs';
 import onePrimary from './rules/one-primary.mjs';
 import pageInset from './rules/page-inset.mjs';
 import rawActionRow from './rules/raw-action-row.mjs';
 import spacingScale from './rules/spacing-scale.mjs';
+import { projectRoot, projectTokens } from './tokens.mjs';
 
 /**
  * @typedef {import('./context.mjs').Finding} Finding
@@ -27,7 +31,10 @@ export { DEFAULT_COMPOSITION, resolveComposition } from './rules/composition.mjs
 /** @type {LintRule[]} */
 export const RULES = [
 	noRawColor,
+	noUnknownToken,
+	noDeprecatedToken,
 	spacingScale,
+	layoutGap,
 	noRawControl,
 	onePrimary,
 	noRawFont,
@@ -168,13 +175,23 @@ export async function lintPaths(paths, { rules = RULES, cwd = process.cwd(), ove
 	const findings = [];
 	/** @type {{ file: string, rules: string[] }[]} */
 	const exempt = [];
+	/** @type {Map<string, ReturnType<typeof projectTokens>>} */
+	const projects = new Map();
+	const needsTokens = rules.some((r) => r === noUnknownToken || r === noDeprecatedToken);
+	/** @param {string} file */
+	const tokensOf = (file) => {
+		const root = projectRoot(resolve(cwd, file), cwd);
+		let tokens = projects.get(root);
+		if (!tokens) projects.set(root, (tokens = projectTokens(root)));
+		return tokens;
+	};
 	for (const file of files) {
 		const source = await readFile(file, 'utf8');
 		const off = overrides.length ? disabledFor(overrides, relative(base, resolve(cwd, file)).split(sep).join('/')) : new Set();
 		const own = off.size ? rules.filter((r) => !off.has(r.id)) : rules;
 		const skipped = rules.filter((r) => off.has(r.id)).map((r) => r.id);
 		if (skipped.length) exempt.push({ file: relative(cwd, file) || file, rules: skipped });
-		const result = lintSource(relative(cwd, file) || file, source, own, options);
+		const result = lintSource(relative(cwd, file) || file, source, own, needsTokens ? { tokens: tokensOf(file), ...options } : options);
 		findings.push(...result.findings);
 	}
 	return { files: files.length, findings, exempt };

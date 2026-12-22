@@ -62,6 +62,7 @@
 
 <script lang="ts" generics="T">
 	import { kitLabel } from '#lib/labels.svelte.js';
+	import { scrollFocus } from '#lib/scroll-focus.js';
 	// Generic, accessible data table. Columns are typed against the row type; a
 	// column renders row[key] by default, a `get` accessor, or a custom
 	// `cellSnippets[key]` snippet for full control (badges, actions…). Sticky
@@ -483,6 +484,7 @@
 
 <div
 	bind:this={wrapEl}
+	{@attach scrollFocus(() => kitLabel('table'))}
 	data-dt={uid}
 	class="dt-scroll {klass}"
 	style={styleProp}
@@ -759,6 +761,11 @@
 		border: var(--edge-width) solid var(--surface-edge);
 		border-radius: var(--r-lg);
 		container-type: inline-size;
+	}
+	.dt-scroll:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
+		border-radius: var(--r-lg);
 	}
 	/* Edge shadows on a side with hidden columns: a zero-height layer pinned to
 	   the scrollport, so the shadows stay put while the table scrolls under them. */

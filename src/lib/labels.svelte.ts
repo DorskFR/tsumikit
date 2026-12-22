@@ -27,6 +27,7 @@ export interface KitLabels {
 	closeNotifications: Text;
 	closePanel: Text;
 	closeTab: Text;
+	code: Text;
 	confirm: Text;
 	copied: Text;
 	copy: Text;
@@ -103,6 +104,7 @@ export interface KitLabels {
 	seek: Text;
 	select: Text;
 	selectAll: Text;
+	scrollArea: Text;
 	selected: Numbered;
 	selection: Text;
 	selectPlaceholder: Text;
@@ -118,6 +120,7 @@ export interface KitLabels {
 	soundReducedMotionHint: Text;
 	startRotation: Text;
 	stopRotation: Text;
+	table: Text;
 	tabs: Text;
 	textSize: Text;
 	textSizeValue: Named;
@@ -156,6 +159,7 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 	closeNotifications: 'Close notifications',
 	closePanel: 'Close panel',
 	closeTab: 'Close tab',
+	code: 'Code',
 	confirm: 'Confirm',
 	copied: 'Copied',
 	copy: 'Copy',
@@ -233,6 +237,7 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 	seek: 'Seek',
 	select: 'Select',
 	selectAll: 'Select all',
+	scrollArea: 'Scrollable content',
 	selected: (n: number) => `${n} selected`,
 	selection: 'Selection',
 	selectPlaceholder: 'Select…',
@@ -249,6 +254,7 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 		'Decorative sounds are muted because your system asks for reduced motion.',
 	startRotation: 'Start automatic rotation',
 	stopRotation: 'Stop automatic rotation',
+	table: 'Table',
 	tabs: 'Tabs',
 	textSize: 'Text size',
 	textSizeValue: (level: string) => `Text size: ${level}`,

@@ -1106,10 +1106,10 @@
 			},
 			{
 				"name": "collapseLabels",
-				"type": "'never' | 'mobile' | 'container'",
+				"type": "'auto' | 'never' | 'mobile' | 'container'",
 				"optional": true,
-				"default": "'never'",
-				"description": "Hide `[data-label]` children of every segment below 40rem viewport (`mobile`) or a 30rem query container (`container`), leaving icons."
+				"default": "'auto'",
+				"description": "`auto` reacts once a label no longer fits: segments drop to their icon when each has one beside a `[data-label]`, else they stack. `mobile` (below a 40rem viewport) and `container` (a 30rem query container) hide `[data-label]` at a fixed width; `never` keeps the labels and cuts them."
 			},
 			{
 				"name": "class",

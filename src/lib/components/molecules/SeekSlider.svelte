@@ -353,7 +353,7 @@
 	.seek-tip {
 		position: absolute;
 		left: 0;
-		bottom: calc(var(--sp-1-5) + var(--sp-2));
+		bottom: calc(var(--sp-3) + var(--sp-0-5));
 		transform: translateX(-50%);
 		display: flex;
 		flex-direction: column;

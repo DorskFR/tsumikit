@@ -88,7 +88,7 @@
 	.toggle-group {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--sp-1-5);
+		gap: var(--sp-2);
 		min-width: 0;
 	}
 	.toggle-group.equal {

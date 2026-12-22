@@ -207,7 +207,8 @@
 
 	let el = $state<HTMLElement | null>(null);
 	const explicitName = $derived(rest['aria-label'] ?? rest['aria-labelledby']);
-	const ariaLabel = $derived(rest['aria-label'] ? withCount(rest['aria-label']) : undefined);
+	let hiddenLabel = $state<string | undefined>(undefined);
+	const ariaLabel = $derived(rest['aria-label'] ? withCount(rest['aria-label']) : hiddenLabel);
 	$effect(() => {
 		if (!el || collapseLabel === 'never' || explicitName) return;
 		const node = el;
@@ -215,14 +216,15 @@
 			const labels = Array.from(node.querySelectorAll('[data-label]'), (n) => n.textContent?.trim())
 				.filter(Boolean)
 				.join(' ');
-			const text = labels && withCount(labels);
-			if (text) node.setAttribute('aria-label', text);
-			else node.removeAttribute('aria-label');
+			hiddenLabel = labels ? withCount(labels) : undefined;
 		};
 		sync();
 		const observer = new MutationObserver(sync);
 		observer.observe(node, { childList: true, characterData: true, subtree: true });
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			hiddenLabel = undefined;
+		};
 	});
 </script>
 
@@ -263,6 +265,7 @@
 	class:btn-chip={chip}
 	class:btn-collapse-mobile={collapseLabel === 'mobile'}
 	class:btn-collapse-container={collapseLabel === 'container'}
+	class:btn-collapse-always={collapseLabel === 'always'}
 	class:hit-compact={hitArea === 'compact'}
 	class:btn-tone-accent={t === 'accent'}
 	class:btn-tone-success={t === 'ok'}
@@ -718,6 +721,13 @@
 
 	/* Label collapse: `[data-label]` children disappear below the threshold and
 	   the button falls back to icon-only padding. */
+	.btn-collapse-always :global([data-label]) {
+		display: none;
+	}
+	.btn-collapse-always {
+		padding: var(--sp-2);
+		gap: 0;
+	}
 	@media (max-width: 39.999rem) {
 		.btn-collapse-mobile :global([data-label]) {
 			display: none;

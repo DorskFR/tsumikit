@@ -3,6 +3,8 @@
 	// quotes, lists and images, driven by the --md-* tokens. Feed it rendered
 	// `html` or children markup.
 	import type { Snippet } from 'svelte';
+	import { kitLabel } from '#lib/labels.svelte.js';
+	import { scrollFocusWithin } from '#lib/scroll-focus.js';
 	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '#lib/trusted-html.js';
 
 	let {
@@ -27,12 +29,14 @@
 		class?: string;
 		style?: string;
 	} = $props();
+
+	const focusScrollers = scrollFocusWithin('pre, table', (node) => kitLabel(node.tagName === 'TABLE' ? 'table' : 'code'));
 </script>
 
 {#if sanitize && html !== undefined}
-	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp} {@attach sanitizedHTML(html, sanitize === true ? {} : sanitize)}></div>
+	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp} {@attach sanitizedHTML(html, sanitize === true ? {} : sanitize)} {@attach focusScrollers}></div>
 {:else}
-	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp}>
+	<div data-tsu="Prose" class="prose {klass}" class:compact class:wrap style={styleProp} {@attach focusScrollers}>
 		{#if html !== undefined}{@html html}{:else}{@render children?.()}{/if}
 	</div>
 {/if}
@@ -132,6 +136,10 @@
 	.wrap :global(pre code) {
 		width: auto;
 	}
+	.prose :global(:is(pre, table):focus-visible) {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
+	}
 	.prose :global(blockquote) {
 		margin: 0;
 		padding-inline-start: var(--sp-3);
@@ -141,7 +149,7 @@
 	.prose :global(ul),
 	.prose :global(ol) {
 		margin: 0;
-		padding-inline-start: var(--sp-5);
+		padding-inline-start: var(--sp-6);
 	}
 	.prose :global(li + li) {
 		margin-top: var(--sp-1);

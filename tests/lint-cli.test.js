@@ -52,7 +52,7 @@ test('cli exits 2 on unknown rules, options and paths', async () => {
 test('cli --list-rules and --help', async () => {
 	const list = await cliRun(['--list-rules']);
 	assert.equal(list.code, 0);
-	assert.equal(list.stdout.trim().split('\n').length, 12);
+	assert.equal(list.stdout.trim().split('\n').length, 15);
 	const help = await cliRun(['--help']);
 	assert.match(help.stdout, /tsumikit-lint-ignore/);
 });
