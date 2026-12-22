@@ -579,6 +579,14 @@
 		vertical-align: middle;
 		margin-block: calc(-1 * var(--sp-2));
 	}
+	/* Several elements are a row laid out like the trigger, as in Button. */
+	.pop-label:has(> :global(:not(.icon) ~ :not(.icon))) {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: inherit;
+		justify-content: inherit;
+		gap: inherit;
+	}
 	.pop-trigger.trigger-primary {
 		background: var(--btn-primary-fill);
 		border-color: var(--btn-primary-edge);
