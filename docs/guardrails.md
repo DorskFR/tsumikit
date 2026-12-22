@@ -47,6 +47,16 @@ padding: 3px;
 
 Omit the rule id to ignore every rule on that line (composition rules excepted, see below). In app code, read the breakpoint list from `breakpoints` in the main entry.
 
+### Adopting the lint in an app with existing findings
+
+```sh
+npx tsumikit-lint --baseline tsumikit-lint.baseline.json --write-baseline src   # once
+npx tsumikit-lint --baseline tsumikit-lint.baseline.json src                    # hook, CI
+npx tsumikit-lint --baseline tsumikit-lint.baseline.json --prune-baseline src   # after fixing some
+```
+
+The baseline holds a number of findings per file and rule, so moving lines does not disturb it. A file with more findings of a rule than recorded fails and lists all of them; fewer also fails until you prune, so the numbers only go down. `--write-baseline` refuses to replace an existing file and `--prune-baseline` never adds. Linting only the staged files works: entries for other files are left alone. A renamed file counts as new. After an upgrade that adds rules, delete the file and write it again.
+
 ### Composition rules
 
 The last four rules stop source from going around the kit's page composition: the header owns the title, one primary and the ordered secondaries (with overflow to More), the shell owns gutters and column width.

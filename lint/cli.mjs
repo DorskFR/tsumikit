@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { applyLintBaseline, countFindings, readLintBaseline, writeLintBaseline } from './baseline.mjs';
 import { RULES, lintPaths, resolveComposition, resolveOverrides, selectRules } from './index.mjs';
 
 const HELP = `tsumikit-lint [options] [paths...]
@@ -14,6 +15,11 @@ Options:
   --disable <id>     skip this rule (repeatable, comma-separated);
                      composition rules cannot be disabled
   --config <file>    JSON config (default ./tsumikit-lint.config.json when present)
+  --baseline <file>  pass findings recorded in this file, fail on any beyond it and
+                     on entries that are fixed (so it only shrinks)
+  --write-baseline   record today's findings in the --baseline file; refuses to
+                     replace an existing one
+  --prune-baseline   lower the --baseline file to what is left; never adds
   --list-rules       print the rule ids and exit
   -h, --help         show this help
 
@@ -31,7 +37,7 @@ ${RULES.map((r) => `  ${r.id.padEnd(20)} ${r.description}`).join('\n')}
 `;
 
 function parseArgs(argv) {
-	const opts = { json: false, only: [], disable: [], paths: [], config: '' };
+	const opts = { json: false, only: [], disable: [], paths: [], config: '', baseline: '', write: false, prune: false };
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
 		const next = () => {
@@ -45,11 +51,17 @@ function parseArgs(argv) {
 		else if (arg.startsWith('--disable=')) opts.disable.push(...arg.slice(10).split(','));
 		else if (arg === '--config') opts.config = next().join(',');
 		else if (arg.startsWith('--config=')) opts.config = arg.slice(9);
+		else if (arg === '--baseline') opts.baseline = next().join(',');
+		else if (arg.startsWith('--baseline=')) opts.baseline = arg.slice(11);
+		else if (arg === '--write-baseline') opts.write = true;
+		else if (arg === '--prune-baseline') opts.prune = true;
 		else if (arg === '--list-rules') opts.list = true;
 		else if (arg === '-h' || arg === '--help') opts.help = true;
 		else if (arg.startsWith('-')) throw new Error(`unknown option ${arg}`);
 		else opts.paths.push(arg);
 	}
+	if ((opts.write || opts.prune) && !opts.baseline) throw new Error('--write-baseline and --prune-baseline need --baseline <file>');
+	if (opts.write && opts.prune) throw new Error('use --write-baseline or --prune-baseline, not both');
 	return opts;
 }
 
@@ -117,7 +129,26 @@ async function main() {
 			return 2;
 		}
 	}
+	if (opts.write && existsSync(opts.baseline)) {
+		process.stderr.write(`tsumikit-lint: ${opts.baseline} exists; --prune-baseline lowers it. To record new findings, delete it first\n`);
+		return 2;
+	}
 	const result = await lintPaths(paths, { rules, ...config });
+	let held;
+	if (opts.baseline) {
+		try {
+			if (opts.write) writeLintBaseline(opts.baseline, countFindings(result.findings, opts.baseline, process.cwd()));
+			held = applyLintBaseline(readLintBaseline(opts.baseline), { ...result, rules: rules.map((r) => r.id) }, opts.baseline);
+		} catch (e) {
+			process.stderr.write(`tsumikit-lint: ${e.message}\n`);
+			return 2;
+		}
+		if (opts.prune && held.stale.length) {
+			writeLintBaseline(opts.baseline, held.next);
+			held.stale = [];
+		}
+		result.findings = held.findings;
+	}
 	if (opts.json) {
 		process.stdout.write(
 			`${JSON.stringify(
@@ -126,7 +157,8 @@ async function main() {
 					rules: rules.map((r) => r.id),
 					errorCount: result.findings.length,
 					findings: result.findings,
-					exempt: result.exempt
+					exempt: result.exempt,
+					...(held ? { baseline: { known: held.known, stale: held.stale } } : {})
 				},
 				null,
 				2
@@ -134,8 +166,12 @@ async function main() {
 		);
 	} else {
 		process.stdout.write(`${formatText(result)}\n`);
+		if (held) {
+			for (const s of held.stale) process.stdout.write(`${s.file}  ${s.rule}: ${s.recorded} recorded, ${s.left} left\n`);
+			process.stdout.write(`${held.known} known finding${held.known === 1 ? '' : 's'} in ${opts.baseline}${held.stale.length ? '; some are fixed, run --prune-baseline to lower it' : ''}\n`);
+		}
 	}
-	return result.findings.length ? 1 : 0;
+	return result.findings.length || held?.stale.length ? 1 : 0;
 }
 
 process.exitCode = await main();
