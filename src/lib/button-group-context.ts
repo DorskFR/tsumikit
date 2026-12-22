@@ -7,7 +7,7 @@ export const BUTTON_GROUP_KEY = Symbol('tsu-button-group');
 export type ButtonGroupContext = {
 	readonly size: ControlSize | undefined;
 	readonly control: boolean;
-	readonly collapseLabel: 'never' | 'mobile' | 'container';
+	readonly collapseLabel: 'never' | 'always' | 'mobile' | 'container';
 };
 
 export function setButtonGroupContext(ctx: ButtonGroupContext): ButtonGroupContext {

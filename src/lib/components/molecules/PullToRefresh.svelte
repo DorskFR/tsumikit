@@ -6,6 +6,7 @@
 	// past the threshold awaits `onrefresh` while a Spinner holds the slot.
 	// Mouse and keyboard users refresh through the page's own control.
 	import type { Snippet } from 'svelte';
+	import { scrollFocus } from '#lib/scroll-focus.js';
 	import Icon from '../atoms/Icon.svelte';
 	import Spinner from '../atoms/Spinner.svelte';
 	import { playSound } from '../../sound';
@@ -134,6 +135,7 @@
 	aria-busy={pending || undefined}
 	{onpointerdown}
 	{@attach scrollRoot}
+	{@attach scrollFocus(() => kitLabel('scrollArea'))}
 	{...rest}
 >
 	<div
@@ -164,6 +166,10 @@
 		overscroll-behavior-y: contain;
 		-webkit-overflow-scrolling: touch;
 		touch-action: pan-y;
+	}
+	.ptr:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.ptr-content {
 		transition: translate var(--dur-exit-slow) var(--ease-out);

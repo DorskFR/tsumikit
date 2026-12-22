@@ -10,6 +10,7 @@
 	// A chip shares almost nothing visually with Button, so it owns its own
 	// <button> + scoped styles rather than specializing the Button atom.
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { playSound } from '#lib/sound.js';
 	import { cutTitle } from './cut-title.js';
@@ -47,6 +48,21 @@
 
 	const t = $derived(canonicalTone(tone));
 
+	// CSS cannot see text nodes, so `:last-child` also matches an icon with text after it.
+	const markTrailingIcon: Attachment<HTMLElement> = (node) => {
+		const sync = () => {
+			let last = node.lastChild;
+			while (last && (last.nodeType === Node.COMMENT_NODE || !last.textContent?.trim()) && !(last instanceof Element)) {
+				last = last.previousSibling;
+			}
+			node.toggleAttribute('data-icon-last', last instanceof SVGElement);
+		};
+		sync();
+		const observer = new MutationObserver(sync);
+		observer.observe(node, { childList: true, characterData: true, subtree: true });
+		return () => observer.disconnect();
+	};
+
 	function click(e: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
 		const next = !pressed;
 		onclick?.(e);
@@ -76,7 +92,7 @@
 	class:tone-info={t === 'info'}
 	aria-pressed={'aria-pressed' in rest ? rest['aria-pressed'] : pressed}
 >
-	<span class="label" {@attach cutTitle}>{@render children?.()}</span>
+	<span class="label" {@attach cutTitle} {@attach markTrailingIcon}>{@render children?.()}</span>
 </button>
 
 <style>
@@ -135,8 +151,11 @@
 		text-overflow: ellipsis;
 		line-height: var(--lh-normal);
 	}
-	.label :global(.icon:not(:last-child)) {
+	.label :global(.icon) {
 		margin-inline-end: var(--sp-1);
+	}
+	.label[data-icon-last] :global(.icon:last-child) {
+		margin-inline-end: 0;
 	}
 	.toggle.grow {
 		flex: 1 1 0;

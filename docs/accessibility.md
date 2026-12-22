@@ -14,6 +14,9 @@
   table, roving tabindex + ↑/↓/Home/End), dialog; busy controls use
   `aria-disabled` + `aria-busy` so focus is never dropped; polite live region for
   toasts; `.sr-only`.
+- Scroll areas (CodeBlock, DataTable, ConversationFeed, PullToRefresh, code and tables in
+  Prose) are labelled tab stops while their content overflows, so the arrow keys scroll them
+  in every browser.
 - Mobile-first: one `min-width: 640px` breakpoint, bottom-sheet→centered-modal,
   safe-area insets, 16px-min inputs (no iOS zoom).
 - A verified color-blind-safe theme (Okabe-Ito); meaning never relies on hue

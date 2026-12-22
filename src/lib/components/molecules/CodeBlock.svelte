@@ -11,6 +11,7 @@
 	// classes are mapped to the --syn-* theme tokens globally (see app.css), so
 	// the colors track every theme. Provides a language label, copy button,
 	// optional line numbers and soft-wrap toggle.
+	import { scrollFocus } from '#lib/scroll-focus.js';
 	import CopyButton from '#lib/components/molecules/CopyButton.svelte';
 	import { type HTMLValue, type SanitizeOptions, sanitizedHTML } from '#lib/trusted-html.js';
 
@@ -78,7 +79,7 @@
 			{#if copy}<CopyButton text={code} showLabel={false} />{/if}
 		</figcaption>
 	{/if}
-	<div class="cb-body" class:wrap class:numbered={showLineNumbers} class:break-all={breakAll} style:max-height={capped ? maxHeight : undefined}>
+	<div {@attach scrollFocus(() => filename ?? lang ?? kitLabel('code'))} class="cb-body" class:wrap class:numbered={showLineNumbers} class:break-all={breakAll} style:max-height={capped ? maxHeight : undefined}>
 		{#if showLineNumbers}
 			<span class="cb-gutter" aria-hidden="true">
 				{#each { length: lines } as _, i (i)}<span>{i + 1}</span>{/each}
@@ -118,6 +119,10 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.cb-body:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.cb-body {
 		display: flex;

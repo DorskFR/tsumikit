@@ -124,7 +124,10 @@ test('img-alt flags <img> without alt, allows alt="", spreads and ignored lines'
 test('selectRules supports --rule / --disable and rejects unknown ids', () => {
 	assert.deepEqual(RULE_IDS, [
 		'no-raw-color',
+		'no-unknown-token',
+		'no-deprecated-token',
 		'spacing-scale',
+		'layout-gap',
 		'no-raw-control',
 		'one-primary',
 		'no-raw-font',

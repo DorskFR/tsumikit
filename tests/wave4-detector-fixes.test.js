@@ -34,7 +34,7 @@ test('RadioGroup label line wraps the note under a long label instead of squeezi
 
 test('Toggle truncates a long label with an ellipsis; grow shares the row', async () => {
 	const src = await read('molecules/Toggle.svelte');
-	assert.match(src, /<span class="label" \{@attach cutTitle\}>\{@render children\?\.\(\)\}<\/span>/);
+	assert.match(src, /<span class="label" \{@attach cutTitle\} \{@attach markTrailingIcon\}>\{@render children\?\.\(\)\}<\/span>/);
 	const sheet = css(src);
 	assert.match(rule(sheet, '.toggle'), /min-width:\s*0/);
 	assert.match(rule(sheet, '.toggle'), /max-width:\s*100%/);

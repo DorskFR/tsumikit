@@ -102,6 +102,16 @@
 		return `${current} / ${count}`;
 	});
 
+	// The query container has no width of its own; this is the width of its fullest page window, so a flex
+	// row or a shrink-to-fit parent gives it room and it does not resize from page to page.
+	const naturalWidth = $derived.by(() => {
+		const tier = size === 'sm' ? 'sm' : 'md';
+		const pages = Math.min(count, 2 * siblings + (showEdges ? 5 : 1));
+		const cell = `max(var(--box-${tier}), 2 * (var(--control-px-${tier}) + var(--edge-width)) + ${String(count).length}ch)`;
+		const range = showRange ? ` + var(--sp-1) + var(--sp-2) + ${rangeText.length}ch` : '';
+		return `max(24.0625rem, 2 * var(--box-${tier}) + ${pages} * ${cell} + ${pages + 1} * var(--sp-1)${range})`;
+	});
+
 	function go(p: number) {
 		const next = Math.min(count, Math.max(1, p));
 		if (next === current) return;
@@ -123,6 +133,7 @@
 	class:block={block}
 	class:pagination-sm={size === 'sm'}
 	aria-label={label}
+	style:contain-intrinsic-inline-size={naturalWidth}
 >
 	<IconButton
 		icon="chevron-left"
@@ -194,10 +205,15 @@
 	}
 	.pagination {
 		container-type: inline-size;
+		max-width: 100%;
 		display: flex;
 		align-items: center;
 		gap: var(--sp-1);
 		flex-wrap: wrap;
+	}
+	/* Room for the compact prev / "3 / 12" / next form. */
+	.pagination:not(.grow) {
+		min-width: min(100%, 11rem);
 	}
 	.pages {
 		display: flex;

@@ -75,7 +75,7 @@ function collectIgnores(source, starts) {
 	return ignores;
 }
 
-/** @typedef {{ composition?: import('./rules/composition.mjs').Composition }} LintOptions */
+/** @typedef {{ composition?: import('./rules/composition.mjs').Composition, tokens?: { names: Set<string>, prefixes: Set<string> } }} LintOptions */
 
 /**
  * Parses a .svelte or .css source into a lint context. CSS is wrapped in a

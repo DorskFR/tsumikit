@@ -172,8 +172,8 @@
 	}
 	.auto-dot {
 		position: absolute;
-		right: calc(-1 * var(--sp-1-5));
-		bottom: calc(-1 * var(--sp-1-5));
+		right: calc(-1 * var(--sp-1));
+		bottom: calc(-1 * var(--sp-1));
 		border-radius: var(--r-pill);
 		background: var(--bg);
 		color: var(--text-muted);

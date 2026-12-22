@@ -2,3 +2,5 @@
 set -e
 files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.js')
 [ -z "$files" ] || printf '%s\n' "$files" | xargs npx biome check --no-errors-on-unmatched
+styles=$(git diff --cached --name-only --diff-filter=ACMR -- 'src/*.svelte' 'src/*.css' 'tests/design-gate/views/*.svelte')
+[ -z "$styles" ] || printf '%s\n' "$styles" | xargs node lint/cli.mjs
