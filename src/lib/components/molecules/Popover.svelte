@@ -570,10 +570,12 @@
 	.pop-label {
 		display: block;
 		min-width: 0;
-		overflow: hidden;
+		/* Sideways only: an icon is taller than the label line. */
+		overflow-x: clip;
+		overflow-y: visible;
 		text-overflow: ellipsis;
 	}
-	.pop-label :global(.icon) {
+	.pop-label > :global(:is(.icon, :has(.icon))) {
 		vertical-align: middle;
 		margin-block: calc(-1 * var(--sp-2));
 	}
