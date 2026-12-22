@@ -26,6 +26,10 @@
 	<NotificationCenter
 		items={live.items ?? []}
 		unread={live.unread}
+		dot={live.dot}
+		dotLabel={live.dotLabel}
+		ondismiss={live.dismissable ? (id) => log('dismiss', id) : undefined}
+		onitemopen={(id) => live.logOpen && log('itemopen', id)}
 		bind:open={live.open}
 		sheet={live.sheet ?? false}
 		bell={live.bell ?? true}

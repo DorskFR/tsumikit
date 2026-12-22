@@ -512,14 +512,17 @@ icon action after it, e.g. a clear-all trash button. `tabs` (Tabs items: `id`, `
 `count`) puts a tab strip under the header, with `bind:tab` and `ontabchange(id)`: the
 parent swaps `items`, `emptyTitle`, `headerAction` and `hasMore` per tab, the counts
 sit on the tabs instead of beside the title, and `unread` carries the bell's total. `unread` overrides
-the count taken from `items`. ↑ / ↓ / Home / End move between items, Enter opens
+the count taken from `items`; `dot` marks the bell while that count is 0 (`dotLabel`, "Unread" by
+default, joins its name), for news that needs no number. ↑ / ↓ / Home / End move between items, Enter opens
 one, Tab reaches its actions, Escape closes and returns focus to the bell. When
 the count rises the bell wiggles (`attention`, skipped under reduced motion) and
 `chime` plays the `notify` sound if sounds are on.
 
 `onaction(itemId, actionId)` may return a promise: the button shows a spinner and
 the other actions are disabled until it settles or the item's `state` / `actions`
-change, so a double tap fires once. Set `state` ("Approved on phone") to resolve
+change, so a double tap fires once. On touch the actions, the confirm pair and Show more are
+44px high boxes, the buttons 12px apart. An item with `href` is a link as a whole: it gets a trailing chevron, the
+pointer cursor and a pressed background. Set `state` ("Approved on phone") to resolve
 an item: it turns muted, shows the label and drops its actions.
 
 ```svelte

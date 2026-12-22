@@ -17,7 +17,7 @@ const [button, iconButton, popover, index, readme] = await Promise.all([
 const { formatCount, hasCount } = await import('../src/lib/count.ts');
 const bundle = await buildFixture('mount-count-fixture.js');
 
-/** @param {{ count?: number, countMax?: number }} props */
+/** @param {{ count?: number, countMax?: number, dot?: boolean, dotLabel?: string }} props */
 function render(props = {}) {
 	const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 		runScripts: 'outside-only',
@@ -62,7 +62,7 @@ test('Button/IconButton/Popover declare count + countMax; IconButton forwards th
 	assert.match(button, /countMax = 99,/);
 	assert.match(popover, /countMax = 99,/);
 	assert.match(iconButton, /<Button[^>]*\{count\}[^>]*\{countMax\}/s);
-	assert.match(button, /class:btn-counted={counted}/);
+	assert.match(button, /class:btn-counted={counted \|\| dotted}/);
 	assert.match(button, /<span class="btn-count" aria-hidden="true">{countText}<\/span>/);
 	assert.match(popover, /class:counted\b/);
 	assert.match(popover, /<span class="pop-count" aria-hidden="true">{countText}<\/span>/);
@@ -141,4 +141,24 @@ test('the pill caps at countMax while the accessible name keeps the exact count'
 	for (const id of ['text', 'icon', 'pop']) assert.equal(wide.pill(id)?.textContent, '120', id);
 	const over = render({ count: 1500, countMax: 999 });
 	for (const id of ['text', 'icon', 'pop']) assert.equal(over.pill(id)?.textContent, '999+', id);
+});
+
+test('dot: a mark without a number on every host while there is no count, its label in the accessible name', () => {
+	const hosts = ['text', 'labelled', 'collapsed', 'icon', 'pop'];
+	const mark = (/** @type {ReturnType<typeof render>} */ ui, /** @type {string} */ id) => ui.el(id).querySelector('.btn-dot, .pop-dot');
+	const ui = render({ count: 0, dot: true, dotLabel: 'new activity' });
+	for (const id of hosts) {
+		assert.equal(mark(ui, id)?.getAttribute('aria-hidden'), 'true', id);
+		assert.equal(ui.pill(id), null, id);
+	}
+	assert.equal(ui.name('labelled'), 'Inbox, new activity');
+	assert.equal(ui.name('collapsed'), 'Inbox, new activity');
+	assert.equal(ui.name('icon'), 'Notifications, new activity');
+	assert.equal(ui.name('pop'), 'Filters, new activity');
+	assert.equal(ui.el('text').querySelector('.btn-count-sr')?.textContent, ', new activity');
+
+	const counted = render({ count: 3, dot: true, dotLabel: 'new activity' });
+	for (const id of hosts) assert.equal(mark(counted, id), null, `${id}: the count wins`);
+	assert.equal(counted.name('icon'), 'Notifications, 3');
+	assert.equal(render({ dot: true }).name('icon'), 'Notifications');
 });

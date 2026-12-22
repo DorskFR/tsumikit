@@ -21,6 +21,8 @@
 	let {
 		items = [],
 		unread,
+		dot = false,
+		dotLabel = kitLabel('unread'),
 		loading = false,
 		hasMore = false,
 		open = $bindable(false),
@@ -58,6 +60,10 @@
 		items?: NotificationData[];
 		/** Badge count; defaults to the number of unread `items`. */
 		unread?: number;
+		/** A dot on the bell while the count is 0: something new that needs no number. Never wiggles or chimes. */
+		dot?: boolean;
+		/** Joins the bell's accessible name while the dot shows. */
+		dotLabel?: string;
 		loading?: boolean;
 		hasMore?: boolean;
 		open?: boolean;
@@ -387,6 +393,8 @@
 				label={title}
 				box="md"
 				{count}
+				{dot}
+				{dotLabel}
 				class="nc-bell-btn {wiggle ? 'nc-wiggle' : ''}"
 				aria-haspopup="dialog"
 				aria-expanded={open}
@@ -414,6 +422,8 @@
 			label={title}
 			bind:open
 			{count}
+			{dot}
+			{dotLabel}
 			{placement}
 			box="md"
 			role="dialog"

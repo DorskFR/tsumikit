@@ -152,8 +152,17 @@
 
 	$effect(() => {
 		void text;
-		if (!textEl || expanded) return;
-		clamped = textEl.scrollHeight > textEl.clientHeight + 1;
+		const el = textEl;
+		if (!el || expanded) return;
+		const measure = () => {
+			clamped = el.scrollHeight > el.clientHeight + 1;
+		};
+		measure();
+		if (typeof ResizeObserver === 'undefined') return;
+		// A closed Drawer lays nothing out: the text gets its size when the panel opens.
+		const resize = new ResizeObserver(measure);
+		resize.observe(el);
+		return () => resize.disconnect();
 	});
 
 	function request(action: NotificationAction) {
@@ -213,6 +222,7 @@
 	data-unread={unread || undefined}
 	data-resolved={resolved || undefined}
 	class="notif {klass}"
+	class:linked={Boolean(href)}
 	onclick={onRootClick}
 	onkeydown={onRootKeydown}
 >
@@ -278,9 +288,14 @@
 			</div>
 		{/if}
 	</div>
-	{#if ondismiss}
-		<span class="notif-dismiss">
-			<IconButton icon="x" label={dismissLabel} inline onclick={() => ondismiss?.()} />
+	{#if ondismiss || href}
+		<span class="notif-trail">
+			{#if ondismiss}
+				<span class="notif-dismiss">
+					<IconButton icon="x" label={dismissLabel} inline onclick={() => ondismiss?.()} />
+				</span>
+			{/if}
+			{#if href}<span class="notif-chevron" aria-hidden="true"><Icon name="chevron-right" /></span>{/if}
 		</span>
 	{/if}
 </svelte:element>
@@ -306,6 +321,12 @@
 		.notif:hover {
 			background: var(--bg-elevated-2);
 		}
+	}
+	.notif.linked {
+		cursor: pointer;
+	}
+	.notif.linked:active:not(:has(button:active)) {
+		background: var(--bg-elevated-2);
 	}
 	.notif-icon {
 		display: inline-flex;
@@ -416,6 +437,26 @@
 		gap: var(--sp-2);
 		margin-top: var(--sp-1);
 	}
+	@media (pointer: coarse) {
+		.notif-actions {
+			gap: var(--sp-3);
+		}
+		.notif-actions > :global(button:is(.btn, .pop-trigger)) {
+			min-width: var(--touch-target);
+			min-height: var(--touch-target);
+		}
+		/* The box is the whole target, so the kit's hit slab would only reach into the gap. */
+		.notif-actions > :global(button:is(.btn, .pop-trigger))::before,
+		.notif-actions > :global(button:is(.btn, .pop-trigger))::after {
+			content: none;
+		}
+		.notif-more {
+			min-width: var(--touch-target);
+			min-height: var(--touch-target);
+			margin-top: calc(-1 * var(--sp-3));
+			text-align: start;
+		}
+	}
 	.notif-ask {
 		font-size: var(--fs-sm);
 		font-weight: var(--fw-semibold);
@@ -431,7 +472,22 @@
 		background: var(--surface-fill-2);
 		color: var(--text-muted);
 	}
+	.notif-trail {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--sp-2);
+	}
+	.linked .notif-trail {
+		align-self: stretch;
+	}
 	.notif-dismiss {
 		display: inline-flex;
+	}
+	.notif-chevron {
+		display: inline-flex;
+		margin-block: auto;
+		color: var(--text-muted);
+		font-size: var(--icon-md);
 	}
 </style>

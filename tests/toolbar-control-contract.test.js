@@ -21,7 +21,7 @@ test('Popover exposes Button-compatible trigger chrome on one semantic button', 
 	assert.match(popover, /popovertarget: id, disabled }/);
 	assert.match(
 		popover,
-		/<svelte:element[\s\S]*this={as}[\s\S]*{\.\.\.triggerAttrs}[\s\S]*>\s*{#if canonicalChrome}\s*<span class="pop-label" {@attach cutTitle}>{@render trigger\(\)}<\/span>\s*{:else}\s*{@render trigger\(\)}\s*{\/if}\s*(?:{#if isCounted}<span class="pop-count" aria-hidden="true">[^<]*<\/span>{\/if}\s*)?<\/svelte:element>/
+		/<svelte:element[\s\S]*this={as}[\s\S]*{\.\.\.triggerAttrs}[\s\S]*>\s*{#if canonicalChrome}\s*<span class="pop-label" {@attach cutTitle}>{@render trigger\(\)}<\/span>\s*{:else}\s*{@render trigger\(\)}\s*{\/if}\s*(?:{#if isCounted}<span class="pop-count" aria-hidden="true">[^<]*<\/span>(?:{:else if isDotted}<span class="pop-dot" aria-hidden="true"><\/span>)?{\/if}\s*)?<\/svelte:element>/
 	);
 	assert.match(popover, /popover="auto"/);
 	assert.match(popover, /ontoggle={onToggle}/);

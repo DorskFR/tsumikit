@@ -85,6 +85,10 @@
 		// exact number.
 		count?: number;
 		countMax?: number;
+		// A dot in the count's corner while there is no count: something new, no number.
+		// `dotLabel` joins the accessible name; without it the dot is visual only.
+		dot?: boolean;
+		dotLabel?: string;
 		// `stacked`: a hotbar slot, `glyph` over the label, height following `size`.
 		layout?: 'inline' | 'stacked';
 		// Leading glyph (above the label when stacked): a registry icon name, any
@@ -128,6 +132,8 @@
 		doneLabel,
 		count,
 		countMax = 99,
+		dot = false,
+		dotLabel,
 		layout = 'inline',
 		glyph,
 		shortcut,
@@ -180,9 +186,11 @@
 
 	const counted = $derived(hasCount(count));
 	const countText = $derived(hasCount(count) ? formatCount(count, countMax) : '');
+	const dotted = $derived(dot && !counted);
+	const markText = $derived(counted ? `, ${count}` : dotted && dotLabel ? `, ${dotLabel}` : '');
 	// aria-label replaces the content as the accessible name, so the count is
 	// folded into it; without one the sr-only span below is read after the label.
-	const withCount = (name: string) => (counted ? `${name}, ${count}` : name);
+	const withCount = (name: string) => name + markText;
 
 	const stacked = $derived(layout === 'stacked');
 	const labelled = $derived(!(icon || box !== undefined || square || iconInline || chip));
@@ -279,7 +287,7 @@
 	class:btn-done={done}
 	class:btn-morph={loadingStyle === 'morph'}
 	class:btn-fill={loadingStyle === 'fill'}
-	class:btn-counted={counted}
+	class:btn-counted={counted || dotted}
 	class:btn-stacked={stacked}
 	class:btn-hinted={keyHint !== undefined}
 	onclick={handleClick}
@@ -311,8 +319,10 @@
 	{#if keyHint}<span class="btn-shortcut" aria-hidden="true">{keyHint}</span>{/if}
 	{#if counted}
 		<span class="btn-count" aria-hidden="true">{countText}</span>
-		<span class="btn-count-sr">, {count}</span>
+	{:else if dotted}
+		<span class="btn-dot" aria-hidden="true"></span>
 	{/if}
+	{#if markText}<span class="btn-count-sr">{markText}</span>{/if}
 </svelte:element>
 
 <style>
@@ -958,7 +968,7 @@
 	.btn.loading:not(.btn-morph, .btn-fill) {
 		position: relative;
 	}
-	.btn.loading:not(.btn-morph, .btn-fill) > :not(.btn-spinner, .btn-count, .btn-count-sr) {
+	.btn.loading:not(.btn-morph, .btn-fill) > :not(.btn-spinner, .btn-count, .btn-dot, .btn-count-sr) {
 		opacity: 0;
 	}
 	.btn.loading:not(.btn-morph, .btn-fill) > .btn-spinner {
@@ -1026,6 +1036,21 @@
 	.btn-primary .btn-count {
 		background: var(--text-on-accent);
 		color: var(--accent);
+	}
+	.btn-dot {
+		position: absolute;
+		top: 0;
+		right: 0;
+		transform: translate(10%, -10%);
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: var(--r-pill);
+		background: var(--accent);
+		pointer-events: none;
+		forced-color-adjust: none;
+	}
+	.btn-primary .btn-dot {
+		background: var(--text-on-accent);
 	}
 	.btn-count-sr {
 		position: absolute;
