@@ -70,6 +70,9 @@
 		 *  0/undefined, capped at `countMax+`, the exact number joins `label`. */
 		count?: number;
 		countMax?: number;
+		/** Corner dot on the trigger while there is no count, as on `Button`; `dotLabel` joins `label`. */
+		dot?: boolean;
+		dotLabel?: string;
 		disabled?: boolean;
 		/** `hover` adds pointer-driven opening on fine pointers; click, Enter and
 		 *  touch keep working so keyboard and touch users reach the same panel. */
@@ -116,6 +119,8 @@
 		hitArea = 'auto',
 		count,
 		countMax = 99,
+		dot = false,
+		dotLabel,
 		disabled = false,
 		openOn = 'click',
 		hoverDelay = HOVER_OPEN_DELAY,
@@ -145,10 +150,11 @@
 	);
 	const isCounted = $derived(hasCount(count));
 	const countText = $derived(hasCount(count) ? formatCount(count, countMax) : '');
-	const triggerName = $derived(isCounted ? `${label}, ${count}` : label);
-	// The count pill is absolutely positioned against the chip, which therefore
+	const isDotted = $derived(dot && !isCounted);
+	const triggerName = $derived(isCounted ? `${label}, ${count}` : isDotted && dotLabel ? `${label}, ${dotLabel}` : label);
+	// The count pill or dot is absolutely positioned against the chip, which therefore
 	// needs to be its containing block.
-	const toggleStyle = $derived([isCounted ? 'position:relative' : '', styleProp].filter(Boolean).join(';'));
+	const toggleStyle = $derived([isCounted || isDotted ? 'position:relative' : '', styleProp].filter(Boolean).join(';'));
 
 	const id = `pop-${Math.random().toString(36).slice(2, 8)}`;
 	let triggerEl = $state<HTMLElement | null>(null);
@@ -375,7 +381,7 @@
 		}}
 	>
 		{@render trigger()}
-		{#if isCounted}<span class="pop-count count-sm" aria-hidden="true">{countText}</span>{/if}
+		{#if isCounted}<span class="pop-count count-sm" aria-hidden="true">{countText}</span>{:else if isDotted}<span class="pop-dot" aria-hidden="true"></span>{/if}
 	</Toggle>
 {:else}
 	<svelte:element
@@ -411,7 +417,7 @@
 	class:trigger-tone-warn={tone === 'warn'}
 	class:trigger-tone-danger={tone === 'danger'}
 	class:is-disabled={disabled && as === 'a'}
-	class:counted={isCounted}
+	class:counted={isCounted || isDotted}
 	aria-label={triggerName}
 	aria-haspopup={haspopup}
 	aria-expanded={open}
@@ -426,7 +432,7 @@
 	{:else}
 		{@render trigger()}
 	{/if}
-	{#if isCounted}<span class="pop-count" aria-hidden="true">{countText}</span>{/if}
+	{#if isCounted}<span class="pop-count" aria-hidden="true">{countText}</span>{:else if isDotted}<span class="pop-dot" aria-hidden="true"></span>{/if}
 </svelte:element>
 {/if}
 
@@ -779,6 +785,21 @@
 	.trigger-primary .pop-count {
 		background: var(--text-on-accent);
 		color: var(--accent);
+	}
+	.pop-dot {
+		position: absolute;
+		top: 0;
+		right: 0;
+		transform: translate(10%, -10%);
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: var(--r-pill);
+		background: var(--accent);
+		pointer-events: none;
+		forced-color-adjust: none;
+	}
+	.trigger-primary .pop-dot {
+		background: var(--text-on-accent);
 	}
 	/* `bare`: strip the chrome down to a plain button the consumer styles. */
 	:where(.pop-trigger.bare) {

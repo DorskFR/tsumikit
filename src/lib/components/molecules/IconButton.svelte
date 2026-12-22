@@ -61,6 +61,9 @@
 		 *  in the accessible name. */
 		count?: number;
 		countMax?: number;
+		/** Corner dot while there is no count, forwarded to Button; `dotLabel` joins `label`. */
+		dot?: boolean;
+		dotLabel?: string;
 		/** Play UI sounds when enabled globally; false silences this instance. */
 		sound?: boolean;
 		class?: string;
@@ -90,6 +93,8 @@
 		loading = false,
 		count,
 		countMax,
+		dot,
+		dotLabel,
 		sound = true,
 		disabled = false,
 		onclick,
@@ -119,6 +124,8 @@
 	{loading}
 	{count}
 	{countMax}
+	{dot}
+	{dotLabel}
 	{sound}
 	{title}
 	{onclick}

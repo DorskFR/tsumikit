@@ -122,6 +122,8 @@ count pill (unread, selected, queued) on any size, variant or `box`. It hides at
 `0`/`undefined`, displays `99+` past `countMax`, and the exact number joins the
 accessible name (`"Inbox, 120"`) whether that comes from `aria-label`, `label`
 or the button's text. The pill is accent on accent-ink, inverted on `primary`.
+`dot` paints a small dot in the same corner while there is no count: something is new, no number
+needed; `dotLabel` joins the accessible name (`"Inbox, new activity"`). `Menu` has no `dot`.
 `formatCount(n, max)` / `hasCount(n)` are exported for a matching
 counter elsewhere.
 

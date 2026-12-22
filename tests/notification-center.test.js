@@ -88,6 +88,34 @@ test('bell: badge hidden at 0, capped at 99+, exact count in the accessible name
 	}
 });
 
+test('bell: dot shows only at 0, names itself, and neither wiggles nor chimes', async () => {
+	for (const sheet of [false, true]) {
+		const t = render({ sheet, unread: 0 });
+		const bell = t.q('[data-tsu="NotificationCenter"] [aria-haspopup="dialog"]');
+		const dot = () => bell.querySelector('.pop-dot, .btn-dot');
+		assert.equal(dot(), null);
+		await t.set({ dot: true });
+		assert.ok(dot(), `sheet=${sheet}`);
+		assert.equal(bell.getAttribute('aria-label'), 'Notifications, Unread');
+		await t.set({ dotLabel: 'new messages' });
+		assert.equal(bell.getAttribute('aria-label'), 'Notifications, new messages');
+		await new Promise((r) => setTimeout(r, 60));
+		t.flushSync();
+		assert.equal(t.q('.wiggle, .nc-wiggle'), null);
+		await t.set({ unread: 2 });
+		assert.equal(dot(), null, 'the count takes the corner');
+		assert.equal(bell.getAttribute('aria-label'), 'Notifications, 2');
+	}
+});
+
+test('item: only an item with href gets the decorative chevron', () => {
+	const t = render({ items: [{ ...info, href: '#a' }, resolved], open: true });
+	const [linked, plain] = [t.q('[data-id="i1"]'), t.q('[data-id="r1"]')];
+	assert.equal(linked.querySelector('.notif-chevron')?.getAttribute('aria-hidden'), 'true');
+	assert.equal(linked.querySelector('.notif-dismiss'), null);
+	assert.equal(plain.querySelector('.notif-trail'), null);
+});
+
 test('bell: the popover and the drawer bell are the same --box-md square', () => {
 	const pop = render({ sheet: false }).q('[data-tsu="NotificationCenter"] [aria-haspopup="dialog"]');
 	assert.ok(pop.classList.contains('trigger-box-md'), pop.className);

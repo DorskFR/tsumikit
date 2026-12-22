@@ -1027,6 +1027,18 @@
 				"default": "99"
 			},
 			{
+				"name": "dot",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "A dot in the count's corner while there is no count: something new, no number. `dotLabel` joins the accessible name; without it the dot is visual only."
+			},
+			{
+				"name": "dotLabel",
+				"type": "string",
+				"optional": true
+			},
+			{
 				"name": "layout",
 				"type": "'inline' | 'stacked'",
 				"optional": true,
@@ -4685,6 +4697,17 @@
 				"optional": true
 			},
 			{
+				"name": "dot",
+				"type": "boolean",
+				"optional": true,
+				"description": "Corner dot while there is no count, forwarded to Button; `dotLabel` joins `label`."
+			},
+			{
+				"name": "dotLabel",
+				"type": "string",
+				"optional": true
+			},
+			{
 				"name": "sound",
 				"type": "boolean",
 				"optional": true,
@@ -6039,6 +6062,20 @@
 				"description": "Badge count; defaults to the number of unread `items`."
 			},
 			{
+				"name": "dot",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "A dot on the bell while the count is 0: something new that needs no number. Never wiggles or chimes."
+			},
+			{
+				"name": "dotLabel",
+				"type": "string",
+				"optional": true,
+				"default": "kitLabel('unread')",
+				"description": "Joins the bell's accessible name while the dot shows."
+			},
+			{
 				"name": "loading",
 				"type": "boolean",
 				"optional": true,
@@ -6679,6 +6716,18 @@
 				"type": "number",
 				"optional": true,
 				"default": "99"
+			},
+			{
+				"name": "dot",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Corner dot on the trigger while there is no count, as on `Button`; `dotLabel` joins `label`."
+			},
+			{
+				"name": "dotLabel",
+				"type": "string",
+				"optional": true
 			},
 			{
 				"name": "disabled",
