@@ -322,10 +322,12 @@
 			background var(--dur-fast) var(--ease),
 			color var(--dur-fast) var(--ease);
 	}
-	/* Inline items share one width, so they all switch to icon-over-label at once. */
+	/* Inline items size to their content. Short of room they shrink in proportion, so every
+	   label wraps under its icon at the same strip width. */
 	.navbar:not(.stacked) .navbar-link {
-		container-type: inline-size;
+		flex: 1 1 auto;
 		flex-wrap: wrap;
+		align-content: center;
 		row-gap: var(--sp-0-5);
 		padding-inline: var(--sp-1);
 	}
@@ -366,15 +368,7 @@
 		max-width: 100%;
 	}
 	.navbar:not(.stacked) .navbar-label {
-		flex: 1 1 0;
-		max-width: max-content;
-	}
-	@container (max-width: 7rem) {
-		.navbar:not(.stacked) .navbar-label {
-			flex-basis: 100%;
-			max-width: 100%;
-			text-align: center;
-		}
+		flex: 0 1 auto;
 	}
 	.stacked.labels-fit :is(.navbar-inner, .navbar-side) {
 		gap: 0;
