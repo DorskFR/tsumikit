@@ -67,7 +67,8 @@ ButtonGroup (child `Button`s joined into one control with per-segment variants, 
 [below](#buttongroup)),
 Tabs (omit `panel` for a strip-only tablist of document tabs: `closable` + `onclose(id)`
 close through the ✕, Delete and middle-click, per-tab `leading` snippet, `title`,
-trailing `actions` snippet; `tabMaxWidth` truncates long labels),
+trailing `actions` snippet; `tabMaxWidth` truncates long labels; `panelId` ties the strip to
+a tabpanel rendered elsewhere, labelled by `{panelId}-tab-{value}`),
 Breadcrumb (`maxItems` collapses the middle, `size` sm/md, `wrap={false}` keeps one
 line with the current crumb ellipsised, `collapseCurrent` keeps only the ancestors),
 RadioGroup (per-option `description` in every variant, announced via
@@ -507,7 +508,10 @@ Opening the panel marks nothing read. The parent decides: `onvisible(id)` report
 each unread item that scrolls into view (once per open), `onread(id)` reports an
 unread item the user opened, `onreadall()` the header button. `markAll={false}`
 hides that button and `headerAction={{ icon, label, onclick, disabled }}` adds an
-icon action after it, e.g. a clear-all trash button. `unread` overrides
+icon action after it, e.g. a clear-all trash button. `tabs` (Tabs items: `id`, `label`,
+`count`) puts a tab strip under the header, with `bind:tab` and `ontabchange(id)`: the
+parent swaps `items`, `emptyTitle`, `headerAction` and `hasMore` per tab, the counts
+sit on the tabs instead of beside the title, and `unread` carries the bell's total. `unread` overrides
 the count taken from `items`. ↑ / ↓ / Home / End move between items, Enter opens
 one, Tab reaches its actions, Escape closes and returns focus to the bell. When
 the count rises the bell wiggles (`attention`, skipped under reduced motion) and
@@ -543,6 +547,15 @@ an item: it turns muted, shows the label and drops its actions.
   {items}
   markAll={false}
   headerAction={{ icon: 'trash', label: 'Clear all', disabled: !items.length, onclick: () => api.clearAll() }}
+/>
+
+<!-- two lists in one panel -->
+<NotificationCenter
+  tabs={[{ id: 'waiting', label: 'Waiting', count: waiting.length || undefined }, { id: 'news', label: 'News', count: unreadNews || undefined }]}
+  bind:tab
+  items={tab === 'waiting' ? waiting : news}
+  unread={waiting.length + unreadNews}
+  emptyTitle={tab === 'waiting' ? 'Nothing is waiting for you' : 'No news'}
 />
 
 <!-- the same row in a full-page inbox -->

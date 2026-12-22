@@ -12,6 +12,7 @@
 	import LoadMore from '#lib/components/molecules/LoadMore.svelte';
 	import NotificationItem, { type NotificationData } from '#lib/components/molecules/NotificationItem.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
+	import Tabs, { type TabItem } from '#lib/components/molecules/Tabs.svelte';
 	import { media } from '#lib/media.svelte.js';
 	import { maxWidth } from '#lib/breakpoints.js';
 	import { playSound } from '#lib/sound.js';
@@ -25,6 +26,8 @@
 		open = $bindable(false),
 		filter = $bindable<NotificationFilter>('all'),
 		filters = false,
+		tabs,
+		tab = $bindable(),
 		title = kitLabel('notifications'),
 		markAllLabel = kitLabel('markAllRead'),
 		markAll = true,
@@ -43,6 +46,7 @@
 		onreadall,
 		onloadmore,
 		onopenchange,
+		ontabchange,
 		onvisible,
 		onitemopen,
 		ondismiss,
@@ -60,6 +64,11 @@
 		filter?: NotificationFilter;
 		/** Show the All / Unread / Needs action chips. */
 		filters?: boolean;
+		/** A tab strip under the header. The parent swaps `items`, `emptyTitle`, `headerAction`… when the tab changes;
+		 *  the counts sit on the tabs, so the title shows none. Pass `unread` too: the bell keeps the total. */
+		tabs?: TabItem[];
+		/** Selected tab id; the first enabled tab while unset. */
+		tab?: string;
 		title?: string;
 		markAllLabel?: string;
 		/** `false` hides the header's Mark all read button. */
@@ -87,6 +96,8 @@
 		onreadall?: () => void;
 		onloadmore?: () => void;
 		onopenchange?: (open: boolean) => void;
+		/** The user picked another tab. */
+		ontabchange?: (id: string) => void;
 		/** An unread item scrolled into view while the panel is open; once per open. */
 		onvisible?: (id: string) => void;
 		onitemopen?: (id: string) => void;
@@ -102,6 +113,7 @@
 	const uid = Math.random().toString(36).slice(2, 8);
 	const bellId = `nc-bell-${uid}`;
 	const titleId = `nc-title-${uid}`;
+	const panelId = `nc-panel-${uid}`;
 
 	const narrow = media(`(pointer: coarse), ${maxWidth('sm')}`);
 	const sheet = $derived(sheetProp === 'auto' ? narrow.matches : sheetProp);
@@ -128,6 +140,14 @@
 		{ id: 'unread', label: kitLabel('unread'), count: items.filter((i) => i.unread).length },
 		{ id: 'action', label: kitLabel('needsAction'), count: items.filter(needsAction).length },
 	]);
+
+	const selectedTab = $derived(tabs?.length ? (tab ?? tabs.find((t) => !t.disabled)?.id) : undefined);
+
+	function selectTab(id: string | undefined) {
+		if (id === undefined || id === selectedTab) return;
+		tab = id;
+		ontabchange?.(id);
+	}
 
 	let activeId = $state<string | null>(null);
 	const focusId = $derived(shown.some((i) => i.id === activeId) ? activeId : (shown[0]?.id ?? null));
@@ -174,6 +194,12 @@
 		);
 		for (const el of bodyEl.querySelectorAll<HTMLElement>('[data-tsu="NotificationItem"][data-unread]')) io.observe(el);
 		return () => io.disconnect();
+	});
+
+	$effect(() => {
+		if (selectedTab === undefined) return;
+		// The list scrolls in its own box in the popover, in the Drawer's body in a sheet.
+		for (let el = bodyEl; el && el.tagName !== 'DIALOG'; el = el.parentElement) el.scrollTop = 0;
 	});
 
 	let wasOpen = false;
@@ -261,9 +287,9 @@
 {/snippet}
 
 {#snippet head()}
-	<div class="nc-head">
+	<div class="nc-head" class:tabbed={tabs?.length}>
 		<span id={titleId} class="nc-title">{title}</span>
-		{#if count > 0}<Badge size="xs" numeric tone="accent" border={false}>{count}</Badge>{/if}
+		{#if count > 0 && !tabs?.length}<Badge size="xs" numeric tone="accent" border={false}>{count}</Badge>{/if}
 		<span class="nc-spacer"></span>
 		{#if markAll}
 			<Button size="sm" variant="ghost" disabled={count === 0} onclick={() => onreadall?.()}>{markAllLabel}</Button>
@@ -279,6 +305,11 @@
 		{/if}
 		{#if drawer}<IconButton icon="x" label={closeLabel} onclick={close} />{/if}
 	</div>
+	{#if tabs?.length}
+		<div class="nc-tabs">
+			<Tabs {tabs} bind:value={() => selectedTab, selectTab} {panelId} label={title} {sound} />
+		</div>
+	{/if}
 	{#if filters}
 		<div class="nc-filters">
 			<FilterChips
@@ -294,7 +325,16 @@
 {/snippet}
 
 {#snippet body()}
-	<div class="nc-body" bind:this={bodyEl} tabindex="-1" aria-busy={loading || undefined}>
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		class="nc-body"
+		bind:this={bodyEl}
+		id={tabs?.length ? panelId : undefined}
+		role={tabs?.length ? 'tabpanel' : undefined}
+		aria-labelledby={selectedTab === undefined ? undefined : `${panelId}-tab-${selectedTab}`}
+		tabindex={tabs?.length && !shown.length ? 0 : -1}
+		aria-busy={loading || undefined}
+	>
 		{#if shown.length === 0}
 			{#if loading}
 				<EmptyState size="compact" loading title={kitLabel('loadingNotifications')} />
@@ -446,6 +486,11 @@
 	.nc-header .nc-head {
 		padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
 	}
+	/* Keeps the strip in place when only one tab has a header action. */
+	.nc-head.tabbed {
+		box-sizing: content-box;
+		min-height: var(--box-md);
+	}
 	.nc-title {
 		font-weight: var(--fw-semibold);
 		font-size: var(--fs-base);
@@ -457,6 +502,7 @@
 	.nc-spacer {
 		flex: 1 1 auto;
 	}
+	.nc-tabs,
 	.nc-filters {
 		padding: var(--sp-2) var(--sp-3);
 		border-bottom: var(--edge-width) solid var(--surface-edge);
@@ -468,6 +514,10 @@
 		overscroll-behavior: contain;
 		padding: var(--sp-1);
 		outline: none;
+	}
+	.nc-body[role='tabpanel']:focus-visible {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.nc-group + .nc-group {
 		margin-top: var(--sp-2);

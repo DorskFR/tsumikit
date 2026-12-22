@@ -49,6 +49,7 @@
 		label = kitLabel('tabs'),
 		href,
 		panel,
+		panelId: panelIdProp,
 		closable = false,
 		onclose,
 		closeLabel = kitLabel('closeTab'),
@@ -71,6 +72,9 @@
 		href?: (id: string) => string;
 		/** Content for the active tab. Omit it for a strip-only tablist. */
 		panel?: Snippet<[string]>;
+		/** Id of the tabpanel. Without `panel` it names one rendered elsewhere: give that element `role="tabpanel"`,
+		 *  this id and `aria-labelledby="{panelId}-tab-{value}"`. */
+		panelId?: string;
 		/** Every tab gets a close control; Delete and middle-click close too. */
 		closable?: boolean;
 		/** Called with the tab id; the caller removes it from `tabs`. */
@@ -100,8 +104,9 @@
 	});
 
 	let listEl = $state<HTMLDivElement | null>(null);
-	const baseId = `tabs-${Math.random().toString(36).slice(2, 8)}`;
-	const panelId = $derived(panel ? `${baseId}-panel` : undefined);
+	const ownId = `tabs-${Math.random().toString(36).slice(2, 8)}`;
+	const baseId = $derived(panelIdProp ?? ownId);
+	const panelId = $derived(panelIdProp ?? (panel ? `${baseId}-panel` : undefined));
 	// The roving tab stop: the selected tab, or the first enabled one when the
 	// selection is unknown or disabled, so the strip never drops out of the Tab order.
 	const stop = $derived(
