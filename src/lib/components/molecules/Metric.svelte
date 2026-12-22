@@ -164,6 +164,10 @@
 		flex-direction: column;
 		gap: var(--sp-2);
 	}
+	/* A button centres its text; the value is a flex row and stays at the start. */
+	:global(button.metric) {
+		text-align: start;
+	}
 	.metric-head {
 		display: flex;
 		flex-wrap: wrap;
