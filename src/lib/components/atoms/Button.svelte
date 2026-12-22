@@ -364,6 +364,18 @@
 	.btn-label > :global(.icon) {
 		vertical-align: -0.125em;
 	}
+	/* Several elements (a title, a count) are a row laid out like the button itself, so one can shrink or push the
+	   others to the end. Icons do not count: icon and text stay one line with an ellipsis. */
+	.btn-label:has(> :global(:not(.icon) ~ :not(.icon))) {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: inherit;
+		justify-content: inherit;
+		gap: inherit;
+	}
+	.btn-label:has(> :global(:not(.icon) ~ :not(.icon))) > :global(*) {
+		margin-inline-end: 0;
+	}
 	.btn:disabled {
 		opacity: var(--disabled-opacity);
 		cursor: not-allowed;
