@@ -103,6 +103,15 @@
 	const validity = controlValidity(field, () => value);
 	const isInvalid = $derived(invalid || !!field?.invalid || !!group?.invalid || validity.invalid);
 	const isDisabled = $derived(disabled || !!group?.disabled);
+	// One row starts centred in the control height, whatever the text size. The padding stays as lines are added, so the
+	// text never moves; once a line fills the height the tier's own padding is left. It follows the text, not the
+	// spacing scale, so it is inline and marked as data for the design gate.
+	const CENTRED = {
+		sm: 'calc(max(var(--sp-1), (var(--control-height-compact) - 1lh) / 2 - var(--edge-width)))',
+		md: 'calc(max(var(--sp-2), (var(--control-height-default) - 1lh) / 2 - var(--edge-width)))',
+		lg: 'calc(max(var(--sp-3), (var(--control-height-large) - 1lh) / 2 - var(--edge-width)))'
+	};
+	const padBlock = $derived(Number(rest.rows) === 1 ? CENTRED[sizeEff] : undefined);
 
 	$effect(() => warnUnlabelled(el, 'Textarea'));
 
@@ -257,6 +266,7 @@
 		<div
 			bind:this={mirror}
 			class="mirror textarea"
+			data-tsu-data={padBlock ? 'size' : undefined}
 			class:mono
 			class:textarea-sm={sizeEff === 'sm'}
 			class:textarea-lg={sizeEff === 'lg'}
@@ -264,6 +274,7 @@
 			class:bar={!!group?.bar}
 			class:capped={!!maxHeight}
 			style:max-height={maxHeight}
+			style:padding-block={padBlock}
 			style:padding-inline-start={pad?.start}
 			style:padding-inline-end={pad?.end}
 			aria-hidden="true"
@@ -274,6 +285,7 @@
 		<textarea
 			bind:this={el}
 			class="textarea {klass}"
+			data-tsu-data={padBlock ? 'size' : undefined}
 			class:mono
 			class:textarea-sm={sizeEff === 'sm'}
 			class:textarea-lg={sizeEff === 'lg'}
@@ -283,6 +295,7 @@
 			class:mirrored={!!segs}
 			disabled={isDisabled}
 			style:max-height={maxHeight}
+			style:padding-block={padBlock}
 			style:padding-inline-start={pad?.start}
 			style:padding-inline-end={pad?.end}
 			bind:value
@@ -301,6 +314,7 @@
 		<textarea
 			bind:this={el}
 			class="textarea {klass}"
+			data-tsu-data={padBlock ? 'size' : undefined}
 			class:mono
 			class:textarea-sm={sizeEff === 'sm'}
 			class:textarea-lg={sizeEff === 'lg'}
@@ -310,6 +324,7 @@
 			class:mirrored={!!segs}
 			disabled={isDisabled}
 			style:max-height={maxHeight}
+			style:padding-block={padBlock}
 			style:padding-inline-start={pad?.start}
 			style:padding-inline-end={pad?.end}
 			bind:value

@@ -1,4 +1,5 @@
 import { flushSync, mount } from 'svelte';
+import { setLabels } from '../../src/lib/labels.svelte';
 import Fixture from './NotificationFixture.svelte';
 
 /** @param {Record<string, unknown>} init */
@@ -8,4 +9,4 @@ function props(init) {
 	return live;
 }
 
-globalThis.__fixture = { mount, flushSync, Fixture, props };
+globalThis.__fixture = { mount, flushSync, Fixture, props, setLabels };

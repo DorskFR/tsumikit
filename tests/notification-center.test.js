@@ -430,6 +430,90 @@ test('center: without tabs there is no strip, no tabpanel, and the title keeps i
 	assert.equal(t.q('.nc-head [data-tsu="Badge"]').textContent?.trim(), '1');
 });
 
+const rows = ['one', 'two', 'three'].map((id) => ({ ...approval, id }));
+const drop = (/** @type {any[]} */ list, /** @type {string} */ id) => list.filter((i) => i.id !== id);
+
+for (const sheet of [false, true])
+	test(`center: answering a row moves focus to the next, then the previous, then the list (${sheet ? 'sheet' : 'popover'})`, async () => {
+		const t = render({ items: rows, sheet, answer: drop });
+		await t.set({ open: true });
+		const answer = async (/** @type {string} */ id, /** @type {string} */ action = 'approve') => {
+			const button = t.q(`[data-id="${id}"] [data-action="${action}"]`);
+			button.focus();
+			await t.click(button);
+			await t.set({});
+		};
+		const focused = () => /** @type {HTMLElement} */ (t.doc.activeElement);
+		await answer('two');
+		assert.equal(focused().dataset.id, 'three');
+		await answer('three', 'reject');
+		await t.click(t.q('[data-confirm]'));
+		await t.set({});
+		assert.equal(focused().dataset.id, 'one');
+		await answer('one');
+		assert.ok(focused().classList.contains('nc-body'));
+	});
+
+test('center: a row that goes away without focus leaves focus alone', async () => {
+	const t = render({ items: rows });
+	await t.set({ open: true });
+	const button = t.q('[data-id="one"] [data-action="approve"]');
+	button.focus();
+	await t.set({ items: drop(rows, 'two') });
+	assert.equal(t.doc.activeElement, button);
+	t.q('#outside').focus();
+	await t.set({ items: drop(rows, 'one') });
+	assert.equal(t.doc.activeElement, t.q('#outside'));
+});
+
+test('center: a focused row that is resolved in place keeps focus', async () => {
+	const t = render({ items: rows, answer: (/** @type {any[]} */ list, /** @type {string} */ id) => list.map((i) => (i.id === id ? { ...i, state: 'Approved' } : i)) });
+	await t.set({ open: true });
+	const button = t.q('[data-id="two"] [data-action="approve"]');
+	button.focus();
+	await t.click(button);
+	await t.set({});
+	assert.equal(t.doc.activeElement?.getAttribute('data-id'), 'two');
+});
+
+test('center: an unsorted list may come back to a day', async () => {
+	const t = render({ items: [approval, info, resolved], open: true });
+	await t.set({});
+	assert.deepEqual(t.qa('.nc-day').map((h) => h.textContent), ['Today', 'Yesterday', 'Today']);
+	assert.deepEqual(t.qa('[data-tsu="NotificationItem"]').map((el) => el.dataset.id), ['a1', 'i1', 'r1']);
+});
+
+test('center: day headings and relative times follow setLabels and the page language', async () => {
+	const old = { ...info, id: 'o1', time: new Date(2020, 2, 4, 12).getTime() };
+	const items = [{ ...resolved, time: Date.now() }, info, old];
+	const t = render({ items, open: true });
+	await t.set({});
+	const days = () => t.qa('.nc-day').map((h) => h.textContent);
+	const times = () => t.qa('.notif-time').map((h) => h.textContent?.trim());
+	assert.deepEqual(days(), ['Today', 'Yesterday', 'Wednesday, Mar 4, 2020']);
+	assert.match(times()[0] ?? '', /^\d+s ago$/);
+
+	t.w.__fixture.setLabels({
+		today: 'Aujourd’hui',
+		yesterday: () => 'Hier',
+		dateLocale: 'fr',
+		timeAgo: (/** @type {string} */ d) => `il y a ${d}`,
+		timeSeconds: (/** @type {number} */ n) => `${n} s`,
+		timeDays: (/** @type {number} */ n) => `${n} j`
+	});
+	await t.set({});
+	assert.deepEqual(days(), ['Aujourd’hui', 'Hier', 'mercredi 4 mars 2020']);
+	assert.match(times()[0] ?? '', /^il y a \d+ s$/);
+	assert.equal(times()[1], 'il y a 1 j');
+
+	for (const [lang, day] of [['de', /^Mittwoch/], ['fr_FR', /^Wednesday/]]) {
+		const page = render({ items: [], open: true });
+		page.doc.documentElement.lang = /** @type {string} */ (lang);
+		await page.set({ items: [old] });
+		assert.match(page.q('.nc-day').textContent ?? '', /** @type {RegExp} */ (day));
+	}
+});
+
 test('dayLabel: today, yesterday, then a weekday date', () => {
 	const ref = new Date(2026, 10, 16, 9);
 	assert.equal(dayLabel(new Date(2026, 10, 16, 0, 5), ref), 'Today');

@@ -202,7 +202,9 @@
 
 	function onRootClick(e: MouseEvent) {
 		const target = e.target as Element;
-		if (target.closest('button, a, input, [role="menu"], [popover]')) return;
+		// The panel around the list is a popover too: only a control inside the item keeps the click.
+		const control = target.closest('button, a, input, [role="menu"], [popover]');
+		if (control && rootEl?.contains(control)) return;
 		open();
 	}
 

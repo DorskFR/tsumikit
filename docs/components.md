@@ -514,7 +514,9 @@ parent swaps `items`, `emptyTitle`, `headerAction` and `hasMore` per tab, the co
 sit on the tabs instead of beside the title, and `unread` carries the bell's total. `unread` overrides
 the count taken from `items`; `dot` marks the bell while that count is 0 (`dotLabel`, "Unread" by
 default, joins its name), for news that needs no number. ↑ / ↓ / Home / End move between items, Enter opens
-one, Tab reaches its actions, Escape closes and returns focus to the bell. When
+one, Tab reaches its actions, Escape closes and returns focus to the bell. When the row that holds focus
+goes away (answered, dismissed), focus moves to the next row, else the previous one, else the list.
+Day headings and relative times follow [`setLabels`](accessibility.md#translating-built-in-labels). When
 the count rises the bell wiggles (`attention`, skipped under reduced motion) and
 `chime` plays the `notify` sound if sounds are on.
 

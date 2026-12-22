@@ -72,6 +72,7 @@ async function openPage({ width, height, touch, theme }) {
 	const openPanel = async () => {
 		await page.locator('[data-tsu="NotificationCenter"] [aria-haspopup="dialog"]').click();
 		await page.waitForTimeout(500);
+		await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity), undefined, { timeout: 2000 }).catch(() => {});
 	};
 	return { context, page, shot, openPanel };
 }
@@ -243,3 +244,50 @@ for (const view of VIEWS)
 				await context.close();
 			}
 		});
+
+for (const view of VIEWS)
+	test(`a click anywhere on a row opens it once at ${view.width}px, in the open panel`, { skip }, async () => {
+		const { context, page, openPanel } = await openPage({ ...view, theme: 'dark' });
+		try {
+			await openPanel();
+			const opened = () =>
+				page.evaluate(() => /** @type {any} */ (globalThis).live.log.filter((/** @type {any[]} */ e) => e[0] === 'itemopen').map((/** @type {any[]} */ e) => e[1]));
+			const press = (/** @type {string} */ selector) => {
+				const target = page.locator(selector);
+				return view.touch ? target.tap({ force: true }) : target.click({ force: true });
+			};
+			await press('[data-id="link"] .notif-text');
+			assert.deepEqual(await opened(), ['link']);
+			assert.equal(await page.evaluate(() => location.hash), '#report');
+			await press('[data-id="link"] .notif-chevron');
+			await press('[data-id="plain"] .notif-text');
+			await press('[data-id="link"] a.notif-title');
+			assert.deepEqual(await opened(), ['link', 'link', 'plain', 'link']);
+			await press('[data-id="plain"] .notif-dismiss button');
+			await press('[data-id="ask"] [data-action="deny"]');
+			assert.deepEqual(await opened(), ['link', 'link', 'plain', 'link'], 'the controls of a row do not open it');
+		} finally {
+			await context.close();
+		}
+	});
+
+test('answering from the keyboard keeps focus in the open popover', { skip }, async () => {
+	const { context, page, openPanel } = await openPage({ ...VIEWS[2], theme: 'dark' });
+	try {
+		await openPanel();
+		await page.evaluate(() => {
+			const g = /** @type {any} */ (globalThis);
+			g.live.answer = (/** @type {any[]} */ list, /** @type {string} */ id) => list.filter((i) => i.id !== id);
+			g.__fixture.flushSync();
+		});
+		await page.locator('[data-action="allow"]').focus();
+		await page.keyboard.press('Enter');
+		await page.waitForTimeout(100);
+		const at = () => page.evaluate(() => document.activeElement?.getAttribute('data-id'));
+		assert.equal(await at(), 'link');
+		await page.keyboard.press('ArrowDown');
+		assert.equal(await at(), 'bare');
+	} finally {
+		await context.close();
+	}
+});

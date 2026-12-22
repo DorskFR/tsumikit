@@ -63,6 +63,7 @@ async function openCentre({ width, height, touch, theme, bell = true }) {
 		flushSync();
 	}, bell);
 	await page.waitForTimeout(500);
+	await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity), undefined, { timeout: 2000 }).catch(() => {});
 	return { context, page };
 }
 

@@ -34,6 +34,8 @@ export interface KitLabels {
 	copyFailed: Text;
 	dark: Text;
 	date: Text;
+	/** Language tag of written-out dates; empty follows `<html lang>`, then English. */
+	dateLocale: Text;
 	dateTime: Text;
 	details: Text;
 	dismiss: Text;
@@ -128,7 +130,18 @@ export interface KitLabels {
 	themeNamed: Named;
 	thinking: Text;
 	time: Text;
+	/** Wraps a past duration: `3m` reads `3m ago`. */
+	timeAgo: Named;
+	timeDays: Numbered;
+	timeHours: Numbered;
+	/** Wraps a future duration: `3m` reads `in 3m`. */
+	timeIn: Named;
+	timeMinutes: Numbered;
+	timeMonths: Numbered;
+	timeSeconds: Numbered;
+	timeYears: Numbered;
 	timeZone: Text;
+	today: Text;
 	toggleNavigation: Text;
 	toggleRemainingTime: Text;
 	unixTime: Text;
@@ -137,6 +150,7 @@ export interface KitLabels {
 	values: Text;
 	volume: Text;
 	working: Text;
+	yesterday: Text;
 }
 
 export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
@@ -166,6 +180,7 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 	copyFailed: 'Copy failed',
 	dark: 'Dark',
 	date: 'Date',
+	dateLocale: '',
 	dateTime: 'Date+time',
 	details: 'Details',
 	dismiss: 'Dismiss',
@@ -262,7 +277,16 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 	themeNamed: (name: string) => `Theme: ${name}`,
 	thinking: 'Thinking',
 	time: 'Time',
+	timeAgo: (duration: string) => `${duration} ago`,
+	timeDays: (n: number) => `${n}d`,
+	timeHours: (n: number) => `${n}h`,
+	timeIn: (duration: string) => `in ${duration}`,
+	timeMinutes: (n: number) => `${n}m`,
+	timeMonths: (n: number) => `${n}mo`,
+	timeSeconds: (n: number) => `${n}s`,
+	timeYears: (n: number) => `${n}y`,
 	timeZone: 'Time zone',
+	today: 'Today',
 	toggleNavigation: 'Toggle navigation',
 	toggleRemainingTime: 'Toggle remaining time',
 	unixTime: 'Unix',
@@ -271,6 +295,7 @@ export const DEFAULT_LABELS: Readonly<KitLabels> = Object.freeze({
 	values: 'Values',
 	volume: 'Volume',
 	working: 'Working',
+	yesterday: 'Yesterday',
 });
 
 type TextKey = { [K in keyof KitLabels]: KitLabels[K] extends Text ? K : never }[keyof KitLabels];
