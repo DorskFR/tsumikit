@@ -194,5 +194,5 @@ export async function lintPaths(paths, { rules = RULES, cwd = process.cwd(), ove
 		const result = lintSource(relative(cwd, file) || file, source, own, needsTokens ? { tokens: tokensOf(file), ...options } : options);
 		findings.push(...result.findings);
 	}
-	return { files: files.length, findings, exempt };
+	return { files: files.length, linted: files, findings, exempt };
 }
