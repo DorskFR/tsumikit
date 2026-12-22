@@ -89,6 +89,20 @@ export function inlineAt(plan: ActionPlan, widthRem: number): number {
 	return plan.inlineFrom.filter((from) => from <= tier).length;
 }
 
+/** Width (rem) from which a bar shows everything it ever shows inline: its natural width. */
+export function naturalWidth(
+	primary: PageAction | undefined,
+	secondary: readonly PageAction[],
+	plan: ActionPlan,
+): number {
+	const tiers = [...plan.inlineFrom, plan.moreUntil].filter((t) => t < ACTION_TIERS.length);
+	const more = secondary.length ? ICON_BOX + (primary ? GAP : 0) : 0;
+	return Math.max(
+		(primary ? primaryCost(primary) : 0) + more,
+		...tiers.map((t) => ACTION_TIERS[t]),
+	);
+}
+
 export type ActionRef = Pick<PageAction, 'id' | 'target'>;
 
 export function duplicateActions(actions: readonly (ActionRef | undefined)[]): string[] {

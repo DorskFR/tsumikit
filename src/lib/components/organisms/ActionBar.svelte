@@ -9,7 +9,7 @@
 	import Toolbar from '../layouts/Toolbar.svelte';
 	import IconButton from '../molecules/IconButton.svelte';
 	import Menu, { type MenuItem } from '../molecules/Menu.svelte';
-	import { checkActions, inlineAt, planActions, type PageAction } from './action-plan.js';
+	import { checkActions, inlineAt, naturalWidth, planActions, type PageAction } from './action-plan.js';
 
 	let {
 		primary,
@@ -99,7 +99,7 @@
 	>
 {/snippet}
 
-<div bind:this={root} class="action-bar {klass}" data-tsu="ActionBar">
+<div bind:this={root} class="action-bar {klass}" data-tsu="ActionBar" style:contain-intrinsic-inline-size="{naturalWidth(primary, secondary, plan)}rem">
 	<Toolbar {label}>
 		{#if primary}
 			<Button

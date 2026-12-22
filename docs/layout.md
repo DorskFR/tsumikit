@@ -4,6 +4,11 @@
 
 ## Container queries
 
+A query container has no width of its own, so in a flex row or a shrink-to-fit parent it would be 0px wide.
+`NavBar`, `Pagination`, `ActionBar` and `AttachmentList` size to their content there. `Toolbar`, `Cluster stackAt`,
+`DetailHeader`, `MasterDetail`, `DataTable`, `ResizablePanel`, `.cq` and an `Artwork` without `size` fill the width they
+are given: in a flex row, put them in an item that grows (`flex: 1`).
+
 AppShell's `main` and `sidebar` are query containers (`container-name: main` /
 `sidebar`), so components respond to **their box's** width, not the viewport.
 Use the `.cq-*` utilities (`.cq-hide`, `.cq-stack`, `.cq-truncate`,

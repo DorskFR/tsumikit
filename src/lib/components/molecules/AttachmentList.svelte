@@ -89,6 +89,7 @@
 		class:auto={tiles === 'auto'}
 		class:tiles={tiles === true}
 		style={styleProp}
+		style:contain-intrinsic-inline-size={tiles === 'auto' ? `calc(${Math.min(files.length, 6)} * (var(--box-lg) + var(--sp-1)) - var(--sp-1))` : undefined}
 	>
 		{#each files as f, i (`${f.name}-${i}`)}
 			{#snippet label(f: File | Attachment)}
@@ -205,8 +206,10 @@
 			row-gap: var(--sp-3);
 		}
 	}
+	/* As wide as its first tiles where the parent shrinks to fit. */
 	.attachments.auto {
 		container-type: inline-size;
+		min-width: 0;
 	}
 	.size {
 		margin-inline-start: var(--sp-1);

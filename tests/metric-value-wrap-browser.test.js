@@ -81,3 +81,22 @@ test('a Metric value too wide for its tile breaks only at group separators and t
 		await close();
 	}
 });
+
+test('a clickable Metric keeps its label and sub-line at the start, with the value', { skip }, async () => {
+	const { page, close } = await open('MetricWrapMount.js');
+	try {
+		const got = await page.evaluate(() => {
+			const tile = /** @type {HTMLElement} */ (document.querySelector('#tap .metric'));
+			const lefts = ['.metric-label', '.metric-num', '.metric-sub'].map((sel) => {
+				const range = document.createRange();
+				range.selectNodeContents(/** @type {HTMLElement} */ (tile.querySelector(sel)));
+				return range.getBoundingClientRect().left;
+			});
+			return { tag: tile.tagName, lefts };
+		});
+		assert.equal(got.tag, 'BUTTON');
+		assert.ok(Math.max(...got.lefts) - Math.min(...got.lefts) < 1, JSON.stringify(got.lefts));
+	} finally {
+		await close();
+	}
+});
