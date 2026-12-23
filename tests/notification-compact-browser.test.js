@@ -66,6 +66,10 @@ for (const [name, width, touch] of /** @type {const} */ ([
 				assert.equal(r.timeCut, false);
 				assert.ok(r.textLines < 1.5);
 			}
+			const [allow, deny] = await page.$$eval('.notif-links button', (/** @type {HTMLElement[]} */ els) =>
+				els.map((el) => el.getBoundingClientRect())
+			);
+			assert.ok(deny.left - allow.right >= (touch ? 20 : 8), 'room between yes and no');
 			assert.equal(rows[1].textCut, false, 'a short command stays whole beside its actions');
 		} finally {
 			await b.close();

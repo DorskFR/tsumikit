@@ -597,6 +597,9 @@
 		.compact a.notif-title {
 			line-height: inherit;
 		}
+		.notif-links {
+			gap: var(--sp-6);
+		}
 		/* The row is the target; its two lines together reach the touch size. */
 		.compact {
 			min-height: var(--touch-target);
