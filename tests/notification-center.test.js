@@ -521,3 +521,57 @@ test('dayLabel: today, yesterday, then a weekday date', () => {
 	assert.match(dayLabel(new Date(2026, 10, 10), ref), /10/);
 	assert.match(dayLabel(new Date(2025, 0, 2), ref), /2025/);
 });
+
+test('items of a group stand under its heading, before the days, and fixed ones have no dismiss button', async () => {
+	const now = Date.now();
+	const f = render({
+		open: true,
+		dismissable: true,
+		log: [],
+		items: [
+			{ id: 'w', title: 'Allow?', time: now - 3 * 86_400_000, group: 'Waiting for you', fixed: true },
+			{ id: 'n', title: 'Backup finished', time: now }
+		]
+	});
+	const groups = f
+		.qa('.nc-group')
+		.map((g) => [g.querySelector('h3')?.textContent, g.querySelectorAll('li').length]);
+	assert.deepEqual(groups, [
+		['Waiting for you', 1],
+		['Today', 1]
+	]);
+	assert.equal(f.q('[data-id="w"] .notif-dismiss'), null);
+	assert.ok(f.q('[data-id="n"] .notif-dismiss'));
+});
+
+const compactRow = () =>
+	render({
+		kind: 'item',
+		compact: true,
+		log: [],
+		text: 'rm -rf build',
+		href: '#x',
+		actions: [
+			{ id: 'allow', label: 'Allow' },
+			{ id: 'drop', label: 'Drop', variant: 'danger', requiresConfirm: true }
+		]
+	});
+
+test('a compact row has its actions as links beside the text and no arrow', async () => {
+	const f = compactRow();
+	assert.equal(f.q('.notif-chevron'), null);
+	assert.equal(f.qa('.notif-line .btn-link').length, 2);
+	await f.click(f.q('[data-action="allow"]'));
+	assert.deepEqual(f.logged(), [['action', 'allow']]);
+	await f.set({ state: 'Allowed' });
+	assert.equal(f.q('.notif-links'), null);
+	assert.match(f.q('.notif-line').textContent ?? '', /Allowed/);
+});
+
+test('a compact row asks before a confirmed action', async () => {
+	const f = compactRow();
+	await f.click(f.q('[data-action="drop"]'));
+	assert.deepEqual(f.logged(), []);
+	await f.click(f.q('[data-confirm]'));
+	assert.deepEqual(f.logged(), [['action', 'drop']]);
+});

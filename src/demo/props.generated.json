@@ -6205,6 +6205,13 @@
 				"default": "true"
 			},
 			{
+				"name": "compact",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Low rows: two lines each, actions as text links."
+			},
+			{
 				"name": "onaction",
 				"type": "(itemId: string, actionId: string) => unknown",
 				"optional": true,
@@ -6372,6 +6379,13 @@
 				"type": "string",
 				"optional": true,
 				"default": "kitLabel('unread')"
+			},
+			{
+				"name": "compact",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "Two lines at most: the title with the time, the text with its actions as text links. Text that does not fit is cut, so leave actions out where it must be read first."
 			},
 			{
 				"name": "as",

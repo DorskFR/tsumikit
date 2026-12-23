@@ -527,6 +527,10 @@ change, so a double tap fires once. On touch the actions, the confirm pair and S
 pointer cursor and a pressed background. Set `state` ("Approved on phone") to resolve
 an item: it turns muted, shows the label and drops its actions.
 
+`compact` makes low rows: the title with its time in one line, the text in one line with the actions beside it as text
+links, no arrow. Text that does not fit is cut, so leave out actions that must not be pressed before it is read. An item's
+`group` lists it under that heading instead of its day; put grouped items first. `fixed` leaves out its dismiss button.
+
 ```svelte
 <NotificationCenter
   {items}
