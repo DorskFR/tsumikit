@@ -2,5 +2,4 @@
 set -e
 refs=$(cat)
 printf '%s\n' "$refs" | npm run --silent check:design -- --pushed
-npm run check
-npm test
+printf '%s\n' "$refs" | $(command -v gate-once && echo --pushed --) .githooks/gate
