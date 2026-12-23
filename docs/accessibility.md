@@ -48,13 +48,33 @@ setLabels({
 The labels are module state shared by every render, on the server too: pass functions that
 resolve the locale per call (Paraglide's do), never strings resolved for one request.
 
+Relative times ("3m ago") and NotificationCenter's day headings use labels too. `timeSeconds` to
+`timeYears` write one amount, `timeAgo` / `timeIn` wrap it. `today` and `yesterday` name the two last
+days; older days are written out in the language of `dateLocale`, else of `<html lang>`, else English:
+
+```ts
+setLabels({
+  today: 'Aujourd’hui',
+  yesterday: 'Hier',
+  dateLocale: 'fr',
+  timeAgo: (duration) => `il y a ${duration}`,
+  timeIn: (duration) => `dans ${duration}`,
+  timeSeconds: (n) => `${n} s`,
+  timeMinutes: (n) => `${n} min`,
+  timeHours: (n) => `${n} h`,
+  timeDays: (n) => `${n} j`,
+  timeMonths: (n) => `${n} mois`,
+  timeYears: (n) => `${n} ${n > 1 ? 'ans' : 'an'}`,
+});
+```
+
 Props whose default is English (`CopyButton label`, `LoadMore loadingLabel`, `DataTable
 selectAllLabel`, Scrim's "Close"…) default to their key, so `setLabels` covers them too.
 Spinner announces `loading`; pass `decorative` (or `label=""`) when the surrounding text
 already says what is loading. `label={undefined}` still announces the default.
 
 <details>
-<summary>All 126 keys and their English defaults</summary>
+<summary>All 140 keys and their English defaults</summary>
 
 | Key | Default |
 | --- | --- |
@@ -77,12 +97,14 @@ already says what is loading. `label={undefined}` still announces the default.
 | `closeNotifications` | Close notifications |
 | `closePanel` | Close panel |
 | `closeTab` | Close tab |
+| `code` | Code |
 | `confirm` | Confirm |
 | `copied` | Copied |
 | `copy` | Copy |
 | `copyFailed` | Copy failed |
 | `dark` | Dark |
 | `date` | Date |
+| `dateLocale` | (empty: the page's `<html lang>`, then English) |
 | `dateTime` | Date+time |
 | `details` | Details |
 | `dismiss` | Dismiss |
@@ -153,6 +175,7 @@ already says what is loading. `label={undefined}` still announces the default.
 | `seek` | Seek |
 | `select` | Select |
 | `selectAll` | Select all |
+| `scrollArea` | Scrollable content |
 | `selected` | {n} selected |
 | `selection` | Selection |
 | `selectPlaceholder` | Select… |
@@ -168,6 +191,7 @@ already says what is loading. `label={undefined}` still announces the default.
 | `soundReducedMotionHint` | Decorative sounds are muted because your system asks for reduced motion. |
 | `startRotation` | Start automatic rotation |
 | `stopRotation` | Stop automatic rotation |
+| `table` | Table |
 | `tabs` | Tabs |
 | `textSize` | Text size |
 | `textSizeValue` | Text size: {level} |
@@ -175,7 +199,16 @@ already says what is loading. `label={undefined}` still announces the default.
 | `themeNamed` | Theme: {name} |
 | `thinking` | Thinking |
 | `time` | Time |
+| `timeAgo` | `(duration) => …`: 3m ago |
+| `timeDays` | `(n) => …`: 3d |
+| `timeHours` | `(n) => …`: 3h |
+| `timeIn` | `(duration) => …`: in 3m |
+| `timeMinutes` | `(n) => …`: 3m |
+| `timeMonths` | `(n) => …`: 3mo |
+| `timeSeconds` | `(n) => …`: 3s |
+| `timeYears` | `(n) => …`: 3y |
 | `timeZone` | Time zone |
+| `today` | Today |
 | `toggleNavigation` | Toggle navigation |
 | `toggleRemainingTime` | Toggle remaining time |
 | `unixTime` | Unix |
@@ -184,6 +217,7 @@ already says what is loading. `label={undefined}` still announces the default.
 | `values` | Values |
 | `volume` | Volume |
 | `working` | Working |
+| `yesterday` | Yesterday |
 
 </details>
 

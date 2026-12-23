@@ -48,7 +48,10 @@
 		headerAction={live.clearAll
 			? { icon: 'trash', label: 'Clear all', disabled: live.items?.length === 0, onclick: () => log('clearall') }
 			: undefined}
-		onaction={(itemId, actionId) => log('action', itemId, actionId)}
+		onaction={(itemId, actionId) => {
+			log('action', itemId, actionId);
+			if (live.answer) live.items = live.answer(live.items, itemId);
+		}}
 		onread={(id) => log('read', id)}
 		onreadall={() => log('readall')}
 		onopenchange={(o) => log('openchange', o)}

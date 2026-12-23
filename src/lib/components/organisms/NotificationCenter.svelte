@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { kitLabel } from '#lib/labels.svelte.js';
 	import type { Snippet } from 'svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
@@ -131,13 +131,19 @@
 		filter === 'unread' ? items.filter((i) => i.unread) : filter === 'action' ? items.filter(needsAction) : items,
 	);
 	const groups = $derived.by(() => {
-		const out: { label: string; items: NotificationData[] }[] = [];
+		const out: { key: string; label: string; items: NotificationData[] }[] = [];
+		const seen = new Map<string, number>();
 		const now = new Date();
 		for (const item of shown) {
 			const label = dayLabel(item.time, now);
 			const last = out[out.length - 1];
 			if (last?.label === label) last.items.push(item);
-			else out.push({ label, items: [item] });
+			else {
+				// An unsorted list can come back to a day it already left.
+				const n = seen.get(label) ?? 0;
+				seen.set(label, n + 1);
+				out.push({ key: `${n}-${label}`, label, items: [item] });
+			}
 		}
 		return out;
 	});
@@ -206,6 +212,24 @@
 		if (selectedTab === undefined) return;
 		// The list scrolls in its own box in the popover, in the Drawer's body in a sheet.
 		for (let el = bodyEl; el && el.tagName !== 'DIALOG'; el = el.parentElement) el.scrollTop = 0;
+	});
+
+	let order: string[] = [];
+	$effect.pre(() => {
+		const ids = shown.map((i) => i.id);
+		const before = order;
+		order = ids;
+		const active = untrack(() => bodyEl)?.ownerDocument.activeElement;
+		const row = active?.closest<HTMLElement>('[data-tsu="NotificationItem"]');
+		const id = row?.dataset.id;
+		if (!row || id === undefined || !untrack(() => bodyEl)?.contains(row)) return;
+		tick().then(() => {
+			const now = bodyEl?.ownerDocument.activeElement;
+			if (!open || !bodyEl || (now && now !== bodyEl.ownerDocument.body)) return;
+			const at = before.indexOf(id);
+			const near = [id, ...before.slice(at + 1), ...before.slice(0, Math.max(at, 0)).reverse()].find((i) => ids.includes(i));
+			(itemEls().find((el) => el.dataset.id === near) ?? bodyEl).focus();
+		});
 	});
 
 	let wasOpen = false;
@@ -350,7 +374,7 @@
 				<EmptyState size="compact" icon="bell" title={emptyTitle} description={emptyDescription} />
 			{/if}
 		{:else}
-			{#each groups as group, g (group.label)}
+			{#each groups as group, g (group.key)}
 				<section class="nc-group" aria-labelledby="{titleId}-g{g}">
 					<h3 id="{titleId}-g{g}" class="nc-day">{group.label}</h3>
 					<ul class="nc-list" aria-labelledby="{titleId}-g{g}">

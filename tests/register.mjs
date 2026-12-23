@@ -2,6 +2,9 @@ import { createRequire, register } from 'node:module';
 
 register('./ts-resolve.mjs', import.meta.url);
 
+// Node runs the kit's `.svelte.ts` modules uncompiled.
+/** @type {any} */ (globalThis).$state ??= (/** @type {unknown} */ value) => value;
+
 const require = createRequire(import.meta.url);
 require('jsdom');
 const Element = require('jsdom/lib/generated/idl/Element.js');

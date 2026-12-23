@@ -1,9 +1,11 @@
-// Pure date-formatting helpers behind <Timestamp> — the logic lives here (and
-// stays unit-testable / framework-free) while the component owns only the
+// Date-formatting helpers behind <Timestamp> — the logic lives here (and stays
+// unit-testable) while the component owns only the
 // display-mode switching and the popover. Everything accepts the same loose
 // `TimeInput` (Date | epoch ms | ISO string) and tolerates bad input by
 // returning '' rather than throwing, so a single malformed value never takes
 // down a table row.
+
+import { kitLabel } from '#lib/labels.svelte.js';
 
 export type TimeInput = Date | number | string;
 
@@ -79,6 +81,8 @@ export function localTimeZone(): string {
 	return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+const pair = (coarse: string, fine: string | 0) => (fine ? `${coarse} ${fine}` : coarse);
+
 const MIN = 60;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
@@ -89,7 +93,8 @@ const MONTH = YEAR / 12;
  * "3m ago", "2h ago", "5d ago", "2mo ago", "3y ago" — past-relative,
  * coarsening as it ages. Months and years are average lengths (a twelfth of
  * 365.25 days), so the result stays zoneless. Future instants read "in 3m"
- * etc. `now` is injectable so callers (and tests) control the clock.
+ * etc. The words come from the kit labels (`timeAgo`, `timeMinutes`…), so
+ * `setLabels` translates them. `now` is injectable so callers (and tests) control the clock.
  *
  * The single-unit form **rounds to the nearest** unit (not truncating), so an
  * instant 1d 15h away reads "in 2d" rather than the misleading "in 1d", and the
@@ -108,45 +113,46 @@ export function relativeTime(
 	const deltaMs = now - d.getTime();
 	const future = deltaMs < 0;
 	const secs = Math.floor(Math.abs(deltaMs) / 1000);
-	const suffix = (s: string) => (short ? (future ? `+${s}` : s) : future ? `in ${s}` : `${s} ago`);
+	const suffix = (s: string) =>
+		short ? (future ? `+${s}` : s) : kitLabel(future ? 'timeIn' : 'timeAgo', s);
 
-	if (secs < MIN) return suffix(`${secs}s`);
+	if (secs < MIN) return suffix(kitLabel('timeSeconds', secs));
 
 	if (precision) {
 		if (secs < HOUR) {
 			const m = Math.floor(secs / MIN);
 			const s = secs % MIN;
-			return suffix(s ? `${m}m ${s}s` : `${m}m`);
+			return suffix(pair(kitLabel('timeMinutes', m), s && kitLabel('timeSeconds', s)));
 		}
 		if (secs < DAY) {
 			const h = Math.floor(secs / HOUR);
 			const m = Math.floor((secs % HOUR) / MIN);
-			return suffix(m ? `${h}h ${m}m` : `${h}h`);
+			return suffix(pair(kitLabel('timeHours', h), m && kitLabel('timeMinutes', m)));
 		}
 		if (secs < MONTH) {
 			const days = Math.floor(secs / DAY);
 			const h = Math.floor((secs % DAY) / HOUR);
-			return suffix(h ? `${days}d ${h}h` : `${days}d`);
+			return suffix(pair(kitLabel('timeDays', days), h && kitLabel('timeHours', h)));
 		}
 		if (secs < YEAR) {
 			const mo = Math.floor(secs / MONTH);
 			const days = Math.floor((secs % MONTH) / DAY);
-			return suffix(days ? `${mo}mo ${days}d` : `${mo}mo`);
+			return suffix(pair(kitLabel('timeMonths', mo), days && kitLabel('timeDays', days)));
 		}
 		const y = Math.floor(secs / YEAR);
 		const mo = Math.floor((secs % YEAR) / MONTH);
-		return suffix(mo ? `${y}y ${mo}mo` : `${y}y`);
+		return suffix(pair(kitLabel('timeYears', y), mo && kitLabel('timeMonths', mo)));
 	}
 
 	const mins = Math.round(secs / MIN);
-	if (mins < 60) return suffix(`${mins}m`);
+	if (mins < 60) return suffix(kitLabel('timeMinutes', mins));
 	const hrs = Math.round(secs / HOUR);
-	if (hrs < 24) return suffix(`${hrs}h`);
+	if (hrs < 24) return suffix(kitLabel('timeHours', hrs));
 	const days = Math.round(secs / DAY);
-	if (days < 30) return suffix(`${days}d`);
+	if (days < 30) return suffix(kitLabel('timeDays', days));
 	const months = Math.round(secs / MONTH);
-	if (months < 12) return suffix(`${months}mo`);
-	return suffix(`${Math.round(secs / YEAR)}y`);
+	if (months < 12) return suffix(kitLabel('timeMonths', months));
+	return suffix(kitLabel('timeYears', Math.round(secs / YEAR)));
 }
 
 /**
