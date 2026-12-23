@@ -29,6 +29,10 @@
 		state?: string;
 		actions?: NotificationAction[];
 		href?: string;
+		/** Heading to list it under instead of its day; items of a group stand together. */
+		group?: string;
+		/** No dismiss button, also where the list has them: it goes once it is settled. */
+		fixed?: boolean;
 	}
 
 	export type NotificationIcon = IconName | Snippet;
@@ -79,6 +83,9 @@
 		moreLabel?: string;
 		cancelLabel?: string;
 		unreadLabel?: string;
+		/** Two lines at most: the title with the time, the text with its actions as text links.
+		 *  Text that does not fit is cut, so leave actions out where it must be read first. */
+		compact?: boolean;
 		/** Mount the item as an `li` inside a list. */
 		as?: 'div' | 'li';
 		class?: string;
@@ -101,6 +108,7 @@
 		moreLabel = kitLabel('moreActions'),
 		cancelLabel = kitLabel('cancel'),
 		unreadLabel = kitLabel('unread'),
+		compact = false,
 		as = 'div',
 		class: klass = '',
 		...rest
@@ -215,6 +223,47 @@
 	}
 </script>
 
+{#snippet line()}
+	{#if text || resolved || visible.length}
+		<div class="notif-line">
+			{#if text}<p bind:this={textEl} class="notif-text">{text}</p>{/if}
+			{#if resolved}
+				<span class="notif-done">{stateLabel}</span>
+			{:else if confirming}
+				<span class="notif-links" role="group" aria-label={confirming.label}>
+					<Button
+						variant="link"
+						size="sm"
+						tone={confirming.variant === 'danger' ? 'danger' : undefined}
+						data-action={confirming.id}
+						data-confirm
+						onclick={() => confirming && request(confirming)}>{confirming.confirmLabel ?? confirming.label}?</Button
+					>
+					<Button variant="link" size="sm" onclick={cancelConfirm}>{cancelLabel}</Button>
+				</span>
+			{:else if visible.length}
+				<span class="notif-links">
+					{#each visible as action (action.id)}
+						<Button
+							variant="link"
+							size="sm"
+							tone={action.variant === 'danger' ? 'danger' : undefined}
+							data-action={action.id}
+							disabled={pendingId !== null}
+							onclick={() => request(action)}>{action.label}</Button
+						>
+					{/each}
+					{#if overflow.length}
+						<Menu label={moreLabel} items={menuItems} size="sm" variant="ghost" placement="bottom-end">
+							{#snippet trigger()}<Icon name="more" />{/snippet}
+						</Menu>
+					{/if}
+				</span>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
 <svelte:element
 	this={as}
 	bind:this={rootEl}
@@ -225,6 +274,7 @@
 	data-resolved={resolved || undefined}
 	class="notif {klass}"
 	class:linked={Boolean(href)}
+	class:compact
 	onclick={onRootClick}
 	onkeydown={onRootKeydown}
 >
@@ -243,7 +293,8 @@
 				<span class="notif-dot"><Dot color="var(--accent)" /><span class="sr-only">{unreadLabel}</span></span>
 			{/if}
 		</div>
-		{#if text}
+		{#if compact}{@render line()}{/if}
+		{#if text && !compact}
 			<p bind:this={textEl} class="notif-text" class:expanded>{text}</p>
 			{#if clamped || expanded}
 				<!-- tsumikit-lint-ignore no-raw-control -- an inline show-more text toggle under the body -->
@@ -252,7 +303,9 @@
 				</button>
 			{/if}
 		{/if}
-		{#if resolved}
+		{#if compact}
+			<!-- Its state and actions stand beside the text. -->
+		{:else if resolved}
 			<span class="notif-state"><Badge tone="muted" size="sm" border={false}>{stateLabel}</Badge></span>
 		{:else if confirming}
 			<div class="notif-actions" role="group" aria-label={confirming.label}>
@@ -290,14 +343,14 @@
 			</div>
 		{/if}
 	</div>
-	{#if ondismiss || href}
+	{#if ondismiss || (href && !compact)}
 		<span class="notif-trail">
 			{#if ondismiss}
 				<span class="notif-dismiss">
 					<IconButton icon="x" label={dismissLabel} inline onclick={() => ondismiss?.()} />
 				</span>
 			{/if}
-			{#if href}<span class="notif-chevron" aria-hidden="true"><Icon name="chevron-right" /></span>{/if}
+			{#if href && !compact}<span class="notif-chevron" aria-hidden="true"><Icon name="chevron-right" /></span>{/if}
 		</span>
 	{/if}
 </svelte:element>
@@ -491,5 +544,62 @@
 		margin-block: auto;
 		color: var(--text-muted);
 		font-size: var(--icon-md);
+	}
+	.compact {
+		gap: var(--sp-2);
+		padding: var(--sp-2) var(--sp-3);
+	}
+	.compact .notif-icon {
+		width: var(--box-sm);
+		height: var(--box-sm);
+		border-radius: var(--r-sm);
+	}
+	.compact .notif-icon :global(.icon) {
+		font-size: var(--icon-sm);
+	}
+	.compact .notif-main {
+		gap: 0;
+	}
+	.compact .notif-time {
+		flex: none;
+		overflow: visible;
+	}
+	.notif-line {
+		display: flex;
+		align-items: baseline;
+		gap: var(--sp-3);
+		min-width: 0;
+	}
+	.notif-line .notif-text {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.notif-links {
+		flex: none;
+		display: inline-flex;
+		align-items: baseline;
+		gap: var(--sp-3);
+	}
+	.notif-links > :global(.btn) {
+		font-size: var(--fs-xs);
+		font-weight: var(--fw-normal);
+	}
+	.notif-done {
+		flex: none;
+		font-size: var(--fs-xs);
+		color: var(--text-muted);
+	}
+	@media (pointer: coarse) {
+		.compact a.notif-title {
+			line-height: inherit;
+		}
+		/* The row is the target; its two lines together reach the touch size. */
+		.compact {
+			min-height: var(--touch-target);
+		}
 	}
 </style>

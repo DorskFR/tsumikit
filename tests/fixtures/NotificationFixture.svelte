@@ -14,6 +14,8 @@
 		unread={live.unread}
 		state={live.state}
 		actions={live.actions}
+		compact={live.compact}
+		href={live.href}
 		onaction={(id) => {
 			log('action', id);
 			return live.onaction?.(id);
@@ -25,6 +27,7 @@
 	<button id="outside">outside</button>
 	<NotificationCenter
 		items={live.items ?? []}
+		compact={live.compact}
 		unread={live.unread}
 		dot={live.dot}
 		dotLabel={live.dotLabel}

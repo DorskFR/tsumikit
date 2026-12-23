@@ -43,6 +43,7 @@
 		attention = true,
 		chime = false,
 		sound = true,
+		compact = false,
 		onaction,
 		onread,
 		onreadall,
@@ -95,6 +96,8 @@
 		/** Play the `notify` sound when the unread count rises (needs sounds enabled). */
 		chime?: boolean;
 		sound?: boolean;
+		/** Low rows: two lines each, actions as text links. */
+		compact?: boolean;
 		/** May return a promise; the item's action stays pending until it settles. */
 		onaction?: (itemId: string, actionId: string) => unknown;
 		/** An unread item was opened. */
@@ -135,7 +138,7 @@
 		const seen = new Map<string, number>();
 		const now = new Date();
 		for (const item of shown) {
-			const label = dayLabel(item.time, now);
+			const label = item.group ?? dayLabel(item.time, now);
 			const last = out[out.length - 1];
 			if (last?.label === label) last.items.push(item);
 			else {
@@ -393,9 +396,10 @@
 								state={item.state}
 								actions={item.actions}
 								href={item.href}
+								{compact}
 								onaction={(actionId) => onaction?.(item.id, actionId)}
 								onopen={() => openItem(item)}
-								ondismiss={ondismiss ? () => ondismiss?.(item.id) : undefined}
+								ondismiss={ondismiss && !item.fixed ? () => ondismiss?.(item.id) : undefined}
 							/>
 						{/each}
 					</ul>
