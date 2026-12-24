@@ -92,6 +92,52 @@ test('a leading icon keeps its gap from the label', { skip }, async () => {
 	});
 });
 
+test('an icon alone in a button is centred, and one with a word keeps its gap', { skip }, async () => {
+	await withPage(async (page) => {
+		const measure = () =>
+			page.evaluate(() => {
+				const middle = (/** @type {Element} */ el) => {
+					const b = el.getBoundingClientRect();
+					return b.left + b.width / 2;
+				};
+				const gap = (/** @type {Element} */ btn) => {
+					const icon = /** @type {Element} */ (btn.querySelector('.icon')).getBoundingClientRect();
+					const word = [.../** @type {Element} */ (btn.querySelector('.btn-label')).childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
+					if (!word) return null;
+					const range = document.createRange();
+					range.selectNodeContents(word);
+					const text = range.getBoundingClientRect();
+					return Math.max(text.left - icon.right, icon.left - text.right);
+				};
+				const off = (/** @type {Element} */ btn) => middle(/** @type {Element} */ (btn.querySelector('.icon'))) - middle(btn);
+				const grows = /** @type {Element} */ (document.getElementById('grows'));
+				return {
+					lone: [...document.querySelectorAll('[data-lone]')].map((b) => ({ name: b.getAttribute('data-lone'), off: off(b) })),
+					pairs: [...document.querySelectorAll('[data-pair]')].map((b) => ({ name: b.getAttribute('data-pair'), gap: gap(b) })),
+					grows: { off: off(grows), gap: gap(grows) }
+				};
+			});
+		const at = await measure();
+		assert.equal(at.lone.length, 32);
+		for (const { name, off } of at.lone) assert.ok(Math.abs(off) <= 0.5, `${name}: ${off} px off centre`);
+		assert.equal(at.pairs.length, 8);
+		for (const { name, gap } of at.pairs) assert.ok(gap >= 7.5, `${name}: gap ${gap}`);
+		assert.ok(Math.abs(at.grows.off) <= 0.5);
+
+		const say = async (/** @type {string} */ word) => {
+			await page.evaluate((/** @type {string} */ word) => {
+				const w = /** @type {any} */ (globalThis);
+				w.__props.word = word;
+				w.__fixture.flushSync();
+			}, word);
+			await page.waitForTimeout(50);
+			return (await measure()).grows;
+		};
+		assert.ok(((await say('Add')).gap ?? 0) >= 7.5, 'a word that comes later gets its gap');
+		assert.ok(Math.abs((await say('')).off) <= 0.5, 'and the icon is centred again without it');
+	});
+});
+
 test('loading does not change the button width', { skip }, async () => {
 	await withPage(async (page) => {
 		const width = () => page.evaluate(() => /** @type {HTMLElement} */ (document.getElementById('busy')).getBoundingClientRect().width);

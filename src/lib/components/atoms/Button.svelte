@@ -195,20 +195,24 @@
 	const stacked = $derived(layout === 'stacked');
 	const labelled = $derived(!(icon || box !== undefined || square || iconInline || chip));
 	let cutLabel = $state<string | undefined>(undefined);
-	const watchCut = (node: HTMLElement) => {
+	// An icon with nothing after it needs no gap. CSS cannot tell: `:only-child` ignores text.
+	let loneIcon = $state(false);
+	const watchLabel = (node: HTMLElement) => {
 		const sync = () => {
+			const [first, ...more] = Array.from(node.childNodes).filter((n) => n instanceof Element || (n instanceof Text && n.data.trim()));
+			loneIcon = more.length === 0 && first instanceof Element && first.matches('.icon');
 			cutLabel = node.scrollWidth > node.clientWidth + 1 ? node.textContent?.trim() || undefined : undefined;
 		};
-		if (typeof ResizeObserver === 'undefined') return;
 		sync();
-		const resize = new ResizeObserver(sync);
-		resize.observe(node);
+		const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(sync);
+		resize?.observe(node);
 		const mutate = new MutationObserver(sync);
 		mutate.observe(node, { childList: true, characterData: true, subtree: true });
 		return () => {
-			resize.disconnect();
+			resize?.disconnect();
 			mutate.disconnect();
 			cutLabel = undefined;
+			loneIcon = false;
 		};
 	};
 	const keyHint = $derived(shortcut?.trim() || undefined);
@@ -312,7 +316,7 @@
 			{/if}
 		</span>
 	{:else if labelled}
-		<span class="btn-label" {@attach watchCut}>{@render children?.()}</span>
+		<span class="btn-label" class:btn-label-icon={loneIcon} {@attach watchLabel}>{@render children?.()}</span>
 	{:else}
 		{@render children?.()}
 	{/if}
@@ -370,6 +374,9 @@
 	.btn-label > :global(:not(:last-child)),
 	.btn-label > :global(.icon:first-child) {
 		margin-inline-end: var(--sp-2);
+	}
+	.btn-label-icon > :global(.icon:first-child) {
+		margin-inline-end: 0;
 	}
 	.btn-label > :global(.icon) {
 		vertical-align: -0.125em;
