@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 const styles = (
 	await Promise.all(
@@ -41,7 +26,7 @@ const AMBIENT = { ghost: '#ghost', icon: '#icon' };
 /** @param {{ fx: string | null, motion: 'reduce' | 'no-preference' }} opts */
 async function inspect({ fx, motion }) {
 	const bundle = await buildFixture('mount-hit-overlay.js');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 600, height: 1200 }, reducedMotion: motion });
 		const attr = fx ? ` data-fx-hover="${fx}"` : '';

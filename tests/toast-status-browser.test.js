@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 const MESSAGE = 'Lost the connection to the sync server..';
 
@@ -35,7 +20,7 @@ for (const width of [360, 1280])
 		test(`status toast stays one row at ${width}px (${theme}) with a 40-character message, detail and action`, { skip }, async () => {
 			assert.equal(MESSAGE.length, 40);
 			const [bundle, css] = await Promise.all([buildFixture('mount-toaster-focus.svelte.js'), styles()]);
-			const instance = await browser.launch();
+			const instance = openPages();
 			try {
 				const page = await instance.newPage({ viewport: { width, height: 720 } });
 				await page.setContent(

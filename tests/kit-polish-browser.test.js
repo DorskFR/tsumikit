@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-kit-polish.js'),
@@ -35,7 +21,7 @@ const [bundle, styles] = browser
  * @returns {Promise<T>}
  */
 async function withFixture(which, width, probe) {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width, height: 800 } });
 		await page.setContent(`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles}</style></head><body style="margin:0"></body></html>`);

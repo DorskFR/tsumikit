@@ -3,22 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
 import { contrast } from './theme-contrast.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 /** @param {string} dir @param {string[]} files */
 const read = async (dir, files) =>
@@ -40,7 +25,7 @@ for (const look of ['default', 'depth', 'tactile', 'editorial'])
 					read('looks', ['depth', 'tactile', 'editorial'])
 				]).then((parts) => parts.join('\n'))
 			]);
-			const instance = await browser.launch();
+			const instance = openPages();
 			try {
 				const page = await instance.newPage({ viewport: { width: 900, height: 1600 } });
 				await page.setContent(

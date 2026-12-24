@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { failReasons } from '../gate/check.mjs';
 import { LOCK_FILE, lockOut, OutDirBusy } from '../gate/lock.mjs';
+import { renderOnce } from './helpers/design-gate.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
@@ -15,6 +16,7 @@ const RENDER_CLI = join(REPO, 'gate/render-cli.mjs');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-output-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
+const RENDERED = await renderOnce(join(FIX, 'manifest-good.mjs'), join(TMP, 'rendered'));
 
 /** @param {Record<string, string>} extra */
 const envWith = (extra = {}) => {
@@ -31,15 +33,21 @@ function configFile(name, over = {}) {
 	return file;
 }
 
+/** configFile with the pages already rendered. @param {string} name @param {Record<string, unknown>} [over] */
+function renderedConfig(name, over) {
+	cpSync(RENDERED, join(TMP, `out-${name}`), { recursive: true });
+	return configFile(name, over);
+}
+
 /** @param {string} config @param {Record<string, string>} env @param {string} [pipe] a shell command stdout is piped into */
 function cli(config, env, pipe) {
-	const cmd = `${JSON.stringify(process.execPath)} ${JSON.stringify(CLI)} --config ${JSON.stringify(config)} --no-cache --json${pipe ? ` | ${pipe}` : ''}`;
+	const cmd = `${JSON.stringify(process.execPath)} ${JSON.stringify(CLI)} --config ${JSON.stringify(config)} --json${pipe ? ` | ${pipe}` : ''}`;
 	return spawnSync('sh', ['-c', cmd], { env: envWith(env), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
 describe('tsumikit-check --json: a complete report on stdout, nothing else', () => {
 	test('a report far bigger than a pipe buffer arrives whole through a slow pipe', () => {
-		const r = cli(configFile('big'), { FAKE_CSSDIFF_NOISE: '400' }, '(sleep 1; cat)');
+		const r = cli(renderedConfig('big'), { FAKE_CSSDIFF_NOISE: '400' }, '(sleep 1; cat)');
 		assert.ok(r.stdout.length > 4 * 65536, `report is ${r.stdout.length} bytes`);
 		const report = JSON.parse(r.stdout);
 		assert.equal(report.ok, true, r.stderr);
@@ -47,7 +55,7 @@ describe('tsumikit-check --json: a complete report on stdout, nothing else', () 
 	});
 
 	test('a reader that stops early does not crash the check', () => {
-		const r = cli(configFile('head'), { FAKE_CSSDIFF_NOISE: '400' }, 'head -c 1000 > /dev/null; echo done');
+		const r = cli(renderedConfig('head'), { FAKE_CSSDIFF_NOISE: '400' }, 'head -c 1000 > /dev/null; echo done');
 		assert.equal(r.stdout.trim(), 'done');
 		assert.doesNotMatch(r.stderr, /EPIPE|Unhandled|Error:/);
 	});
@@ -66,7 +74,7 @@ describe('tsumikit-check --json: a complete report on stdout, nothing else', () 
 
 describe('tsumikit-check: a failed run names why', () => {
 	test('contrast coverage under the requirement is named on the stage line and the summary, not "0 errors"', () => {
-		const config = configFile('coverage', { cssdiff: { requireContrastCoverage: 100 } });
+		const config = renderedConfig('coverage', { cssdiff: { requireContrastCoverage: 100 } });
 		const r = spawnSync(process.execPath, [CLI, '--config', config, '--no-cache'], { env: envWith({ FAKE_CSSDIFF_UNVERIFIED: '1' }), encoding: 'utf8' });
 		assert.equal(r.status, 1);
 		assert.match(r.stdout, /FAIL {4}layout:phone {3}0 errors, 0 warnings on 4 pages; contrast coverage under 100% on 4 pages/);
@@ -135,7 +143,7 @@ describe('tsumikit-check: runs sharing an output directory', () => {
 	});
 
 	test('a lock left by a run that died is taken over', async () => {
-		const config = configFile('stale');
+		const config = renderedConfig('stale');
 		const dead = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }).stdout;
 		mkdirSync(join(TMP, 'out-stale'), { recursive: true });
 		writeFileSync(join(TMP, 'out-stale', LOCK_FILE), JSON.stringify({ pid: Number(dead), token: 'x', since: '2026-01-01T00:00:00.000Z' }));

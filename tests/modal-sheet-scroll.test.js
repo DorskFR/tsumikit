@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
 const source = await readFile(
 	new URL('../src/lib/components/molecules/Modal.svelte', import.meta.url),
@@ -19,32 +20,16 @@ test('Modal: the <dialog> never user-scrolls, scroll stays inside it, and the sh
 	assert.doesNotMatch(source, /\.style\.overflow/);
 });
 
-/** Playwright is optional (not a dependency); the test skips without it. */
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function launch() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		return await chromium.launch();
-	} catch {
-		return null;
-	}
-}
-
-const instance = await launch();
-
 test(
 	'Modal mobile sheet: opening focus never scrolls the dialog and the slide-in stays visible',
-	{
-		skip: instance ? false : 'playwright chromium is not available'
-	},
+	{ skip },
 	async () => {
 		const [bundle, tokens, reset] = await Promise.all([
 			buildFixture('mount-modal-sheet-scroll.svelte.js'),
 			readFile(new URL('../src/lib/styles/tokens.css', import.meta.url), 'utf8'),
 			readFile(new URL('../src/lib/styles/reset.css', import.meta.url), 'utf8')
 		]);
+		const instance = openPages();
 		try {
 			const page = await instance.newPage({
 				viewport: { width: 390, height: 844 }

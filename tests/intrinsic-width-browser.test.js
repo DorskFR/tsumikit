@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import test, { after, before } from 'node:test';
+import test, { before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, skip } from './helpers/browser.js';
 
 /** Query containers that still size to their content; every state named here is a case of IntrinsicWidthFixture. */
 const SIZED = { NavBar: ['NavBar', 'NavBar stacked'], Pagination: ['Pagination'], ActionBar: ['ActionBar'], AttachmentList: ['AttachmentList'] };
@@ -19,15 +20,8 @@ const FILLS = {
 	Toolbar: 'a full-width row; its width decides what collapses'
 };
 
-const PLAYWRIGHT = 'playwright';
-/** @type {any} */
-let browser;
 /** @type {any} */
 let page;
-try {
-	browser = await (await import(PLAYWRIGHT)).chromium.launch();
-} catch {}
-const skip = browser ? false : 'playwright chromium cannot launch';
 
 before(async () => {
 	if (!browser) return;
@@ -37,7 +31,6 @@ before(async () => {
 	await page.setContent(`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${css}</style></head><body style="margin: 0"></body></html>`);
 	await page.addScriptTag({ content: bundle });
 });
-after(() => browser?.close());
 
 /** Mounts a fixture case in a parent with `style`; `sibling` puts a fixed box beside it. @param {string} name @param {string} style @param {boolean} [sibling] */
 const measure = (name, style, sibling = false) =>

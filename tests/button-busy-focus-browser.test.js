@@ -1,29 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 const NAMES = { save: 'Button', icon: 'IconButton', pay: 'link Button' };
 
 for (const id of /** @type {const} */ (['save', 'icon', 'pay']))
 	test(`focus stays on a ${NAMES[id]} across loading true -> false, clicks ignored while busy`, { skip }, async () => {
 		const bundle = await buildFixture('ButtonBusyMount.svelte.js');
-		const instance = await browser.launch();
+		const instance = openPages();
 		try {
 			const page = await instance.newPage();
 			await page.setContent('<!doctype html><html><head></head><body></body></html>');
@@ -96,7 +81,7 @@ for (const id of /** @type {const} */ (['save', 'icon', 'pay']))
 
 test('a caller-set aria-disabled Button gets no hover styling', { skip }, async () => {
 	const bundle = await buildFixture('ButtonBusyMount.svelte.js');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage();
 		await page.setContent('<!doctype html><html><head></head><body></body></html>');

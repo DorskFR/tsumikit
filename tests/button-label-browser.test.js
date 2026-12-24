@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const styles = (
 	await Promise.all(['tokens', 'themes', 'reset'].map((f) => readFile(new URL(`../src/lib/styles/${f}.css`, import.meta.url), 'utf8')))
 ).join('\n');
@@ -25,7 +11,7 @@ const styles = (
 /** @param {(page: any) => Promise<void>} run */
 async function withPage(run, { coarse = false } = {}) {
 	const bundle = await buildFixture('ButtonLabelMount.svelte.js');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 320, height: 900 }, ...(coarse ? { hasTouch: true, isMobile: true } : {}) });
 		await page.setContent(`<!doctype html><html data-theme="light" lang="en"><head><style>${styles}</style></head><body></body></html>`);

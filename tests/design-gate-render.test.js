@@ -59,11 +59,10 @@ describe('render harness: a good manifest', () => {
 	});
 
 	test('two runs from scratch write byte-identical files', async () => {
-		await renderSite({ manifest: join(FIX, 'manifest-good.mjs'), out: out('det-a'), cache: false });
-		await renderSite({ manifest: join(FIX, 'manifest-good.mjs'), out: out('det-b'), cache: false });
-		const a = tree(out('det-a'));
-		assert.deepEqual(a, tree(out('det-b')));
-		for (const f of a) assert.ok(readFileSync(join(out('det-a'), f)).equals(readFileSync(join(out('det-b'), f))), `${f} differs`);
+		await renderSite({ manifest: join(FIX, 'manifest-good.mjs'), out: out('again'), cache: false });
+		const a = tree(out('good'));
+		assert.deepEqual(a, tree(out('again')));
+		for (const f of a) assert.ok(readFileSync(join(out('good'), f)).equals(readFileSync(join(out('again'), f))), `${f} differs`);
 	});
 });
 

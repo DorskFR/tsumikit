@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
 const bundle = await buildFixture('mount-segmented-tone.js');
 
 /** @param {{ value?: string, shape?: 'pill' | 'square' }} props */
@@ -44,19 +44,6 @@ test('the selected option tone inks the thumb; color overrides tone; neutral and
 	}
 });
 
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
-
 test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pill items stay ringless', { skip }, async () => {
 	const styles = (
 		await Promise.all(
@@ -65,7 +52,7 @@ test('square tiles: neutral ring at rest, selected thumb ringed in its tone; pil
 			)
 		)
 	).join('\n');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 900, height: 400 } });
 		await page.setContent(

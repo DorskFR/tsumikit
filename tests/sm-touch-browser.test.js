@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-sm-touch.js'),
@@ -34,7 +20,7 @@ const [bundle, styles] = browser
  * @returns {Promise<T>}
  */
 async function withFixture(coarse, probe) {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const context = await instance.newContext({ viewport: { width: 390, height: 844 }, hasTouch: coarse, isMobile: coarse });
 		const page = await context.newPage();

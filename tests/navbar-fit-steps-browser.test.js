@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-navbar-fit.js'),
@@ -27,7 +13,7 @@ const [bundle, styles] = browser
 const ITEMS = ['Today', 'Practice', 'Lecture', 'Grammar', 'Tasks', 'Progress', 'Me'].map((label) => ({ value: label, label, icon: 'home' }));
 
 test('a fitted NavBar label takes the largest type-scale step its longest word fits, never a size between steps', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 1200, height: 400 } });
 		await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${styles}</style></head><body><div id="host"></div></body></html>`);

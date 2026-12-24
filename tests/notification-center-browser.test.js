@@ -1,24 +1,10 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		return existsSync(chromium.executablePath()) ? chromium : null;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
 const SHOTS = process.env.NC_SHOTS;
-const skip = browser ? false : 'playwright chromium executable is not downloaded';
 
 const css = async () =>
 	(
@@ -67,7 +53,7 @@ for (const [width, height] of [
 	for (const theme of ['light', 'dark'])
 		test(`NotificationCenter at ${width}px ${theme}: panel form, truncation, empty state`, { skip }, async () => {
 			const [bundle, styles] = await Promise.all([buildFixture('mount-notification.svelte.js'), css()]);
-			const instance = await browser.launch();
+			const instance = openPages();
 			try {
 				const mobile = width < 600;
 				const page = await instance.newPage({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile });

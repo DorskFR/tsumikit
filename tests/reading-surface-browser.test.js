@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-reading-surface.js'),
@@ -38,7 +24,7 @@ const ratio = (a, b) => {
 };
 
 test('each paper keeps its own colours and 4.5:1 text, muted text and links under every app theme', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 400, height: 600 } });
 		await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${styles}body{background:var(--bg);margin:0}</style></head><body></body></html>`);

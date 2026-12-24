@@ -1,26 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 test('focus stays in the Composer textarea across busy toggles; busy is readonly + aria-busy', { skip }, async () => {
 	const bundle = await buildFixture('ComposerGuardMount.svelte.js');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage();
 		await page.setContent('<!doctype html><html><head></head><body></body></html>');

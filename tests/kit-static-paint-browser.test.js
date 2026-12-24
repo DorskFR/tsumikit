@@ -5,20 +5,9 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import sveltePlugin from 'esbuild-svelte';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
 const HERE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
 
 /** @param {'client' | 'server'} generate @param {string} contents */
 const bundle = async (generate, contents) =>
@@ -34,9 +23,6 @@ const bundle = async (generate, contents) =>
 			plugins: [sveltePlugin({ compilerOptions: { generate, css: 'injected' } })]
 		})
 	).outputFiles[0].text;
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 
 const [client, server, styles] = browser
 	? await Promise.all([
@@ -57,7 +43,7 @@ const [client, server, styles] = browser
  */
 async function staticThenHydrated(which, width, probe) {
 	const { head, body } = server.render(server.Fixture, { props: { which } });
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width, height: 800 } });
 		await page.setContent(
@@ -84,7 +70,6 @@ async function staticThenHydrated(which, width, probe) {
 		await instance.close();
 	}
 }
-
 
 test('MasterDetail server render paints the same layout as the hydrated one at 320, 390 and 1440', { skip }, async () => {
 	for (const width of [320, 390, 1440]) {

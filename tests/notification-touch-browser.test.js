@@ -1,16 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
-import test, { after } from 'node:test';
+import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
 const SHOTS = process.env.NC_SHOTS;
-/** @type {any} */
-let browser;
-try {
-	browser = await (await import(PLAYWRIGHT)).chromium.launch();
-} catch {}
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-notification.svelte.js'),
@@ -19,7 +13,6 @@ const [bundle, styles] = browser
 			).then((parts) => parts.join('\n'))
 		])
 	: ['', ''];
-after(() => browser?.close());
 
 const VIEWS = [
 	{ width: 320, height: 700, touch: true },

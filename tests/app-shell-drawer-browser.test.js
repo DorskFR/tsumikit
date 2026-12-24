@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { browser, openPages, skip } from './helpers/browser.js';
 
 const [bundle, styles] = browser
 	? await Promise.all([
@@ -61,7 +46,7 @@ const drawer = (page) =>
 	});
 
 test('the closed phone drawer is hidden, opens without moving the main column, and closes hidden again', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await open(instance);
 		const closed = await drawer(page);
@@ -83,7 +68,7 @@ test('the closed phone drawer is hidden, opens without moving the main column, a
 });
 
 test('with reduced motion the drawer appears in place, with no slide', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await open(instance, { reducedMotion: 'reduce' });
 		await page.click('button[aria-label="Toggle navigation"]');
@@ -97,7 +82,7 @@ test('with reduced motion the drawer appears in place, with no slide', { skip },
 });
 
 test('the page scroll padding clears the sticky header, so a focused control is never under it', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await open(instance, { width: 1024 });
 		const r = await page.evaluate(() => ({
