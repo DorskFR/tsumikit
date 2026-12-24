@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import test, { after, before } from 'node:test';
+import test, { before } from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-/** @type {any} */
-let browser;
 /** @type {any} */
 let page;
-try {
-	browser = await (await import(PLAYWRIGHT)).chromium.launch();
-} catch {}
-const skip = browser ? false : 'playwright chromium cannot launch';
 
 before(async () => {
 	if (!browser) return;
@@ -29,7 +23,6 @@ before(async () => {
 	});
 	await page.waitForTimeout(100);
 });
-after(() => browser?.close());
 
 test('an icon in a trigger, button or toggle is whole and centred at every size, bare or wrapped', { skip }, async () => {
 	/** @type {{ name: string, cut: number, off: number, height: number }[]} */

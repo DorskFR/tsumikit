@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 test('inline NavBar labels drop under their icon on a phone instead of truncating', { skip }, async () => {
 	const [bundle, styles] = await Promise.all([
@@ -28,7 +13,7 @@ test('inline NavBar labels drop under their icon on a phone instead of truncatin
 			)
 		).then((parts) => parts.join('\n'))
 	]);
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		for (const width of [320, 390, 1024]) {
 			const page = await instance.newPage({ viewport: { width, height: 600 } });

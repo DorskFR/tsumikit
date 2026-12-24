@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 /** @param {string} entry @param {Record<string, unknown>} [context] */
 async function open(entry, context = {}) {
@@ -29,7 +14,7 @@ async function open(entry, context = {}) {
 			)
 		).then((parts) => parts.join('\n'))
 	]);
-	const instance = await browser.launch();
+	const instance = openPages();
 	const page = await (await instance.newContext({ viewport: { width: 800, height: 900 }, ...context })).newPage();
 	await page.setContent(
 		`<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles}</style></head><body></body></html>`

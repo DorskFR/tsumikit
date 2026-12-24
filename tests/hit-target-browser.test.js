@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 const styles = (
 	await Promise.all(
@@ -39,7 +24,7 @@ const TARGETS = {
 /** @param {{ coarse: boolean }} opts */
 async function measure({ coarse }) {
 	const bundle = await buildFixture('mount-hit-target.js');
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 600, height: 900 }, ...(coarse ? { hasTouch: true, isMobile: true } : {}) });
 		await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${styles}</style></head><body></body></html>`);

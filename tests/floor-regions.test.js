@@ -5,25 +5,12 @@ import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { auditFloor, listShowcases } from '../lint/floor/audit.mjs';
 import { loadConfig } from '../lint/floor/run.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'floor-regions-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
-
-const PLAYWRIGHT = 'playwright';
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 
 const BASE = `<style>
 body { margin: 0; font: 16px/1.4 sans-serif; }
@@ -43,7 +30,7 @@ const ICON = '<svg viewBox="0 0 1 1"></svg>';
  * @returns {Promise<{ findings: { rule: string, message: string }[], showcases: ReturnType<typeof listShowcases> }>}
  */
 async function audit(body, options = {}) {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 1440, height: 900 } });
 		await page.setContent(`<!doctype html><html><head>${BASE}</head><body>${body}</body></html>`);

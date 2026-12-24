@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-link-highlight.js'),
@@ -64,7 +50,7 @@ const measure = (page, id) =>
 
 for (const state of ['hover', 'focus-visible']) {
 	test(`a highlighted Link keeps 4.5:1 under its marker on ${state} in every built-in theme`, { skip }, async () => {
-		const instance = await browser.launch();
+		const instance = openPages();
 		try {
 			const page = await instance.newPage({ viewport: { width: 800, height: 400 }, reducedMotion: 'reduce' });
 			await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${styles}body{background:var(--bg)}*,*::before,*::after{transition:none!important}</style></head><body></body></html>`);

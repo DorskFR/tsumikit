@@ -1,20 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-/** Playwright is optional (not a dependency); the test skips without it. */
-const PLAYWRIGHT = 'playwright';
-/** @type {any} */
-const playwright = await import(PLAYWRIGHT).catch(() => null);
-const chromium = playwright?.chromium;
-const executable = chromium?.executablePath();
-const skip = !chromium
-	? 'playwright is not installed'
-	: !executable || !existsSync(executable)
-		? `chromium is not downloaded (${executable ?? 'no executable path'})`
-		: false;
+import { openPages, skip } from './helpers/browser.js';
 
 const tokens = await readFile(new URL('../src/lib/styles/tokens.css', import.meta.url), 'utf8');
 const bundle = await buildFixture('mount-rich-select.js');
@@ -72,9 +60,9 @@ async function open(page) {
 }
 
 test('closed RichSelect panel has no layout box: before first open, after pick, Escape and outside click', { skip }, async () => {
-	const browser = await chromium.launch();
+	const instance = openPages();
 	try {
-		const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+		const page = await instance.newPage({ viewport: { width: 900, height: 700 } });
 		await page.setContent(`<!doctype html><html><head><style>${tokens}</style>
 <style>body{margin:0;padding:40px 40px 400px} #rs{width:16rem}</style></head>
 <body><div id="rs"></div><div id="outside" style="position:fixed;right:20px;bottom:20px;width:200px;height:200px"></div></body></html>`);
@@ -100,6 +88,6 @@ test('closed RichSelect panel has no layout box: before first open, after pick, 
 		await page.click('#outside');
 		await assertNoLayoutBox(page, 'after outside click');
 	} finally {
-		await browser.close();
+		await instance.close();
 	}
 });

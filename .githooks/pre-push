@@ -1,5 +1,19 @@
 #!/bin/sh
 set -e
 refs=$(cat)
-printf '%s\n' "$refs" | npm run --silent check:design -- --pushed
+
+tags_on_main() {
+	printf '%s\n' "$refs" | while read -r _ sha ref _; do
+		case $ref in refs/tags/*) ;; *) exit 1 ;; esac
+		git merge-base --is-ancestor "$sha" refs/remotes/origin/main 2>/dev/null || exit 1
+	done
+}
+
+# These checks passed on a commit before it reached main.
+if tags_on_main; then
+	echo 'pre-push: only tags on commits of origin/main, nothing to check' >&2
+	exit 0
+fi
+
+# The design gate and the tests take minutes: CI runs them on every pull request.
 printf '%s\n' "$refs" | $(command -v gate-once && echo --pushed --) .githooks/gate

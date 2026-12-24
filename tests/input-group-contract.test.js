@@ -28,7 +28,7 @@ const FUSE = 'var(--r-md)';
 /** The outer adornment and the buttons nested in it share one corner-fusing rule. */
 const fused = (/** @type {string} */ root, /** @type {string} */ side, /** @type {string} */ edge, /** @type {string} */ radius) =>
 	group.includes(
-		`\t${root} ${side} > :global(${edge}),\n\t${root} ${side} > :global(${edge} :is(.btn, .btn-control)) {\n\t\tborder-radius: ${radius};\n\t}`
+		`\t${root} ${side} > :global(${edge}),\n\t${root} ${side} > :global(${edge} :is(.btn, .btn-control, .file-btn)) {\n\t\tborder-radius: ${radius};\n\t}`
 	);
 
 const TABBABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -314,7 +314,7 @@ test('adornments fill the field inside its border and follow its outer corners',
 	assert.ok(hasDecl(group, child, 'align-self', 'stretch'));
 	assert.ok(hasDecl(group, child, 'border-radius', '0'));
 	const nested = ':is(.btn, .btn-control)';
-	assert.ok(hasDecl(group, `.ig .ig-adorn :global(:is(.btn, .btn-control, .pop-trigger))`, 'border-radius', '0'));
+	assert.ok(hasDecl(group, `.ig .ig-adorn :global(:is(.btn, .btn-control, .file-btn, .pop-trigger))`, 'border-radius', '0'));
 	assert.ok(hasDecl(group, `.ig .ig-adorn :global(${nested})`, 'min-height', '100%'));
 	assert.ok(fused('.ig', '.ig-leading', ':first-child', `${FUSE} 0 0 ${FUSE}`));
 	assert.ok(fused('.ig', '.ig-trailing', ':last-child', `0 ${FUSE} ${FUSE} 0`));

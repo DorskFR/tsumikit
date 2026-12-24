@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 test('a wrapped code block never scrolls sideways; the default still does', { skip }, async () => {
 	const [bundle, styles] = await Promise.all([
@@ -28,7 +13,7 @@ test('a wrapped code block never scrolls sideways; the default still does', { sk
 			)
 		).then((parts) => parts.join('\n'))
 	]);
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 1200, height: 800 } });
 		await page.setContent(

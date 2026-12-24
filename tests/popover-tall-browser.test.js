@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { browser, openPages, skip } from './helpers/browser.js';
 
 const [bundle, styles] = browser
 	? await Promise.all([
@@ -71,7 +56,7 @@ const panelBox = (page) =>
 	});
 
 test('a 40-item panel on a 390x844 phone stays on screen, scrolls inside and keeps focus inside', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		for (const top of ['50vh', '8px', '85vh']) {
 			const page = await open(instance, { top, items: 40 });
@@ -110,7 +95,7 @@ test('a 40-item panel on a 390x844 phone stays on screen, scrolls inside and kee
 });
 
 test('a panel that fits keeps its natural height and does not scroll', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await open(instance, { top: '8px', items: 4 });
 		const box = await panelBox(page);

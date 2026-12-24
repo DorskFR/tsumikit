@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const LONG = 'Quarterly infrastructure reliability review for every production region and its on-call rotation';
 
 test('long labels on Menu items, Tabs, FilterChips and Popover triggers stay on one line, end in an ellipsis and keep their name', { skip }, async () => {
@@ -29,7 +15,7 @@ test('long labels on Menu items, Tabs, FilterChips and Popover triggers stay on 
 			)
 		).then((parts) => parts.join('\n'))
 	]);
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 320, height: 800 } });
 		await page.setContent(

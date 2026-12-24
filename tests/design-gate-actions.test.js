@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { after, describe, test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { scopeDrops } from '../gate/baseline.mjs';
 import { constraintRecords, findCssdiff, mergeConstraints, runCheck, updateBaseline } from '../gate/check.mjs';
 import { allowData } from '../gate/data-allowance.mjs';
+import { FRESH, renderOnce } from './helpers/design-gate.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
 const FAKE = join(FIX, 'fake-cssdiff.mjs');
 const REAL = process.env.CSSDIFF_BIN;
-const FRESH = { cssdiff: false };
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-actions-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
@@ -47,7 +47,7 @@ describe('kit default action-rows: rows of button-likes, not links or navigation
 	test('without the controls and ignore selectors the same rail and nav list fail', async () => {
 		const file = join(TMP, 'unscoped.json');
 		writeFileSync(file, JSON.stringify({ constraints: { 'action-rows': [{ name: 'page actions', scope: 'main, [data-tsu=PageShell], dialog', max: 2 }] } }));
-		const r = await runCheck(config({ out: join(TMP, 'out-unscoped'), cssdiff: { config: file } }), { dir: FIX, cache: FRESH, env: envWith() });
+		const r = await runCheck(config({ cssdiff: { config: file } }), { dir: FIX, cache: FRESH, env: envWith() });
 		assert.ok(pagesWith(r, 'action-rows').some((p) => p.startsWith('phone/rail-and-nav.dark.html')));
 	});
 
@@ -57,7 +57,7 @@ describe('kit default action-rows: rows of button-likes, not links or navigation
 			t.skip('set CSSDIFF_BIN to a cssdiff 0.17 or newer');
 			return;
 		}
-		const r = await runCheck(config({ out: join(TMP, 'out-real') }), { dir: FIX, cache: FRESH, env: { ...process.env, CSSDIFF_BIN: REAL } });
+		const r = await runCheck(config(), { dir: FIX, cache: FRESH, env: { ...process.env, CSSDIFF_BIN: REAL } });
 		const rows = pagesWith(r, 'action-rows');
 		assert.ok(!rows.some((p) => p.includes('rail-and-nav')), rows.join('\n'));
 		assert.ok(rows.some((p) => p.startsWith('phone/button-rows.dark.html')), rows.join('\n'));
@@ -177,10 +177,13 @@ describe('data colour and size allowance for tokens', () => {
 		);
 	});
 
+	const out = join(TMP, 'out-data');
+	before(() => renderOnce(join(FIX, 'manifest-data.mjs'), out, ['light']));
+
 	/** @param {string} entry @param {Record<string, string>} [env] */
 	const tokensOf = async (entry, env = { FAKE_CSSDIFF_INLINE_TOKENS: '1' }) => {
 		const r = await runCheck(
-			{ manifest: './manifest-data.mjs', out: join(TMP, `out-data-${entry}`), lint: false, themes: ['light'] },
+			{ manifest: './manifest-data.mjs', out, lint: false, themes: ['light'] },
 			{ dir: FIX, cache: FRESH, entries: [entry], env: envWith(env) }
 		);
 		return /** @type {import('../gate/check.mjs').StageResult} */ (r.stages.find((s) => s.stage === 'tokens'));

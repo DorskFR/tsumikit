@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { breakpointWidths, DEFAULT_CONSTRAINTS, entryFilter, FULL_SWEEP, loadCheckConfig, resolveWidths, runCheck, textBlocks, updateBaseline } from '../gate/check.mjs';
 import { scopeDrops } from '../gate/baseline.mjs';
 import { CACHED_TOOLS, layoutCode, shard } from '../gate/cssdiff.mjs';
+import { FRESH, renderedApp } from './helpers/design-gate.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
@@ -15,6 +16,7 @@ const CLI = join(REPO, 'gate/check-cli.mjs');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-speed-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
+const appCopy = await renderedApp(TMP);
 
 /** @param {Record<string, string>} [extra] */
 const envWith = (extra = {}) => {
@@ -22,14 +24,6 @@ const envWith = (extra = {}) => {
 	for (const k of Object.keys(env)) if (k === 'CSSDIFF_BIN' || k.startsWith('FAKE_CSSDIFF')) delete env[k];
 	return { ...env, CSSDIFF_BIN: FAKE, ...extra };
 };
-
-/** @param {string} name */
-function appCopy(name) {
-	const dir = join(TMP, name);
-	cpSync(FIX, dir, { recursive: true });
-	writeFileSync(join(dir, 'app.css'), ':root { color: #111; }\n[data-theme="dark"] { color: #eee; }\n');
-	return dir;
-}
 
 /** @param {string} dir @param {Partial<import('../gate/check.mjs').CheckConfig>} [over] */
 const config = (dir, over = {}) => ({ manifest: './manifest-good.mjs', out: join(dir, 'out'), lint: { paths: ['./views'] }, ...over });
@@ -63,12 +57,12 @@ describe('tsumikit-check: desktop widths', () => {
 		const dir = appCopy('widths');
 		const log = join(TMP, 'widths.log');
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
+		await runCheck(config(dir), { dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		const desktop = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		const viewports = desktop?.[desktop.indexOf('--viewport') + 1];
 		assert.equal(viewports, breakpointWidths().split(',').map((w) => `${w}x900`).join(','));
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, cache: false, fullSweep: true, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
+		await runCheck(config(dir), { dir, cache: FRESH, fullSweep: true, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		const full = calls(log).find((a) => a[0] === 'layout' && !a.includes('--device') && !a.includes('--rule'));
 		assert.deepEqual(full?.slice(full.indexOf('--widths'), full.indexOf('--widths') + 2), ['--widths', '320..1440:8']);
 	});
@@ -203,10 +197,10 @@ describe('tsumikit-check: shards and jobs', () => {
 		const log = join(TMP, 'shards.log');
 		const env = envWith({ FAKE_CSSDIFF_FINDINGS: '1', FAKE_CSSDIFF_LOG: log });
 		writeFileSync(log, '');
-		const one = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 1 } }), { dir, cache: false, env });
+		const one = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 1 } }), { dir, cache: FRESH, env });
 		assert.equal(calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked')).length, 2);
 		writeFileSync(log, '');
-		const many = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 3 } }), { dir, cache: false, env });
+		const many = await runCheck(config(dir, { cssdiff: { jobs: 1, shards: 3 } }), { dir, cache: FRESH, env });
 		assert.equal(calls(log).filter((a) => a[0] === 'layout' && a.includes('--device')).length, 3, 'phone: 4 pages in 3 shards');
 		for (const s of ['layout:phone', 'layout:desktop']) {
 			assert.deepEqual(keys(stage(many, s)), keys(stage(one, s)), s);
@@ -218,12 +212,12 @@ describe('tsumikit-check: shards and jobs', () => {
 		const dir = appCopy('jobs');
 		const log = join(TMP, 'jobs.log');
 		writeFileSync(log, '');
-		await runCheck(config(dir), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
+		await runCheck(config(dir), { dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		const plain = calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked'));
 		assert.equal(plain.length, 2);
 		assert.ok(plain.every((a) => !a.includes('--jobs')));
 		writeFileSync(log, '');
-		await runCheck(config(dir, { cssdiff: { jobs: 1 } }), { dir, cache: false, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
+		await runCheck(config(dir, { cssdiff: { jobs: 1 } }), { dir, cache: FRESH, env: envWith({ FAKE_CSSDIFF_LOG: log }) });
 		const sharded = calls(log).filter((a) => a[0] === 'layout' && !a.includes('zoom-blocked'));
 		assert.ok(sharded.length > 2, 'more than one call per viewport');
 		assert.ok(sharded.every((a) => a.slice(2, 4).join(' ') === '--jobs 1'));
@@ -336,14 +330,14 @@ describe('tsumikit-check: text blocks cssdiff skips', () => {
 	test('skipped blocks show in the summary; a page over the allowed share fails, a looser config passes but still reports them', async () => {
 		const dir = appCopy('skipped');
 		skipping(dir, 1);
-		const strict = await runCheck(config(dir), { dir, cache: false, env: envWith() });
+		const strict = await runCheck(config(dir), { dir, cache: FRESH, env: envWith() });
 		const phone = stage(strict, 'layout:phone');
 		assert.equal(phone.status, 'fail');
 		assert.match(phone.summary, /4 text blocks skipped \(not checked\) on 4 pages: text-wrap: pretty 4/);
 		const f = phone.findings.filter((x) => x.rule === 'skipped');
 		assert.equal(f.length, 4);
 		assert.match(f[0].message, /^1 of \d+ text blocks skipped \(\d+%, max 5%\): text-wrap: pretty 1; cssdiff checks no rule on them$/);
-		const loose = await runCheck(config(dir, { cssdiff: { maxSkippedShare: 50 } }), { dir, cache: false, env: envWith() });
+		const loose = await runCheck(config(dir, { cssdiff: { maxSkippedShare: 50 } }), { dir, cache: FRESH, env: envWith() });
 		assert.equal(stage(loose, 'layout:phone').status, 'pass');
 		assert.match(stage(loose, 'layout:phone').summary, /4 text blocks skipped/);
 		assert.deepEqual(loose.baseline.scope.skipped, {

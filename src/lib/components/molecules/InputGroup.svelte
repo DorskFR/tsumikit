@@ -142,7 +142,7 @@
 		align-self: stretch;
 		border-radius: 0;
 	}
-	.ig .ig-adorn :global(:is(.btn, .btn-control, .pop-trigger)) {
+	.ig .ig-adorn :global(:is(.btn, .btn-control, .file-btn, .pop-trigger)) {
 		border-radius: 0;
 	}
 	.ig .ig-adorn :global(:is(.btn, .btn-control)) {
@@ -168,17 +168,28 @@
 		height: auto;
 		min-height: 0;
 	}
+	/* A wrapper centres the buttons in it, so stretching the wrapper leaves their fixed box over the field's border. */
+	.ig.ig .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-default) - 2 * var(--sp-px));
+		min-height: 0;
+	}
+	.ig.ig-sm .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-compact) - 2 * var(--sp-px));
+	}
+	.ig.ig-lg .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-large) - 2 * var(--sp-px));
+	}
 	.ig .ig-adorn > :global(:is(.btn-box, .btn-square, .btn-icon, .icon-only)) {
 		width: auto;
 		min-width: 0;
 		aspect-ratio: 1;
 	}
 	.ig .ig-leading > :global(:first-child),
-	.ig .ig-leading > :global(:first-child :is(.btn, .btn-control)) {
+	.ig .ig-leading > :global(:first-child :is(.btn, .btn-control, .file-btn)) {
 		border-radius: var(--r-md) 0 0 var(--r-md);
 	}
 	.ig .ig-trailing > :global(:last-child),
-	.ig .ig-trailing > :global(:last-child :is(.btn, .btn-control)) {
+	.ig .ig-trailing > :global(:last-child :is(.btn, .btn-control, .file-btn)) {
 		border-radius: 0 var(--r-md) var(--r-md) 0;
 	}
 	.ig-adorn :global(.split-caret .pop-trigger) {
@@ -197,18 +208,32 @@
 	.ig-lg.ig-bar .ig-adorn {
 		height: calc(var(--control-height-large) - var(--sp-px));
 	}
+	.ig.ig-bar .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-default) - var(--sp-px));
+	}
+	.ig-sm.ig-bar .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-compact) - var(--sp-px));
+	}
+	.ig-lg.ig-bar .ig-adorn > :global(* :is(.btn-box, .file-btn.box, .trigger-box)) {
+		height: calc(var(--control-height-large) - var(--sp-px));
+	}
 	.ig-bar .ig-leading > :global(:first-child),
-	.ig-bar .ig-leading > :global(:first-child :is(.btn, .btn-control)) {
+	.ig-bar .ig-leading > :global(:first-child :is(.btn, .btn-control, .file-btn)) {
 		border-radius: 0 0 0 var(--r-md);
 	}
 	.ig-bar .ig-trailing > :global(:last-child),
-	.ig-bar .ig-trailing > :global(:last-child :is(.btn, .btn-control)) {
+	.ig-bar .ig-trailing > :global(:last-child :is(.btn, .btn-control, .file-btn)) {
 		border-radius: 0 0 var(--r-md) 0;
 	}
 	.ig-bar .ig-trailing > :global(:last-child .split-caret .pop-trigger) {
 		border-radius: 0 0 var(--r-md) 0;
 	}
 	.ig .ig-trailing > :global(:last-child .split-main :is(.btn, .btn-control)) {
+		border-radius: 0;
+	}
+	/* In a wrapper of several buttons only the outermost one follows the field's corner. */
+	.ig .ig-leading > :global(:first-child :is(.btn, .btn-control, .file-btn):is(:not(:first-child), .ig-leading > * :not(:first-child) *)),
+	.ig .ig-trailing > :global(:last-child :is(.btn, .btn-control, .file-btn):is(:has(~ :not([popover])), .ig-trailing > * :has(~ :not([popover])) *)) {
 		border-radius: 0;
 	}
 	.ig-bar .ig-field {

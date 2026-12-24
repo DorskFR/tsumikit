@@ -74,6 +74,9 @@ if (args[0] === 'tokens') {
 }
 const tokensOut = flag('--tokens-out');
 
+// --rule names the one rule to check; the gate only asks for zoom-blocked, which no fixture page has.
+const only = flag('--rule');
+
 const KEYS = {
 	'action-rows': ['name', 'scope', 'max', 'controls', 'ignore'],
 	'repeated-actions': ['name', 'scope', 'max', 'item'],
@@ -109,7 +112,7 @@ const budget = phone ? 24 : 48;
 const requireCoverage = flag('--require-contrast-coverage');
 const failOn = (flag('--fail-on') ?? '').split(',').filter(Boolean);
 
-const { JSDOM } = await import('jsdom');
+const { JSDOM } = only ? {} : await import('jsdom');
 const CONTROL = 'a[href], button, input, select, textarea, [role=button], [role=link], [role=menuitem], [role=tab], [role=checkbox], [role=switch]';
 const ITEM = 'li, tr, [role=row], [role=listitem]';
 
@@ -172,6 +175,7 @@ const finding = (rule, el, subject, extra = {}) => ({
 });
 
 const report = pages.map((page) => {
+	if (only) return { page, findings: [], skipped: [], coverage: [] };
 	const doc = new JSDOM(readFileSync(join(site, page), 'utf8')).window.document;
 	const findings = [];
 	for (const c of constraints['repeated-actions'] ?? []) {

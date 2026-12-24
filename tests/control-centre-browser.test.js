@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import test, { after } from 'node:test';
+import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-/** @type {any} */
-let browser;
-try {
-	browser = await (await import(PLAYWRIGHT)).chromium.launch();
-} catch {}
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [bundle, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-control-centre.js'),
@@ -18,7 +12,6 @@ const [bundle, styles] = browser
 			).then((parts) => parts.join('\n'))
 		])
 	: ['', ''];
-after(() => browser?.close());
 
 const CONTROLS = 'textarea, .mirror, .input, .select, .btn, .disclosure__button';
 

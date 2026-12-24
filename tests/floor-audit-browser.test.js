@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { auditFloor, RULES } from '../lint/floor/audit.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 const PHONE = { width: 390, height: 844 };
 const BASE = `<style>
@@ -36,7 +21,7 @@ const PNG_2PX =
  * @returns {Promise<{ rule: string, key: string, message: string }[]>}
  */
 async function audit(body, opts = {}) {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: opts.viewport ?? PHONE });
 		await page.setContent(

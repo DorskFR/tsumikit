@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const read = (/** @type {string} */ p) => readFile(new URL(p, import.meta.url), 'utf8');
 const gridTag = (/** @type {string} */ src) => src.match(/<AutoGrid [^>]*>/)?.[0];
 
@@ -37,7 +23,7 @@ test('cards side by side on the demo index share one height, whatever their desc
 			p.join('\n')
 		)
 	]);
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 900, height: 900 } });
 		await page.setContent(

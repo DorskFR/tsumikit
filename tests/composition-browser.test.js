@@ -3,22 +3,8 @@ import test from 'node:test';
 import { inlineAt, planActions } from '../src/lib/components/organisms/action-plan.ts';
 import { CASES, WIDTHS, actions, primary } from './fixtures/composition/cases.js';
 import { client, page as staticPage, server, styles } from './fixtures/composition/render.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [ssr, css, bundle] = browser ? await Promise.all([server(), styles(), client()]) : [];
 
 /** @typedef {{ rows: number, overflow: number, slots: number, more: boolean, bar: number, titles: number, wide: boolean, gutter: number, art?: number, artRight?: number, title: number, heading: number, list: number }} Measured */
@@ -68,7 +54,7 @@ const html = (props) => {
 };
 
 test('static render, no script: one action row, no overflow, title once, everything on the shell gutter, inline set = plan', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ javaScriptEnabled: false });
 		const problems = [];
@@ -96,7 +82,7 @@ test('static render, no script: one action row, no overflow, title once, everyth
 });
 
 test('a nested Container is neutralised, while a section that adds its own inset is caught', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ javaScriptEnabled: false });
 		for (const vw of [390, 1440]) {
@@ -130,7 +116,7 @@ async function mountCase(page, /** @type {string} */ name) {
 const log = (page) => page.evaluate(() => [.../** @type {any} */ (globalThis).__log]);
 
 test('every action stays reachable exactly once: More fires each callback, keys reach every enabled action, disabled stays inert', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		for (const vw of [390, 1440]) {
 			const page = await instance.newPage({ viewport: { width: vw, height: 900 } });

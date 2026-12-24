@@ -1,20 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-/** Playwright is optional (not a dependency); the test skips without it. */
-const PLAYWRIGHT = 'playwright';
-/** @type {any} */
-const playwright = await import(PLAYWRIGHT).catch(() => null);
-const chromium = playwright?.chromium;
-const executable = chromium?.executablePath();
-const skip = !chromium
-	? 'playwright is not installed'
-	: !executable || !existsSync(executable)
-		? `chromium is not downloaded (${executable ?? 'no executable path'})`
-		: false;
+import { openPages, skip } from './helpers/browser.js';
 
 const tokens = await readFile(new URL('../src/lib/styles/tokens.css', import.meta.url), 'utf8');
 const bundle = await buildFixture('mount-textarea-mirror.js');
@@ -89,9 +77,9 @@ async function mountPage(page, props) {
 }
 
 test('mirror overlay lines up with the textarea text: wrapped lines, long unbroken token, masked span', { skip }, async () => {
-	const browser = await chromium.launch();
+	const instance = openPages();
 	try {
-		const page = await browser.newPage({ viewport: { width: 700, height: 900 } });
+		const page = await instance.newPage({ viewport: { width: 700, height: 900 } });
 		await mountPage(page, { value: VALUE, autoresize: true });
 
 		const geo = await overlayLineStarts(page);
@@ -128,14 +116,14 @@ test('mirror overlay lines up with the textarea text: wrapped lines, long unbrok
 		assert.notEqual(cs.caret, 'rgba(0, 0, 0, 0)', 'caret stays visible');
 		assert.equal(cs.masked, 'rgba(0, 0, 0, 0)', 'masked glyphs are hidden');
 	} finally {
-		await browser.close();
+		await instance.close();
 	}
 });
 
 test('typing inside a masked span keeps the caret offset and updates the overlay', { skip }, async () => {
-	const browser = await chromium.launch();
+	const instance = openPages();
 	try {
-		const page = await browser.newPage({ viewport: { width: 700, height: 600 } });
+		const page = await instance.newPage({ viewport: { width: 700, height: 600 } });
 		const value = 'key <redacted>hunter2</redacted> end';
 		await mountPage(page, { value });
 		const inside = value.indexOf('hunter2') + 'hun'.length;
@@ -168,14 +156,14 @@ test('typing inside a masked span keeps the caret offset and updates the overlay
 		assert.ok(after.maskedRect.left > after.textareaRect.left && after.maskedRect.right < after.textareaRect.right);
 		assert.ok(after.maskedRect.width > 0 && after.maskedRect.height > 0);
 	} finally {
-		await browser.close();
+		await instance.close();
 	}
 });
 
 test('a capped textarea scrolls the overlay with it', { skip }, async () => {
-	const browser = await chromium.launch();
+	const instance = openPages();
 	try {
-		const page = await browser.newPage({ viewport: { width: 700, height: 600 } });
+		const page = await instance.newPage({ viewport: { width: 700, height: 600 } });
 		const value = Array.from({ length: 30 }, (_, i) => `row ${i} <redacted>s${i}</redacted>`).join('\n');
 		await mountPage(page, { value, maxHeight: '6rem' });
 		const scrolled = await page.evaluate(() => {
@@ -190,6 +178,6 @@ test('a capped textarea scrolls the overlay with it', { skip }, async () => {
 		assert.equal(scrolled.ta, 120);
 		assert.equal(scrolled.mirror, 120);
 	} finally {
-		await browser.close();
+		await instance.close();
 	}
 });

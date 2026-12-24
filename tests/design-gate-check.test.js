@@ -5,12 +5,11 @@ import { dirname, join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { findCssdiff, MIN_CSSDIFF, readLayout, readTokens, runCheck, versionAtLeast } from '../gate/check.mjs';
+import { FRESH } from './helpers/design-gate.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
 const FAKE = join(FIX, 'fake-cssdiff.mjs');
-/** The fake cssdiff changes behaviour through env variables between runs; a real one only through its version. */
-const FRESH = { cssdiff: false };
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-check-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
@@ -180,11 +179,12 @@ describe('tsumikit-check: one run reports every stage', () => {
 		const clean = spawnSync(process.execPath, [cli, '--config', cfg, '--no-cache'], { env: envWith({ CSSDIFF_BIN: FAKE }), encoding: 'utf8' });
 		assert.equal(clean.status, 0, clean.stdout + clean.stderr);
 		assert.match(clean.stdout, /design gate passed/);
-		const dirty = spawnSync(process.execPath, [cli, '--config', cfg, '--no-cache'], { env: envWith({ CSSDIFF_BIN: FAKE, FAKE_CSSDIFF_FINDINGS: '1' }), encoding: 'utf8' });
+		rmSync(join(TMP, 'out/.cssdiff-cache'), { recursive: true, force: true });
+		const dirty = spawnSync(process.execPath, [cli, '--config', cfg], { env: envWith({ CSSDIFF_BIN: FAKE, FAKE_CSSDIFF_FINDINGS: '1' }), encoding: 'utf8' });
 		assert.equal(dirty.status, 1);
 		assert.match(dirty.stdout, /FAIL {4}layout:phone/);
 		assert.match(dirty.stdout, /contrast {9}phone\/album\.dark\.html html > body > main > p {2}1\.94:1, needs 4\.5:1 {2}390–844px/);
-		const missing = spawnSync(process.execPath, [cli, '--config', cfg, '--no-cache', '--json'], { env: envWith({ PATH: join(TMP, 'empty-path') }), encoding: 'utf8' });
+		const missing = spawnSync(process.execPath, [cli, '--config', cfg, '--json'], { env: envWith({ PATH: join(TMP, 'empty-path') }), encoding: 'utf8' });
 		assert.equal(missing.status, 1);
 		assert.equal(JSON.parse(missing.stdout).ok, false);
 	});
@@ -220,7 +220,7 @@ describe('tsumikit-check: real cssdiff', () => {
 			t.skip(`no cssdiff >= ${MIN_CSSDIFF} on PATH or CSSDIFF_BIN`);
 			return;
 		}
-		const r = await runCheck(config({ out: join(TMP, 'out-real') }), { dir: FIX, cache: FRESH });
+		const r = await runCheck(config(), { dir: FIX, cache: FRESH });
 		for (const s of r.stages) assert.notEqual(s.status, 'error', `${s.stage}: ${s.summary}`);
 		assert.equal(statuses(r).render, 'pass');
 	});

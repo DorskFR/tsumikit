@@ -1,21 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		return existsSync(chromium.executablePath()) ? chromium : null;
-	} catch {
-		return null;
-	}
-}
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium executable is not downloaded';
 const css = async () =>
 	(
 		await Promise.all(
@@ -30,7 +18,7 @@ for (const [name, width, touch] of /** @type {const} */ ([
 	['desktop', 1280, false]
 ]))
 	test(`compact rows on ${name}: two lines, the time whole, nothing outside the panel`, { skip }, async () => {
-		const b = await browser.launch();
+		const b = openPages();
 		try {
 			const page = await b.newPage({ viewport: { width, height: 800 }, hasTouch: touch, isMobile: touch });
 			await page.setContent(`<style>${await css()}</style><body></body>`);

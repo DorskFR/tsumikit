@@ -7,16 +7,16 @@ import { fileURLToPath } from 'node:url';
 import { aggregate, BASELINE_VERSION, compare, growth, parseBaseline, scopeAllowances, scopeDrops } from '../gate/baseline.mjs';
 import { mergeConstraints, runCheck } from '../gate/check.mjs';
 import { differing, verifyPushed } from '../gate/pushed.mjs';
+import { FRESH, renderOnce } from './helpers/design-gate.js';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FIX = join(REPO, 'tests/fixtures/design-gate');
 const FAKE = join(FIX, 'fake-cssdiff.mjs');
-/** The fake cssdiff changes behaviour through env variables between runs; a real one only through its version. */
-const FRESH = { cssdiff: false };
 const CLI = join(REPO, 'gate/check-cli.mjs');
 mkdirSync(join(REPO, 'tmp'), { recursive: true });
 const TMP = mkdtempSync(join(REPO, 'tmp', 'design-gate-baseline-'));
 after(() => rmSync(TMP, { recursive: true, force: true }));
+const RENDERED = await renderOnce(join(FIX, 'manifest-good.mjs'), join(TMP, 'rendered'));
 
 /** @param {Record<string, string>} extra */
 const envWith = (extra = {}) => {
@@ -180,6 +180,7 @@ describe('constraints', () => {
 function consumer(name, over = {}) {
 	const dir = join(TMP, name);
 	mkdirSync(join(dir, 'lint'), { recursive: true });
+	cpSync(RENDERED, join(dir, 'out'), { recursive: true });
 	copyFileSync(join(FIX, 'lint-bad/Bad.svelte'), join(dir, 'lint/Bad.svelte'));
 	const write = (/** @type {Record<string, unknown>} */ extra = {}) =>
 		writeFileSync(
@@ -196,7 +197,10 @@ function consumer(name, over = {}) {
 		);
 	write();
 	/** @param {string[]} args @param {Record<string, string>} [env] */
-	const cli = (args = [], env = {}) => spawnSync(process.execPath, [CLI, '--config', join(dir, 'check.config.mjs'), '--no-cache', ...args], { env: envWith(env), encoding: 'utf8' });
+	const cli = (args = [], env = {}) => {
+		rmSync(join(dir, 'out/.cssdiff-cache'), { recursive: true, force: true });
+		return spawnSync(process.execPath, [CLI, '--config', join(dir, 'check.config.mjs'), ...args], { env: envWith(env), encoding: 'utf8' });
+	};
 	return { dir, write, cli, baseline: () => JSON.parse(readFileSync(join(dir, 'baseline.json'), 'utf8')) };
 }
 

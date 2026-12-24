@@ -114,7 +114,7 @@ npm run build        # prerendered static site in /build
 npm run package      # publishable library in /dist (+ publint)
 ```
 
-Hooks (`.githooks/`, run by the global git hook guard): Biome on commit, `svelte-check` on push. A `v*` tag publishes to npm through GitHub Actions trusted publishing.
+Hooks (`.githooks/`, run by the global git hook guard): Biome on commit, `svelte-check` on push, except a push of only tags on commits `origin/main` contains. CI runs the design gate and the tests. A `v*` tag publishes to npm through GitHub Actions trusted publishing.
 
 ## License
 

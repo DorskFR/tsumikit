@@ -1,24 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { after, before, test } from 'node:test';
+import { before, test } from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
 const SLOW = 'set TSUMIKIT_SLOW=1 to run: 3 minutes of typing, for changes to Textarea autoresize';
-const browser = process.env.TSUMIKIT_SLOW ? await chromium() : null;
-const skip = process.env.TSUMIKIT_SLOW ? (browser ? false : 'playwright chromium cannot launch') : SLOW;
+const { browser, skip } = process.env.TSUMIKIT_SLOW ? await import('./helpers/browser.js') : { browser: null, skip: SLOW };
 
 const TEXT = 'And give me the list of what we need to do to close the gaps and have a logical system (and a grid / diagram of what a logical system would look like) so we can plan it';
 
@@ -33,8 +19,6 @@ for (const grouped of [true, false])
 let page0 = '';
 /** @type {string} */
 let bundle = '';
-/** @type {any} */
-let instance;
 
 before(async () => {
 	if (skip) return;
@@ -43,14 +27,12 @@ before(async () => {
 	);
 	page0 = `<!doctype html><html data-theme="dark" data-mode="dark"><head><style>${styles.join('\n')}</style></head><body></body></html>`;
 	bundle = await buildFixture('mount-textarea-steady.js');
-	instance = await browser.launch();
 });
-after(() => instance?.close());
 
 for (const props of configs)
 	test(`autoresize height only moves when the line count or the bar does: ${JSON.stringify(props)}`, { skip }, async () => {
 		const name = JSON.stringify(props);
-		const context = await instance.newContext({ viewport: { width: 420, height: 600 } });
+		const context = await browser.newContext({ viewport: { width: 420, height: 600 } });
 		try {
 			const page = await context.newPage();
 			await page.setContent(page0);

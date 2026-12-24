@@ -2,22 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
+import { browser, openPages, skip } from './helpers/browser.js';
 
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
 const [combobox, richSelect, styles] = browser
 	? await Promise.all([
 			buildFixture('mount-combobox.js'),
@@ -34,7 +20,7 @@ const [combobox, richSelect, styles] = browser
  * @returns {Promise<{ heights: number[], centred: boolean[] }>}
  */
 async function optionHeights(bundle, { coarse, open, css = '' }) {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: coarse, isMobile: coarse });
 		await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${styles}${css}</style></head><body><div id="root" style="width:16rem"></div></body></html>`);

@@ -2,22 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildFixture } from './fixtures/build.mjs';
-
-const PLAYWRIGHT = 'playwright';
-
-/** @returns {Promise<any>} */
-async function chromium() {
-	try {
-		const { chromium } = await import(PLAYWRIGHT);
-		await (await chromium.launch()).close();
-		return chromium;
-	} catch {
-		return null;
-	}
-}
-
-const browser = await chromium();
-const skip = browser ? false : 'playwright chromium cannot launch';
+import { openPages, skip } from './helpers/browser.js';
 
 /** @param {any} instance @param {boolean} touch */
 async function measure(instance, touch) {
@@ -65,7 +50,7 @@ async function measure(instance, touch) {
 }
 
 test('on coarse pointers compact controls in a Toolbar or a wrapped Cluster sit at least 12px apart', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const touch = await measure(instance, true);
 		assert.equal(touch.coarse, true);
@@ -84,7 +69,7 @@ test('on coarse pointers compact controls in a Toolbar or a wrapped Cluster sit 
 });
 
 test('the active NavItem marker is laid out inside the item without a transform', { skip }, async () => {
-	const instance = await browser.launch();
+	const instance = openPages();
 	try {
 		const { marker } = await measure(instance, true);
 		assert.equal(marker.transform, 'none');
