@@ -8738,6 +8738,12 @@
 				"description": "The side the speaker is on."
 			},
 			{
+				"name": "tail",
+				"type": "number",
+				"optional": true,
+				"description": "How far down the side the tail sits, in px; the middle when left out."
+			},
+			{
 				"name": "actions",
 				"type": "Snippet",
 				"optional": true,

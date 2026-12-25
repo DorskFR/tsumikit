@@ -17,5 +17,5 @@
 </div>
 <div style="padding: 2rem; width: 20rem">
 	<SpeechBubble id="left" name="Otto" from="left">Two things are left.</SpeechBubble>
-	<SpeechBubble id="right" name="Super" from="right" style="--speech-tail: 1000px">Averyveryverylongwordthatdoesnotfitintothebubbleatallandhastobreaksomewhere</SpeechBubble>
+	<SpeechBubble id="right" name="Super" from="right" tail={1000}>Averyveryverylongwordthatdoesnotfitintothebubbleatallandhastobreaksomewhere</SpeechBubble>
 </div>

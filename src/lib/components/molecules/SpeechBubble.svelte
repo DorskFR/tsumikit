@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Words that belong to something at the edge of the page: an avatar, a floating
 	// voice, a character. A quiet card with a tail towards whoever speaks. The caller
-	// places it; `--speech-tail` moves the tail along the side (50% by default).
+	// places it.
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
@@ -12,6 +12,8 @@
 		color?: string;
 		/** The side the speaker is on. */
 		from?: 'left' | 'right';
+		/** How far down the side the tail sits, in px; the middle when left out. */
+		tail?: number;
 		/** What to answer: a row under the words. */
 		actions?: Snippet;
 		class?: string;
@@ -23,6 +25,7 @@
 		name,
 		color,
 		from = 'left',
+		tail,
 		actions,
 		class: klass = '',
 		style: styleProp = '',
@@ -35,16 +38,16 @@
 	{...rest}
 	data-tsu="SpeechBubble"
 	class="speech from-{from} {klass}"
-	style="{color ? `--speech-color:${color};` : ''}{styleProp}"
+	style={styleProp}
 >
-	{#if name}<span class="speech-name">{name}</span>{/if}
+	<span class="speech-tail" style:top="clamp(var(--r-lg), {tail === undefined ? '50%' : `${tail}px`}, calc(100% - var(--r-lg)))"></span>
+	{#if name}<span class="speech-name" style:color>{name}</span>{/if}
 	{#if children}<div class="speech-body">{@render children()}</div>{/if}
 	{#if actions}<div class="speech-actions">{@render actions()}</div>{/if}
 </div>
 
 <style>
 	.speech {
-		--tail: calc(var(--sp-2) + var(--sp-0-5));
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -60,28 +63,26 @@
 		overflow-wrap: anywhere;
 	}
 	/* A turned square whose two outer edges continue the border. */
-	.speech::after {
-		content: '';
+	.speech-tail {
 		position: absolute;
-		top: clamp(var(--r-lg), var(--speech-tail, 50%), calc(100% - var(--r-lg)));
-		width: var(--tail);
-		height: var(--tail);
+		width: calc(var(--sp-2) + var(--sp-0-5));
+		height: calc(var(--sp-2) + var(--sp-0-5));
 		border: inherit;
 		border-inline-start-color: transparent;
 		border-block-end-color: transparent;
-		border-start-end-radius: calc(var(--r-sm) / 2);
+		border-start-end-radius: var(--r-xs);
 		background: linear-gradient(to top right, transparent 50%, var(--overlay-fill) 50%);
-		transform: translateY(-50%) rotate(45deg);
 	}
-	.from-right::after {
-		right: calc(var(--tail) / -2);
+	.from-right > .speech-tail {
+		right: 0;
+		transform: translate(50%, -50%) rotate(45deg);
 	}
-	.from-left::after {
-		left: calc(var(--tail) / -2);
-		transform: translateY(-50%) rotate(-135deg);
+	.from-left > .speech-tail {
+		left: 0;
+		transform: translate(-50%, -50%) rotate(-135deg);
 	}
 	.speech-name {
-		color: var(--speech-color, var(--text-muted));
+		color: var(--text-muted);
 		font-size: var(--fs-xs);
 		font-weight: var(--fw-semibold);
 	}
