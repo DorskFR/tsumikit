@@ -26,7 +26,7 @@
 		<Button
 			variant="ghost"
 			pill
-			style="min-height: 72px"
+			style="height: 72px"
 			aria-label="{v.name}, {active === v.name ? 'speaking' : v.rest}"
 			aria-pressed={active === v.name}
 			onclick={() => (active = v.name)}

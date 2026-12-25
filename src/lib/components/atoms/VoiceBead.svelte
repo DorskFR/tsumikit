@@ -101,10 +101,8 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		border-radius: 50%;
-		box-shadow:
-			0 2px 6px color-mix(in srgb, black 73%, transparent),
-			0 0 0 1px color-mix(in srgb, black 60%, transparent);
+		border-radius: var(--r-pill);
+		box-shadow: var(--shadow-sm);
 	}
 	.words {
 		position: absolute;
