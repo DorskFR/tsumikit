@@ -30,7 +30,7 @@ test('setting rows are alike whatever their control, and a speech bubble points 
 				const el = /** @type {HTMLElement} */ (document.getElementById(id));
 				const own = box(el);
 				const tip = box(/** @type {Element} */ (el.querySelector('.speech-tail')));
-				return { left: own.left - tip.left, right: tip.right - own.right, bottom: own.bottom - tip.bottom, spill: el.scrollWidth - el.clientWidth };
+				return { left: own.left - tip.left, right: tip.right - own.right, bottom: own.bottom - tip.bottom, spill: Math.max(...[...el.children].filter((c) => !c.matches('.speech-tail')).map((c) => box(c).right + c.scrollWidth - c.clientWidth)) - own.right };
 			};
 			return {
 				rows: rows.map(box),
@@ -45,10 +45,10 @@ test('setting rows are alike whatever their control, and a speech bubble points 
 		assert.deepEqual(got.select, got.rows[0], 'the select covers its whole row');
 		assert.ok(Math.abs(got.ends[1] - got.ends[2]) < 1, 'controls end on one line');
 		assert.deepEqual(got.spill, [0, 0, 0], 'a long value is cut, not pushed out');
-		assert.ok(got.left.left > 4 && got.left.right < 0, 'the tail is on the left');
-		assert.ok(got.right.right > 4 && got.right.left < 0, 'the tail is on the right');
-		assert.ok(got.right.bottom > 0, 'the tail stays on the side of the bubble');
-		assert.ok(got.right.spill <= 8, 'a long word breaks');
+		assert.ok(got.left.left > 7 && got.left.right < 0, 'the tail is on the left');
+		assert.ok(got.right.right > 7 && got.right.left < 0, 'the tail is on the right');
+		assert.ok(got.right.bottom > 13, 'the tail stays on the side of the bubble');
+		assert.ok(got.right.spill < 0, 'a long word breaks');
 		await page.getByLabel('Voice', { exact: true }).selectOption('onyx');
 		assert.match(await page.locator('#rows').innerText(), /onyx/);
 	} finally {

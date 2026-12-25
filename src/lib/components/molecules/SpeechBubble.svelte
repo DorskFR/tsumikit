@@ -40,7 +40,7 @@
 	class="speech from-{from} {klass}"
 	style={styleProp}
 >
-	<span class="speech-tail" style:top="clamp(var(--r-lg), {tail === undefined ? '50%' : `${tail}px`}, calc(100% - var(--r-lg)))"></span>
+	<span class="speech-tail" style:top="clamp(var(--r-lg) + var(--sp-2), {tail === undefined ? '50%' : `${tail}px`}, 100% - var(--r-lg) - var(--sp-2))"></span>
 	{#if name}<span class="speech-name" style:color>{name}</span>{/if}
 	{#if children}<div class="speech-body">{@render children()}</div>{/if}
 	{#if actions}<div class="speech-actions">{@render actions()}</div>{/if}
@@ -54,7 +54,7 @@
 		width: fit-content;
 		max-width: 100%;
 		padding: var(--sp-2) var(--sp-3) var(--sp-3);
-		border: var(--edge-width) solid var(--overlay-edge);
+		border: var(--edge-width) solid var(--border-strong);
 		border-radius: var(--r-lg);
 		background: var(--overlay-fill);
 		box-shadow: var(--overlay-shadow);
@@ -65,8 +65,8 @@
 	/* A turned square whose two outer edges continue the border. */
 	.speech-tail {
 		position: absolute;
-		width: calc(var(--sp-2) + var(--sp-0-5));
-		height: calc(var(--sp-2) + var(--sp-0-5));
+		width: var(--sp-3);
+		height: var(--sp-3);
 		border: inherit;
 		border-inline-start-color: transparent;
 		border-block-end-color: transparent;
