@@ -10410,6 +10410,70 @@
 			}
 		]
 	},
+	"VoiceBead": {
+		"file": "atoms/VoiceBead.svelte",
+		"family": "atoms",
+		"props": [
+			{
+				"name": "state",
+				"type": "VoiceState",
+				"optional": true,
+				"default": "'idle'"
+			},
+			{
+				"name": "color",
+				"type": "string",
+				"optional": true,
+				"default": "'var(--accent)'",
+				"description": "Any CSS colour, a token such as `var(--c-violet)`."
+			},
+			{
+				"name": "level",
+				"type": "() => number",
+				"optional": true,
+				"default": "() => 0",
+				"description": "How loud it is now, 0 to 1; asked about 24 times a second while it hears or speaks."
+			},
+			{
+				"name": "active",
+				"type": "boolean",
+				"optional": true,
+				"default": "false",
+				"description": "The one the user talks with: larger, and its swirl never rests."
+			},
+			{
+				"name": "size",
+				"type": "number",
+				"optional": true,
+				"description": "Diameter in px; 56 for the active one, else 34."
+			},
+			{
+				"name": "label",
+				"type": "string",
+				"optional": true,
+				"description": "Words beside it, shown while they are set."
+			},
+			{
+				"name": "labelSide",
+				"type": "'left' | 'right'",
+				"optional": true,
+				"default": "'left'",
+				"description": "The side of the bead the words are on."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "style",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			}
+		]
+	},
 	"VolumeSlider": {
 		"file": "molecules/VolumeSlider.svelte",
 		"family": "molecules",

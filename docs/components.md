@@ -28,7 +28,10 @@ since a wider hit area would cover the badge label), `removed` mutes and
 strikes the pill for a restorable entry), Dot (`ring` dark halo over artwork), Swatch (colour chip:
 `color` any CSS colour, `size` sm/md/lg, `shape` circle/square, `label` → role=img
 else aria-hidden, `interactive` renders a button with `onclick` + `aria-pressed`
-from `selected`), Divider (standalone
+from `selected`), VoiceBead (a voice as light in a bead of glass: `state`
+listening/speaking/working/waiting/needs-you/muted/idle, `color`, `level` a function that says how loud
+it is now, `label` words beside it; decorative, so it goes into a button that names the state; still
+while it is quiet and with reduced motion), Divider (standalone
 horizontal/vertical hairline, `tone`, `spacing`, optional centred label,
 `decorative` to drop the `separator` role), Link (`tone`, `underline`
 always/hover/none, default hover for navigation and titles; pass `always` inside prose, `align`, `block` for a
