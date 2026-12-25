@@ -47,6 +47,7 @@ export type { TextareaSegment } from './components/atoms/Textarea.svelte';
 export { default as Textarea } from './components/atoms/Textarea.svelte';
 export { default as Thinking } from './components/atoms/Thinking.svelte';
 export { default as TimeDisplay } from './components/atoms/TimeDisplay.svelte';
+export { default as VoiceBead } from './components/atoms/VoiceBead.svelte';
 // ---- layouts ----
 export { default as AppShell } from './components/layouts/AppShell.svelte';
 export { default as AutoGrid } from './components/layouts/AutoGrid.svelte';
@@ -377,4 +378,5 @@ export {
 	type TrustedHTML,
 } from './trusted-html';
 export { isModifiedClick, type UrlState, type UrlStateOptions, urlState } from './url-state.svelte';
+export type { VoiceState } from './voice-bead';
 export { normalizeWorkingDir, type WorkingDirOptions, workingDirCandidates } from './working-dir';
