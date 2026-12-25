@@ -180,6 +180,7 @@ export {
 	type SegmentOption,
 } from './components/molecules/SegmentedControl.svelte';
 export { default as SelectButton } from './components/molecules/SelectButton.svelte';
+export { default as SettingRow } from './components/molecules/SettingRow.svelte';
 export {
 	default as SortableList,
 	SORTABLE_LIST_MESSAGES,
@@ -188,6 +189,7 @@ export {
 	type SortableListRowContext,
 } from './components/molecules/SortableList.svelte';
 export { default as SoundSettings } from './components/molecules/SoundSettings.svelte';
+export { default as SpeechBubble } from './components/molecules/SpeechBubble.svelte';
 export { default as SplitButton } from './components/molecules/SplitButton.svelte';
 export { default as StatusBar } from './components/molecules/StatusBar.svelte';
 export { default as SwipeRow, type SwipeAction } from './components/molecules/SwipeRow.svelte';

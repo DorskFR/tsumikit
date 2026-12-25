@@ -89,6 +89,9 @@ edge fade only where chips are hidden, dropdown-chip form when they do not fit; 
 [patterns.md](patterns.md#one-control-per-kind-of-choice)),
 ThemePicker (popover grid of 2×2 palette swatches: bg · surface · text · accent per theme),
 EmojiPicker (popover with a searchable EN+FR glyph catalogue, grouped tabs, roving-tabindex grid; pass `groups` to swap the catalogue; `size="sm"` sizes the trigger like a row of reaction `Toggle`s), FontScalePicker (popover with a stepped slider across the five text sizes), SoundSettings (popover with the sound switch, volume and preview; see [sound.md](sound.md)), SectionHeader, KeyValue, LoadMore,
+SettingRow (name on the left, control on the right, all rows alike; with `value` the row is
+covered by a ghost `Select`), SpeechBubble (words with a tail `from` the left or right, a tinted
+`name`, optional `actions`; `--speech-tail` moves the tail),
 GitRef (branch chip + PR link tinted by state + `+N −N` diff; `collapse`
 auto/never/glyph degrades to icons inside a narrow `.cq` container),
 CapBar (consumption track with a draggable, keyboard-steppable cap handle that
