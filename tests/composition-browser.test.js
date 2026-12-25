@@ -203,3 +203,29 @@ test('every action stays reachable exactly once: More fires each callback, keys 
 		await instance.close();
 	}
 });
+
+test('the main action\'s icon and label share the button\'s middle, at every font size', { skip }, async () => {
+	const instance = openPages();
+	try {
+		const page = await instance.newPage({ viewport: { width: 1000, height: 900 } });
+		await page.setContent(html({ name: 'short-8' }));
+		for (const size of [13, 15, 18]) {
+			const off = await page.evaluate((/** @type {number} */ px) => {
+				const button = /** @type {HTMLElement} */ (document.querySelector('[data-tsu="ActionBar"] .btn-primary'));
+				button.style.fontSize = `${px}px`;
+				const middle = (/** @type {DOMRect} */ r) => r.top + r.height / 2;
+				const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+				let text = walker.nextNode();
+				while (text && !text.textContent?.trim()) text = walker.nextNode();
+				const range = document.createRange();
+				range.selectNodeContents(/** @type {Node} */ (text));
+				const centre = middle(button.getBoundingClientRect());
+				const icon = /** @type {Element} */ (button.querySelector('svg'));
+				return [middle(range.getBoundingClientRect()) - centre, middle(icon.getBoundingClientRect()) - centre];
+			}, size);
+			for (const d of off) assert.ok(Math.abs(d) <= 0.5, `${size}px: label and icon off the middle by ${off.join(' and ')}`);
+		}
+	} finally {
+		await instance.close();
+	}
+});

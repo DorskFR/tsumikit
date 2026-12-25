@@ -109,10 +109,8 @@
 				onclick={primary.onselect}
 				data-action={primary.id}
 				data-action-target={primary.target}
+				glyph={primary.icon}>{primary.label}</Button
 			>
-				{#if primary.icon}<Icon name={primary.icon} />{/if}
-				{primary.label}
-			</Button>
 		{/if}
 		{#each secondary as action, i (keyOf(action))}
 			{#if action.icon}
