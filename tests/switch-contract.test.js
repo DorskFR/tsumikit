@@ -6,7 +6,7 @@ const source = await readFile(new URL('../src/lib/components/atoms/Switch.svelte
 
 test('Switch: bindable checked, toggles on click, still forwards onclick', () => {
 	assert.match(source, /checked = \$bindable\(false\)/);
-	assert.match(source, /onclick\?\.\(e\);\s*if \(e\.defaultPrevented\) return;\s*checked = !checked;/);
+	assert.match(source, /const next = !checked;\s*onclick\?\.\(e\);\s*if \(e\.defaultPrevented\) return;\s*checked = next;/);
 });
 
 test('Switch size=sm shrinks the track and knob', () => {

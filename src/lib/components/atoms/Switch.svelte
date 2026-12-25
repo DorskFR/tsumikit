@@ -39,9 +39,11 @@
 	let armed = $state(false);
 
 	function toggle(e: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
+		// The handler may already set the value this Switch shows.
+		const next = !checked;
 		onclick?.(e);
 		if (e.defaultPrevented) return;
-		checked = !checked;
+		checked = next;
 		armed = true;
 		playSound(checked ? 'toggle-on' : 'toggle-off', sound);
 	}

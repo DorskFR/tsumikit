@@ -8242,6 +8242,47 @@
 			}
 		]
 	},
+	"SettingRow": {
+		"file": "molecules/SettingRow.svelte",
+		"family": "molecules",
+		"props": [
+			{
+				"name": "label",
+				"type": "string",
+				"optional": false
+			},
+			{
+				"name": "hint",
+				"type": "string",
+				"optional": true,
+				"description": "Muted second line under the label."
+			},
+			{
+				"name": "value",
+				"type": "string",
+				"optional": true,
+				"description": "The chosen value as text, for a row that is covered by a ghost `Select`."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "style",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": true,
+				"description": "The control: a `Switch`, a small `Button`, a ghost `Select`."
+			}
+		]
+	},
 	"Skeleton": {
 		"file": "atoms/Skeleton.svelte",
 		"family": "atoms",
@@ -8670,6 +8711,60 @@
 				"type": "string",
 				"optional": true,
 				"default": "''"
+			}
+		]
+	},
+	"SpeechBubble": {
+		"file": "molecules/SpeechBubble.svelte",
+		"family": "molecules",
+		"props": [
+			{
+				"name": "name",
+				"type": "string",
+				"optional": true,
+				"description": "Who says it, first line."
+			},
+			{
+				"name": "color",
+				"type": "string",
+				"optional": true,
+				"description": "Colour of the name, a token such as `var(--c-violet)`."
+			},
+			{
+				"name": "from",
+				"type": "'left' | 'right'",
+				"optional": true,
+				"default": "'left'",
+				"description": "The side the speaker is on."
+			},
+			{
+				"name": "tail",
+				"type": "number",
+				"optional": true,
+				"description": "How far down the side the tail sits, in px; the middle when left out."
+			},
+			{
+				"name": "actions",
+				"type": "Snippet",
+				"optional": true,
+				"description": "What to answer: a row under the words."
+			},
+			{
+				"name": "class",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "style",
+				"type": "string",
+				"optional": true,
+				"default": "''"
+			},
+			{
+				"name": "children",
+				"type": "Snippet",
+				"optional": true
 			}
 		]
 	},

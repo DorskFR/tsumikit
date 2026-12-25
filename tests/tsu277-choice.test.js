@@ -102,7 +102,7 @@ test('one-shot animations wait for a user interaction (armed)', () => {
 	const [cb, , sw] = families;
 	assert.match(cb.src, /armed = true;\n\t\tonchange\?\.\(e\);/);
 	assert.match(cb.src, /class:armed/);
-	assert.match(sw.src, /checked = !checked;\n\t\tarmed = true;/);
+	assert.match(sw.src, /checked = next;\n\t\tarmed = true;/);
 	assert.match(sw.src, /class:armed/);
 	for (const f of [cb, sw]) for (const m of f.style.matchAll(/\n\t\t(&[^{]*)\{\n\t\t\tanimation: (?!none)/g)) assert.match(m[1], /\.armed/, m[1]);
 });

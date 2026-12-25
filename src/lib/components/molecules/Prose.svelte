@@ -49,14 +49,15 @@
 		max-inline-size: var(--measure);
 		overflow-wrap: anywhere;
 	}
+	/* No more specific than the gaps below, which therefore win. */
+	.prose :global(:where(p, pre, blockquote, ul, ol)) {
+		margin: 0;
+	}
 	.prose :global(> * + *) {
 		margin-top: var(--sp-3);
 	}
 	.compact :global(> * + *) {
 		margin-top: var(--sp-2);
-	}
-	.prose :global(p) {
-		margin: 0;
 	}
 	.prose :global(:is(p, li, blockquote)) {
 		text-wrap: pretty;
@@ -110,7 +111,6 @@
 		word-break: break-all;
 	}
 	.prose :global(pre) {
-		margin: 0;
 		padding: var(--sp-3);
 		background: var(--surface-fill);
 		border: var(--edge-width) solid var(--surface-edge);
@@ -141,14 +141,12 @@
 		outline-offset: var(--focus-ring-offset-inset);
 	}
 	.prose :global(blockquote) {
-		margin: 0;
 		padding-inline-start: var(--sp-3);
 		border-inline-start: 3px solid var(--border-strong);
 		color: var(--text-muted);
 	}
 	.prose :global(ul),
 	.prose :global(ol) {
-		margin: 0;
 		padding-inline-start: var(--sp-6);
 	}
 	.prose :global(li + li) {
