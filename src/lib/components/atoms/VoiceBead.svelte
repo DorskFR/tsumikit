@@ -10,7 +10,7 @@
 		state?: VoiceState;
 		/** Any CSS colour, a token such as `var(--c-violet)`. */
 		color?: string;
-		/** How loud it is now, 0 to 1; asked about 24 times a second while it hears or speaks. */
+		/** How loud it is now, 0 to 1; asked up to 16 times a second while it hears or speaks. */
 		level?: () => number;
 		/** The one the user talks with: larger, and its swirl never rests. */
 		active?: boolean;

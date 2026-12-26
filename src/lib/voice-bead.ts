@@ -241,7 +241,12 @@ function liquid(rgba: Uint32Array, n: number, up: boolean, color: number): Paint
 }
 
 /** One beat for all beads: the liquid moves on every one, a swirl on every second. */
-const BEAT_MS = 1000 / 24;
+const BEAT_MS = 1000 / 16;
+/** The beat behind another window, and while the page is late with it: something else
+ *  needs the processor then, a game or the voice itself. */
+const CALM_MS = 1000 / 8;
+const LATE_MS = 25;
+const CALM_FOR_MS = 2000;
 /** How often a quiet bead listens whether the sound is back. */
 const QUIET_MS = 100;
 /** Below this it is the noise of the room. */
@@ -263,18 +268,26 @@ const running = new Set<Bead>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let heardAt = -Infinity;
 let beats = 0;
+let due = Infinity;
+let calmUntil = 0;
+let calm = false;
 
 function beat() {
 	timer = undefined;
 	if (document.hidden) return;
 	const now = performance.now();
+	if (now - due > LATE_MS) calmUntil = now + CALM_FOR_MS;
+	calm = now < calmUntil || !document.hasFocus();
 	beats++;
 	let next = Infinity;
 	for (const bead of running) next = min(next, bead.tick(now));
+	if (next === BEAT_MS && calm) next = CALM_MS;
+	due = now + next;
 	if (next < Infinity) timer = setTimeout(beat, max(4, next - (performance.now() - now)));
 }
 function wake() {
 	if (timer !== undefined) clearTimeout(timer);
+	due = Infinity;
 	timer = running.size && !document.hidden ? setTimeout(beat, BEAT_MS) : undefined;
 }
 
@@ -363,7 +376,7 @@ export class Bead {
 			this.last = now;
 			return Infinity;
 		}
-		if (beats % 2) return BEAT_MS;
+		if (beats % 2 && !calm) return BEAT_MS;
 		this.phase += min(200, now - this.last) / 1000;
 		this.last = now;
 		const frames = Math.round((TURN_S * 500) / BEAT_MS);

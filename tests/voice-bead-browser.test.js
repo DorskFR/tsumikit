@@ -63,9 +63,9 @@ test('a bead moves with the sound and is still when it is quiet', { skip }, asyn
 		assert.equal(await drawn('first', 300), 0, 'nothing going on, nothing drawn');
 		await set({ first: 'listening', second: 'working' }, 0.7);
 		const heard = await drawn('first', 1000);
-		assert.ok(heard > 8 && heard <= 26, `about 24 pictures a second at most (${heard})`);
+		assert.ok(heard > 8 && heard <= 18, `about 16 pictures a second at most (${heard})`);
 		const swirl = await drawn('second', 1000);
-		assert.ok(swirl > 4 && swirl <= 14, `a swirl takes half of that (${swirl})`);
+		assert.ok(swirl > 3 && swirl <= 10, `a swirl takes half of that (${swirl})`);
 		await set({}, 0.02);
 		await new Promise((r) => setTimeout(r, 3500));
 		assert.equal(await drawn('first', 500), 0, 'the noise of a room moves nothing');
@@ -75,6 +75,35 @@ test('a bead moves with the sound and is still when it is quiet', { skip }, asyn
 		assert.ok((await drawn('first', 500)) > 4, 'it is back with the sound');
 		assert.ok((await drawn('second', 500)) > 2, 'and so is the swirl');
 		assert.deepEqual(errors, []);
+	} finally {
+		await pages.close();
+	}
+});
+
+test('a bead draws half as often behind another window and while the page is late', { skip }, async () => {
+	const pages = openPages();
+	try {
+		const { page, drawn, set } = await open(pages);
+		await set({ first: 'speaking' }, 0.7);
+		const front = await drawn('first', 2000);
+		await page.evaluate(() => void (document.hasFocus = () => false));
+		await page.waitForTimeout(100);
+		const behind = await drawn('first', 2000);
+		assert.ok(behind > 8 && behind <= 17 && behind < front * 0.75, `half of ${front} (${behind})`);
+		await page.evaluate(() => {
+			document.hasFocus = () => true;
+			const g = /** @type {any} */ (globalThis);
+			g.busy = setInterval(() => {
+				const until = performance.now() + 90;
+				while (performance.now() < until);
+			}, 100);
+		});
+		await page.waitForTimeout(300);
+		const late = await drawn('first', 2000);
+		assert.ok(late <= 17, `calm while late (${late})`);
+		await page.evaluate(() => clearInterval(/** @type {any} */ (globalThis).busy));
+		await page.waitForTimeout(2300);
+		assert.ok((await drawn('first', 2000)) > late, 'and back once it keeps up');
 	} finally {
 		await pages.close();
 	}
