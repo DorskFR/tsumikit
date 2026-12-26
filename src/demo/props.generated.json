@@ -10432,7 +10432,7 @@
 				"type": "() => number",
 				"optional": true,
 				"default": "() => 0",
-				"description": "How loud it is now, 0 to 1; asked about 24 times a second while it hears or speaks."
+				"description": "How loud it is now, 0 to 1; asked up to 16 times a second while it hears or speaks."
 			},
 			{
 				"name": "active",
