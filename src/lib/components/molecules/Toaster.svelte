@@ -9,7 +9,7 @@
 	// layer; without the Popover API the attribute is ignored and the
 	// fixed/z-index positioning applies instead. While a modal <dialog> is open
 	// everything outside it is inert, top layer included, so the stack moves
-	// into the topmost modal dialog and back to its host when it closes.
+	// into the topmost modal dialog and back to its host when it closes or is removed.
 	import { toasts } from '#lib/stores/toast.svelte.js';
 	import { playSound } from '#lib/sound.js';
 	import Button from '#lib/components/atoms/Button.svelte';
@@ -94,8 +94,11 @@
 			show(stack);
 		};
 		place();
-		const observer = new MutationObserver(place);
-		observer.observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
+		// A dialog taken off the page fires no close and takes the stack with it.
+		const observer = new MutationObserver((records) => {
+			if (!stack.isConnected || records.some((r) => r.type === 'attributes')) place();
+		});
+		observer.observe(document.body, { attributes: true, attributeFilter: ['open'], childList: true, subtree: true });
 		return () => observer.disconnect();
 	});
 

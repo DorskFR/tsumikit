@@ -251,6 +251,10 @@ const CALM_FOR_MS = 2000;
 const QUIET_MS = 100;
 /** Below this it is the noise of the room. */
 const QUIET = 0.06;
+/** The liquid must have moved this far, or its light changed this much, to be drawn
+ *  again: less is not to be seen. A voice moves it further on every beat. */
+const MOVED = 0.016;
+const LOUDER = 0.008;
 /** A voice that works turns this long, and after that only while somebody is heard. */
 const TURNING_MS = 6000;
 /** The one picture shown with reduced motion. */
@@ -299,6 +303,8 @@ export class Bead {
 	private shown = -1;
 	private since = 0;
 	private last = 0;
+	private drawnPhase = 0;
+	private drawnLevel = 0;
 	private phase = Math.random() * 60;
 	private flow = 1;
 	private loudAt = 0;
@@ -361,7 +367,8 @@ export class Bead {
 		if (!loud && this.flow < 0.03) return QUIET_MS;
 		heardAt = now;
 		this.phase += dt * this.flow;
-		this.draw(this.phase, this.heard);
+		if (this.phase - this.drawnPhase >= MOVED || abs(this.heard - this.drawnLevel) >= LOUDER)
+			this.draw(this.phase, this.heard);
 		return BEAT_MS;
 	}
 
@@ -394,6 +401,8 @@ export class Bead {
 	}
 
 	private draw(t: number, level: number) {
+		this.drawnPhase = t;
+		this.drawnLevel = level;
 		this.paint(t, level);
 		if (this.image) this.ctx?.putImageData(this.image, 0, 0);
 	}
