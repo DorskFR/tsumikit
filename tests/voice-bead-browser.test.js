@@ -109,6 +109,57 @@ test('a bead draws half as often behind another window and while the page is lat
 	}
 });
 
+test('a bead draws every beat of a voice, and only what can be seen while it comes to rest', { skip }, async () => {
+	const pages = openPages();
+	try {
+		const { page } = await open(pages);
+		await page.waitForTimeout(200);
+		const { voice, rest, after } = await page.evaluate(() => {
+			const g = /** @type {any} */ (globalThis);
+			let clock = performance.now();
+			/** @type {{ id: number, at: number, run: () => void }[]} */
+			let queue = [];
+			let ids = 0;
+			performance.now = () => clock;
+			document.hasFocus = () => true;
+			g.setTimeout = (/** @type {() => void} */ run, ms = 0) => {
+				queue.push({ id: ++ids, at: clock + ms, run });
+				return ids;
+			};
+			g.clearTimeout = (/** @type {number} */ id) => {
+				queue = queue.filter((x) => x.id !== id);
+			};
+			const pictures = (/** @type {number} */ ms) => {
+				const before = g.drawn.first ?? 0;
+				const end = clock + ms;
+				for (;;) {
+					queue.sort((a, b) => a.at - b.at);
+					const next = queue[0];
+					if (!next || next.at > end) break;
+					queue.shift();
+					clock = next.at;
+					next.run();
+				}
+				clock = end;
+				return (g.drawn.first ?? 0) - before;
+			};
+			g.loud = 0.7;
+			g.bead.set({ first: 'speaking' });
+			g.__fixture.flushSync();
+			pictures(1000);
+			const voice = pictures(2000);
+			g.loud = 0;
+			pictures(700);
+			return { voice, rest: pictures(1000), after: pictures(1000) };
+		});
+		assert.ok(voice >= 31, `every beat while it speaks (${voice})`);
+		assert.ok(rest > 3 && rest <= 11, `fewer while it comes to rest (${rest})`);
+		assert.equal(after, 0);
+	} finally {
+		await pages.close();
+	}
+});
+
 test('with reduced motion a bead is one still picture for each state', { skip }, async () => {
 	const pages = openPages();
 	try {

@@ -7,8 +7,9 @@
 		modalOpen = $bindable(false),
 		drawerOpen = $bindable(false),
 		closed = [] as string[],
-		toaster = true
-	}: { modalOpen?: boolean; drawerOpen?: boolean; closed?: string[]; toaster?: boolean } = $props();
+		toaster = true,
+		sheet = false
+	}: { modalOpen?: boolean; drawerOpen?: boolean; closed?: string[]; toaster?: boolean; sheet?: boolean } = $props();
 </script>
 
 {#if toaster}<Toaster />{/if}
@@ -18,3 +19,6 @@
 <Drawer title="Drawer" bind:open={drawerOpen} onclose={() => closed.push('drawer')}>
 	<p data-part="drawer-body">drawer body</p>
 </Drawer>
+{#if sheet}
+	<main><Modal title="Sheet" open>{#snippet body()}<p>sheet body</p>{/snippet}</Modal></main>
+{/if}
