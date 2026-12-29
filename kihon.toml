@@ -1,0 +1,9 @@
+commit = ["web-format"]
+gate = ["npm run check"]
+gate-skips-tags = true
+
+[[run]]
+name = "design"
+on = "pre-commit"
+when = ["src/*.svelte", "src/*.css", "tests/design-gate/views/*.svelte"]
+command = "git diff --cached --name-only --diff-filter=ACMR -- 'src/*.svelte' 'src/*.css' 'tests/design-gate/views/*.svelte' | xargs -r node lint/cli.mjs"

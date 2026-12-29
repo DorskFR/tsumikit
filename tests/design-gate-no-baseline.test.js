@@ -34,7 +34,7 @@ describe('Tsumikit passes its own gate with no baseline', () => {
 		const config = (await import(join(REPO, 'tests/design-gate/check.config.mjs'))).default;
 		assert.equal(config.baseline, undefined);
 		assert.equal(config.cssdiff?.baseline, undefined);
-		const runners = [JSON.stringify(JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).scripts), readFileSync(join(REPO, '.githooks/pre-push'), 'utf8')];
+		const runners = [JSON.stringify(JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')).scripts), readFileSync(join(REPO, 'kihon.toml'), 'utf8')];
 		for (const text of runners) assert.doesNotMatch(text, /--(update-)?baseline|--accept|--prune/);
 	});
 });
