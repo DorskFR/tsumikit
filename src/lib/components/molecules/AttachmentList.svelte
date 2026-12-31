@@ -155,26 +155,19 @@
 			{/if}
 			{#if tiles !== false}
 				<li class="tile" class:failed={failed(p)}>
-					{#if retry}
-						<Button
-							variant="ghost"
-							box="lg"
-							class="retry"
-							title={retryLabel}
-							aria-label="{retryLabel} {f.name}"
-							onclick={retry}
-						>
-							<span class="face">
-								<Icon name="retry" style="font-size: var(--icon-lg)" />
-								{@render bar(f, p)}
-							</span>
-						</Button>
-					{:else}
-					<Popover label={numbered ? `${i + 1}. ${f.name}` : f.name} box="lg" placement="top-start">
+					<!-- A failed file tries again on the same tap that opens its panel, where Remove is. -->
+					<Popover
+						label={`${retry ? `${retryLabel} ` : ''}${numbered ? `${i + 1}. ` : ''}${f.name}`}
+						box="lg"
+						placement="top-start"
+						onopen={retry}
+					>
 						{#snippet trigger()}
 							{@const src = thumb(f)}
 							<span class="face">
-								{#if src}
+								{#if retry}
+									<Icon name="retry" style="font-size: var(--icon-lg)" />
+								{:else if src}
 									<img class="thumb" {src} alt="" />
 								{:else}
 									<Icon name={isImage(f) ? 'image' : 'file'} style="font-size: var(--icon-lg)" />
@@ -233,7 +226,6 @@
 							</div>
 						{/snippet}
 					</Popover>
-					{/if}
 				</li>
 			{/if}
 		{/each}
@@ -373,6 +365,10 @@
 	.bar :global([data-tsu='Progress']) {
 		height: 0.1875rem;
 	}
+	/* The chip has the track's own colour: without this an empty bar can't be seen. */
+	.chip .bar :global([data-tsu='Progress']) {
+		background: color-mix(in srgb, var(--border-strong) 55%, transparent);
+	}
 	.open :global(.again) {
 		flex: none;
 		margin-inline-end: var(--sp-1);
@@ -382,16 +378,14 @@
 		inset-inline: var(--sp-1);
 		bottom: var(--sp-1);
 	}
-	.tile :global(.retry) {
-		padding: 0;
-		border: var(--edge-width) solid var(--danger);
-		background: var(--bg);
-		color: var(--danger);
-	}
 	.tile :global(.pop-trigger) {
 		padding: 0;
 		border-color: var(--border-strong);
 		background: var(--bg);
+	}
+	.tile.failed :global(.pop-trigger) {
+		border-color: var(--danger);
+		color: var(--danger);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.tile :global(.pop-trigger:hover:not(:disabled)) {
