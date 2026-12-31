@@ -367,7 +367,7 @@
 	}
 	/* The chip has the track's own colour: without this an empty bar can't be seen. */
 	.chip .bar :global([data-tsu='Progress']) {
-		background: var(--border);
+		background: var(--border-strong);
 	}
 	.open :global(.again) {
 		flex: none;
