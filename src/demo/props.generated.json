@@ -343,6 +343,18 @@
 				"description": "Makes the chip name a button and adds a preview + Open action to the tile popover."
 			},
 			{
+				"name": "progress",
+				"type": "(file: File | Attachment, index: number) => AttachmentProgress | undefined",
+				"optional": true,
+				"description": "Draws a thin bar at the lower edge of a file that is being uploaded."
+			},
+			{
+				"name": "onretry",
+				"type": "(index: number) => void",
+				"optional": true,
+				"description": "Makes a failed file a button that tries its upload again."
+			},
+			{
 				"name": "tiles",
 				"type": "boolean | 'auto'",
 				"optional": true,
@@ -367,6 +379,12 @@
 				"type": "string",
 				"optional": true,
 				"default": "kitLabel('open')"
+			},
+			{
+				"name": "retryLabel",
+				"type": "string",
+				"optional": true,
+				"default": "kitLabel('retry')"
 			},
 			{
 				"name": "class",

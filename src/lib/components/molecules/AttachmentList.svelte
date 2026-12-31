@@ -8,19 +8,26 @@
 	import Badge from '#lib/components/atoms/Badge.svelte';
 	import Button from '#lib/components/atoms/Button.svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
+	import Progress from '#lib/components/atoms/Progress.svelte';
 	import Text from '#lib/components/atoms/Text.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
 
 	export type Attachment = { name: string; size?: number; type?: string; url?: string };
+	/** How far the upload of a file is. `value` runs from 0 to 1. A file without
+	 *  one has arrived, or was never on its way. */
+	export type AttachmentProgress = { state: 'waiting' | 'uploading' | 'failed'; value?: number };
 
 	let {
 		files,
 		onremove,
 		onopen,
+		progress,
+		onretry,
 		tiles = 'auto',
 		numbered = false,
 		removeLabel = kitLabel('remove'),
 		openLabel = kitLabel('open'),
+		retryLabel = kitLabel('retry'),
 		class: klass = '',
 		style: styleProp = ''
 	}: {
@@ -28,12 +35,17 @@
 		onremove?: (index: number) => void;
 		/** Makes the chip name a button and adds a preview + Open action to the tile popover. */
 		onopen?: (index: number) => void;
+		/** Draws a thin bar at the lower edge of a file that is being uploaded. */
+		progress?: (file: File | Attachment, index: number) => AttachmentProgress | undefined;
+		/** Makes a failed file a button that tries its upload again. */
+		onretry?: (index: number) => void;
 		/** `auto` switches to tiles when the list is at most 30rem wide. */
 		tiles?: boolean | 'auto';
 		/** Shows each file's 1-based position, matching `[#N]` markers in a prompt. */
 		numbered?: boolean;
 		removeLabel?: string;
 		openLabel?: string;
+		retryLabel?: string;
 		class?: string;
 		style?: string;
 	} = $props();
@@ -66,6 +78,8 @@
 		for (const url of untrack(() => objectUrls).values()) URL.revokeObjectURL(url);
 	});
 
+	const failed = (p: AttachmentProgress | undefined): boolean => p?.state === 'failed';
+
 	const TAIL = 12;
 
 	/** Chips clip the head and keep the tail, where look-alike names (macOS
@@ -82,6 +96,14 @@
 	}
 </script>
 
+{#snippet bar(f: File | Attachment, p: AttachmentProgress | undefined)}
+	{#if p}
+		<span class="bar">
+			<Progress size="sm" value={p.value ?? 0} max={1} tone={failed(p) ? 'danger' : 'accent'} label={f.name} />
+		</span>
+	{/if}
+{/snippet}
+
 {#if files.length}
 	<ul
 		data-tsu="AttachmentList"
@@ -92,13 +114,15 @@
 		style:contain-intrinsic-inline-size={tiles === 'auto' ? `calc(${Math.min(files.length, 6)} * (var(--box-lg) + var(--sp-1)) - var(--sp-1))` : undefined}
 	>
 		{#each files as f, i (`${f.name}-${i}`)}
+			{@const p = progress?.(f, i)}
+			{@const retry = failed(p) && onretry ? () => onretry(i) : undefined}
 			{#snippet label(f: File | Attachment)}
 				{@const [head, tail] = split(f.name)}
 				<span class="head">{head}</span>{#if tail}<span class="tail">{tail}</span>{/if}
 				{#if f.size !== undefined}<span class="size">{fmt(f.size)}</span>{/if}
 			{/snippet}
 			{#if tiles !== true}
-				<li class="chip">
+				<li class="chip" class:failed={failed(p)}>
 					<Badge
 						mono
 						truncate
@@ -111,7 +135,13 @@
 						{@const src = thumb(f)}
 						{#if numbered}<span class="num">{i + 1}</span>{/if}
 						{#if src}<img class="mini" {src} alt="" />{/if}
-						{#if onopen}
+						{#if retry}
+							<!-- tsumikit-lint-ignore no-raw-control -- the file name itself tries again, without button chrome -->
+							<button type="button" class="open" title={retryLabel} aria-label="{retryLabel} {f.name}" onclick={retry}>
+								<Icon name="retry" class="again" />
+								{@render label(f)}
+							</button>
+						{:else if onopen}
 							<!-- tsumikit-lint-ignore no-raw-control -- the file name itself is the open target, without button chrome -->
 							<button type="button" class="open" title={openLabel} onclick={() => onopen?.(i)}>
 								{@render label(f)}
@@ -120,10 +150,26 @@
 							<span class="name">{@render label(f)}</span>
 						{/if}
 					</Badge>
+					{@render bar(f, p)}
 				</li>
 			{/if}
 			{#if tiles !== false}
-				<li class="tile">
+				<li class="tile" class:failed={failed(p)}>
+					{#if retry}
+						<Button
+							variant="ghost"
+							box="lg"
+							class="retry"
+							title={retryLabel}
+							aria-label="{retryLabel} {f.name}"
+							onclick={retry}
+						>
+							<span class="face">
+								<Icon name="retry" style="font-size: var(--icon-lg)" />
+								{@render bar(f, p)}
+							</span>
+						</Button>
+					{:else}
 					<Popover label={numbered ? `${i + 1}. ${f.name}` : f.name} box="lg" placement="top-start">
 						{#snippet trigger()}
 							{@const src = thumb(f)}
@@ -134,6 +180,7 @@
 									<Icon name={isImage(f) ? 'image' : 'file'} style="font-size: var(--icon-lg)" />
 								{/if}
 								{#if numbered}<span class="num tile-num">{i + 1}</span>{/if}
+								{@render bar(f, p)}
 							</span>
 						{/snippet}
 						{#snippet children({ close })}
@@ -186,6 +233,7 @@
 							</div>
 						{/snippet}
 					</Popover>
+					{/if}
 				</li>
 			{/if}
 		{/each}
@@ -312,6 +360,33 @@
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset-inset);
 		border-radius: var(--r-xs);
+	}
+	.chip {
+		position: relative;
+	}
+	.bar {
+		position: absolute;
+		inset-inline: var(--sp-3);
+		bottom: var(--edge-width);
+		pointer-events: none;
+	}
+	.bar :global([data-tsu='Progress']) {
+		height: 0.1875rem;
+	}
+	.open :global(.again) {
+		flex: none;
+		margin-inline-end: var(--sp-1);
+		color: var(--danger);
+	}
+	.tile .bar {
+		inset-inline: var(--sp-1);
+		bottom: var(--sp-1);
+	}
+	.tile :global(.retry) {
+		padding: 0;
+		border: var(--edge-width) solid var(--danger);
+		background: var(--bg);
+		color: var(--danger);
 	}
 	.tile :global(.pop-trigger) {
 		padding: 0;

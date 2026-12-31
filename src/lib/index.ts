@@ -76,6 +76,7 @@ export {
 } from './components/molecules/Accordion.svelte';
 export {
 	type Attachment,
+	type AttachmentProgress,
 	default as AttachmentList,
 } from './components/molecules/AttachmentList.svelte';
 export {

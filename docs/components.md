@@ -495,6 +495,7 @@ popover; Remove stays separate.
 <AttachmentList files={attachments} onremove={(i) => (attachments = attachments.toSpliced(i, 1))} />
 <AttachmentList tiles files={[{ name: 'cover.png', size: 1024, type: 'image/png', url }]} />
 <AttachmentList numbered files={attachments} onopen={(i) => preview(attachments[i])} />
+<AttachmentList files={attachments} progress={(f) => uploads.get(f)} onretry={(i) => send(attachments[i])} />
 ```
 
 ### NotificationCenter and NotificationItem

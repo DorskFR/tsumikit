@@ -19,7 +19,7 @@ const files = [
 	{ name: 'export.csv', size: 402_133 }
 ];
 
-/** @param {{ tiles?: boolean | 'auto', numbered?: boolean, onremove?: (i: number) => void, onopen?: (i: number) => void }} props */
+/** @param {{ tiles?: boolean | 'auto', numbered?: boolean, onremove?: (i: number) => void, onopen?: (i: number) => void, progress?: (f: unknown, i: number) => unknown, onretry?: (i: number) => void }} props */
 function render(props = {}) {
 	const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 		runScripts: 'outside-only',
@@ -216,4 +216,48 @@ test('chips clip the head of a long name and keep its last 12 characters', () =>
 	assert.equal(short.querySelector('.tail'), null);
 	assert.ok(hasDecl(css, '.head', 'text-overflow', 'ellipsis'));
 	assert.ok(hasDecl(css, '.tail,\n\t.size', 'flex', 'none'));
+});
+
+test('progress: a bar on the files under way, none on the others', () => {
+	const states = [{ state: 'uploading', value: 0.4 }, { state: 'waiting' }, undefined, undefined];
+	for (const [tiles, item] of /** @type {const} */ ([
+		[true, 'li.tile'],
+		[false, 'li.chip']
+	])) {
+		const { list } = render({ tiles, progress: (_, i) => states[i] });
+		const items = [...list.querySelectorAll(item)];
+		const now = items.map((li) => li.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'));
+		assert.deepEqual(now, ['0.4', '0', undefined, undefined], item);
+		assert.equal(items[0].querySelector('[role="progressbar"]')?.getAttribute('aria-label'), files[0].name);
+	}
+	assert.equal(render().list.querySelectorAll('[role="progressbar"]').length, 0);
+	assert.ok(hasDecl(css, '.bar', 'position', 'absolute'));
+	assert.ok(hasDecl(css, '.bar', 'pointer-events', 'none'));
+});
+
+test('a failed file is a button that tries again; Remove on the chip stays', () => {
+	/** @type {string[]} */
+	const calls = [];
+	const props = {
+		progress: (/** @type {unknown} */ _, /** @type {number} */ i) => (i === 1 ? { state: 'failed', value: 0.6 } : undefined),
+		onretry: (/** @type {number} */ i) => calls.push(`retry:${i}`),
+		onopen: (/** @type {number} */ i) => calls.push(`open:${i}`),
+		onremove: (/** @type {number} */ i) => calls.push(`remove:${i}`)
+	};
+	const { list, flushSync } = render(props);
+	for (const item of ['li.chip', 'li.tile']) {
+		const li = list.querySelectorAll(item)[1];
+		assert.ok(li.classList.contains('failed'));
+		const retry = li.querySelector('button[aria-label="Retry report.pdf"]');
+		assert.ok(retry, item);
+		/** @type {HTMLButtonElement} */ (retry).click();
+		assert.ok(li.querySelector('.tone-danger[role="progressbar"]'));
+	}
+	assert.ok(!list.querySelectorAll('li.tile')[1].querySelector('[data-tsu="Popover"]'));
+	const remove = list.querySelectorAll('li.chip')[1].querySelector('button[aria-label="Remove report.pdf"]');
+	/** @type {HTMLButtonElement} */ (remove).click();
+	flushSync();
+	assert.deepEqual(calls, ['retry:1', 'retry:1', 'remove:1']);
+	const without = render({ ...props, onretry: undefined, tiles: true });
+	assert.ok(without.list.querySelectorAll('li.tile')[1].querySelector('[data-tsu="Popover"]'));
 });
