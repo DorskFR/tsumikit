@@ -45,6 +45,17 @@
 
 	let el = $state<HTMLButtonElement | null>(null);
 
+	// A click on a menu's button leaves the focus there, so the open layers
+	// count, not only where the key was pressed.
+	function innerLayerOpen() {
+		try {
+			const layers = document.querySelectorAll('[popover]:not([popover="manual"]):popover-open, dialog:modal');
+			return [...layers].some((layer) => !(el && layer.contains(el)));
+		} catch {
+			return false;
+		}
+	}
+
 	// Only the topmost scrim reacts, and never to an Escape aimed at a dialog
 	// or popover layered above it.
 	$effect(() => {
@@ -53,7 +64,7 @@
 		open.push(self);
 		const onKeydown = (event: KeyboardEvent) => {
 			if (event.key !== 'Escape' || event.defaultPrevented) return;
-			if (open.at(-1) !== self) return;
+			if (open.at(-1) !== self || innerLayerOpen()) return;
 			const layer = (event.target as Element | null)?.closest?.('dialog[open], [popover]');
 			if (layer && !(el && layer.contains(el))) return;
 			event.preventDefault();

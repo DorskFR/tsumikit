@@ -11,19 +11,19 @@ const styles = async () =>
 		)
 	).join('\n');
 
-/** @param {{ coarse?: boolean }} opts @param {(page: any) => Promise<void>} run */
-async function withPage({ coarse = false }, run) {
+/** @param {{ coarse?: boolean, scrim?: boolean }} opts @param {(page: any) => Promise<void>} run */
+async function withPage({ coarse = false, scrim = false }, run) {
 	const [bundle, css] = await Promise.all([buildFixture('mount-panel-menu.js'), styles()]);
 	const instance = openPages();
 	try {
 		const page = await instance.newPage({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce', ...(coarse ? { hasTouch: true, isMobile: true } : {}) });
 		await page.setContent(`<!doctype html><html data-theme="dark"><head><style>${css}</style></head><body></body></html>`);
 		await page.addScriptTag({ content: bundle });
-		await page.evaluate(() => {
+		await page.evaluate((/** @type {boolean} */ scrim) => {
 			const { mount, flushSync, Fixture } = /** @type {any} */ (globalThis).__fixture;
-			mount(Fixture, { target: document.body });
+			mount(Fixture, { target: document.body, props: { scrim } });
 			flushSync();
-		});
+		}, scrim);
 		await run(page);
 	} finally {
 		await instance.close();
@@ -51,13 +51,17 @@ test('Escape closes a Menu inside an overlay ResizablePanel first; the next Esca
 	});
 });
 
-test('Escape with focus left on a Popover trigger closes the popover, not the panel', { skip }, async () => {
-	await withPage({}, async (page) => {
+for (const scrim of [false, true])
+test(`Escape with focus left on a Popover trigger closes the popover, not the panel${scrim ? ' over its Scrim' : ''}`, { skip }, async () => {
+	await withPage({ scrim }, async (page) => {
 		await page.click('#pop');
 		await page.waitForFunction(() => document.querySelectorAll(':popover-open').length === 1);
 		await page.focus('#pop');
 		await page.keyboard.press('Escape');
 		assert.deepEqual(await panelState(page), { open: 'true', closes: 0, popovers: 0 });
+
+		await page.keyboard.press('Escape');
+		assert.equal(await page.locator('[role="dialog"][aria-label="Drawer"]').count(), 0);
 	});
 });
 
