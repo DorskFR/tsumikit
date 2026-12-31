@@ -378,17 +378,17 @@
 		inset-inline: var(--sp-1);
 		bottom: var(--sp-1);
 	}
-	.tile :global(.pop-trigger) {
+	li.tile :global(.pop-trigger) {
 		padding: 0;
 		border-color: var(--border-strong);
 		background: var(--bg);
 	}
-	.tile.failed :global(.pop-trigger) {
+	li.tile.failed :global(.pop-trigger) {
 		border-color: var(--danger);
 		color: var(--danger);
 	}
 	@media (hover: hover) and (pointer: fine) {
-		.tile :global(.pop-trigger:hover:not(:disabled)) {
+		li.tile :global(.pop-trigger:hover:not(:disabled)) {
 			background: var(--bg-elevated-2);
 		}
 	}
