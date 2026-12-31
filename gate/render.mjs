@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseWidths } from './baseline.mjs';
 import { describe, elements, parse, querySelectorAll, textContent } from './html.mjs';
 import { lockOut } from './lock.mjs';
+import { menuColumns } from './menu-columns.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const THEME_STORE = ['../src/lib/stores/theme.svelte.ts', '../dist/stores/theme.svelte.js'].map((f) => resolve(HERE, f)).find((f) => existsSync(f));
@@ -381,6 +382,7 @@ export function checkMarkup(body, entry, busy) {
 			);
 		}
 	}
+	problems.push(...menuColumns(tree));
 	for (const ex of entry.expect ?? []) {
 		const spec = typeof ex === 'string' ? { selector: ex } : ex;
 		let n;

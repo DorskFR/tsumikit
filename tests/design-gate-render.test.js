@@ -314,6 +314,21 @@ describe('markup checks', () => {
 		assert.equal(checkMarkup('<p>ok</p><svg data-tsu="Spinner"></svg>', entry, busy).length, 1);
 		assert.equal(checkMarkup('<p>ok</p><svg data-tsu="Spinner"></svg>', { ...entry, state: 'loading' }, busy).length, 0);
 	});
+	test('one menu has one column for icons and one for ticks', () => {
+		const icon = '<svg><path d="M1 1"></path></svg>';
+		const tick = '<span><svg><path d="M20 6 9 17l-5-5"></path></svg></span>';
+		const menu = (/** @type {string[]} */ ...rows) =>
+			checkMarkup(`<div role="menu" aria-label="Sections">${rows.map((r) => `<button role="menuitemcheckbox">${r}</button>`).join('')}</div>`, { id: 'x', view: 'x' }, []);
+		const mixed = menu(`${icon}<span>Unread</span>${tick}`, `${tick}<span>Anyone</span>`);
+		assert.equal(mixed.length, 1, mixed.join('\n'));
+		assert.match(mixed[0], /menu "Sections": the tick of "Anyone" stands before its label/);
+		const ragged = menu(`${icon}<span>Unread</span>`, '<span>Anyone</span>');
+		assert.equal(ragged.length, 1);
+		assert.match(ragged[0], /"Anyone" has no icon column/);
+		assert.deepEqual(menu(`${icon}<span>Unread</span>${tick}`, `<span></span><span>Anyone</span>${tick}`), []);
+		assert.equal(menu(`${tick}<span>Newest</span>`, `${tick}<span>Oldest</span>`).length, 1, 'also without icons');
+		assert.deepEqual(menu(`<span>Newest</span>${tick}`, `<span>Oldest</span>${tick}`), []);
+	});
 	test('an element with no text and no media is an empty render', () => {
 		assert.deepEqual(checkMarkup('<div><span> </span></div>', { id: 'x', view: 'x' }, []), ['empty render: the view produced no text and no media']);
 		assert.deepEqual(checkMarkup('<div><img alt="" src="a.png"></div>', { id: 'x', view: 'x' }, []), []);
