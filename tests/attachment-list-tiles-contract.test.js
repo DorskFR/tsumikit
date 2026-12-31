@@ -235,7 +235,7 @@ test('progress: a bar on the files under way, none on the others', () => {
 	assert.ok(hasDecl(css, '.bar', 'pointer-events', 'none'));
 });
 
-test('a failed file is a button that tries again; Remove on the chip stays', () => {
+test('a failed file is a button that tries again; Remove on the chip stays', async () => {
 	/** @type {string[]} */
 	const calls = [];
 	const props = {
@@ -248,16 +248,22 @@ test('a failed file is a button that tries again; Remove on the chip stays', () 
 	for (const item of ['li.chip', 'li.tile']) {
 		const li = list.querySelectorAll(item)[1];
 		assert.ok(li.classList.contains('failed'));
-		const retry = li.querySelector('button[aria-label="Retry report.pdf"]');
-		assert.ok(retry, item);
-		/** @type {HTMLButtonElement} */ (retry).click();
+		assert.ok(li.querySelector('button[aria-label="Retry report.pdf"]'), item);
 		assert.ok(li.querySelector('.tone-danger[role="progressbar"]'));
 	}
-	assert.ok(!list.querySelectorAll('li.tile')[1].querySelector('[data-tsu="Popover"]'));
+	/** @type {HTMLButtonElement} */ (list.querySelector('li.chip button[aria-label^="Retry"]')).click();
+	assert.ok(hasDecl(css, ".chip .bar :global([data-tsu='Progress'])", 'background', 'var(--border-strong)'));
 	const remove = list.querySelectorAll('li.chip')[1].querySelector('button[aria-label="Remove report.pdf"]');
 	/** @type {HTMLButtonElement} */ (remove).click();
 	flushSync();
-	assert.deepEqual(calls, ['retry:1', 'retry:1', 'remove:1']);
+	assert.deepEqual(calls, ['retry:1', 'remove:1']);
+
+	const tiles = render({ ...props, tiles: true });
+	const panel = openPanel(tiles.dom, tiles.list.querySelectorAll('li.tile [data-tsu="Popover"]')[1]);
+	tiles.flushSync();
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	/** @type {HTMLButtonElement} */ (panel.querySelector('button[aria-label="Remove"]')).click();
+	assert.deepEqual(calls.slice(2), ['retry:1', 'remove:1'], 'a tap on the tile tries again and shows Remove');
 	const without = render({ ...props, onretry: undefined, tiles: true });
 	assert.ok(without.list.querySelectorAll('li.tile')[1].querySelector('[data-tsu="Popover"]'));
 });
