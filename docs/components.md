@@ -59,9 +59,9 @@ caps at the larger side and scrolls inside, so a long list on a phone never runs
 screen and Tab keeps focus inside it; the default trigger keeps its padding, border and
 box under a consumer reset such as `.app .row button { padding: 0 }`, while a `triggerClass`
 trigger keeps zero-specificity chrome so your class wins), RadialMenu (a FAB that fans `Menu` items out as petals on an arc, see below), Menu (items take a free-form trailing `tag` + `tagTone`, or a `tag` snippet,
-and an `attrs` object for `data-*`/test ids on the row; a checkable `pressed` item keeps
-its icon leading and shows its check trailing, or uses the leading check slot when it has
-no icon; selecting closes the menu unless `closeOnSelect={false}` or the item sets `keepOpen`;
+and an `attrs` object for `data-*`/test ids on the row; icons lead and
+the check of a `pressed` item trails, in every menu; where any row has an icon, a row without
+one keeps the empty column; selecting closes the menu unless `closeOnSelect={false}` or the item sets `keepOpen`;
 rest props land on the trigger, `count`/`countMax` paint its corner badge and `panelStyle`
 sizes the panel; an item with a `control` snippet renders as a non-button row hosting a native
 `<select>` or nested Popover trigger, keeping the icon column, row height and ↑/↓ navigation;

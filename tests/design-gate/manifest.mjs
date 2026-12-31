@@ -81,6 +81,12 @@ const fixtures = [
 		view: './views/MenuOpen.svelte',
 		openPopovers: true,
 		expect: [{ selector: '.pop-panel[data-tsu-modal]:not([popover])', count: 1 }, { selector: '[role="menuitem"]', count: 3 }]
+	},
+	{
+		id: 'fixture.menu-ticks',
+		view: './views/MenuTicksOpen.svelte',
+		openPopovers: true,
+		expect: [{ selector: '[role="menuitemcheckbox"]', count: 4 }]
 	}
 ];
 

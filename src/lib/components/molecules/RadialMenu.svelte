@@ -434,7 +434,7 @@
 							<span class="radial-glyph" aria-hidden="true">
 								{#if glyphs.leading === 'icon' && item.icon}
 									<Icon name={item.icon} />
-								{:else if glyphs.leading === 'check'}
+								{:else if item.pressed !== undefined}
 									<Icon name={item.pressed ? 'check' : 'minus'} />
 								{/if}
 							</span>

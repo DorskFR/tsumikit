@@ -12,9 +12,9 @@
 		tag?: string;
 		tagTone?: import('svelte').ComponentProps<typeof import('#lib/components/atoms/Badge.svelte').default>['tone'];
 		/**
-		 * Two-state item: rendered as `menuitemcheckbox` with `aria-checked`. Its icon stays in
-		 * the leading column and the check glyph moves to the trailing edge; without an icon
-		 * the check glyph takes the leading column.
+		 * Two-state item: rendered as `menuitemcheckbox` with `aria-checked`. The check
+		 * glyph stands at the trailing edge. Icons lead: in a menu where any row has one, a row
+		 * without an icon keeps the empty column.
 		 */
 		pressed?: boolean;
 		/** Selecting this item leaves the menu open (overrides the menu's `closeOnSelect`). */
@@ -50,7 +50,7 @@
 	import Popover from '#lib/components/molecules/Popover.svelte';
 	import Icon from '#lib/components/atoms/Icon.svelte';
 	import Badge from '#lib/components/atoms/Badge.svelte';
-	import { menuItemCloses, menuItemGlyphs } from '#lib/components/molecules/menu-item.js';
+	import { menuHasIcons, menuItemCloses, menuItemGlyphs } from '#lib/components/molecules/menu-item.js';
 	import { cutTitle } from '#lib/components/molecules/cut-title.js';
 	import { playSound } from '#lib/sound.js';
 
@@ -132,6 +132,7 @@
 		sound?: boolean;
 	} & TriggerChrome;
 
+	const iconColumn = $derived(menuHasIcons(items));
 	let listEl = $state<HTMLDivElement | null>(null);
 	// The activated row keeps its accent flash while the menu runs its exit.
 	let flashed = $state<string | null>(null);
@@ -245,8 +246,8 @@
 				{#if item.content}
 					{@render item.content(item)}
 				{:else}
-				{@const glyphs = menuItemGlyphs(item)}
-				{#if glyphs.leading === 'check'}<span class="menu-check"><Icon name="check" /></span>{:else if glyphs.leading === 'icon' && item.icon}<Icon name={item.icon} />{/if}
+				{@const glyphs = menuItemGlyphs(item, iconColumn)}
+				{#if glyphs.leading === 'icon' && item.icon}<Icon name={item.icon} />{:else if glyphs.leading === 'blank'}<span class="menu-blank" aria-hidden="true"></span>{/if}
 				<span class="menu-label" {@attach cutTitle}>{item.label}</span>
 				{#if item.tag !== undefined}
 					{#if tag}
@@ -257,7 +258,7 @@
 						</span>
 					{/if}
 				{/if}
-				{#if glyphs.trailingCheck}<span class="menu-check menu-check-trailing"><Icon name="check" /></span>{/if}
+				{#if glyphs.trailingCheck}<span class="menu-check"><Icon name="check" /></span>{/if}
 				{/if}
 			</button>
 			{/if}
@@ -321,19 +322,22 @@
 	.menu-item.danger {
 		color: var(--danger);
 	}
+	.menu-blank {
+		flex: none;
+		width: 1em;
+	}
 	.menu-check {
 		display: inline-flex;
+		box-sizing: content-box;
+		flex: none;
 		width: 1em;
+		margin-inline-start: auto;
+		padding-inline-start: var(--sp-3);
 		visibility: hidden;
 	}
 	.menu-item.on .menu-check {
 		visibility: visible;
 		color: var(--accent);
-	}
-	.menu-check-trailing {
-		flex: none;
-		margin-inline-start: auto;
-		padding-inline-start: var(--sp-3);
 	}
 	.menu-tag {
 		display: inline-flex;
@@ -341,7 +345,7 @@
 		margin-inline-start: auto;
 		padding-inline-start: var(--sp-3);
 	}
-	.menu-tag + .menu-check-trailing {
+	.menu-tag + .menu-check {
 		margin-inline-start: 0;
 		padding-inline-start: 0;
 	}
