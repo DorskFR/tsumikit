@@ -37,11 +37,11 @@ test('quote and reply glyphs are registered (TSU-173)', () => {
 	for (const name of ['quote', 'reply']) {
 		assert.match(icon, new RegExp(`^\\t\\t${name}: '<path d="`, 'm'), `missing glyph ${name}`);
 	}
-	assert.equal((icon.match(/^\t\treply: '(.*)',$/m)?.[1].match(/<path /g) ?? []).length, 2);
+	assert.equal((icon.match(/^\t\treply: '(.*)',$/m)?.[1].match(/<path /g) ?? []).length, 1);
 	assert.equal((icon.match(/^\t\tquote: '(.*)',$/m)?.[1].match(/<path /g) ?? []).length, 2);
-	// Stroked like the rest of the registry: no fill, so `filled` stays the opt-in.
+	// Both take their paint from the svg, so `filled` decides: `reply` is filled by default, as mail apps draw it.
 	assert.doesNotMatch(icon, /^\t\t(quote|reply): '<path[^']*fill="currentColor"/m);
-	assert.match(icon, /const FILLED = new Set<IconName>\(\['stop', 'star', 'live'\]\)/);
+	assert.match(icon, /const FILLED = new Set<IconName>\(\['stop', 'star', 'live', 'reply'\]\)/);
 });
 
 test('map and video glyphs are registered, stroked', () => {
