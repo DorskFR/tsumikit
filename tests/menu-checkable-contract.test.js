@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { compile, preprocess } from 'svelte/compiler';
-import { menuItemCloses, menuItemGlyphs } from '../src/lib/components/molecules/menu-item';
+import { menuHasIcons, menuItemCloses, menuItemGlyphs } from '../src/lib/components/molecules/menu-item';
 import { hasDecl, normalize } from './helpers.mjs';
 
 const url = new URL('../src/lib/components/molecules/Menu.svelte', import.meta.url);
@@ -17,9 +17,21 @@ test('a checkable item with an icon keeps the icon leading and shows its check t
 	assert.deepEqual(menuItemGlyphs({ icon: 'fork', pressed: false }), { leading: 'icon', trailingCheck: true });
 });
 
-test('a checkable item without an icon keeps the leading check slot', () => {
-	assert.deepEqual(menuItemGlyphs({ pressed: true }), { leading: 'check', trailingCheck: false });
-	assert.deepEqual(menuItemGlyphs({ pressed: false }), { leading: 'check', trailingCheck: false });
+test('in a menu without icons a checkable item shows its check trailing, with no empty column', () => {
+	assert.deepEqual(menuItemGlyphs({ pressed: true }), { leading: 'none', trailingCheck: true });
+	assert.deepEqual(menuItemGlyphs({ pressed: false }), { leading: 'none', trailingCheck: true });
+});
+
+test('in a menu with icons a row without one keeps the empty column and its check trails', () => {
+	assert.deepEqual(menuItemGlyphs({ pressed: true }, true), { leading: 'blank', trailingCheck: true });
+	assert.deepEqual(menuItemGlyphs({}, true), { leading: 'blank', trailingCheck: false });
+	assert.deepEqual(menuItemGlyphs({ icon: 'fork', pressed: true }, true), { leading: 'icon', trailingCheck: true });
+});
+
+test('any drawn icon makes the column; one hidden behind custom content does not', () => {
+	assert.equal(menuHasIcons([{ pressed: true }, { icon: 'user' }]), true);
+	assert.equal(menuHasIcons([{ pressed: true }, {}]), false);
+	assert.equal(menuHasIcons([{ pressed: true }, { icon: 'user', content: () => {} }]), false);
 });
 
 test('plain items are untouched: icon or nothing, never a check slot', () => {
@@ -28,24 +40,25 @@ test('plain items are untouched: icon or nothing, never a check slot', () => {
 });
 
 test('the row renders the leading glyph from the helper and a trailing check slot', () => {
-	assert.match(flat, /\{@const glyphs = menuItemGlyphs\(item\)\}/);
+	assert.match(flat, /\{@const glyphs = menuItemGlyphs\(item, iconColumn\)\}/);
 	assert.match(
 		flat,
-		/\{#if glyphs\.leading === 'check'\}<span class="menu-check"><Icon name="check" \/><\/span>\{:else if glyphs\.leading === 'icon' && item\.icon\}<Icon name=\{item\.icon\} \/>\{\/if\}/
+		/\{#if glyphs\.leading === 'icon' && item\.icon\}<Icon name=\{item\.icon\} \/>\{:else if glyphs\.leading === 'blank'\}<span class="menu-blank" aria-hidden="true"><\/span>\{\/if\}/
 	);
 	assert.match(
 		flat,
-		/\{#if glyphs\.trailingCheck\}<span class="menu-check menu-check-trailing"><Icon name="check" \/><\/span>\{\/if\}/
+		/\{#if glyphs\.trailingCheck\}<span class="menu-check"><Icon name="check" \/><\/span>\{\/if\}/
 	);
 });
 
 test('the trailing check sits at the end of the row, after any tag', () => {
-	assert.ok(flat.indexOf('class="menu-tag"') < flat.indexOf('menu-check-trailing'));
-	assert.ok(hasDecl(source, '.menu-check-trailing', 'margin-inline-start', 'auto'));
-	assert.ok(hasDecl(source, '.menu-tag + .menu-check-trailing', 'margin-inline-start', '0'));
+	assert.ok(flat.indexOf('class="menu-tag"') < flat.indexOf('class="menu-check"'));
+	assert.ok(hasDecl(source, '.menu-check', 'margin-inline-start', 'auto'));
+	assert.ok(hasDecl(source, '.menu-check', 'box-sizing', 'content-box'), 'the padding does not push the glyph out of the row');
+	assert.ok(hasDecl(source, '.menu-tag + .menu-check', 'margin-inline-start', '0'));
 });
 
-test('the check glyph is only visible on a pressed row, in both slots', () => {
+test('the check glyph is only visible on a pressed row', () => {
 	assert.ok(hasDecl(source, '.menu-check', 'visibility', 'hidden'));
 	assert.ok(hasDecl(source, '.menu-item.on .menu-check', 'visibility', 'visible'));
 	assert.ok(hasDecl(source, '.menu-item.on .menu-check', 'color', 'var(--accent)'));

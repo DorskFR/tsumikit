@@ -1,7 +1,7 @@
 <script module>
 	export const meta = {
 		title: 'Checkable, disabled, long and scrolling',
-		caption: 'pressed renders menuitemcheckbox, keepOpen leaves the menu open, disabled rows skip focus, panelStyle caps and scrolls the panel.',
+		caption: 'Icons lead, the tick of a pressed row trails; pressed renders menuitemcheckbox, keepOpen leaves the menu open, disabled rows skip focus, panelStyle caps and scrolls the panel.',
 		layout: 'stack'
 	};
 </script>
