@@ -5,12 +5,13 @@
 	import Menu from '#lib/components/molecules/Menu.svelte';
 	import Popover from '#lib/components/molecules/Popover.svelte';
 
+	let { scrim = false }: { scrim?: boolean } = $props();
 	let open = $state(true);
 	let closes = $state(0);
 	const items = [{ label: 'Rename', onselect: () => {} }, { label: 'Archive', onselect: () => {} }];
 </script>
 
-<ResizablePanel mode="overlay" label="Drawer" bind:open onclose={() => closes++} scrim={false}>
+<ResizablePanel mode="overlay" label="Drawer" bind:open onclose={() => closes++} {scrim}>
 	{#snippet panel()}
 		<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 48px; padding: 48px">
 			<span id="state" data-open={open} data-closes={closes}></span>
