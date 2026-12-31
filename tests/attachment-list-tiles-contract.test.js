@@ -252,7 +252,7 @@ test('a failed file is a button that tries again; Remove on the chip stays', asy
 		assert.ok(li.querySelector('.tone-danger[role="progressbar"]'));
 	}
 	/** @type {HTMLButtonElement} */ (list.querySelector('li.chip button[aria-label^="Retry"]')).click();
-	assert.ok(hasDecl(css, ".chip .bar :global([data-tsu='Progress'])", 'background', 'color-mix(in srgb, var(--border-strong) 55%, transparent)'));
+	assert.ok(hasDecl(css, ".chip .bar :global([data-tsu='Progress'])", 'background', 'var(--border)'));
 	const remove = list.querySelectorAll('li.chip')[1].querySelector('button[aria-label="Remove report.pdf"]');
 	/** @type {HTMLButtonElement} */ (remove).click();
 	flushSync();
