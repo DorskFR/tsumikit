@@ -79,6 +79,42 @@ for (const id of /** @type {const} */ (['save', 'icon', 'pay']))
 		}
 	});
 
+for (const id of /** @type {const} */ (['save', 'icon', 'pay']))
+	test(`a loading ${NAMES[id]} shows its spinner alone, then its content again`, { skip }, async () => {
+		const bundle = await buildFixture('ButtonBusyMount.svelte.js');
+		const instance = openPages();
+		try {
+			const page = await instance.newPage();
+			await page.setContent('<!doctype html><html><head></head><body></body></html>');
+			await page.addScriptTag({ content: bundle });
+			await page.evaluate(() => {
+				const w = /** @type {any} */ (globalThis);
+				w.__props = w.__fixture.props({ loading: true });
+				w.__fixture.mount(w.__fixture.Fixture, { target: document.body, props: w.__props });
+				w.__fixture.flushSync();
+			});
+			const seen = () =>
+				page.evaluate(
+					(/** @type {string} */ id) =>
+						[.../** @type {HTMLElement} */ (document.getElementById(id)).children]
+							.filter((el) => getComputedStyle(el).opacity !== '0')
+							.map((el) => (el.classList.contains('btn-spinner') ? 'spinner' : 'content')),
+					id
+				);
+			await page.waitForSelector(`#${id} .btn-spinner`, { state: 'attached' });
+			assert.deepEqual(await seen(), ['spinner']);
+			await page.evaluate(() => {
+				const w = /** @type {any} */ (globalThis);
+				w.__props.loading = false;
+				w.__fixture.flushSync();
+			});
+			await page.waitForSelector(`#${id} .btn-spinner`, { state: 'detached' });
+			assert.deepEqual(await seen(), ['content']);
+		} finally {
+			await instance.close();
+		}
+	});
+
 test('a caller-set aria-disabled Button gets no hover styling', { skip }, async () => {
 	const bundle = await buildFixture('ButtonBusyMount.svelte.js');
 	const instance = openPages();
