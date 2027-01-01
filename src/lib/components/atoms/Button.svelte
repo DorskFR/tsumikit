@@ -975,7 +975,7 @@
 	.btn.loading:not(.btn-morph, .btn-fill) {
 		position: relative;
 	}
-	.btn.loading:not(.btn-morph, .btn-fill) > :not(.btn-spinner, .btn-count, .btn-dot, .btn-count-sr) {
+	.btn.loading:not(.btn-morph, .btn-fill) > :global(:not(.btn-spinner, .btn-count, .btn-dot, .btn-count-sr)) {
 		opacity: 0;
 	}
 	.btn.loading:not(.btn-morph, .btn-fill) > .btn-spinner {
